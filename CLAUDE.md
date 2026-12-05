@@ -135,8 +135,8 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   `axing.js`: **< 80 rem** Overlay-Drawer mit Backdrop (`position: fixed`,
   default zu, schließt bei Nav-Klick/Escape/Backdrop); **≥ 80 rem** In-Flow-
   Push-Spalte neben Main (voll­höhe bis zum Footer, Nav sticky, kein Backdrop,
-  bleibt bei Nav-Klick offen; links um 1,75 rem eingerückt, damit der Menütext
-  bündig mit dem Header-/Footer-Inhalt steht), **ab 100 rem** default offen (80–100 rem default
+  bleibt bei Nav-Klick offen; links eingerückt, damit der Menütext
+  bündig mit dem Hamburger-Icon im Header steht), **ab 100 rem** default offen (80–100 rem default
   zu). Ein expliziter Toggle wird in `mip-nav-aside` persistiert und schlägt
   die Defaults. Header-Hamburger immer sichtbar (kein Icon-Swap, keine
   `btn-active`-Markierung — offen/zu nur via `aria-expanded`), Sidebar-intern

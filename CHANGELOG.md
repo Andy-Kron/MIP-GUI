@@ -8,7 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-05** Push-Seitenleiste (≥ 80 rem) links eingerückt (`css/input.css`): Menütext bündig mit Header/Footer.
+- **12-05** Push-Seitenleiste (≥ 80 rem) links eingerückt (`css/input.css`): Menütext bündig mit dem Hamburger-Icon im Header.
 - **12-05** Start von MIP_v5 (Ordner umbenannt aus MIP_v4, Paket `mip-v5` 5.0.0); Verlauf vor v5 nicht übernommen.
   Stand: AXING UI-Kit 3.2.0, Maintenance mit 18 Areas in sechs Gruppen, Seitenleiste und Rail als daisyUI
   „Menu with title“ ohne Teal, Altlasten (Migrationen, Aliase, Verlaufskommentare) entfernt.
