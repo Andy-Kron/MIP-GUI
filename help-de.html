@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.315">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.328">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -91,7 +91,7 @@ code {
     <li><strong>Kopfzeilen-Layout</strong> &mdash; Links: Hamburger (immer sichtbar) + AXING-Logo. Mitte: Header-Navigation (nur &ge;&nbsp;1024&nbsp;px). Rechts: ein Status-Pip (verlinkt auf die Logs-Seite, Farbe spiegelt den Headend-Status), das Nutzer-Menü mit Live-Session-Countdown und das Einstellungen-Menü (&middot;&middot;&middot;-Schaltfläche &mdash; öffnet Hilfe, Sprache, Theme). Maintenance hat ebenfalls keine seiteneigene Überschrift &mdash; die Karte(n) jedes Bereichs tragen ihren Titel selbst; die drei Configuration-Seiten (Input, Verarbeitung, Ausgang) haben gar keine seiteneigene Überschrift mehr &mdash; allein die gemeinsame Configuration-Tab-Leiste trägt dort die Identität.</li>
     <li><strong>Übernehmen / Verwerfen</strong> &mdash; In einer angedockten <strong>Action-Bar</strong> am unteren Rand jeder editierbaren Seite. Eine 2&nbsp;px breite warnfarbene Umrandung erscheint um die Bar, sobald es ungespeicherte Änderungen gibt. <em>Verwerfen</em> lädt den Zustand aus der gespeicherten Konfiguration neu; <em>Übernehmen</em> persistiert die Änderungen. Beim Versuch, eine Configuration-Seite (Input / Processing / Output) mit anstehenden Änderungen zu verlassen, öffnet sich ein <em>"Ungespeicherte Änderungen &mdash; Seite verlassen?"</em>-Bestätigungsdialog; Reload und Tab-Schließen lösen den nativen Browser-Hinweis aus.</li>
     <li><strong>Configuration-Tabs</strong> &mdash; Input, Verarbeitung und Ausgang teilen sich eine Konfigurations-Tableiste direkt unter der Kopfzeile: <strong>1 Input</strong>, <strong>2 Verarbeitung</strong> und (nur im MPTS-Modus) <strong>3 Ausgang</strong>, jeder Tab mit Nummern-Badge, Titel und einzeiliger Kurzbeschreibung; der Tab der aktuellen Seite ist hervorgehoben, die anderen bleiben neutral. Unter 768&nbsp;px Viewport-Breite wird die Leiste ausgeblendet und die Konfigurations-Navigation wandert ins Sidebar-Drawer. Im <strong>SPTS-Modus</strong> erscheinen nur 2 Tabs; <em>Ausgang</em> ist MPTS-only und verschwindet im SPTS-Modus vollständig &mdash; aus der Tableiste, der Sidebar, dem Header-Popover und dem Breadcrumb. Die aktive Seite wird in der URL als <code>?sec=&hellip;</code> persistiert, sodass Deep-Links und Browser-Zurück wieder genau dorthin führen. Klick auf einen Tab einer anderen Seite (z.&nbsp;B. <em>Verarbeitung</em> &rarr; <em>Ausgang</em>) navigiert dorthin, vorbehaltlich des Ungespeicherte-Änderungen-Dialogs bei offenen Edits. Input, Verarbeitung und Ausgang zeigen außerdem je eine schlanke <em>Zurück&nbsp;/&nbsp;Weiter</em>-Kachelleiste unterhalb ihrer Aktionsleiste (gleicher 768&nbsp;px-Umschaltpunkt wie die Leiste oben), die durch den Konfigurationsablauf führt &mdash; Input &rarr; Verarbeitung, Verarbeitung &harr; Input/LCN/Ausgang je nach aktivem Sub-Tab, Ausgang &rarr; Verarbeitung. <em>Verarbeitung</em> trägt eine eigene zweite Tab-Ebene (siehe <a href="#processing">4. Verarbeitung</a>) mit <em>Programme &middot; LCN</em>; die SI/PSI-Konfiguration ist kein Unter-Tab, sondern liegt auf dem <em>Programme</em>-Tab (Transport Streams and Network-Karte + <em>Advanced settings</em>-Modal).</li>
-    <li><strong>Maintenance-Seite</strong> &mdash; Eine Seite mit 18 Bereichen in sechs Gruppen &mdash; <em>Gerät</em> (Allgemein, Belüftung, Passwort, Lizenzen, Update, Neustart), <em>Netzwerk</em> (Schnittstellen, SMARTPortal, SNMP), <em>Ausgang</em> (Ausgangstyp, SAP, M3U), <em>Daten</em> (Konfigurationsdatei, Dokumentation, SAT-Datenbank), <em>Conditional Access</em> (CAM, CAS), <em>Status</em> (Log) &mdash; mit einem sticky <strong>Bereichs-Rail</strong> links statt einer Tab-Leiste; unterhalb von &asymp;&nbsp;768&nbsp;px blendet sich das Rail aus, die Bereichs-Navigation läuft dann über das Sidebar-Drawer (kein Inline-Dropdown). Bereichswechsel tauscht den Inhalt in-place (kein Seiten-Reload). Der Inhalt jedes Bereichs besteht aus einer oder mehreren Karten, jede mit eigenem Titel und Kurzbeschreibung direkt darin &mdash; keine eigene Seitenüberschrift. CAM trägt eine zweite Tab-Ebene für seine 3 Artikel (je eine Karte, immer nur eine sichtbar); Allgemein, Schnittstellen und Konfigurationsdatei zeigen bis zu drei Karten (Allgemein und Konfigurationsdatei in einem responsiven Grid, eine Spalte per Default und zwei ab 1280&nbsp;px; Schnittstellen einspaltig gestapelt); die übrigen Bereiche zeigen eine einzelne Karte.</li>
+    <li><strong>Maintenance-Seite</strong> &mdash; Eine Seite mit bis zu 10 Bereichen in einer flachen Liste: <em>Gerät</em>, <em>Netzwerk</em>, <em>Ausgangssignal</em>, <em>Daten</em>, <em>CAM</em>, <em>CAS</em>, <em>SMARTPortal</em>, <em>Konfigurationsdatei</em>, <em>Lizenzen</em>, <em>Log</em>. <em>CAM</em> erscheint nur bei Geräten mit CI-Steckplätzen, <em>CAS</em> nur mit der Funktion Simulcrypt (siehe Lizenzen). Ein sticky <strong>Bereichs-Rail</strong> links ersetzt eine Tab-Leiste; unterhalb von 1024&nbsp;px blendet sich das Rail aus, die Bereichs-Navigation läuft dann über das Sidebar-Drawer (kein Inline-Dropdown). Bereichswechsel tauscht den Inhalt in-place (kein Seiten-Reload). Der Inhalt jedes Bereichs besteht aus einer oder mehreren Karten, jede mit eigenem Titel und Kurzbeschreibung direkt darin &mdash; keine eigene Seitenüberschrift. Gerät, Netzwerk, Ausgangssignal und Daten sammeln mehrere Karten einspaltig untereinander; CAM trägt eine zweite Tab-Ebene für seine 3 Artikel (immer nur einer sichtbar); Konfigurationsdatei zeigt drei Karten in einem responsiven Grid (zwei Spalten ab 1280&nbsp;px); die übrigen Bereiche zeigen eine einzelne Karte.</li>
     <li><strong>Systemzustand</strong> &mdash; Ein Status-Pip in der Kopfzeile (neben <em>admin</em>) spiegelt den Gesamtzustand der Kopfstelle wider: grün = ok, amber = Warnungen (schwacher Tuner, verwaistes CAM-Programm), rot pulsierend = Fehler (kein Lock, CAM-Slot-Error).</li>
     <li><strong>Theme / Sprache / Hilfe</strong> &mdash; Alle im Einstellungen-Menü oben rechts (&middot;&middot;&middot;-Schaltfläche). Theme-Wahl: Hell / System / Dunkel.</li>
     <li><strong>App-Breite</strong> &mdash; Auf Viewports breiter als 80&nbsp;rem (1280&nbsp;px) ist die gesamte App (Kopfzeilen-Inhalt, Hauptbereich, Fußzeile) auf 80&nbsp;rem gecapt und horizontal zentriert &mdash; gleichmäßige Gutter an beiden Seiten.</li>
@@ -107,17 +107,16 @@ code {
     <li><a href="#input" class="link link-primary link-hover">Eingang</a></li>
     <li><a href="#processing" class="link link-primary link-hover">Verarbeitung</a></li>
     <li><a href="#output" class="link link-primary link-hover">Ausgang</a></li>
-    <li><a href="#cam" class="link link-primary link-hover">CAM</a></li>
-    <li><a href="#network" class="link link-primary link-hover">Netzwerk</a></li>
-    <li><a href="#data" class="link link-primary link-hover">Daten</a></li>
-    <li><a href="#m3u" class="link link-primary link-hover">M3U</a></li>
-    <li><a href="#cas" class="link link-primary link-hover">CAS</a></li>
     <li><a href="#device" class="link link-primary link-hover">Gerät</a></li>
-    <li><a href="#output-type" class="link link-primary link-hover">Output type</a></li>
-    <li><a href="#sap" class="link link-primary link-hover">SAP</a></li>
-    <li><a href="#licenses" class="link link-primary link-hover">Licenses</a></li>
-    <li><a href="#reboot" class="link link-primary link-hover">Reboot</a></li>
-    <li><a href="#logs" class="link link-primary link-hover">Logs</a></li>
+    <li><a href="#network" class="link link-primary link-hover">Netzwerk</a></li>
+    <li><a href="#output-signal" class="link link-primary link-hover">Ausgangssignal</a></li>
+    <li><a href="#data" class="link link-primary link-hover">Daten</a></li>
+    <li><a href="#cam" class="link link-primary link-hover">CAM</a></li>
+    <li><a href="#cas" class="link link-primary link-hover">CAS</a></li>
+    <li><a href="#portal" class="link link-primary link-hover">SMARTPortal</a></li>
+    <li><a href="#config" class="link link-primary link-hover">Konfigurationsdatei</a></li>
+    <li><a href="#licenses" class="link link-primary link-hover">Lizenzen</a></li>
+    <li><a href="#logs" class="link link-primary link-hover">Log</a></li>
   </ol>
 </nav>
 
@@ -302,8 +301,71 @@ code {
 </ul>
 
 <!-- ============================================ -->
-<h2 id="cam">6. CAM</h2>
-<p>Verwaltung der 6 CI-Modulsteckplätze (Common Interface) zur Entschlüsselung verschlüsselter Pay-TV-Programme. Einer von 18 Bereichen auf der einen Maintenance-Seite, umschaltbar über das Bereichs-Rail links; CAM selbst hat drei Artikel als Tabs: <em>Programme</em>, <em>CI-Menü</em>, <em>Log</em>.</p>
+<h2 id="device">6. Gerät</h2>
+<p>Hardware-Identität und hardwarenahe Aktionen. Ein Bereich mit sechs untereinander gestapelten Karten in dieser Reihenfolge: Geräteinfo, Update, Gerätename, Belüftung, Passwort, Neustart.</p>
+
+<h3>Geräteinfo</h3>
+<p>Eine Karte, eine Tabelle mit Zeilenlinien (auf schmalen Bildschirmen Label über Wert): read-only Identität (Gerätename/Produkt-Typ, Hardware-Version, Seriennummer, Firmware-Version, Build-Datum, Port-Anzahl) gefolgt von Live-Telemetrie (Uptime, CPU- und Board-Temperatur, Spannungen und Temperaturen PSU&nbsp;1 / PSU&nbsp;2, <strong>IP-Ausgangsbitrate</strong> live aus den aktiven Ausgangs-Streams berechnet, IP-Ausgangsauslastung als Prozentsatz einer fest angenommenen 1000-Mbps-Leitung). Keine Übernehmen-Schaltfläche &mdash; alles hier ist nur Anzeige; der Bitratenwert spiegelt den Zustand zum Zeitpunkt des Seitenaufrufs wider. Hervorgehoben werden nur Abweichungen (Warnfarbe, Warn-Icon und Tooltip), z.&nbsp;B. CPU-Temperatur ab 70&nbsp;&deg;C (maximal 80&nbsp;&deg;C); normale Werte bleiben neutral.</p>
+
+<h3>Update</h3>
+<p>Aktuelle Firmware-Version und Build-Datum sowie File-Picker für das Firmware-Image. Ein Warnhinweis zwischen File-Picker und Button sagt, dass das Gerät nach erfolgreichem Installieren automatisch neu startet &mdash; alle aktiven Streams werden kurz unterbrochen. <em>Hochladen &amp; installieren</em> (Warnfarbe) wird aktiv, sobald eine Datei gewählt ist.</p>
+
+<h3>Gerätename (benutzerdefiniert)</h3>
+<p>Editierbarer Custom-Name für das Gerät, getrennt vom read-only Produkt-Typ-Feld im Info-Bereich. Der Custom-Name erscheint im Footer ("CustomName &middot; MIP 16&#8209;06 &middot; Firmware") sowie im Snapshot-Header neben dem Produkt-Typ. Inline-<em>Übernehmen</em> persistiert den Namen.</p>
+
+<h3>Belüftung</h3>
+<p>Lüftermodus-Auswahl: <em>Standard</em>, <em>Hoch</em> oder <em>Maximum</em>. Übernehmen persistiert die Wahl (kein Reboot nötig).</p>
+
+<h3>Passwort</h3>
+<p>Drei Felder (Aktuell / Neu / Bestätigen) mit Auge-Toggle pro Feld. Mindestens 8 Zeichen; Neu und Bestätigen müssen übereinstimmen. Submit löst Toast und Log-Eintrag aus; die echte gerätseitige Persistenz folgt mit der API-Integration.</p>
+
+<h3>Neustart</h3>
+<p>Ein einzelner <em>Jetzt neustarten</em>-Button (Warnfarbe). Rückfrage erforderlich &mdash; ein 10-Sekunden-Fortschrittsoverlay begleitet den Restart, danach lädt der Browser auf Overview zurück.</p>
+
+<!-- ============================================ -->
+<h2 id="network">7. Netzwerk</h2>
+<p>Ein Bereich mit drei untereinander gestapelten Karten: <em>Ethernet-Schnittstellen</em>, <em>SNMP</em> und <em>Nachbargeräte</em>. <em>Nachbargeräte</em> ist nur Anzeige; die anderen Karten tragen einen eigenen inline <em>Übernehmen</em>-Button am Ende. Es gibt keine seitenweite Action-Bar &mdash; Speichern ist immer auf eine Karte beschränkt.</p>
+
+<h3>Ethernet</h3>
+<p>Pro Schnittstelle (ETH1 / ETH2): Rolle, IP-Modus (DHCP / statisch), IP, Maske, Gateway, DNS&nbsp;1, DNS&nbsp;2, MAC. Bei DHCP=ein werden die statischen IP-Felder schreibgeschützt und dezent ausgegraut.</p>
+
+<h3>SNMP</h3>
+<p>SNMP-Agent: Aktivieren/Deaktivieren, Version, Lese- und Schreib-Community-Strings, Trap-Host + Port. Bei Agent=aus sind die abhängigen Felder deaktiviert (nicht nur schreibgeschützt), damit klar ist, dass sie keinen Effekt haben.</p>
+
+<h3>Nachbargeräte</h3>
+<p>Read-only-Tabelle erkannter Netzwerknachbarn. Keine Übernehmen-Schaltfläche auf dieser Card.</p>
+
+<!-- ============================================ -->
+<h2 id="output-signal">8. Ausgangssignal</h2>
+<p>Ein Bereich mit zwei untereinander gestapelten Karten: <em>Ausgangstyp</em> und <em>SAP</em>.</p>
+
+<h3>Ausgangstyp</h3>
+<p>Zwei Einstellungen: TS-Typ (SPTS / MPTS) und TS-Pakete-pro-IP-Frame (1&nbsp;&ndash;&nbsp;7). Beide Einstellungen erfordern einen Geräte-Neustart, deshalb ist <em>Übernehmen und neustarten</em> (Warnfarbe) der einzige CTA und immer sichtbar. Ohne Änderung zeigt ein Klick nur &bdquo;Keine Änderungen&ldquo;; mit Änderung listet die Rückfrage jede Änderung (alt &rarr; neu) und die Folge.</p>
+
+<h3>SAP</h3>
+<p>Eigener inline <em>Übernehmen</em>-Button. Session-Announcement-Protocol-Ankündigungen: ein/aus + Ankündigungsintervall (10&nbsp;&ndash;&nbsp;3600&nbsp;Sekunden). SAP ermöglicht IPTV-Clients die automatische Erkennung der von der Kopfstelle gesendeten Streams.</p>
+
+<!-- ============================================ -->
+<h2 id="data">9. Daten</h2>
+<p>Ein Bereich mit zwei untereinander gestapelten Karten: <em>Dokumentation</em> und <em>SAT-Datenbank</em>.</p>
+
+<h3>Dokumentation</h3>
+<p>Exporte aus der aktuellen Konfiguration, je eine Zeile: ein Button, der die Aktion benennt, und daneben eine kurze Beschreibung (auf schmalen Bildschirmen darunter). Alle Buttons sind gleich breit.</p>
+<ul>
+  <li><strong>Snapshot öffnen</strong> &mdash; Erzeugt ein self-contained HTML-Dokument und öffnet es in einem neuen Tab, vollständig lokalisiert in der aktuellen UI-Sprache (Englisch oder Deutsch). Der Kopfbereich zeigt Produkt-Typ und (falls gesetzt) den Custom-Gerätenamen durch einen Punkt getrennt, dazu 8 Info-Kacheln (Device, Firmware, Serial number, IP, Board temperature, Fan mode, SMARTPortal, Total bitrate). Darunter: Tuner-Eingänge, die Output-streams-Tabelle (gleiche Spalten/Reihenfolge/Sortierung wie auf der Overview-Seite &mdash; Off-/inaktive Ausgänge werden mit aufgeführt, gedämpft) sowie die LCN-Liste. Eine schwebende <em>Drucken</em>-Schaltfläche oben rechts öffnet den Browser-Druckdialog (auch zum Speichern als PDF); die Schaltfläche blendet sich im Druck via <code>@media print</code> selbst aus.</li>
+  <li><strong>Konfiguration als JSON herunterladen</strong> &mdash; Gerätekonfiguration im JSON-Format zur Auswertung und maschinellen Weiterverarbeitung. Sie enthält viele, aber nicht alle Einstellungen und ist nicht die Konfigurationsdatei (siehe <a href="#config" class="link link-primary link-hover">13. Konfigurationsdatei</a>).</li>
+  <li><strong>Stream-Liste als CSV herunterladen</strong> &mdash; Eine Zeile je Ausgangsstream (SPTS) bzw. aktivem MPTS mit Ziel-IP, Port, SID, TSID und ONID.</li>
+  <li><strong>LCN-Liste als CSV herunterladen</strong> &mdash; Eine Zeile pro LCN-Eintrag, aufsteigend nach LCN sortiert.</li>
+  <li><strong>M3U-Playlist herunterladen</strong> &mdash; Die Kanal-Playlist im AXING-MIP-Format. Header <code>#EXTM3U</code>; pro Kanal eine <code>#EXTINF:0,&lt;lcn&gt;. &lt;name&gt;</code>-Zeile gefolgt von <code>&lt;proto&gt;://@&lt;ip&gt;:&lt;port&gt;?stype=&hellip;&amp;onid=&hellip;&amp;tsid=&hellip;&amp;svcid=&hellip;</code>. Aufsteigend nach LCN sortiert; LCN&nbsp;=&nbsp;0-Einträge erscheinen am Ende ohne LCN-Präfix.</li>
+  <li><strong>SAT&gt;IP-Multicast-Liste herunterladen</strong> &mdash; Fünf-Zeilen-Datei, die auf die IPTV-Port-IP (ETH2) für SAT&gt;IP-Clients verweist. Body: <code>#EXTM3U_DOWNLOAD</code> / <code>#EXTUPDATE: On</code> / <code>#EXTUSE_NIT_LCN: Off</code> / <code>#EXTUSE_SDT_NAME: Off</code> / <code>http://&lt;ip&gt;/satip.m3u</code>.</li>
+</ul>
+
+<h3>SAT-Datenbank</h3>
+<p>Statistik (Datum, Satelliten- / Transponder- / Programmzahl) plus die Aktion <em>Update von AXING</em> &mdash; ein Live-Fetch von <code>satdb.axing.com</code>, der die aktuellste komprimierte Datenbank herunterlädt. (Das Hochladen einer eigenen SAT-DB-Datei wurde entfernt; das AXING-gehostete Update ist der kanonische Weg.)</p>
+
+<!-- ============================================ -->
+<h2 id="cam">10. CAM</h2>
+<p>Verwaltung der 6 CI-Modulsteckplätze (Common Interface) zur Entschlüsselung verschlüsselter Pay-TV-Programme. Eigener Maintenance-Bereich, nur bei Geräten mit CI-Steckplätzen sichtbar (Funktion <em>CAM</em> unter Lizenzen). CAM hat drei Artikel als Tabs: <em>Programme</em>, <em>CI-Menü</em>, <em>Log</em>.</p>
 
 <h3>Programme</h3>
 <p>Listet alle Programme auf, die CAM-Steckplätzen zugewiesen sind. Ein Slot-Filter-Dropdown oben (<em>Alle Steckplätze</em> + CI&nbsp;1&hellip;CI&nbsp;6, wie das Filtermuster auf der Processing-Seite) &mdash; leere Steckplätze sind gelistet, aber deaktiviert. Jede Zeile lässt sich aufklappen für die PID-Entschlüsselungseinstellungen:</p>
@@ -318,103 +380,40 @@ code {
 <p>Interaktives Menü des CI-Moduls: Modulinformationen, CA-Systemdetails, Abonnementstatus und modulspezifische Einstellungen. Steckplatz über das Dropdown wählen (leere Steckplätze sind deaktiviert). Unter-Seiten navigiert man über Chevron-Zeilen und eine <em>Zurück</em>-Schaltfläche.</p>
 
 <h3>Log</h3>
-<p>CAM-spezifisches Ereignis-Log. Nach Steckplatz (Alle / CI&nbsp;1&hellip;CI&nbsp;6) und Schweregrad (Alle / Info / Warnung / Fehler) filtern. Als <code>mip-16-06-cam.log</code> herunterladen. <em>Leeren</em> entfernt den Puffer nach einem Bestätigungs-Dialog (Warnung).</p>
+<p>CAM-spezifisches Ereignis-Log. Nach Steckplatz (Alle / CI&nbsp;1&hellip;CI&nbsp;6) und Schweregrad (Alle / Info / Warnung / Fehler) filtern. Als <code>mip-16-06-cam.log</code> herunterladen. <em>Leeren</em> entfernt den Puffer nach einem Bestätigungs-Dialog (Fehlerfarbe &mdash; das Log ist danach weg). Filter stehen links, Aktionen rechts; bei wenig Platz bekommt jede Gruppe eine eigene Zeile und füllt sie aus.</p>
 
 <!-- ============================================ -->
-<h2 id="network">7. Netzwerk</h2>
-<p>Die Gruppe Netzwerk hat drei Menüpunkte: <em>Schnittstellen</em> (Karten <em>Ethernet</em> und <em>Nachbargeräte</em>, gestapelt), <em>SMARTPortal</em> und <em>SNMP</em> (je eine Karte). <em>Nachbargeräte</em> ist nur Anzeige; jede andere Karte trägt einen eigenen inline <em>Übernehmen</em>-Button am Ende. Es gibt keine seitenweite Action-Bar &mdash; Speichern ist immer auf eine Karte beschränkt.</p>
-
-<h3>Ethernet</h3>
-<p>Pro Schnittstelle (ETH1 / ETH2): Rolle, IP-Modus (DHCP / statisch), IP, Maske, Gateway, DNS&nbsp;1, DNS&nbsp;2, MAC. Bei DHCP=ein werden die statischen IP-Felder schreibgeschützt und dezent ausgegraut.</p>
-
-<h3>Nachbargeräte</h3>
-<p>Read-only-Tabelle erkannter Netzwerknachbarn. Keine Übernehmen-Schaltfläche auf dieser Card.</p>
-
-<h3>SNMP</h3>
-<p>SNMP-Agent: Aktivieren/Deaktivieren, Version, Lese- und Schreib-Community-Strings, Trap-Host + Port. Bei Agent=aus sind die abhängigen Felder deaktiviert (nicht nur schreibgeschützt), damit klar ist, dass sie keinen Effekt haben.</p>
-
-<h3>SMARTPortal</h3>
-<p>Zugangsdaten für die AXING-SMARTPortal-Fernverwaltungsplattform: Benutzername, Key, Standort, Land, Ort, PLZ, plus eine <em>Support</em>-Checkbox. Das Key-Feld hat ein Auge-Toggle, um den Wert kurz zur Verifikation anzuzeigen.</p>
+<h2 id="cas">11. CAS</h2>
+<p>Platzhalter-Bereich für die Conditional-Access-System-Konfiguration, nur sichtbar, wenn die Funktion <em>Simulcrypt</em> aktiviert ist (siehe <a href="#licenses" class="link link-primary link-hover">14. Lizenzen</a>). Kommt in einer späteren Version.</p>
 
 <!-- ============================================ -->
-<h2 id="data">8. Daten</h2>
-<p>Die Gruppe Daten hat drei Menüpunkte: <em>Konfigurationsdatei</em> (Karten Gerätekonfiguration exportieren, importieren und löschen; eine Spalte per Default, zwei ab 1280&nbsp;px), <em>Dokumentation</em> und <em>SAT-Datenbank</em> (je eine Karte).</p>
+<h2 id="portal">12. SMARTPortal</h2>
+<p>Zugangsdaten für die AXING-SMARTPortal-Fernverwaltungsplattform: Benutzername, Key, Standort, Land, Ort, PLZ, plus eine <em>Support</em>-Checkbox. Das Key-Feld hat ein Auge-Toggle, um den Wert kurz zur Verifikation anzuzeigen. Eigener inline <em>Übernehmen</em>-Button.</p>
+
+<!-- ============================================ -->
+<h2 id="config">13. Konfigurationsdatei</h2>
+<p>Drei Karten: Gerätekonfiguration exportieren, importieren und löschen (eine Spalte per Default, zwei ab 1280&nbsp;px).</p>
 
 <ul>
-  <li><strong>Gerätekonfiguration exportieren</strong> &mdash; Lädt die aktuelle Konfiguration als JSON-Datei herunter (identisch mit Documentation &rsaquo; Config JSON, nur als zweiter Zugang direkt neben Import).</li>
-  <li><strong>Gerätekonfiguration importieren</strong> &mdash; Eine zuvor exportierte JSON hochladen, bestätigen, und das Gerät lädt mit der neuen Konfiguration neu.</li>
+  <li><strong>Gerätekonfiguration exportieren</strong> &mdash; Lädt die vollständige Konfiguration als JSON-Datei herunter, die sich wieder importieren lässt. Nicht dasselbe wie Daten &rsaquo; Dokumentation &rsaquo; <em>Konfiguration als JSON herunterladen</em>, das zur Auswertung gedacht ist.</li>
+  <li><strong>Gerätekonfiguration importieren</strong> &mdash; Eine zuvor exportierte JSON hochladen, bestätigen, und das Gerät lädt mit der neuen Konfiguration neu. Die Rückfrage (Warnfarbe) nennt, dass alle aktuellen Einstellungen überschrieben und alle aktiven Streams unterbrochen werden.</li>
   <li><strong>Gerätekonfiguration löschen</strong> &mdash; Setzt Tuner, Scans, Programme und Zuweisungen auf Werkseinstellungen zurück. Netzwerkeinstellungen, CAM-Hardware-Status sowie Theme/Sprache-Einstellungen bleiben erhalten. Rückfrage erforderlich.</li>
 </ul>
 
-<h3>Documentation</h3>
-<p>Dokumentations-Exporte in einer Karte:</p>
-<ul>
-  <li><strong>Config JSON</strong> &mdash; Identisch mit Konfigurationsdatei &rsaquo; Gerätekonfiguration exportieren.</li>
-  <li><strong>Snapshot</strong> &mdash; Erzeugt ein self-contained HTML-Dokument und öffnet es in einem neuen Tab, vollständig lokalisiert in der aktuellen UI-Sprache (Englisch oder Deutsch). Der Kopfbereich zeigt Produkt-Typ und (falls gesetzt) den Custom-Gerätenamen durch einen Punkt getrennt, dazu 8 Info-Kacheln (Device, Firmware, Serial number, IP, Board temperature, Fan mode, SMARTPortal, Total bitrate). Darunter: Tuner-Eingänge, die Output-streams-Tabelle (gleiche Spalten/Reihenfolge/Sortierung wie auf der Overview-Seite &mdash; Off-/inaktive Ausgänge werden mit aufgeführt, gedämpft) sowie die LCN-Liste. Eine schwebende <em>Drucken</em>-Schaltfläche oben rechts öffnet den Browser-Druckdialog (auch zum Speichern als PDF); die Schaltfläche blendet sich im Druck via <code>@media print</code> selbst aus.</li>
-  <li><strong>M3U</strong> &mdash; Playlist im AXING-MIP-Format (eine <code>#EXTINF</code> pro Kanal, Multicast-URLs mit <code>?stype=&amp;onid=&amp;tsid=&amp;svcid=</code>). Aufsteigend nach LCN sortiert.</li>
-  <li><strong>Streams als CSV</strong> &mdash; Eine Zeile pro aktivem Stream (SPTS + MPTS).</li>
-  <li><strong>LCN als CSV</strong> &mdash; Eine Zeile pro LCN-Eintrag (intern + extern), aufsteigend nach LCN sortiert.</li>
-</ul>
-
-<h3>SAT database</h3>
-<p>Statistik (Datum, Satelliten- / Transponder- / Programmzahl) plus die Aktion <em>Update von AXING</em> &mdash; ein Live-Fetch von <code>satdb.axing.com</code>, der die aktuellste komprimierte Datenbank herunterlädt. (Das Hochladen einer eigenen SAT-DB-Datei wurde entfernt; das AXING-gehostete Update ist der kanonische Weg.)</p>
+<!-- ============================================ -->
+<h2 id="licenses">14. Lizenzen</h2>
+<p>Listet alle Funktionen des Geräts &mdash; Software-Lizenzen ebenso wie hardwareabhängige Funktionen: SMARTPortal, PID-Filterung, CAM und Simulcrypt. Jede zeigt <em>Permanent</em> oder <em>Nicht aktiviert</em>. CAM ist beim MIP 16-06 permanent, weil das Gerät CI-Steckplätze hat. Die Bereiche <em>CAM</em> und <em>CAS</em> erscheinen nur, solange ihre Funktion (CAM bzw. Simulcrypt) permanent ist. Unter der Liste wendet ein File-Picker eine Lizenzdatei an.</p>
 
 <!-- ============================================ -->
-<h2 id="m3u">9. M3U</h2>
-<p>Einer von 18 Bereichen auf der Maintenance-Seite &mdash; eine einzelne Karte, keine Artikel-Tabs. Zwei Download-Buttons; keine Vorschau (der M3U-Body wird on demand erzeugt).</p>
-<ul>
-  <li><strong>M3U herunterladen</strong> &mdash; Die Kanal-Playlist im AXING-MIP-Format. Header <code>#EXTM3U</code>; pro Kanal eine <code>#EXTINF:0,&lt;lcn&gt;. &lt;name&gt;</code>-Zeile gefolgt von <code>&lt;proto&gt;://@&lt;ip&gt;:&lt;port&gt;?stype=&hellip;&amp;onid=&hellip;&amp;tsid=&hellip;&amp;svcid=&hellip;</code>. Aufsteigend nach LCN sortiert; LCN&nbsp;=&nbsp;0-Einträge erscheinen am Ende ohne LCN-Präfix.</li>
-  <li><strong>satip_multicast.txt herunterladen</strong> &mdash; Fünf-Zeilen-Datei, die auf die IPTV-Port-IP (ETH2) für SAT&gt;IP-Clients verweist. Body: <code>#EXTM3U_DOWNLOAD</code> / <code>#EXTUPDATE: On</code> / <code>#EXTUSE_NIT_LCN: Off</code> / <code>#EXTUSE_SDT_NAME: Off</code> / <code>http://&lt;ip&gt;/satip.m3u</code>.</li>
-</ul>
-
-<!-- ============================================ -->
-<h2 id="cas">10. CAS</h2>
-<p>Platzhalter-Bereich auf der Maintenance-Seite für die Conditional-Access-System-Konfiguration. Kommt in einer späteren Version.</p>
-
-<!-- ============================================ -->
-<h2 id="device">11. Gerät</h2>
-<p>Hardware-Identität und hardwarenahe Aktionen. Die Gruppe Gerät hat die Menüpunkte <em>Allgemein</em> (Karten Device info und Gerätename, gestapelt), <em>Belüftung</em>, <em>Passwort</em> und <em>Update</em> (je eine Karte), dazu Lizenzen und Neustart, siehe unten.</p>
-
-<h3>Device info</h3>
-<p>Eine Karte, eine Definitions-Liste: read-only Identität (Gerätename/Produkt-Typ, Hardware-Version, Seriennummer, Firmware-Version, Build-Datum, Port-Anzahl) gefolgt von Live-Telemetrie (Uptime, CPU- und Board-Temperatur, Spannungen und Temperaturen PSU&nbsp;1 / PSU&nbsp;2, <strong>IP-Ausgangsbitrate</strong> live aus den aktiven Ausgangs-Streams berechnet, IP-Ausgangsauslastung als Prozentsatz einer fest angenommenen 1000-Mbps-Leitung). Keine Übernehmen-Schaltfläche &mdash; alles hier ist nur Anzeige; der Bitratenwert spiegelt den Zustand zum Zeitpunkt des Seitenaufrufs wider.</p>
-
-<h3>Gerätename (benutzerdefiniert)</h3>
-<p>Editierbarer Custom-Name für das Gerät, getrennt vom read-only Produkt-Typ-Feld im Info-Bereich. Der Custom-Name erscheint im Footer ("CustomName &middot; MIP 16&#8209;06 &middot; Firmware") sowie im Snapshot-Header neben dem Produkt-Typ. Inline-<em>Übernehmen</em> persistiert den Namen.</p>
-
-<h3>Belüftung</h3>
-<p>Eigener Menüpunkt. Lüftermodus-Auswahl: <em>Standard</em>, <em>Hoch</em> oder <em>Maximum</em>. Übernehmen persistiert die Wahl (kein Reboot nötig).</p>
-
-<h3>Passwort</h3>
-<p>Drei Felder (Aktuell / Neu / Bestätigen) mit Auge-Toggle pro Feld. Mindestens 8 Zeichen; Neu und Bestätigen müssen übereinstimmen. Submit löst Toast und Log-Eintrag aus; die echte gerätseitige Persistenz folgt mit der API-Integration.</p>
-
-<h3>Update</h3>
-<p>Aktuelle Firmware-Version und Build-Datum sowie File-Picker für das Firmware-Image. Nach erfolgreichem Installieren startet das Gerät automatisch neu &mdash; alle aktiven Streams werden kurz unterbrochen.</p>
-
-<!-- ============================================ -->
-<h2 id="output-type">12. Output type</h2>
-<p>Eigener Menüpunkt und Bereich. Ein Artikel, keine Artikel-Tabs. Zwei Einstellungen: TS-Typ (SPTS / MPTS) und TS-Pakete-pro-IP-Frame (1&nbsp;&ndash;&nbsp;7). Eine Änderung an einer der beiden Einstellungen lässt einen einzigen <em>Speichern und neustarten</em>-Button (Primary) erscheinen &mdash; der einzige CTA hier, weil beide Einstellungen einen Geräte-Neustart erfordern. Ein inline Warning-Banner über dem Button erklärt die Reboot-Pflicht.</p>
-
-<!-- ============================================ -->
-<h2 id="sap">13. SAP</h2>
-<p>Menüpunkt in der Gruppe Ausgang, eine Karte mit eigenem inline <em>Übernehmen</em>-Button. Session-Announcement-Protocol-Ankündigungen: ein/aus + Ankündigungsintervall (10&nbsp;&ndash;&nbsp;3600&nbsp;Sekunden). SAP ermöglicht IPTV-Clients die automatische Erkennung der von der Kopfstelle gesendeten Streams.</p>
-
-<!-- ============================================ -->
-<h2 id="licenses">14. Licenses</h2>
-<p>Eigener Menüpunkt und Bereich. Ein Artikel, keine Artikel-Tabs. Feature-Lizenz-Liste als Definitions-Liste (Aktiv / Nicht aktiviert Badges), plus File-Picker zum Anwenden einer Lizenzdatei.</p>
-
-<!-- ============================================ -->
-<h2 id="reboot">15. Reboot</h2>
-<p>Einer von 18 Bereichen auf der Maintenance-Seite &mdash; ein einzelner <em>Jetzt neustarten</em>-Button (Primary). Rückfrage erforderlich &mdash; ein 10-Sekunden-Fortschrittsoverlay begleitet den Restart, danach lädt der Browser auf Overview zurück.</p>
-
-<!-- ============================================ -->
-<h2 id="logs">16. Logs</h2>
-<p>Einer von 18 Bereichen auf der Maintenance-Seite. Liest das System-Log des Geräts:</p>
+<h2 id="logs">15. Log</h2>
+<p>Eigener Maintenance-Bereich. Liest das System-Log des Geräts:</p>
 <ul>
   <li><strong>Modus</strong> &mdash; System / Status (Modus-Wechsel kommt mit der API-Integration).</li>
   <li><strong>Level-Filter</strong> &mdash; Alle / Info / Warnung / Fehler (Warnung umfasst auch Fehler).</li>
   <li><strong>Leeren</strong> &mdash; Leert den lokal gepufferten Log.</li>
   <li><strong>Herunterladen</strong> &mdash; Speichert das aktuelle Log als <code>mip-16-06-system.log</code>.</li>
 </ul>
+<p>Filter stehen links, Aktionen rechts; bei wenig Platz bekommt jede Gruppe eine eigene Zeile und füllt sie aus. <em>Leeren</em> fragt vorher nach (Fehlerfarbe).</p>
 <p>Die Seite aktualisiert sich automatisch, wenn andere Browser-Tabs einen Log-Eintrag schreiben (via Storage-Event).</p>
 
 <hr class="border-0 border-t border-divider my-10">

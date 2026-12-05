@@ -165,6 +165,31 @@
   padding-bottom: 0.25rem;
 }
 
+/* Table: .table-kv — long label/value list as a lined two-column table
+ * (Maintenance › Device info). Mobile-first, like .kv-fixed: below 40rem each
+ * row stacks label above value (label sits tight on its value, the row line
+ * separates the pairs); from 40rem a normal table row. Used with .table-flat,
+ * whose 0.25rem the label's bottom padding returns to. */
+.table-kv > tbody > tr {
+  display: flex;
+  flex-direction: column;
+}
+.table-kv > tbody > tr > td:first-child {
+  padding-bottom: 0;
+  border-bottom-width: 0;  /* daisyUI draws row lines per cell — keep only the value's */
+}
+@media (min-width: 40rem) {
+  .table-kv > tbody > tr {
+    display: table-row;
+  }
+  .table-kv > tbody > tr > td:first-child {
+    padding-bottom: 0.25rem;
+  }
+  .table-kv > tbody > tr:not(:last-child) > td:first-child {
+    border-bottom-width: var(--border);
+  }
+}
+
 /*
  * Hide native spin buttons on input[type="number"]. Matches modern frameworks
  * (shadcn, Tailwind Forms, Material UI default) — the default OS triangles
@@ -444,13 +469,6 @@ input[type="number"]::-webkit-outer-spin-button {
  * Toast system, confirm-dialog (Promise API), full-screen
  * countdown overlay (reboot).
  * ============================================================ */
-
-/* DaisyUI's .alert inherits body weight (400). Bump to 500 so alert
- * messages read with the same emphasis as labels/badges — applies to
- * inline alerts AND toasts (#toast-host > .alert inherits this). */
-.alert {
-  font-weight: 500;
-}
 
 /*
  * Toast host + items. Host uses DaisyUI's .toast (positioning + flex column)
@@ -791,14 +809,14 @@ body {
   .rail-detail-select { display: none; }
 }
 
-/* Maintenance defers the rail switch to 48rem/768px instead of the shared
-   36rem threshold above — its area labels ("Output mode"/"Ausgangsmodus")
-   need more room than Tuner/Output's short numbered items. No select
+/* Maintenance defers the rail switch to 64rem/1024px instead of the shared
+   36rem threshold above — below that the 13rem rail would squeeze the
+   detail cards too much. No select
    fallback below that: narrow-viewport area navigation goes through the
    sidebar drawer instead, so the rail just hides. Scoped to
    [data-page="maintenance"] so Input/Output keep 36rem; both blocks below
    out-specificity the generic rule above (attribute + class selector), the
-   48rem block winning at ≥48rem via source order. */
+   64rem block winning at ≥64rem via source order. */
 @media (min-width: 36rem) {
   [data-page="maintenance"] .rail-detail-rail { display: none; }
 }
@@ -806,7 +824,7 @@ body {
    use above — most maintenance areas have no page-wide sticky action-bar
    (Device/Network/Config apply per-article, CAM has none at all), so there's
    no bottom chrome to reserve room for. */
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   [data-page="maintenance"] .rail-detail-rail {
     display: flex; flex-direction: column;
     width: 13rem; flex: 0 0 13rem;
@@ -1636,25 +1654,16 @@ header .join .btn:active {
 }
 
 /* === Maintenance — Network / Ethernet interfaces table =========================
- * Same treatment as the other el-compact tables above: 0.25rem vertical row
- * padding, fixed 2.5rem header height, form-controls (IP-mode selects,
- * IP/mask/gateway/DNS inputs) compact ≥1024px. Static markup (no JS render
- * function), so the id is just for CSS scoping. */
+ * Same row treatment as the other el-compact tables above: 0.25rem vertical
+ * row padding, fixed 2.5rem header height. Form controls keep the default
+ * card size (40px). Static markup (no JS render function), so the id is just
+ * for CSS scoping. */
 #net-eth-table > tbody > tr > td {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
 }
 #net-eth-table > thead > tr > th {
   height: 2.5rem;
-}
-@media (min-width: 64rem) {
-  #net-eth-table :is(.input, .select) {
-    --size: 2rem;
-    padding-inline: 0.75rem;
-  }
-  #net-eth-table .select {
-    padding-inline: 0.75rem 1.75rem;
-  }
 }
 
 /* === Output MPTS streams master-detail =========================================

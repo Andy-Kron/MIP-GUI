@@ -23,6 +23,21 @@
   // ops). Icons are mapped to the actual axing-icons.css set — CLAUDE.md §4.2
   // uses placeholder names (ico-dashboard, ico-input, ico-system) that don't
   // exist in the icon font, so we substitute close-semantic equivalents.
+  // Device features shown on Maintenance › Licenses: software licenses and
+  // hardware-bound features alike (MIP 16-06 has CI slots, so CAM is
+  // permanent). active → "Permanent", otherwise "Not activated". Areas tied to
+  // a feature (NAV `feature`) only appear while it is active. Demo values until
+  // the real API in Phase 6; Simulcrypt (= CAS) is active so the CAS area stays
+  // reviewable.
+  const FEATURES = [
+    { id: "portal",     label: "SMARTPortal",   active: true  },
+    { id: "pid-filter", label: "PID filtering", active: false },
+    { id: "cam",        label: "CAM",           active: true  },
+    { id: "simulcrypt", label: "Simulcrypt",    active: true  },
+  ];
+  const featureActive = (id) => FEATURES.some((f) => f.id === id && f.active);
+  window.MIP_FEATURES = FEATURES;   // read by the Licenses card (mip.maintenance.js)
+
   const NAV = [
     {
       // No header — Overview sits at the same indent as group headings.
@@ -57,45 +72,18 @@
       group: "Maintenance",
       items: [
         // Every area lives on the single maintenance.html, switched in-page
-        // via ?area= (renderMaintenanceAreaTabs below). Same order as
-        // MAINT_AREAS; flat here because the sidebar group is already a
-        // heading. subItems' sec values name the cards inside an area and only
-        // feed the breadcrumb sub-trail.
-        { id: "general", label: "General",  icon: "ico-server",  href: "maintenance.html?area=general",
-          plainLink: true,
-          subItems: [
-            { label: "Status",               sec: "info"    },
-            { label: "Device name (custom)", sec: "name"    },
-          ],
-        },
-        { id: "cooling",     label: "Cooling",     icon: "ico-waves",       href: "maintenance.html?area=cooling" },
-        { id: "password",    label: "Password",    icon: "ico-lock-closed", href: "maintenance.html?area=password" },
-        { id: "licenses",    label: "Licenses",    icon: "ico-key",         href: "maintenance.html?area=licenses" },
-        { id: "update",      label: "Update",      icon: "ico-upload",      href: "maintenance.html?area=update" },
-        { id: "reboot",      label: "Reboot",      icon: "ico-refresh",     href: "maintenance.html?area=reboot" },
-        { id: "interfaces", label: "Interfaces", icon: "ico-network", href: "maintenance.html?area=interfaces",
-          plainLink: true,
-          subItems: [
-            { label: "Ethernet",  sec: "ethernet"  },
-            { label: "Neighbors", sec: "neighbors" },
-          ],
-        },
-        { id: "portal",      label: "SMARTPortal", icon: "ico-cloud",       href: "maintenance.html?area=portal" },
-        { id: "snmp",        label: "SNMP",        icon: "ico-network",     href: "maintenance.html?area=snmp" },
-        { id: "output-type", label: "Output type", icon: "ico-sliders",     href: "maintenance.html?area=output-type" },
-        { id: "sap",         label: "SAP",         icon: "ico-broadcast-tower", href: "maintenance.html?area=sap" },
-        { id: "m3u",         label: "M3U",         icon: "ico-play",        href: "maintenance.html?area=m3u" },
-        { id: "config-file", label: "Configuration file", icon: "ico-files", href: "maintenance.html?area=config-file",
-          plainLink: true,
-          subItems: [
-            { label: "Export device configuration", sec: "export" },
-            { label: "Import device configuration", sec: "import" },
-            { label: "Clear device configuration",  sec: "clear"  },
-          ],
-        },
-        { id: "docs",        label: "Documentation", icon: "ico-file",      href: "maintenance.html?area=docs" },
-        { id: "satdb",       label: "SAT database",  icon: "ico-database",  href: "maintenance.html?area=satdb" },
-        { id: "cam",     label: "CAM",     icon: "ico-lock-open",   href: "maintenance.html?area=cam",
+        // via ?area= (renderMaintenanceAreaTabs below). This list is the
+        // single source for the area list and order (MAINT_AREAS derives from
+        // it). Device, Network, Output signal and Data stack their cards;
+        // the rest are single tasks. `feature` hides the entry unless that
+        // FEATURES entry is active. Only CAM has subItems — its article tabs
+        // set ?sec, which feeds the breadcrumb sub-trail.
+        { id: "device",   label: "Device",          icon: "ico-server",          href: "maintenance.html?area=device" },
+        { id: "network",  label: "Network",         icon: "ico-network",         href: "maintenance.html?area=network" },
+        { id: "output",   label: "Output signal",   icon: "ico-sliders",         href: "maintenance.html?area=output" },
+        { id: "data",     label: "Data",            icon: "ico-database",        href: "maintenance.html?area=data" },
+        { id: "cam",      label: "CAM",             icon: "ico-lock-open",       href: "maintenance.html?area=cam",
+          feature: "cam",
           plainLink: true,
           subItems: [
             { label: "Services", sec: "services" },
@@ -103,22 +91,26 @@
             { label: "Log",      sec: "log"      },
           ],
         },
-        { id: "cas",     label: "CAS",     icon: "ico-lock-filled", href: "maintenance.html?area=cas" },
-        { id: "logs",    label: "Logs",    icon: "ico-logs",      href: "maintenance.html?area=logs" },
+        { id: "cas",      label: "CAS",             icon: "ico-lock-filled",     href: "maintenance.html?area=cas", feature: "simulcrypt" },
+        { id: "portal",   label: "SMARTPortal",     icon: "ico-cloud",           href: "maintenance.html?area=portal" },
+        { id: "config",   label: "Configuration file", icon: "ico-files",        href: "maintenance.html?area=config" },
+        { id: "licenses", label: "Licenses",        icon: "ico-key",             href: "maintenance.html?area=licenses" },
+        { id: "logs",     label: "Logs",            icon: "ico-logs",            href: "maintenance.html?area=logs" },
       ],
     },
   ];
 
-  // Mode-filtered view of NAV: mptsOnly items (SI/PSI) are dropped in SPTS
-  // mode so they disappear from the sidebar, header popover, breadcrumb and
-  // PAGE_TITLES consistently — the same items renderConfigTabs hides from
-  // the tab strip. A mode switch requires a reboot+reload, so evaluating once
-  // per page-load is sufficient.
+  // Mode- and feature-filtered view of NAV: mptsOnly items (SI/PSI) are
+  // dropped in SPTS mode, feature-bound items (CAM, CAS) without an active
+  // feature, so they disappear from the sidebar, header popover, breadcrumb,
+  // PAGE_TITLES and the maintenance rail consistently — the same items
+  // renderConfigTabs hides from the tab strip. A mode switch requires a
+  // reboot+reload, so evaluating once per page-load is sufficient.
   const VISIBLE_NAV = (function () {
     const mpts = configTstype() === "mpts";
     return NAV.map((g) => ({
       ...g,
-      items: g.items.filter((it) => !it.mptsOnly || mpts),
+      items: g.items.filter((it) => (!it.mptsOnly || mpts) && (!it.feature || featureActive(it.feature))),
     }));
   })();
 
@@ -152,30 +144,11 @@
     // instead (see renderMaintenanceAreaTabs), not from this page-keyed map.
   };
 
-  // Maintenance areas, switched in-page on maintenance.html via ?area=.
-  // Single source for the area list, order and grouping (the rail renders a
-  // daisyUI menu-title per group). No per-area description here — each area's
-  // <article>s carry their own title/description directly (maintenance.html).
-  const MAINT_AREAS = [
-    { id: "general",     label: "General",            group: "Device" },
-    { id: "cooling",     label: "Cooling",            group: "Device" },
-    { id: "password",    label: "Password",           group: "Device" },
-    { id: "licenses",    label: "Licenses",           group: "Device" },
-    { id: "update",      label: "Update",             group: "Device" },
-    { id: "reboot",      label: "Reboot",             group: "Device" },
-    { id: "interfaces",  label: "Interfaces",         group: "Network" },
-    { id: "portal",      label: "SMARTPortal",        group: "Network" },
-    { id: "snmp",        label: "SNMP",               group: "Network" },
-    { id: "output-type", label: "Output type",        group: "Output" },
-    { id: "sap",         label: "SAP",                group: "Output" },
-    { id: "m3u",         label: "M3U",                group: "Output" },
-    { id: "config-file", label: "Configuration file", group: "Data" },
-    { id: "docs",        label: "Documentation",      group: "Data" },
-    { id: "satdb",       label: "SAT database",       group: "Data" },
-    { id: "cam",         label: "CAM",                group: "Conditional access" },
-    { id: "cas",         label: "CAS",                group: "Conditional access" },
-    { id: "logs",        label: "Logs",               group: "Status" },
-  ];
+  // Maintenance areas, switched in-page on maintenance.html via ?area=: the
+  // visible Maintenance NAV items, flat (no group titles). No per-area
+  // description here — each area's <article>s carry their own
+  // title/description directly (maintenance.html).
+  const MAINT_AREAS = VISIBLE_NAV.find((g) => g.group === "Maintenance").items;
 
   // Pathname → "index.html" fallback so the root "/" resolves to the overview.
   function currentPage() {
@@ -420,11 +393,11 @@
 
   // Sidebar nav content, daisyUI "menu with title" (flat <li class="menu-title">
   // between the links). Overview on top, then Configuration; Maintenance is a
-  // collapsible submenu (<details>, open on maintenance.html) whose areas get
-  // MAINT_AREAS' group titles, the same grouping as the in-page rail. The
-  // submenu's nested <ul> drops daisyUI's indent + guide line (ms-0 ps-0
-  // before:hidden) so it stays flat; links under a title get a slight ps-6
-  // indent. The active link carries aria-current="page" (native styling).
+  // collapsible submenu (<details>, open on maintenance.html) listing its
+  // areas flat, the same list as the in-page rail. The submenu's nested <ul>
+  // drops daisyUI's indent + guide line (ms-0 ps-0 before:hidden) so it stays
+  // flat; links under a title or summary get a slight ps-6 indent. The active
+  // link carries aria-current="page" (native styling).
   function renderSidebarNav() {
     // Sec/area-aware matcher (path + ?sec / ?area) so that among items sharing
     // a page only the one matching the current URL is marked.
@@ -438,10 +411,7 @@
     return VISIBLE_NAV.filter((g) => g.items?.length).map((g) => {
       if (g.noHeader) return g.items.map((it) => link(it)).join("");
       if (g.group === "Maintenance") {
-        const byId = Object.fromEntries(g.items.map((it) => [it.id, it]));
-        const inner = MAINT_AREAS.filter((a) => byId[a.id]).map((a, i, list) =>
-          (i === 0 || list[i - 1].group !== a.group ? title(a.group) : "") + link(byId[a.id], true)
-        ).join("");
+        const inner = g.items.map((it) => link(it, true)).join("");
         const open = currentPage() === "maintenance.html" ? " open" : "";
         return `<li><details${open}>
           <summary><span class="text-base font-semibold uppercase text-base-content/50" data-i18n="${g.group}">${g.group}</span></summary>
@@ -673,7 +643,7 @@
       <dialog id="confirm-dialog" class="modal">
         <div class="modal-box">
           <h3 id="confirm-title"></h3>
-          <p id="confirm-message" class="py-4"></p>
+          <p id="confirm-message" class="py-4 whitespace-pre-line"></p>
           <div class="modal-action">
             <button id="confirm-cancel" class="btn btn-ghost"></button>
             <button id="confirm-ok" class="btn"></button>
@@ -1294,7 +1264,7 @@
   // Master-Detail-Rail+Detail-Layout Input's tuner list and Output's
   // modulator list use (.rail-detail-md/.rail-detail-rail/.rail-detail-panel, input.css) —
   // #maint-rail-list is this page's rail, a daisyUI vertical menu whose active
-  // item carries aria-current="page" (styled natively by the menu); switch point 48rem/768px, not the
+  // item carries aria-current="page" (styled natively by the menu); switch point 64rem/1024px, not the
   // shared 36rem — see input.css); unlike Input/Output there's no select
   // fallback below that, narrow viewports use the sidebar drawer instead.
   // No page/area-level h1 — every <article> carries its own <h3> card-title
@@ -1319,14 +1289,10 @@
     }
 
     function render() {
-      // daisyUI "menu with title": a flat <li class="menu-title"> before each
-      // group; the area buttons get a slight ps-6 indent.
-      railList.innerHTML = MAINT_AREAS.map((a, i) =>
-        (i === 0 || MAINT_AREAS[i - 1].group !== a.group
-          ? '<li class="menu-title" data-i18n="' + a.group + '">' + a.group + "</li>"
-          : "")
-        + "<li>"
-        + '<button type="button" class="ps-6" data-area="' + a.id + '" aria-current="false">'
+      // Flat daisyUI vertical menu, one button per area, no group titles.
+      railList.innerHTML = MAINT_AREAS.map((a) =>
+        "<li>"
+        + '<button type="button" data-area="' + a.id + '" aria-current="false">'
         +   '<span data-i18n="' + a.label + '">' + a.label + "</span>"
         + "</button>"
         + "</li>").join("");

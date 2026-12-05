@@ -1,6 +1,6 @@
 /**
- * mip.maintenance.js — maintenance.html (Device / Network / Config / M3U /
- * CAM / CAS / Reboot / Logs).
+ * mip.maintenance.js — maintenance.html (all Maintenance areas; see NAV in
+ * mip.shell.js for the area list).
  *
  * Merge of the 7 former standalone page modules (mip.device.js,
  * mip.network.js, mip.config-page.js, mip.m3u.js, mip.cam.js, mip.reboot.js,
@@ -8,7 +8,7 @@
  * separate files. Each area's logic keeps its own init*() function (own
  * closure — no name collisions between areas' setVal/getVal/wireEvents/etc),
  * mirroring exactly what its old module did. The only structural addition is
- * the article-tabs mount per multi-article area (Device/Network/Config/CAM),
+ * the article-tabs mount for CAM's three articles,
  * reusing the same renderTabs + mountSubSections pair TS Processing's
  * Programs/SI-PSI/LCN sub-nav already uses — see CLAUDE.md §8/§9.
  *
@@ -65,8 +65,8 @@
   }
 
   // === Device area =================================================================
-  // General (Status, Device name), Cooling, Password, Licenses, Update and
-  // Output type share one init. Each editable article carries its own inline submit; no
+  // Device info, Device name, Cooling, Password, Licenses, Update and
+  // Output type cards share one init. Each editable article carries its own inline submit; no
   // page-wide action bar.
   function initDevice() {
     let _devCfg = MipConfig.load();
@@ -85,17 +85,6 @@
       setVal("tstype-sel",       _devCfg.output.tstype || "spts");
       setVal("tsip-sel",         _devCfg.output.tsip   || 7);
       setVal("cooling-sel",      (_devCfg.device && _devCfg.device.cooling) || "standard");
-      onOutputModeChange();
-    }
-
-    function onOutputModeChange() {
-      const tstype = $("tstype-sel");
-      const tsip   = $("tsip-sel");
-      const wrap   = $("reboot-notice-wrap");
-      if (!wrap) return;
-      const dirtyType = tstype && tstype.value !== _savedTsType;
-      const dirtyTsip = tsip   && (+tsip.value) !== (+_savedTsip);
-      wrap.hidden = !(dirtyType || dirtyTsip);
     }
 
     function applyF() {
@@ -120,14 +109,19 @@
       const newTsip = (+getVal("tsip-sel")) || 7;
       const dirtyType = newMode && newMode !== _savedTsType;
       const dirtyTsip = newTsip !== (+_savedTsip);
-      if (!dirtyType && !dirtyTsip) return;
+      if (!dirtyType && !dirtyTsip) {
+        if (window.showToast) window.showToast(t("No changes"), { variant: "info" });
+        return;
+      }
 
+      // Name exactly what changes (old → new), then the consequence.
+      const changes = [];
+      if (dirtyType) changes.push(t("TS type") + ": " + String(_savedTsType).toUpperCase() + " → " + newMode.toUpperCase());
+      if (dirtyTsip) changes.push(t("TS packets per IP") + ": " + _savedTsip + " → " + newTsip);
       const ok = await window.confirmDialog({
-        title: t("Change output mode"),
-        message: (dirtyType
-                   ? t("Change output mode to") + " " + newMode.toUpperCase() + " "
-                   : "")
-               + t("and reboot the device?") + "\n"
+        title: t("Change output type"),
+        message: changes.join("\n") + "\n"
+               + t("The device will reboot.") + " "
                + t("All active streams will be interrupted."),
         confirmText: t("Apply and reboot"),
         variant: "warning",
@@ -139,7 +133,6 @@
       if (!MipConfig.save(_devCfg)) return;
       _savedTsType = _devCfg.output.tstype;
       _savedTsip   = _devCfg.output.tsip;
-      onOutputModeChange();
       if (window.showToast) {
         const msg = dirtyType
           ? t("Output type changed to") + " " + newMode.toUpperCase()
@@ -211,6 +204,20 @@
     function doFwUpload()  { /* placeholder — real device handles install server-side */ }
     function doLicUpload() { /* placeholder */ }
 
+    // Licenses card: every device feature from MIP_FEATURES (mip.shell.js),
+    // software license or hardware-bound alike, with its status badge.
+    function renderLicenses() {
+      const dl = $("lic-list");
+      if (!dl) return;
+      const esc = window.escapeHtml;
+      dl.innerHTML = (window.MIP_FEATURES || []).map((f) => {
+        const status = f.active ? "Permanent" : "Not activated";
+        const badge = f.active ? "badge badge-soft badge-success" : "badge badge-ghost";
+        return '<dt class="text-base-content/80" data-i18n="' + esc(f.label) + '">' + esc(f.label) + "</dt>"
+          + '<dd><span class="' + badge + '" data-i18n="' + status + '">' + status + "</span></dd>";
+      }).join("");
+    }
+
     function refreshTunerCount() {
       const el = $("dev-tuner-count");
       if (el) el.textContent = String(MipConfig.TUNER_COUNT);
@@ -229,10 +236,6 @@
       const devName = $("dev-name-setting");
       if (devName) devName.addEventListener("input", mark);
 
-      const tsType = $("tstype-sel");
-      if (tsType) tsType.addEventListener("change", onOutputModeChange);
-      const tsip = $("tsip-sel");
-      if (tsip) tsip.addEventListener("change", onOutputModeChange);
       const applyRebootBtn = $("btn-apply-reboot");
       if (applyRebootBtn) applyRebootBtn.addEventListener("click", applyAndReboot);
 
@@ -258,6 +261,7 @@
 
     loadForm();
     wireEvents();
+    renderLicenses();
     refreshTunerCount();
     refreshIpOutputBitrate();
   }
@@ -393,8 +397,8 @@
       const sapEn = $("sap-enable");
       if (sapEn) sapEn.addEventListener("change", () => { onSapToggle(); mark(); });
 
-      // Interfaces, SMARTPortal, SNMP and SAP are separate areas but one form.
-      document.querySelectorAll(':is([data-area="interfaces"], [data-area="portal"], [data-area="snmp"], [data-area="sap"]) article[data-sec] :is(input, select)')
+      // Ethernet, Neighbors, SMARTPortal, SNMP and SAP sit in different areas but are one form.
+      document.querySelectorAll('article:is([data-sec="ethernet"], [data-sec="neighbors"], [data-sec="portal"], [data-sec="snmp"], [data-sec="sap"]) :is(input, select)')
         .forEach((el) => {
           if (dhcpSels.indexOf(el.id) >= 0) return;
           if (el.id === "snmp-en") return;
@@ -415,8 +419,8 @@
   }
 
   // === Config area ===================================================================
-  // Export, Import, Clear, Documentation, SAT database — stacked, all
-  // visible at once (no article-tabs, like Network). No generic Apply bar —
+  // Export, Import, Clear (Configuration file) plus Documentation and SAT
+  // database (Data) — all visible at once, no article-tabs. No generic Apply bar —
   // every action here is per-button (export, import, upload, download).
   function initConfig() {
     function getVal(id) { const el = $(id); return el ? el.value : ""; }
@@ -680,7 +684,8 @@
         const ok = await window.confirmDialog({
           title: t("Import device configuration"),
           message: t("Import configuration from") + ' "' + file.name + '"?\n'
-                 + t("This will overwrite all current settings."),
+                 + t("This will overwrite all current settings.") + " "
+                 + t("All active streams will be interrupted."),
           confirmText: t("Import"),
           variant: "warning",
         });
@@ -802,8 +807,8 @@
     loadSatdbInfo();
   }
 
-  // === M3U area ======================================================================
-  // Single article — download of the M3U playlist + satip_multicast.txt.
+  // === M3U exports ===================================================================
+  // M3U playlist + satip_multicast.txt downloads (rows in Data › Documentation).
   function initM3u() {
     function doExportM3u() {
       const r = window.buildM3uContent();
@@ -1208,7 +1213,7 @@
         title:       window.t("Clear CAM log"),
         message:     window.t("Clear the CAM log? This cannot be undone."),
         confirmText: window.t("Clear"),
-        variant:     "warning",
+        variant:     "error",
       });
       if (!ok) return;
       const area = $("cam-log-area");

@@ -1743,7 +1743,7 @@
       const pct = Math.round((mbit / cap) * 100);
       const brTitle = mbit.toFixed(1) + " " + t("of") + " " + cap + " Mbit/s — " + pct + "% " + t("full");
       // No selection → aria-current marks the mux the Output filter is on
-      // (pressed). With a selection → license-locked muxes dim; no pressed state.
+      // (pressed). With a selection → muxes locked by Remux mode dim; no pressed state.
       const aria = (!hasSel && +outputFilter === m.id) ? "true" : "false";
       const dim = (hasSel && !muxAssignable(m.id)) ? " opacity-40" : "";
       const clickTitle = hasSel
@@ -1764,7 +1764,7 @@
   }
 
   // Whether clicking mux M{id} would highlight it as the assignment target for the
-  // current selection. With the mixed-routing license everything is assignable;
+  // current selection. In Cross Multiplex mode everything is assignable;
   // under the 1:1 lock only the mux of the single selected tuner highlights (the
   // click still assigns each service to its own tuner's mux — tolerant, not blocking).
   function muxAssignable(muxId) {

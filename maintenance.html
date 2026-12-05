@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.315">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.328">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -40,12 +40,12 @@
 
     <!-- Master-detail: sticky area rail (master, filled by
          renderMaintenanceAreaTabs in mip.shell.js) + detail column holding
-         all area sections. Below 768px the rail simply hides (input.css) —
+         all area sections. Below 1024px the rail simply hides (input.css) —
          area navigation on narrow viewports goes through the sidebar
          drawer instead, no inline fallback. -->
     <div class="rail-detail-md mb-4">
 
-      <!-- Rail (master) card — area list, ≥48rem/768px, sticky below the header. -->
+      <!-- Rail (master) card — area list, ≥64rem/1024px, sticky below the header. -->
       <aside class="rail-detail-rail overflow-hidden rounded-box border border-divider bg-base-100" data-i18n-aria-label="Maintenance area selector" aria-label="Maintenance area selector">
         <div class="rail-detail-body">
           <ul id="maint-rail-list" class="menu w-full"></ul>
@@ -59,19 +59,27 @@
            several. -->
       <div class="maint-detail" data-maint-detail>
 
-    <!-- GENERAL ======================================================== -->
-    <section data-area="general" hidden>
+    <!-- DEVICE ============================================================ -->
+    <!-- Collection area: cards stacked in task order. -->
+    <section data-area="device" hidden>
       <div class="flex flex-col gap-4 lg:gap-5">
 
         <!-- INFO + STATUS ==================================================== -->
-        <!-- One <dl> — identity fields (read-only, except via Device name
-             (custom)) followed by live telemetry; tints on the telemetry
-             values are demo placeholders until the real API in Phase 6. -->
+        <!-- One table — identity fields (read-only, except via Device name
+             (custom)) followed by live telemetry. Only deviations are marked
+             (text-warning + ico-triangle-warn + title, as on Overview); normal
+             values stay neutral. CPU temperature: up to 80 °C, warning from
+             70 °C. Values are demo placeholders until the real API in Phase 6
+             (CPU 72 °C shows the warning state).
+             Long list → lined table (.table-kv); short lists (≤ 6 pairs) use
+             dl.kv-fixed. Like dl.kv-fixed: below sm label above value, from sm
+             the value column starts at 13rem. -->
         <article data-sec="info" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Device info">Device info</h3>
             <div class="overflow-x-auto">
-              <table class="table table-narrow table-flat">
+              <table class="table table-narrow table-flat table-kv">
+                <colgroup><col class="sm:w-51"><col></colgroup>
                 <tbody>
                   <tr><td class="text-base-content/80" data-i18n="Device name">Device name</td><td>MIP 16-06</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Hardware name">Hardware name</td><td>MIP</td></tr>
@@ -84,16 +92,48 @@
                   <tr><td class="text-base-content/80" data-i18n="Modulator count">Modulator count</td><td>0</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="CI count">CI count</td><td>6</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Uptime">Uptime</td><td>12d 07h 41m</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="CPU temperature">CPU temperature</td><td class="text-warning">50 °C</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="Board temperature">Board temperature</td><td class="text-success">27 °C</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="PSU 1 voltage">PSU 1 voltage</td><td class="text-success">11.9 V</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="PSU 1 temperature">PSU 1 temperature</td><td class="text-success">47 °C</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="PSU 2 voltage">PSU 2 voltage</td><td class="text-success">12.0 V</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="PSU 2 temperature">PSU 2 temperature</td><td class="text-success">48 °C</td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="CPU temperature">CPU temperature</td><td class="text-warning" title="Elevated temperature" data-i18n-title="Elevated temperature"><span class="inline-flex items-center gap-1.5">72 °C<span class="ico ico-triangle-warn" role="img" aria-label="Elevated temperature" data-i18n-aria-label="Elevated temperature"></span></span></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="Board temperature">Board temperature</td><td>27 °C</td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="PSU 1 voltage">PSU 1 voltage</td><td>11.9 V</td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="PSU 1 temperature">PSU 1 temperature</td><td>47 °C</td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="PSU 2 voltage">PSU 2 voltage</td><td>12.0 V</td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="PSU 2 temperature">PSU 2 temperature</td><td>48 °C</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="IP output bitrate">IP output bitrate</td><td id="dev-ip-output-bitrate">0.0 Mbps</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="IP output utilization">IP output utilization</td><td id="dev-ip-output-util">0 %</td></tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+        </article>
+
+        <!-- UPDATE ============================================================ -->
+        <!-- Firmware upload + install. Upload-button is a placeholder until device
+             API integration (Phase 6); the version table reads from the static
+             identity values for now. -->
+        <article data-sec="update" class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="Update">Update</h3>
+            <p class="text-base-content/80 mb-4" data-i18n="Upload new firmware to the device.">Upload new firmware to the device.</p>
+            <div class="flex flex-col gap-4">
+              <dl class="kv-fixed">
+                <dt class="text-base-content/80" data-i18n="Current version">Current version</dt>
+                <dd class="font-mono">4.05</dd>
+                <dt class="text-base-content/80" data-i18n="Build date">Build date</dt>
+                <dd class="font-mono">2026-03-02</dd>
+              </dl>
+              <input type="file" id="fw-file" class="file-input w-full max-w-md" accept=".bin,.img,.fw"
+                     aria-label="Firmware file" data-i18n-aria-label="Firmware file">
+              <!-- Consequence directly before the action button. -->
+              <div role="alert" class="alert alert-warning alert-soft">
+                <span class="ico ico-triangle-warn ico-20" aria-hidden="true"></span>
+                <span data-i18n="The device will restart automatically after a successful firmware update. All active streams will be interrupted.">The device will restart automatically after a successful firmware update. All active streams will be interrupted.</span>
+              </div>
+            </div>
+            <div class="card-actions justify-start mt-4">
+              <button class="btn btn-warning" id="btn-fw-upload" disabled>
+                <span class="ico ico-arrow-up ico-16"></span>
+                <span data-i18n="Upload &amp; install">Upload &amp; install</span>
+              </button>
             </div>
           </div>
         </article>
@@ -105,7 +145,7 @@
           <div class="card-body">
             <h3 class="card-title" data-i18n="Device name (custom)">Device name (custom)</h3>
             <p class="text-base-content/80 mb-4" data-i18n="Override the device name shown in the footer and on the network.">Override the device name shown in the footer and on the network.</p>
-            <fieldset class="fieldset">
+            <fieldset class="fieldset max-w-md">
               <legend class="fieldset-legend" data-i18n="Name">Name</legend>
               <input type="text" id="dev-name-setting"
                      class="input w-full" value="MIP 16-06">
@@ -116,263 +156,132 @@
           </div>
         </article>
 
+        <!-- COOLING =========================================================== -->
+        <article data-sec="cooling" class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="Cooling">Cooling</h3>
+            <p class="text-base-content/80 mb-4" data-i18n="Set the fan speed mode.">Set the fan speed mode.</p>
+
+            <div class="flex flex-col gap-4 max-w-md">
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Fan mode">Fan mode</legend>
+                <select id="cooling-sel" class="select w-full">
+                  <option value="standard" data-i18n="Standard">Standard</option>
+                  <option value="high"     data-i18n="High">High</option>
+                  <option value="maximum"  data-i18n="Maximum">Maximum</option>
+                </select>
+              </fieldset>
+            </div>
+
+            <div class="card-actions justify-start mt-4">
+              <button class="btn btn-primary" id="btn-cooling-apply" data-i18n="Apply">Apply</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- PASSWORD ========================================================== -->
+        <!-- Admin password change. Validation is client-side (length ≥ 8, match);
+             on submit we toast + log and clear the fields — real device-side
+             persistence arrives with the API in Phase 6. -->
+        <article data-sec="password" class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="Change password">Change password</h3>
+            <p class="text-base-content/80 mb-4"
+               data-i18n="Choose a strong password to protect access to the device.">
+              Choose a strong password to protect access to the device.
+            </p>
+
+            <form id="pw-form" class="flex flex-col gap-4 max-w-md" autocomplete="off">
+
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Current password">Current password</legend>
+                <label class="input w-full">
+                  <input type="password" id="pw-current" class="font-mono grow"
+                         autocomplete="current-password"
+                         aria-label="Current password"
+                         data-i18n-aria-label="Current password">
+                  <button type="button" class="btn btn-ghost btn-xs btn-square"
+                          data-pw-toggle="pw-current"
+                          aria-label="Show password" aria-pressed="false"
+                          data-i18n-aria-label="Show password" data-i18n-title="Show password"
+                          title="Show password">
+                    <span class="ico ico-eye ico-16" data-pw-icon></span>
+                  </button>
+                </label>
+              </fieldset>
+
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="New password">New password</legend>
+                <label class="input w-full">
+                  <input type="password" id="pw-new" class="font-mono grow"
+                         autocomplete="new-password" minlength="8"
+                         aria-label="New password"
+                         data-i18n-aria-label="New password">
+                  <button type="button" class="btn btn-ghost btn-xs btn-square"
+                          data-pw-toggle="pw-new"
+                          aria-label="Show password" aria-pressed="false"
+                          data-i18n-aria-label="Show password" data-i18n-title="Show password"
+                          title="Show password">
+                    <span class="ico ico-eye ico-16" data-pw-icon></span>
+                  </button>
+                </label>
+                <p class="text-sm text-base-content/70"
+                   data-i18n="Password must be at least 8 characters.">
+                  Password must be at least 8 characters.
+                </p>
+              </fieldset>
+
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Confirm new password">Confirm new password</legend>
+                <label class="input w-full">
+                  <input type="password" id="pw-confirm" class="font-mono grow"
+                         autocomplete="new-password" minlength="8"
+                         aria-label="Confirm new password"
+                         data-i18n-aria-label="Confirm new password">
+                  <button type="button" class="btn btn-ghost btn-xs btn-square"
+                          data-pw-toggle="pw-confirm"
+                          aria-label="Show password" aria-pressed="false"
+                          data-i18n-aria-label="Show password" data-i18n-title="Show password"
+                          title="Show password">
+                    <span class="ico ico-eye ico-16" data-pw-icon></span>
+                  </button>
+                </label>
+              </fieldset>
+
+              <!-- mt-2 + the form's gap-4 = the same 1.5rem as card-body gap + mt-4 elsewhere -->
+              <div class="card-actions justify-start mt-2">
+                <button type="submit" class="btn btn-primary" id="btn-pw-change">
+                  <span class="ico ico-key ico-16"></span>
+                  <span data-i18n="Change password">Change password</span>
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </article>
+
+        <!-- REBOOT =========================================================== -->
+        <!-- Single danger action — restart the device. Uses showCountdown from
+             axing.js for the post-click reload flow. -->
+        <article class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="Reboot">Reboot</h3>
+            <p class="text-base-content/80 mb-4" data-i18n="Reboot the device after confirming — this interrupts all active streams.">Reboot the device after confirming — this interrupts all active streams.</p>
+            <div class="card-actions justify-start">
+              <button class="btn btn-warning" id="btn-reboot-now">
+                <span class="ico ico-refresh ico-16"></span>
+                <span data-i18n="Reboot now">Reboot now</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
       </div>
     </section>
 
-    <!-- COOLING =========================================================== -->
-    <section data-area="cooling" hidden>
-      <article data-sec="cooling" class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="Cooling">Cooling</h3>
-          <p class="text-base-content/80 mb-4" data-i18n="Set the fan speed mode.">Set the fan speed mode.</p>
-
-          <div class="flex flex-col gap-4 mb-3">
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="Fan mode">Fan mode</legend>
-              <select id="cooling-sel" class="select w-full">
-                <option value="standard" data-i18n="Standard">Standard</option>
-                <option value="high"     data-i18n="High">High</option>
-                <option value="maximum"  data-i18n="Maximum">Maximum</option>
-              </select>
-            </fieldset>
-          </div>
-
-          <div class="card-actions justify-start mt-4">
-            <button class="btn btn-primary" id="btn-cooling-apply" data-i18n="Apply">Apply</button>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- PASSWORD ========================================================== -->
-    <section data-area="password" hidden>
-      <!-- Admin password change. Validation is client-side (length ≥ 8, match);
-           on submit we toast + log and clear the fields — real device-side
-           persistence arrives with the API in Phase 6. -->
-      <article data-sec="password" class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="Change password">Change password</h3>
-          <p class="text-base-content/80 mb-4"
-             data-i18n="Choose a strong password to protect access to the device.">
-            Choose a strong password to protect access to the device.
-          </p>
-
-          <form id="pw-form" class="flex flex-col gap-4" autocomplete="off">
-
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="Current password">Current password</legend>
-              <label class="input w-full">
-                <input type="password" id="pw-current" class="font-mono grow"
-                       autocomplete="current-password"
-                       aria-label="Current password"
-                       data-i18n-aria-label="Current password">
-                <button type="button" class="btn btn-ghost btn-xs btn-square"
-                        data-pw-toggle="pw-current"
-                        aria-label="Show password" aria-pressed="false"
-                        data-i18n-aria-label="Show password" data-i18n-title="Show password"
-                        title="Show password">
-                  <span class="ico ico-eye ico-16" data-pw-icon></span>
-                </button>
-              </label>
-            </fieldset>
-
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="New password">New password</legend>
-              <label class="input w-full">
-                <input type="password" id="pw-new" class="font-mono grow"
-                       autocomplete="new-password" minlength="8"
-                       aria-label="New password"
-                       data-i18n-aria-label="New password">
-                <button type="button" class="btn btn-ghost btn-xs btn-square"
-                        data-pw-toggle="pw-new"
-                        aria-label="Show password" aria-pressed="false"
-                        data-i18n-aria-label="Show password" data-i18n-title="Show password"
-                        title="Show password">
-                  <span class="ico ico-eye ico-16" data-pw-icon></span>
-                </button>
-              </label>
-              <p class="text-sm text-base-content/70"
-                 data-i18n="Password must be at least 8 characters.">
-                Password must be at least 8 characters.
-              </p>
-            </fieldset>
-
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="Confirm new password">Confirm new password</legend>
-              <label class="input w-full">
-                <input type="password" id="pw-confirm" class="font-mono grow"
-                       autocomplete="new-password" minlength="8"
-                       aria-label="Confirm new password"
-                       data-i18n-aria-label="Confirm new password">
-                <button type="button" class="btn btn-ghost btn-xs btn-square"
-                        data-pw-toggle="pw-confirm"
-                        aria-label="Show password" aria-pressed="false"
-                        data-i18n-aria-label="Show password" data-i18n-title="Show password"
-                        title="Show password">
-                  <span class="ico ico-eye ico-16" data-pw-icon></span>
-                </button>
-              </label>
-            </fieldset>
-
-            <div class="card-actions justify-start mt-4">
-              <button type="submit" class="btn btn-primary" id="btn-pw-change">
-                <span class="ico ico-key ico-16"></span>
-                <span data-i18n="Change password">Change password</span>
-              </button>
-            </div>
-
-          </form>
-        </div>
-      </article>
-    </section>
-
-    <!-- UPDATE ============================================================ -->
-    <section data-area="update" hidden>
-      <!-- Firmware upload + install. Upload-button is a placeholder until device
-           API integration (Phase 6); the version table reads from the static
-           identity values for now. -->
-      <article data-sec="update" class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="Update">Update</h3>
-          <p class="text-base-content/80 mb-4" data-i18n="Upload new firmware to the device.">Upload new firmware to the device.</p>
-          <dl class="kv-fixed mb-3">
-            <dt class="text-base-content/80" data-i18n="Current version">Current version</dt>
-            <dd class="font-mono">4.05</dd>
-            <dt class="text-base-content/80" data-i18n="Build date">Build date</dt>
-            <dd class="font-mono">2026-03-02</dd>
-          </dl>
-          <div class="mb-3">
-            <input type="file" id="fw-file" class="file-input w-full" accept=".bin,.img,.fw"
-                   aria-label="Firmware file" data-i18n-aria-label="Firmware file">
-          </div>
-          <div class="card-actions justify-start mt-4">
-            <button class="btn btn-primary" id="btn-fw-upload" disabled>
-              <span class="ico ico-arrow-up ico-16"></span>
-              <span data-i18n="Upload &amp; install">Upload &amp; install</span>
-            </button>
-          </div>
-          <p class="font-semibold text-sm mt-3 text-warning"
-             data-i18n="The device will restart automatically after a successful firmware update. All active streams will be interrupted.">
-            The device will restart automatically after a successful firmware update. All active streams will be interrupted.
-          </p>
-        </div>
-      </article>
-    </section>
-
-    <!-- OUTPUT TYPE ======================================================= -->
-    <!-- TSTYPE + TS-per-IP. TSTYPE change triggers an inline "Apply & reboot"
-         path that's distinct from the generic Apply bar (since it requires a
-         reboot, not just a save). Single article — no article-tabs. -->
-    <section data-area="output-type" hidden>
-      <article class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="Output type">Output type</h3>
-          <p class="text-base-content/80 mb-4" data-i18n="Set the TS type and TS-packets-per-IP — both require a reboot to take effect.">Set the TS type and TS-packets-per-IP — both require a reboot to take effect.</p>
-            <div class="flex flex-col gap-4">
-              <fieldset class="fieldset">
-                <legend class="fieldset-legend" data-i18n="TS type">TS type</legend>
-                <select id="tstype-sel" class="select w-full">
-                  <option value="spts" data-i18n="SPTS">SPTS</option>
-                  <option value="mpts" data-i18n="MPTS">MPTS</option>
-                </select>
-                <p class="text-sm text-base-content/70"
-                   data-i18n="SPTS: each program gets its own destination IP, typically used for IPTV. MPTS: one destination IP carries multiple programs.">
-                  SPTS: each program gets its own destination IP, typically used for IPTV. MPTS: one destination IP carries multiple programs.
-                </p>
-              </fieldset>
-              <fieldset class="fieldset">
-                <legend class="fieldset-legend" data-i18n="TS packets per IP">TS packets per IP</legend>
-                <select id="tsip-sel" class="select w-full">
-                  <option>1</option><option>2</option><option>3</option><option>4</option>
-                  <option>5</option><option>6</option><option value="7" selected>7</option>
-                </select>
-                <p class="text-sm text-base-content/70" data-i18n="Default and recommended: 7.">Default and recommended: 7.</p>
-              </fieldset>
-            </div>
-
-            <!-- Apply-and-reboot button: hidden until either TSTYPE or TS-per-IP
-                 have been changed away from the saved values. Both parameters
-                 require a reboot to take effect; the reboot requirement is
-                 communicated by the description text under the card title. -->
-            <div id="reboot-notice-wrap" hidden>
-              <button class="btn btn-primary" id="btn-apply-reboot">
-                <span class="ico ico-refresh ico-16"></span>
-                <span data-i18n="Apply and reboot">Apply and reboot</span>
-              </button>
-            </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- SAP =============================================================== -->
-    <!-- Session Announcement Protocol — announces the current SPTS/MPTS streams on
-         the local network so receivers can auto-discover them (cfg.output.sap). -->
-    <section data-area="sap" hidden>
-      <article data-sec="sap" class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="SAP (Session Announcement Protocol)">SAP (Session Announcement Protocol)</h3>
-          <p class="text-base-content/80 mb-4" data-i18n="Enable SAP announcements for stream discovery on the network.">Enable SAP announcements for stream discovery on the network.</p>
-
-          <label class="flex items-center gap-2 cursor-pointer w-fit mb-3">
-            <input type="checkbox" id="sap-enable" class="checkbox checkbox-sm checkbox-primary">
-            <span data-i18n="SAP announcements">SAP announcements</span>
-          </label>
-
-          <fieldset id="sap-interval-wrap" hidden class="fieldset max-w-xs">
-            <legend class="fieldset-legend" data-i18n="Announcement interval">Announcement interval</legend>
-            <label class="input w-full">
-              <input type="number" id="sap-interval" class="font-mono grow"
-                     value="300" min="10" max="3600"
-                     aria-label="Announcement interval"
-                     data-i18n-aria-label="Announcement interval">
-              <span class="text-base-content/70" data-i18n="seconds">seconds</span>
-            </label>
-          </fieldset>
-
-          <div class="card-actions justify-start mt-4">
-            <button class="btn btn-primary" id="btn-sap-apply" data-i18n="Apply">Apply</button>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- LICENSES ========================================================== -->
-    <!-- 4-module license overview + license file upload. Single article —
-         no article-tabs. -->
-    <section data-area="licenses" hidden>
-      <article class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="Licenses">Licenses</h3>
-          <p class="text-base-content/80 mb-4" data-i18n="View activated feature licenses and apply a license file.">View activated feature licenses and apply a license file.</p>
-            <dl class="kv-fixed mb-3">
-              <dt class="text-base-content/80 text-base" data-i18n="SMARTPortal">SMARTPortal</dt>
-              <dd><span class="badge badge-soft badge-success text-base" data-i18n="Active">Active</span></dd>
-
-              <dt class="text-base-content/80 text-base" data-i18n="PID filtering">PID filtering</dt>
-              <dd><span class="badge badge-ghost text-base" data-i18n="Not activated">Not activated</span></dd>
-
-              <dt class="text-base-content/80 text-base" data-i18n="CAM">CAM</dt>
-              <dd><span class="badge badge-ghost text-base" data-i18n="Not activated">Not activated</span></dd>
-
-              <dt class="text-base-content/80 text-base" data-i18n="Simulcrypt">Simulcrypt</dt>
-              <dd><span class="badge badge-ghost text-base" data-i18n="Not activated">Not activated</span></dd>
-            </dl>
-            <div class="mb-3">
-              <input type="file" id="lic-file" class="file-input w-full" accept=".lic,.key"
-                     aria-label="License file" data-i18n-aria-label="License file">
-            </div>
-            <div class="card-actions justify-start mt-4">
-              <button class="btn btn-primary" id="btn-lic-upload" disabled>
-                <span class="ico ico-arrow-up ico-16"></span>
-                <span data-i18n="Apply license">Apply license</span>
-              </button>
-            </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- INTERFACES ===================================================== -->
-    <section data-area="interfaces" hidden>
+    <!-- NETWORK =========================================================== -->
+    <!-- Collection area: cards stacked. -->
+    <section data-area="network" hidden>
       <div class="flex flex-col gap-4 lg:gap-5">
 
         <!-- Ethernet interfaces ============================================= -->
@@ -466,6 +375,51 @@
           </div>
         </article>
 
+        <!-- SNMP ============================================================== -->
+        <article data-sec="snmp" class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="SNMP">SNMP</h3>
+            <p class="text-base-content/80 mb-4" data-i18n="Configure SNMP agent settings for network monitoring.">Configure SNMP agent settings for network monitoring.</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="SNMP agent">SNMP agent</legend>
+                <select id="snmp-en" class="select w-full">
+                  <option value="disabled" data-i18n="Disabled">Disabled</option>
+                  <option value="enabled" data-i18n="Enabled">Enabled</option>
+                </select>
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Version">Version</legend>
+                <select id="snmp-ver" class="select w-full snmp-dep">
+                  <option value="v1 / v2c" data-i18n="v1 / v2c">v1 / v2c</option>
+                  <option value="v3" data-i18n="v3">v3</option>
+                </select>
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Read community">Read community</legend>
+                <input type="text" id="snmp-read" class="input w-full font-mono snmp-dep">
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Read-write community">Read-write community</legend>
+                <input type="text" id="snmp-rw" class="input w-full font-mono snmp-dep">
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Trap host">Trap host</legend>
+                <input type="text" id="snmp-trap-host" class="input w-full font-mono snmp-dep" placeholder="0.0.0.0">
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Trap port">Trap port</legend>
+                <input type="number" id="snmp-trap-port" class="input w-full font-mono snmp-dep" min="1" max="65535">
+              </fieldset>
+            </div>
+
+            <div class="card-actions justify-start mt-4">
+              <button class="btn btn-primary" id="btn-snmp-apply" data-i18n="Apply">Apply</button>
+            </div>
+          </div>
+        </article>
+
         <!-- Neighbor devices ================================================ -->
         <article data-sec="neighbors" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
@@ -506,6 +460,303 @@
       </div>
     </section>
 
+    <!-- OUTPUT SIGNAL ===================================================== -->
+    <!-- Collection area: cards stacked. -->
+    <section data-area="output" hidden>
+      <div class="flex flex-col gap-4 lg:gap-5">
+
+        <!-- OUTPUT TYPE ======================================================= -->
+        <!-- TSTYPE + TS-per-IP. TSTYPE change triggers an inline "Apply & reboot"
+             path that's distinct from the generic Apply bar (since it requires a
+             reboot, not just a save). -->
+        <article class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="Output type">Output type</h3>
+            <p class="text-base-content/80 mb-4" data-i18n="Set the TS type and TS-packets-per-IP — both require a reboot to take effect.">Set the TS type and TS-packets-per-IP — both require a reboot to take effect.</p>
+              <div class="flex flex-col gap-4 max-w-md">
+                <fieldset class="fieldset">
+                  <legend class="fieldset-legend" data-i18n="TS type">TS type</legend>
+                  <select id="tstype-sel" class="select w-full">
+                    <option value="spts" data-i18n="SPTS">SPTS</option>
+                    <option value="mpts" data-i18n="MPTS">MPTS</option>
+                  </select>
+                  <p class="text-sm text-base-content/70"
+                     data-i18n="SPTS: each program gets its own destination IP, typically used for IPTV. MPTS: one destination IP carries multiple programs.">
+                    SPTS: each program gets its own destination IP, typically used for IPTV. MPTS: one destination IP carries multiple programs.
+                  </p>
+                </fieldset>
+                <fieldset class="fieldset">
+                  <legend class="fieldset-legend" data-i18n="TS packets per IP">TS packets per IP</legend>
+                  <select id="tsip-sel" class="select w-full">
+                    <option>1</option><option>2</option><option>3</option><option>4</option>
+                    <option>5</option><option>6</option><option value="7" selected>7</option>
+                  </select>
+                  <p class="text-sm text-base-content/70" data-i18n="Default and recommended: 7.">Default and recommended: 7.</p>
+                </fieldset>
+              </div>
+
+              <!-- Apply-and-reboot button: always visible like every other inline
+                   Apply. Without changes a click only shows an info toast (no
+                   dialog, no reboot); with changes the warning confirm runs. -->
+              <div class="card-actions justify-start mt-4">
+                <button class="btn btn-warning" id="btn-apply-reboot">
+                  <span class="ico ico-refresh ico-16"></span>
+                  <span data-i18n="Apply and reboot">Apply and reboot</span>
+                </button>
+              </div>
+          </div>
+        </article>
+
+        <!-- SAP =============================================================== -->
+        <!-- Session Announcement Protocol — announces the current SPTS/MPTS streams on
+             the local network so receivers can auto-discover them (cfg.output.sap). -->
+        <article data-sec="sap" class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="SAP (Session Announcement Protocol)">SAP (Session Announcement Protocol)</h3>
+            <p class="text-base-content/80 mb-4" data-i18n="Enable SAP announcements for stream discovery on the network.">Enable SAP announcements for stream discovery on the network.</p>
+
+            <div class="flex flex-col gap-4">
+              <label class="flex items-center gap-2 cursor-pointer w-fit">
+                <input type="checkbox" id="sap-enable" class="checkbox checkbox-primary">
+                <span data-i18n="SAP announcements">SAP announcements</span>
+              </label>
+
+              <fieldset id="sap-interval-wrap" hidden class="fieldset max-w-md">
+                <legend class="fieldset-legend" data-i18n="Announcement interval">Announcement interval</legend>
+                <label class="input w-full">
+                  <input type="number" id="sap-interval" class="font-mono grow"
+                         value="300" min="10" max="3600"
+                         aria-label="Announcement interval"
+                         data-i18n-aria-label="Announcement interval">
+                  <span class="text-base-content/70" data-i18n="seconds">seconds</span>
+                </label>
+              </fieldset>
+            </div>
+
+            <div class="card-actions justify-start mt-4">
+              <button class="btn btn-primary" id="btn-sap-apply" data-i18n="Apply">Apply</button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- DATA ============================================================== -->
+    <!-- Collection area: cards stacked. -->
+    <section data-area="data" hidden>
+      <div class="flex flex-col gap-4 lg:gap-5">
+
+        <!-- DOCUMENTATION ===================================================== -->
+        <!-- Exports derived from the current configuration, one row each:
+             button (Verb + Object, no icon) + short description. From sm the
+             rows share one subgrid, so all buttons take the width of the
+             widest; below sm button and description stack, and a long label may
+             wrap to two lines (h-auto, at least the normal 2.5rem height). -->
+        <article data-sec="docs" class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="Documentation">Documentation</h3>
+            <p class="text-base-content/80 mb-4" data-i18n="Export overviews, lists and playlists of the current configuration.">Export overviews, lists and playlists of the current configuration.</p>
+            <div class="grid gap-4 sm:grid-cols-[auto_1fr] sm:gap-x-4">
+              <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-export-pdf" data-i18n="Open snapshot">Open snapshot</button>
+                <p class="text-base-content/80" data-i18n="Printable overview of tuners, streams and LCN in a new tab. Save it as PDF via the print dialog.">Printable overview of tuners, streams and LCN in a new tab. Save it as PDF via the print dialog.</p>
+              </div>
+              <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-export-json" data-i18n="Download configuration as JSON">Download configuration as JSON</button>
+                <p class="text-base-content/80" data-i18n="Device configuration in JSON format for evaluation.">Device configuration in JSON format for evaluation.</p>
+              </div>
+              <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-export-streams" data-i18n="Download stream list as CSV">Download stream list as CSV</button>
+                <p class="text-base-content/80" data-i18n="One row per output stream with destination IP, port, SID, TSID and ONID.">One row per output stream with destination IP, port, SID, TSID and ONID.</p>
+              </div>
+              <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-export-lcn" data-i18n="Download LCN list as CSV">Download LCN list as CSV</button>
+                <p class="text-base-content/80" data-i18n="Programs sorted by channel number (LCN) with destination IP, port and service IDs.">Programs sorted by channel number (LCN) with destination IP, port and service IDs.</p>
+              </div>
+              <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-m3u-download" data-i18n="Download M3U playlist">Download M3U playlist</button>
+                <p class="text-base-content/80" data-i18n="Playlist of the output streams, sorted by LCN, for IPTV players.">Playlist of the output streams, sorted by LCN, for IPTV players.</p>
+              </div>
+              <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-satip-download" data-i18n="Download SAT&gt;IP multicast list">Download SAT&gt;IP multicast list</button>
+                <p class="text-base-content/80" data-i18n="File satip_multicast.txt for SAT&gt;IP clients. Points to the playlist on the IPTV port.">File satip_multicast.txt for SAT&gt;IP clients. Points to the playlist on the IPTV port.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- SAT DATABASE ====================================================== -->
+        <!-- Live-download-from-AXING flow for the SAT transponder DB used by the
+             Input page SAT-DB lookup. -->
+        <article data-sec="satdb" class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="SAT database">SAT database</h3>
+            <p class="text-base-content/80 mb-4"
+               data-i18n-html="Database used for SAT-DB lookup on the Input page. Data sourced from lyngsat.com and kingofsat.net.">
+              Database used for SAT-DB lookup on the Input page. Data sourced from <a href="https://www.lyngsat.com" target="_blank" rel="noopener" class="link link-hover">lyngsat.com</a> and <a href="https://kingofsat.net" target="_blank" rel="noopener" class="link link-hover">kingofsat.net</a>.
+            </p>
+            <div class="flex flex-col gap-4">
+            <p class="text-sm text-base-content/80"
+               data-i18n-html="The web update depends on the AXING server allowing cross-origin requests and may fail depending on where this app is hosted. If it fails, download the file directly from this URL and place it in the satdb/ folder.">
+              The web update depends on the AXING server allowing cross-origin requests and may fail depending on where this app is hosted. If it fails, download the file directly from <a href="https://satdb.axing.com/page_files/sat_db_compressed.json" target="_blank" rel="noopener" class="link link-hover">this URL</a> and place it in the satdb/ folder.
+            </p>
+            <dl class="kv-fixed">
+              <dt class="text-base-content/80" data-i18n="Database date">Database date</dt>
+              <dd class="font-mono" id="satdb-date">Loading…</dd>
+
+              <dt class="text-base-content/80" data-i18n="Satellites">Satellites</dt>
+              <dd class="font-mono" id="satdb-sats">—</dd>
+
+              <dt class="text-base-content/80" data-i18n="Transponders">Transponders</dt>
+              <dd class="font-mono" id="satdb-tps">—</dd>
+
+              <dt class="text-base-content/80" data-i18n="Services">Services</dt>
+              <dd class="font-mono" id="satdb-svcs">—</dd>
+            </dl>
+            </div>
+            <div class="card-actions justify-start mt-4">
+              <button class="btn btn-outline btn-primary" id="btn-satdb-web">
+                <span data-i18n="Update from AXING">Update from AXING</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- CAM ============================================================= -->
+    <section data-area="cam" hidden>
+      <div data-subtabs-host class="mb-4"></div>
+      <div class="flex flex-col gap-4 lg:gap-5">
+
+        <!-- Services — per-slot descrambling table ========================== -->
+        <article data-sec="services" class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="Descrambling services">Descrambling services</h3>
+            <p class="text-base-content/80 mb-4" data-i18n="Choose Descramble, Pass through or Block per PID, per CI slot.">Choose Descramble, Pass through or Block per PID, per CI slot.</p>
+
+            <!-- Slot filter chips (All + CI 1…6) injected by renderSvcTabs(). -->
+            <div class="flex flex-col gap-4">
+            <div id="cam-svc-tabs"></div>
+
+            <div class="overflow-x-auto lg:overflow-visible">
+              <table class="table el-compact sticky-thead-card-lg">
+                <thead>
+                  <tr>
+                    <th class="w-10"></th>
+                    <th class="w-20" data-i18n="CAM">CAM</th>
+                    <th class="w-16" data-i18n="Tuner">Tuner</th>
+                    <th data-i18n="Service name">Service name</th>
+                    <th class="w-20" data-i18n="SID">SID</th>
+                    <th class="w-20" data-i18n="Type">Type</th>
+                    <th class="w-32" data-i18n="Status">Status</th>
+                    <th class="w-20 text-right" data-i18n="Mbps">Mbps</th>
+                    <th class="w-12"></th>
+                  </tr>
+                </thead>
+                <tbody id="cam-svc-tbody"></tbody>
+              </table>
+            </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CI Menu — module MMI navigation ================================= -->
+        <article data-sec="menu" class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="CI Menu">CI Menu</h3>
+            <p class="text-base-content/80 mb-4" data-i18n="Navigate the CAM's on-screen menu remotely.">Navigate the CAM's on-screen menu remotely.</p>
+
+            <div class="flex flex-col gap-4">
+              <fieldset class="fieldset max-w-md">
+                <legend class="fieldset-legend" data-i18n="Select module">Select module</legend>
+                <select id="cam-menu-slot" class="select w-full"></select>
+              </fieldset>
+
+              <div id="cam-menu-content"></div>
+            </div>
+
+            <div class="card-actions justify-start mt-4">
+              <button type="button" id="cam-reboot-btn" class="btn btn-warning" data-action-cam-reboot>
+                <span class="ico ico-refresh ico-16"></span>
+                <span data-i18n="Reboot CAM">Reboot CAM</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Log — CAM event log ============================================== -->
+        <article data-sec="log" class="card bg-base-100 border border-divider rounded-box">
+          <div class="card-body">
+            <h3 class="card-title" data-i18n="CAM log">CAM log</h3>
+            <p class="text-base-content/80 mb-4" data-i18n="Filter and review CAM activity by slot and level.">Filter and review CAM activity by slot and level.</p>
+            <div class="flex flex-col gap-4">
+            <div class="@container flex flex-wrap items-center justify-between gap-4">
+              <!-- Filters (what is shown) left, actions right. Below the @xl container
+                   width (36rem, where the German CAM toolbar no longer fits on one
+                   line) filters and actions each take their own row and stretch
+                   to fill it. -->
+              <div class="flex flex-wrap gap-2 w-full @xl:w-auto">
+              <select id="cam-log-slot" class="select w-auto flex-1 @xl:flex-none"
+                      aria-label="Slot filter" data-i18n-aria-label="Slot filter">
+                <option value="all" data-i18n="All slots">All slots</option>
+                <option value="1">CI 1</option>
+                <option value="2">CI 2</option>
+                <option value="3">CI 3</option>
+                <option value="4">CI 4</option>
+                <option value="5">CI 5</option>
+                <option value="6">CI 6</option>
+              </select>
+              <select id="cam-log-level" class="select w-auto flex-1 @xl:flex-none"
+                      aria-label="Log level filter" data-i18n-aria-label="Log level filter">
+                <option value="all"  data-i18n="All levels">All levels</option>
+                <option value="info" data-i18n="Info">Info</option>
+                <option value="warn" data-i18n="Warning">Warning</option>
+                <option value="err"  data-i18n="Error">Error</option>
+              </select>
+              </div>
+              <div class="flex flex-wrap gap-2 w-full @xl:w-auto">
+              <button class="btn btn-outline btn-error flex-1 @xl:flex-none" data-action-cam-log-clear
+                      data-i18n="Clear">Clear</button>
+              <button class="btn btn-outline btn-primary flex-1 @xl:flex-none" data-action-cam-log-download>
+                <span class="ico ico-download ico-16"></span>
+                <span data-i18n="Download">Download</span>
+              </button>
+              </div>
+            </div>
+            <textarea id="cam-log-area"
+                      class="textarea textarea-sm w-full font-mono h-[28rem]"
+                      readonly
+                      aria-label="CAM log" data-i18n-aria-label="CAM log"></textarea>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- CAS ============================================================= -->
+    <section data-area="cas" hidden>
+      <!-- Placeholder for future Conditional Access System configuration. Shown
+           only while the Simulcrypt feature is active (FEATURES, mip.shell.js);
+           no functionality yet. -->
+      <article class="card bg-base-100 border border-divider rounded-box">
+        <div class="card-body">
+          <h3 class="card-title" data-i18n="CAS">CAS</h3>
+          <p class="text-base-content/80 mb-4"
+             data-i18n="Conditional Access System configuration will be available in a future release.">
+            Conditional Access System configuration will be available in a future release.
+          </p>
+          <div class="flex items-center gap-2 text-base-content/70">
+            <span class="ico ico-lock-closed ico-20"></span>
+            <span class="text-sm" data-i18n="Coming soon">Coming soon</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
     <!-- SMARTPORTAL ======================================================= -->
     <section data-area="portal" hidden>
       <article data-sec="portal" class="card bg-base-100 border border-divider rounded-box">
@@ -513,6 +764,7 @@
           <h3 class="card-title" data-i18n="SMARTPortal">SMARTPortal</h3>
           <p class="text-base-content/80 mb-4" data-i18n="Enable remote support access via the AXING cloud portal.">Enable remote support access via the AXING cloud portal.</p>
 
+          <div class="flex flex-col gap-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Username">Username</legend>
@@ -550,10 +802,11 @@
             </fieldset>
           </div>
 
-          <label class="flex items-center gap-2 mt-4 cursor-pointer w-fit">
-            <input type="checkbox" id="portal-support" class="checkbox checkbox-sm checkbox-primary">
+          <label class="flex items-center gap-2 cursor-pointer w-fit">
+            <input type="checkbox" id="portal-support" class="checkbox checkbox-primary">
             <span data-i18n="Support">Support</span>
           </label>
+          </div>
 
           <div class="card-actions justify-start mt-4">
             <button class="btn btn-primary" id="btn-portal-apply" data-i18n="Apply">Apply</button>
@@ -562,59 +815,13 @@
       </article>
     </section>
 
-    <!-- SNMP ============================================================== -->
-    <section data-area="snmp" hidden>
-      <article data-sec="snmp" class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="SNMP">SNMP</h3>
-          <p class="text-base-content/80 mb-4" data-i18n="Configure SNMP agent settings for network monitoring.">Configure SNMP agent settings for network monitoring.</p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="SNMP agent">SNMP agent</legend>
-              <select id="snmp-en" class="select w-full">
-                <option value="disabled" data-i18n="Disabled">Disabled</option>
-                <option value="enabled" data-i18n="Enabled">Enabled</option>
-              </select>
-            </fieldset>
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="Version">Version</legend>
-              <select id="snmp-ver" class="select w-full snmp-dep">
-                <option value="v1 / v2c" data-i18n="v1 / v2c">v1 / v2c</option>
-                <option value="v3" data-i18n="v3">v3</option>
-              </select>
-            </fieldset>
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="Read community">Read community</legend>
-              <input type="text" id="snmp-read" class="input w-full font-mono snmp-dep">
-            </fieldset>
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="Read-write community">Read-write community</legend>
-              <input type="text" id="snmp-rw" class="input w-full font-mono snmp-dep">
-            </fieldset>
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="Trap host">Trap host</legend>
-              <input type="text" id="snmp-trap-host" class="input w-full font-mono snmp-dep" placeholder="0.0.0.0">
-            </fieldset>
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="Trap port">Trap port</legend>
-              <input type="number" id="snmp-trap-port" class="input w-full font-mono snmp-dep" min="1" max="65535">
-            </fieldset>
-          </div>
-
-          <div class="card-actions justify-start mt-4">
-            <button class="btn btn-primary" id="btn-snmp-apply" data-i18n="Apply">Apply</button>
-          </div>
-        </div>
-      </article>
-    </section>
-
     <!-- CONFIGURATION FILE ============================================= -->
-    <section data-area="config-file" hidden>
+    <section data-area="config" hidden>
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5">
 
-        <!-- Downloads the same JSON as Documentation's "Config as JSON" (button id
-             stays btn-export-dat — internal identifier). -->
+        <!-- Full configuration file (re-importable). Not the same as Data ›
+             Documentation's "Config as JSON" (evaluation export); the demo uses
+             one export function for both until the real API in Phase 6. -->
         <article data-sec="export" class="card bg-base-100 border border-divider rounded-box h-full">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Export device configuration">Export device configuration</h3>
@@ -622,17 +829,18 @@
                data-i18n="Download the running configuration.">
               Download the running configuration.
             </p>
-            <div class="flex flex-col gap-4">
+            <fieldset class="fieldset max-w-md">
+              <legend class="fieldset-legend" data-i18n="File name">File name</legend>
               <input type="text" id="cfg-save-name"
                      class="input w-full font-mono" value="mip-16-06-config"
-                     aria-label="Export filename"
-                     data-i18n-aria-label="Export filename">
-              <div class="card-actions justify-start">
-                <button class="btn btn-primary" id="btn-export-dat">
-                  <span class="ico ico-download ico-16"></span>
-                  <span data-i18n="Download configuration">Download configuration</span>
-                </button>
-              </div>
+                     aria-label="File name"
+                     data-i18n-aria-label="File name">
+            </fieldset>
+            <div class="card-actions justify-start mt-4">
+              <button class="btn btn-primary" id="btn-export-dat">
+                <span class="ico ico-download ico-16"></span>
+                <span data-i18n="Download configuration">Download configuration</span>
+              </button>
             </div>
           </div>
         </article>
@@ -645,15 +853,13 @@
                data-i18n="Restore configuration from a backup file. The device will apply the imported settings immediately.">
               Restore configuration from a backup file. The device will apply the imported settings immediately.
             </p>
-            <div class="flex flex-col gap-4">
-              <input type="file" id="cfg-import-file" class="file-input w-full" accept=".json"
-                     aria-label="Configuration file" data-i18n-aria-label="Configuration file">
-              <div class="card-actions justify-start">
-                <button class="btn btn-primary" id="btn-cfg-import" disabled>
-                  <span class="ico ico-upload ico-16"></span>
-                  <span data-i18n="Upload configuration">Upload configuration</span>
-                </button>
-              </div>
+            <input type="file" id="cfg-import-file" class="file-input w-full max-w-md" accept=".json"
+                   aria-label="Configuration file" data-i18n-aria-label="Configuration file">
+            <div class="card-actions justify-start mt-4">
+              <button class="btn btn-primary" id="btn-cfg-import" disabled>
+                <span class="ico ico-upload ico-16"></span>
+                <span data-i18n="Upload configuration">Upload configuration</span>
+              </button>
             </div>
           </div>
         </article>
@@ -678,228 +884,25 @@
       </div>
     </section>
 
-    <!-- DOCUMENTATION ===================================================== -->
-    <section data-area="docs" hidden>
-      <!-- Quick-exports of the running config + derived stream/channel lists. -->
-      <article data-sec="docs" class="card bg-base-100 border border-divider rounded-box">
+    <!-- LICENSES ========================================================== -->
+    <!-- All device features — software licenses and hardware-bound ones —
+         with Permanent / Not activated badges, rendered from MIP_FEATURES
+         (mip.shell.js) by renderLicenses (mip.maintenance.js); plus license
+         file upload. -->
+    <section data-area="licenses" hidden>
+      <article class="card bg-base-100 border border-divider rounded-box">
         <div class="card-body">
-          <h3 class="card-title" data-i18n="Documentation">Documentation</h3>
-          <p class="text-base-content/80 mb-4"
-             data-i18n="Download a printable snapshot or a JSON backup of the current configuration.">
-            Download a printable snapshot or a JSON backup of the current configuration.
-          </p>
+          <h3 class="card-title" data-i18n="Licenses">Licenses</h3>
+          <p class="text-base-content/80 mb-4" data-i18n="View all device features and licenses and apply a license file.">View all device features and licenses and apply a license file.</p>
           <div class="flex flex-col gap-4">
-            <button class="btn btn-outline btn-primary justify-start" id="btn-export-pdf">
-              <span class="ico ico-file-text ico-16"></span>
-              <span data-i18n="Snapshot">Snapshot</span>
-            </button>
-            <button class="btn btn-outline btn-primary justify-start" id="btn-export-json">
-              <span class="ico ico-download ico-16"></span>
-              <span data-i18n="Config as JSON">Config as JSON</span>
-            </button>
-            <button class="btn btn-outline btn-primary justify-start" id="btn-export-streams">
-              <span class="ico ico-download ico-16"></span>
-              <span data-i18n="Streams as CSV">Streams as CSV</span>
-            </button>
-            <button class="btn btn-outline btn-primary justify-start" id="btn-export-lcn">
-              <span class="ico ico-download ico-16"></span>
-              <span data-i18n="LCN as CSV">LCN as CSV</span>
-            </button>
+            <dl class="kv-fixed" id="lic-list"></dl>
+            <input type="file" id="lic-file" class="file-input w-full max-w-md" accept=".lic,.key"
+                   aria-label="License file" data-i18n-aria-label="License file">
           </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- SAT DATABASE ====================================================== -->
-    <section data-area="satdb" hidden>
-      <!-- Live-download-from-AXING flow for the SAT transponder DB used by the
-           Input page SAT-DB lookup. -->
-      <article data-sec="satdb" class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="SAT database">SAT database</h3>
-          <p class="text-base-content/80 mb-4"
-             data-i18n-html="Database used for SAT-DB lookup on the Input page. Data sourced from lyngsat.com and kingofsat.net.">
-            Database used for SAT-DB lookup on the Input page. Data sourced from <a href="https://www.lyngsat.com" target="_blank" rel="noopener" class="link link-hover">lyngsat.com</a> and <a href="https://kingofsat.net" target="_blank" rel="noopener" class="link link-hover">kingofsat.net</a>.
-          </p>
-          <p class="text-sm text-base-content/80 mb-4"
-             data-i18n-html="The web update depends on the AXING server allowing cross-origin requests and may fail depending on where this app is hosted. If it fails, download the file directly from this URL and place it in the satdb/ folder.">
-            The web update depends on the AXING server allowing cross-origin requests and may fail depending on where this app is hosted. If it fails, download the file directly from <a href="https://satdb.axing.com/page_files/sat_db_compressed.json" target="_blank" rel="noopener" class="link link-hover">this URL</a> and place it in the satdb/ folder.
-          </p>
-          <dl class="kv-fixed mb-3">
-            <dt class="text-base-content/80" data-i18n="Database date">Database date</dt>
-            <dd class="font-mono" id="satdb-date">Loading…</dd>
-
-            <dt class="text-base-content/80" data-i18n="Satellites">Satellites</dt>
-            <dd class="font-mono" id="satdb-sats">—</dd>
-
-            <dt class="text-base-content/80" data-i18n="Transponders">Transponders</dt>
-            <dd class="font-mono" id="satdb-tps">—</dd>
-
-            <dt class="text-base-content/80" data-i18n="Services">Services</dt>
-            <dd class="font-mono" id="satdb-svcs">—</dd>
-          </dl>
-          <div class="flex flex-col gap-4">
-            <button class="btn btn-outline btn-primary" id="btn-satdb-web">
-              <span data-i18n="Update from AXING">Update from AXING</span>
-            </button>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- M3U ============================================================= -->
-    <section data-area="m3u" hidden>
-      <!-- M3U playlist download. Built on demand from the current active
-           streams; no preview surface (download streams the body directly).
-           Single article — no article-tabs. -->
-      <article class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="M3U">M3U</h3>
-          <p class="text-base-content/80 mb-4" data-i18n="Download a ready-to-use, LCN-sorted M3U playlist or the matching SAT&gt;IP multicast list. Both reflect your current configuration.">Download a ready-to-use, LCN-sorted M3U playlist or the matching SAT&gt;IP multicast list. Both reflect your current configuration.</p>
-          <div class="card-actions justify-start gap-4">
-            <button class="btn btn-outline btn-primary" id="btn-m3u-download">
-              <span class="ico ico-download ico-16"></span>
-              <span data-i18n="Download M3U">Download M3U</span>
-            </button>
-            <button class="btn btn-outline btn-primary" id="btn-satip-download">
-              <span class="ico ico-download ico-16"></span>
-              <span data-i18n="Download satip_multicast.txt">Download satip_multicast.txt</span>
-            </button>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- CAM ============================================================= -->
-    <section data-area="cam" hidden>
-      <div data-subtabs-host class="mb-4"></div>
-      <div class="flex flex-col gap-4 lg:gap-5">
-
-        <!-- Services — per-slot descrambling table ========================== -->
-        <article data-sec="services" class="card bg-base-100 border border-divider rounded-box">
-          <div class="card-body">
-            <h3 class="card-title" data-i18n="Descrambling services">Descrambling services</h3>
-            <p class="text-base-content/80 mb-4" data-i18n="Choose Descramble, Pass through or Block per PID, per CI slot.">Choose Descramble, Pass through or Block per PID, per CI slot.</p>
-
-            <!-- Slot filter chips (All + CI 1…6) injected by renderSvcTabs(). -->
-            <div id="cam-svc-tabs" class="mb-3"></div>
-
-            <div class="overflow-x-auto lg:overflow-visible">
-              <table class="table el-compact sticky-thead-card-lg">
-                <thead>
-                  <tr>
-                    <th class="w-10"></th>
-                    <th class="w-20" data-i18n="CAM">CAM</th>
-                    <th class="w-16" data-i18n="Tuner">Tuner</th>
-                    <th data-i18n="Service name">Service name</th>
-                    <th class="w-20" data-i18n="SID">SID</th>
-                    <th class="w-20" data-i18n="Type">Type</th>
-                    <th class="w-32" data-i18n="Status">Status</th>
-                    <th class="w-20 text-right" data-i18n="Mbps">Mbps</th>
-                    <th class="w-12"></th>
-                  </tr>
-                </thead>
-                <tbody id="cam-svc-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </article>
-
-        <!-- CI Menu — module MMI navigation ================================= -->
-        <article data-sec="menu" class="card bg-base-100 border border-divider rounded-box">
-          <div class="card-body">
-            <h3 class="card-title" data-i18n="CI Menu">CI Menu</h3>
-            <p class="text-base-content/80 mb-4" data-i18n="Navigate the CAM's on-screen menu remotely.">Navigate the CAM's on-screen menu remotely.</p>
-
-            <fieldset class="fieldset mb-4 max-w-xl">
-              <legend class="fieldset-legend" data-i18n="Select module">Select module</legend>
-              <select id="cam-menu-slot" class="select w-full"></select>
-            </fieldset>
-
-            <div id="cam-menu-content"></div>
-
-            <div class="card-actions justify-start mt-4">
-              <button type="button" id="cam-reboot-btn" class="btn btn-primary" data-action-cam-reboot>
-                <span class="ico ico-refresh ico-16"></span>
-                <span data-i18n="Reboot CAM">Reboot CAM</span>
-              </button>
-            </div>
-          </div>
-        </article>
-
-        <!-- Log — CAM event log ============================================== -->
-        <article data-sec="log" class="card bg-base-100 border border-divider rounded-box">
-          <div class="card-body">
-            <h3 class="card-title" data-i18n="CAM log">CAM log</h3>
-            <p class="text-base-content/80 mb-4" data-i18n="Filter and review CAM activity by slot and level.">Filter and review CAM activity by slot and level.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
-              <select id="cam-log-slot" class="select"
-                      aria-label="Slot filter" data-i18n-aria-label="Slot filter">
-                <option value="all" data-i18n="All slots">All slots</option>
-                <option value="1">CI 1</option>
-                <option value="2">CI 2</option>
-                <option value="3">CI 3</option>
-                <option value="4">CI 4</option>
-                <option value="5">CI 5</option>
-                <option value="6">CI 6</option>
-              </select>
-              <select id="cam-log-level" class="select"
-                      aria-label="Log level filter" data-i18n-aria-label="Log level filter">
-                <option value="all"  data-i18n="All levels">All levels</option>
-                <option value="info" data-i18n="Info">Info</option>
-                <option value="warn" data-i18n="Warning">Warning</option>
-                <option value="err"  data-i18n="Error">Error</option>
-              </select>
-              <button class="btn btn-outline btn-warning" data-action-cam-log-clear
-                      data-i18n="Clear">Clear</button>
-              <button class="btn btn-outline btn-primary" data-action-cam-log-download>
-                <span class="ico ico-download ico-16"></span>
-                <span data-i18n="Download">Download</span>
-              </button>
-            </div>
-            <textarea id="cam-log-area"
-                      class="textarea textarea-sm w-full font-mono h-[28rem]"
-                      readonly
-                      aria-label="CAM log" data-i18n-aria-label="CAM log"></textarea>
-          </div>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- CAS ============================================================= -->
-    <section data-area="cas" hidden>
-      <!-- Placeholder for future Conditional Access System configuration. Kept as
-           a discoverable nav item so users know it's coming; no functionality.
-           Single article — no article-tabs. -->
-      <article class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="CAS">CAS</h3>
-          <p class="text-base-content/80 mb-4"
-             data-i18n="Conditional Access System configuration will be available in a future release.">
-            Conditional Access System configuration will be available in a future release.
-          </p>
-          <div class="flex items-center gap-2 text-base-content/70">
-            <span class="ico ico-lock-closed ico-20"></span>
-            <span class="text-sm" data-i18n="Coming soon">Coming soon</span>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- REBOOT =========================================================== -->
-    <section data-area="reboot" hidden>
-      <!-- Single danger action — restart the device. Uses showCountdown from
-           axing.js for the post-click reload flow. Single article — no
-           article-tabs. -->
-      <article class="card bg-base-100 border border-divider rounded-box">
-        <div class="card-body">
-          <h3 class="card-title" data-i18n="Reboot">Reboot</h3>
-          <p class="text-base-content/80 mb-4" data-i18n="Reboot the device after confirming — this interrupts all active streams.">Reboot the device after confirming — this interrupts all active streams.</p>
-          <div class="card-actions justify-start">
-            <button class="btn btn-primary" id="btn-reboot-now">
-              <span class="ico ico-refresh ico-16"></span>
-              <span data-i18n="Reboot now">Reboot now</span>
+          <div class="card-actions justify-start mt-4">
+            <button class="btn btn-primary" id="btn-lic-upload" disabled>
+              <span class="ico ico-arrow-up ico-16"></span>
+              <span data-i18n="Apply license">Apply license</span>
             </button>
           </div>
         </div>
@@ -916,26 +919,35 @@
         <div class="card-body">
           <h3 class="card-title" data-i18n="Logs">Logs</h3>
           <p class="text-base-content/80 mb-4" data-i18n="Filter, clear or download the system and status log.">Filter, clear or download the system and status log.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
-              <select id="log-mode" class="select"
+            <div class="flex flex-col gap-4">
+            <div class="@container flex flex-wrap items-center justify-between gap-4">
+              <!-- Filters (what is shown) left, actions right. Below the @xl container
+                   width (36rem, where the German CAM toolbar no longer fits on one
+                   line) filters and actions each take their own row and stretch
+                   to fill it. -->
+              <div class="flex flex-wrap gap-2 w-full @xl:w-auto">
+              <select id="log-mode" class="select w-auto flex-1 @xl:flex-none"
                       aria-label="Log source" data-i18n-aria-label="Log source">
                 <option value="system" data-i18n="System">System</option>
                 <option value="status" data-i18n="Status">Status</option>
               </select>
-              <select id="log-level" class="select"
+              <select id="log-level" class="select w-auto flex-1 @xl:flex-none"
                       aria-label="Log level filter" data-i18n-aria-label="Log level filter">
                 <option value="all" data-i18n="All levels">All levels</option>
                 <option value="info" data-i18n="Info">Info</option>
                 <option value="warn" data-i18n="Warning">Warning</option>
                 <option value="err" data-i18n="Error">Error</option>
               </select>
-              <button class="btn btn-outline btn-error" id="btn-log-clear">
+              </div>
+              <div class="flex flex-wrap gap-2 w-full @xl:w-auto">
+              <button class="btn btn-outline btn-error flex-1 @xl:flex-none" id="btn-log-clear">
                 <span data-i18n="Clear">Clear</span>
               </button>
-              <button class="btn btn-outline btn-primary" id="btn-log-download">
+              <button class="btn btn-outline btn-primary flex-1 @xl:flex-none" id="btn-log-download">
                 <span class="ico ico-download ico-16"></span>
                 <span data-i18n="Download">Download</span>
               </button>
+              </div>
             </div>
             <textarea id="log-area" class="textarea textarea-sm w-full font-mono h-[28rem]" readonly
                       aria-label="System logs" data-i18n-aria-label="System logs">2026-04-05 06:00:03  [INFO ]  System started. Firmware 4.02 (2026-03-02)
@@ -1007,6 +1019,7 @@
 2026-04-07 08:42:17  [WARN ]  CAM slot 2 throughput degraded – 12.3 Mbit/s (expected 28.0)
 2026-04-07 08:42:18  [WARN ]  Service 'HISTORY Channel' bitrate reduced
 2026-04-07 09:00:01  [INFO ]  NTP sync OK – offset +11 ms</textarea>
+            </div>
         </div>
       </article>
     </section>
@@ -1027,9 +1040,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.99" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.230" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.235" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.96" defer></script>
-  <script src="./js/mip.maintenance.js?v=1.0.44" defer></script>
+  <script src="./js/mip.maintenance.js?v=1.0.55" defer></script>
 </body>
 </html>

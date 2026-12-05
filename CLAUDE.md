@@ -52,7 +52,7 @@ MIP_v5/
 ├── inputrf.html          Input — Tuner-Config, SAT-DB-Scan
 ├── tsprocessing.html     Processing/Programmauswahl, SI/PSI, LCN
 ├── outputip.html         Streams (SPTS/MPTS)
-├── maintenance.html      18 Maintenance-Areas in sechs Gruppen (Areas + Artikel)
+├── maintenance.html      Maintenance mit bis zu 10 Areas (flache Liste, Areas + Artikel)
 ├── help.html / help-de.html   Standalone-Hilfe (eigenes Inline-CSS, kein Shell-Skeleton)
 │
 ├── css/  input.css (Source-of-Truth) · axing-ui-kit.css (Kit-Kopie) · axing.min.css (Build-Output, gitignored)
@@ -142,8 +142,8 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   `btn-active`-Markierung — offen/zu nur via `aria-expanded`), Sidebar-intern
   oben ein „Hide"-Button. Nav (`renderSidebarNav`, daisyUI „Menu with title“): Overview,
   Configuration, Maintenance als einklappbares `<details>` (offen nur auf `maintenance.html`)
-  mit Gruppentiteln aus `MAINT_AREAS` wie der Rail; dessen Unterliste flach (`ms-0 ps-0 before:hidden`),
-  Links unter einem Titel leicht eingerückt (`ps-6`); aktiver Link = `aria-current="page"` im
+  mit derselben flachen Area-Liste wie der Rail; dessen Unterliste flach (`ms-0 ps-0 before:hidden`),
+  Links unter Titel/Summary leicht eingerückt (`ps-6`); aktiver Link = `aria-current="page"` im
   nativen daisyUI-Stil, kein Primary/Teal. Auf Maintenance blendet ein offenes Push-Aside den Area-Rail aus
   (`:has()`, die Areas stehen ohnehin in der Nav).
 - **Main** — `min-w-0` ist Pflicht (Flex-Min-Width-Falle bei breiten Tabellen).
@@ -261,7 +261,8 @@ DaisyUI 5 und wird hier nicht dokumentiert.**
 | `.drawer-right` | Single-Instance-Overlay von rechts |
 | `.shell-row` | Wrapper um `#sidebar` + `#main-content`; trägt den 80rem-Content-Cap + vertikalen Flex-Grow. Ab 80 rem `display:flex` (Sidebar-Push-Spalte, 0.5 rem Gap), darunter Block (Sidebar fällt auf `fixed`-Overlay zurück) — §4 |
 | `.pip` / `.pip-pulse` | Status-Punkt, projektweit 0.5 rem (`.pip-lg` = 1 rem, für die CAM-Status-Pips in Programs/LCN); bewusst kein DaisyUI `status` — dezenter Idle-Ton (`--color-divider` statt `status-neutral`s dunklem `--color-neutral`), `.pip-muted` (currentColor-relativ) und die Pulse-Glow-Animation haben dort kein Äquivalent |
-| `.kv` | Label-Wert-Paare (`.kv-fixed` = fixe Label-Spalte) |
+| `.kv` | Label-Wert-Paare (`.kv-fixed` = fixe Label-Spalte). Regel: bis 6 Paare `dl.kv-fixed`, längere Listen als `table.table-kv` mit Zeilenlinien, deren Wert-Spalte ab `sm` bündig mit `.kv-fixed` beginnt |
+| `.table-kv` | Lange Label-Wert-Liste als Tabelle: unter `sm` Label über Wert (wie `.kv-fixed`), ab `sm` zweispaltig; zusammen mit `.table-flat` |
 | `.expand-row` / `.expand-chevron` | Inline-Detail-Row in Tabellen |
 | `.th-sort` / `.th-sort-ind` | Sortier-Klick-Target + Indikator (kein Inline-`cursor-pointer`) |
 | `.rail-detail-md` / `.rail-detail-rail` / `.rail-detail-panel` / `.rail-detail-field-grid` / `.rail-detail-hr` / `.rail-detail-split` | Master-Detail-Rail+Detail-Layout, geteilt von Input (Tuner) und Output/Streams (MPTS-Modulatoren); die Rail-Liste ist ein daisyUI-`menu` (aktiv per `aria-current`), Rail-Kasten, Detail-Karte und deren Trennlinien mit `border-divider`, ohne Schatten |
@@ -301,18 +302,23 @@ Network"-Card (MPTS, oberhalb der Suchleiste) plus ein „Advanced settings"-Mod
 in SPTS (keine Card) unterhalb der Programmtabelle, linksbündig. `?sec=lcn` löst über
 `CONFIG_TABS`' `secAliases` auf den Processing-Tab auf. Die „Sub-Sections"-Spalte unten nennt die `data-sec`-Blöcke je Page.
 
-**Maintenance-Navigation:** 18 Areas auf der einen `maintenance.html`, im Rail nach Gruppen
-gegliedert (daisyUI „Menu with title“: flaches `<li class="menu-title">` je Gruppe, Einträge leicht eingerückt `ps-6`): Gerät (Allgemein, Belüftung, Passwort, Lizenzen, Update, Neustart) ·
-Netzwerk (Schnittstellen, SMARTPortal, SNMP) · Ausgang (Ausgangstyp, SAP, M3U) · Daten
-(Konfigurationsdatei, Dokumentation, SAT-Datenbank) · Conditional Access (CAM, CAS) · Status (Log).
-Grundsatz: Eine eigene Aufgabe, nach der man gezielt sucht, ist ein Menüpunkt; kleine
-Einstellungen bleiben Karte ihrer Area (höchstens drei Karten je Area). Area-IDs folgen dem
-englischen Anzeigenamen (`general`, `interfaces`, `config-file`, `output-type` …); keine Umleitungen alter IDs.
+**Maintenance-Navigation:** bis zu 10 Areas auf der einen `maintenance.html`, flache Liste ohne
+Gruppentitel (Rail und Seitenleiste gleich): Gerät · Netzwerk · Ausgangssignal · Daten · CAM ·
+CAS · SMARTPortal · Konfigurationsdatei · Lizenzen · Log. Einzige Quelle ist die Maintenance-Gruppe in
+`NAV` (`mip.shell.js`), `MAINT_AREAS` leitet sich daraus ab. Grundsatz: Häufig gebrauchte oder
+lizenz-/hardwaregebundene Aufgaben sind ein eigener Menüpunkt; der Rest sind Karten einer
+**Sammel-Area** (Gerät, Netzwerk, Ausgangssignal, Daten), einspaltig untereinander in einem
+`<section data-area>` (`flex flex-col gap-4 lg:gap-5`). **Ein-/Ausblenden:** ein NAV-Eintrag mit
+`feature` erscheint nur, wenn dieses Feature in `FEATURES` (`mip.shell.js`) aktiv ist — CAM ↔ `cam`
+(CI-Hardware), CAS ↔ `simulcrypt`. `FEATURES` speist zugleich die Lizenzkarte (alle Features,
+Software-Lizenz wie Hardware, *Permanent* / *Not activated*). Area-IDs kurz englisch (`device`,
+`network`, `output`, `data`, `cam`, `cas`, `portal`, `config`, `licenses`, `logs`); keine Umleitungen alter
+IDs, unbekannte `?area=` fällt auf die erste Area.
 `?area=` wählt die Area über ein seitliches Rail (`renderMaintenanceAreaTabs`/`MAINT_AREAS`,
 Rail-Teil aus dem Master-Detail-Layout §7, aktiver Eintrag per `aria-current="page"`). Die Detail-Spalte nutzt `.maint-detail` statt
 `.rail-detail-panel`, weil jedes `<article>` dort selbst eine `.card` ist. **Kein
-Select-Fallback** — unter dem Rail-Umschaltpunkt (48 rem, höher als Input/Output wegen längerer
-Area-Labels) läuft die Area-Navigation über das Sidebar-Drawer. In-Page-Switching über
+Select-Fallback** — unter dem Rail-Umschaltpunkt (64 rem, höher als Input/Output, damit die
+Karten daneben genug Platz haben) läuft die Area-Navigation über das Sidebar-Drawer. In-Page-Switching über
 `<section data-area="…">`; nur CAM hat zusätzlich eine eigene `tabs-lift`-Leiste (`?sec=`
 zwischen `<article data-sec="…">`). Jedes `<article>` ist eine eigene `.card` mit `<h3
 class="card-title">` + Description. Kein Area-weites H1 — jede Karte trägt ihre eigene
@@ -324,20 +330,15 @@ Identität.
 | **Input** `inputrf.html` | — (Config-Tab „Input") | **Master-Detail als zwei getrennte Karten**: links Tuner-Rail-Karte (13 rem, sticky unter dem Header, ab 36 rem; darunter `<select>`), rechts Detail-Karte, Gap 1 rem (ab `lg`/1024 px 1.5 rem). Detail-Reihenfolge: Kopfzeile (Name · Select „Input signal" Off/DVB-S/S2/S2X/DVB-T/T2/DVB-C; Status + Freq/Pol nur in Rail/Select, nicht dupliziert) → Tuner settings (eine Überschrift, ein `rail-detail-field-grid` für Cascade- und Transponder-/Channel-Parameter zusammen, Reihenfolge Frequency · Polarization · LOF · LNB voltage · ISI · PLS mode/code · PLP ID · Switch type · SAT system · Userband/Freq, SAT-DB lookup als letztes Feld eigene Zeile) → `Signal parameters` (zwei Tabellen — Level/MER/BER + Rest — via `.signal-params-grid`) / `Programs (n)` stets gestapelt mit Divider → Scan-Strip. Feld-Sichtbarkeit statt Ausgrauen zwischen den Signal-Typen: ISI immer bei DVB-S/S2/S2X sichtbar (unabhängig vom PLS mode), PLP nur DVB-T/T2, LNB-Kaskaden. Off ist ein vierter Signal-Wert (kein separates Enabled-Flag) — Ausnahme von der Sichtbarkeits-Regel: die Tuner-settings-Felder bleiben bei Off sichtbar, aber disabled (`<fieldset disabled>`, kaskadiert nativ), gezeigt für den zuletzt gewählten konkreten Typ (`tuner.lastSignalType`, Schema-Feld seit v17) statt zu verschwinden — Auto-Erkennungs-Hinweis bleibt die einzige Ausnahme, die weiterhin ausblendet. Live-Wechsel merkt sich den zuletzt gewählten Typ transient (`formLastSignalType`) bis zum Apply. Signal-monitor-Panel bleibt bei Off leer; Programs zeigt stattdessen weiter die zuletzt gescannten Services aus dem `mip-tuner-N`-Cache (nicht `cfg.services`, das für Routing-Zwecke geleert bleibt) mit Vermerk „Last scan" |
 | **Processing** `tsprocessing.html` | `services` (Processing), `lcn` (LCN) | **Programs:** SPTS ist eine echte `<table>` (routing-only), MPTS eine CSS-Grid-Kartenliste (kein echtes `<table>`). Beide: Tuner-Gruppen collapsible mit Status, Auto-Aufklappen bei Filter/Suche; der Gruppenheader-Badge „Select all programs" (Klick statt Checkbox, `badge-primary`/`badge-dash`) ist bei SPTS mit der echten Output-Auswahl (`s.select`) verdrahtet, bei MPTS modusabhängig — im Remux-Modus direkte M{n}-Zuweisung, im Cross-Multiplex-Modus transiente Panel-Auswahl (Details siehe SI/PSI unten). Filterleiste = Suche + ein Filter-Button (Badge = Anzahl aktiver Filter) → Modal + Chip-Zeile mit „{sichtbar} of {gesamt}" (gemeinsames Muster mit Output/LCN, vierter Modal-Block modusabhängig). Ziel-IP/Port/Protokoll + Stream-State liegen bei SPTS auf dem Output-Tab, nicht hier. MPTS-Zuweisung per Popover an der M-Zelle (4×4-Grid) oder Panel-Mehrfachauswahl; Modulatoren sind farbcodiert, dieselbe Codierung auf M-Zelle und im NIT-Badge. CAM-Select gesperrt, solange das Programm nicht am Ausgang ankommt (MPTS: Tooltip „Assign modulator first"). **SI/PSI** (kein eigener Sub-Tab mehr, lebt auf Programs): „Transport Streams and Network"-Card oberhalb der Suche (MPTS only, collapsible) — zuerst die Per-Modulator-TSID/ONID-Grid, darunter eine Reihe mit Network ID (Auto/Manual-Join) + Network name (je 2 von 4 Spalten); kein NIT-table-version mehr (bei IP-Ausgang nicht nötig). Network ID **Auto** = Remux-Modus: jeder Tuner routet fest auf sein eigenes M{n}, TSID/ONID werden 1:1 vom Tuner-Scan übernommen (kein Transponder konfiguriert → 0/0). **Manual** (1–65535) = Cross-Multiplex-Modus: freie Tuner→Modulator-Zuordnung. Ein `badge-lg badge-soft badge-info` zeigt den aktiven Modus, darunter rechtsbündig (unter 640 px `w-full`) der „Advanced settings"-Button; in SPTS (keine Card) sitzt derselbe Button unterhalb der Programmtabelle. Im Remux-Modus ist jede MPTS-Zuweisung (Row-Popover, Panel-Bulk-Assign, „Select all programs") auf Tuner-N→M-N gesperrt — ein Fehlversuch zeigt das Info-Modal „Cross Multiplex required" statt eines stillen Reroutes. Das Modal öffnet EIT (Tuner-Source-Select in beiden Modi identisch — Default/Tuner N, Hinweistext zum geräteweit geteilten EIT; das Modulator-Ziel-Select ist MPTS-only, in SPTS ist das Ziel implizit „alle aktuell ausgewählten Programme"; SPTS zusätzlich ein „Combined EIT stream"-Block — Checkbox + Destination-IP/Port für ein dediziertes UDP-Multicast mit dem kombinierten EIT aller Output-Programme, Apply deaktiviert bei fehlendem/ungültigem Ziel still) / SDT (beide Modi identisch) + Unreferenced PIDs (nur MPTS). Dirty zeigt nur die Action-Bar (kein Marker am Button); `sipsiDirty` fällt in den Programs-Sub-Tab-Pip. **LCN:** unified Liste intern + extern (keine Output-Spalte); Filterleiste wie Programs, Modal mit Type-/Encryption-Join + LCN-Join (All/With LCN/Without LCN, ohne Live-Anzahl — die deckt der „{sichtbar} of {gesamt}"-Zähler unten ab) + drei sich gegenseitig ausschließenden LCN-Status-Checkboxen (Duplicates / External / Unassigned, je Live-Anzahl über den Gesamtbestand). Tuner, Origin und Output stecken pro Zeile nur im Details-Modal. Klick/Shift-Mehrfachauswahl + „Select all visible" (Tri-State) im Options-Modal; Action-Bar zeigt nur den Trigger „Number selected…" (disabled ohne Auswahl) + Hint ab `lg`/1024 px — Auswahl-Count, Clear und Clear LCNs leben im Dialog selbst (Muster wie der MPTS-Panel-Head). Drag&Drop (SortableJS) mit Insert-and-Shift, deaktiviert bei Mehrfachauswahl/Suche; MPTS-Kriterium = reine Modulator-Zuweisung (`s.mpts > 0`), SPTS = reine Programmauswahl (`s.select`), beide unabhängig vom Aktiv-/Output-Schalter. Apply/Discard teilen sich die Action-Bar über beide Sub-Tabs — ein `.pip-warning` am Tab-Label zeigt, welcher die offene Änderung hat |
 | **Output** `outputip.html` | `streams` (Output) | MPTS als Master-Detail in zwei getrennten Karten wie beim Input-Tuner-Rail (Rail „Output 1"–„Output 16" nur mit Pip + Label). Detail linear wie die Tuner-Detailkarte: Titel → randloses Alias-Feld als Untertitel (`setMptsProp`) → Settings-Felder (inkl. **Output mode** Off/UDP/RTP via `setMptsOutputMode`) → Auslastung → Programme-Tabelle (+ Link zurück ins Processing). SPTS: eigene `<table>` — Program name · Destination IP · Dest. Port · Output mode · Mbps · Details. **Output mode** ist ein Select Off/UDP/RTP (`setSvcOutputMode`): „Off" ändert nur `streamOn`, `proto` bleibt im Modell (Rückwechsel zeigt das zuletzt genutzte Protokoll); UDP/RTP bleiben ohne Destination wählbar, Apply deaktiviert fehlende Ziele mit Toast. Duplicate-Destination ist erlaubt — nur informativ per `input-warning`, blockiert Apply nicht; blockierend ist allein eine wertebereichs-ungültige IP/Port (`input-error`, live via `checkDestDuplicates`). Programmauswahl bleibt exklusiv Processing, hier nur Ziel + Output-mode je Zeile. Zeilen-Klick auf den Namen (Shift = Bereich) wählt transient aus (`sptsSelection`) und schränkt Quick Settings auf die Auswahl ein, sonst wirkt es auf alle sichtbaren Zeilen. Filterleiste = Suche + Filter-Button (gleiches Modal-Muster wie Processing/LCN, Destination-status-Join All/No destination/Duplicate). Quick-Settings-Button (IP/Port sequenziell oder gleich + kombiniertes Output-mode-Select) in der Action-Bar, gleiches Muster wie MPTS-Batch. Zeilen-Modal „Stream details" verlinkt zurück zu Processing (kein Remove-from-output). Ausgang + Aktivierung gehören dem Output-Tab. Ist der Combined-EIT-Multicast (Processing-EIT-Card) aktiv, hängt eine zusätzliche read-only Monitoring-Zeile („Combined EIT", gedämpft/kursiv + Badge) unten an — keine Inputs, kein `data-spts`, daher aus Duplicate-Check/Filtern/„{sichtbar} of {gesamt}" ausgenommen; Details-Spalte verlinkt zurück zu Processing |
-| **Allgemein** (Maintenance, `?area=general`) | `info`, `name` | Device info (Artikel-Titel; Inhalt vereint Geräte-Identität + Live-Telemetrie in einer `table.el-compact`, inkl. live berechneter IP-Ausgangsbitrate + -Auslastung, ohne Description-Zeile) · Device name — ohne Artikel-Tabs, je eine `.card`, gestapelt. Device name mit eigenem Apply, keine page-weite Action-Bar |
-| **Belüftung** (Maintenance, `?area=cooling`) | — (ein Artikel) | Lüftermodus `standard`/`high`/`maximum` (Standard/Hoch/Maximum), inline Apply, gespeichert in `cfg.device.cooling` |
-| **Output type** (Maintenance, `?area=output-type`) | — (ein Artikel) | TS-type + TS-packets-per-IP, läuft ausschließlich über `Apply and reboot` |
-| **SAP** (Maintenance, `?area=sap`) | — (ein Artikel) | Ein/aus + Intervall, inline Apply; teilt das Formular mit Schnittstellen/SMARTPortal/SNMP, gespeichert in `cfg.output.sap` |
-| **Licenses** (Maintenance, `?area=licenses`) | — (ein Artikel) | Feature-Lizenzen (Active/Not activated) + Lizenzdatei-Upload |
-| **Passwort** / **Update** (Maintenance, `?area=password` / `update`) | — (je ein Artikel) | Passwortwechsel; Firmware-Upload (Platzhalter bis Phase 6) |
-| **Schnittstellen** (Maintenance, `?area=interfaces`) | `ethernet`, `neighbors` | Forms je Artikel: Default-Form-Größen; einzige Ausnahme Ethernet mit `el-compact`. DHCP schaltet abhängige Felder readonly. Neighbors read-only, sonst je Artikel ein inline Apply, keine page-weite Action-Bar |
-| **SMARTPortal** / **SNMP** (Maintenance, `?area=portal` / `snmp`) | — (je ein Artikel) | Teilen sich `applyF`/`cfg.network` und die Änderungserkennung mit Schnittstellen; SNMP-Agent-off schaltet die abhängigen Felder disabled |
-| **Konfigurationsdatei** (Maintenance, `?area=config-file`) | `export`, `import`, `clear` | Gerätekonfiguration exportieren/importieren/löschen (Danger) — ohne Artikel-Tabs, jeweils eigene `.card` in einem Grid (1 Spalte, ab `xl`/1280 px 2 Spalten). Keine Action-Bar |
-| **Dokumentation** / **SAT-Datenbank** (Maintenance, `?area=docs` / `satdb`) | — (je ein Artikel) | Docu-Exporte (Snapshot-HTML, Config-JSON, LCN-CSV, Streams-CSV); SAT-DB-Stats + `Update from AXING` |
-| **CAM** (Maintenance, `?area=cam`) | `services`, `menu`, `log` | Slot-Filter-Select CI 1–6 + Alle (leere Slots disabled), Services mit expandierbaren PID-Rows (Mode Descramble / Pass through / Block, ECM ohne Block), CI-Menu mit Back-Navigation, Log mit Slot-/Level-Filter, als Artikel-Tabs. **Keine Action-Bar** — PID-Mode persistiert per Row |
-| **M3U** (Maintenance, `?area=m3u`) | — (ein Artikel) | Download M3U (AXING-MIP-Format, LCN-sortiert) + `satip_multicast.txt` |
-| **CAS** (Maintenance, `?area=cas`) | — (ein Artikel) | Platzhalter bis Phase 6 |
-| **Reboot** (Maintenance, `?area=reboot`) | — (ein Artikel) | Single-Action: Confirm (warning) → 10 s Countdown → `index.html` |
+| **Gerät** (Maintenance, `?area=device`) | `info`, `update`, `name`, `cooling`, `password` | Sammel-Area, Karten in dieser Folge: Device info (Identität + Live-Telemetrie in einer `table.table-narrow.table-flat.table-kv`, inkl. live berechneter IP-Ausgangsbitrate) · Update (Firmware-Upload, Platzhalter bis Phase 6) · Device name · Belüftung (`cfg.device.cooling`) · Passwort · Neustart (Confirm (warning) → 10 s Countdown → `index.html`). Je Karte eigenes Apply, keine Action-Bar |
+| **Netzwerk** (Maintenance, `?area=network`) | `ethernet`, `snmp`, `neighbors` | Sammel-Area, Karten in dieser Folge: Ethernet (Tabelle mit engen Zeilen, Felder in Default-Größe 40 px; DHCP schaltet abhängige Felder readonly) · SNMP (Agent-off schaltet Felder disabled) · Neighbors (read-only). Teilt `applyF`/`cfg.network` und die Änderungserkennung (über `article[data-sec]`) mit SMARTPortal und SAP |
+| **Ausgangssignal** (Maintenance, `?area=output`) | `sap` | Sammel-Area: Ausgangstyp (TS-type + TS-packets-per-IP, nur über `Apply and reboot`) · SAP (ein/aus + Intervall, inline Apply, `cfg.output.sap`) |
+| **Daten** (Maintenance, `?area=data`) | `docs`, `satdb` | Sammel-Area: Dokumentation = 6 Zeilen Button (Verb + Objekt, ohne Icon, `btn-outline btn-primary`, per Subgrid gleich breit) + Beschreibung (Snapshot, Config-JSON zur Auswertung, Streams-CSV, LCN-CSV, M3U, `satip_multicast.txt`) · SAT-DB-Stats + `Update from AXING` |
+| **CAM** (Maintenance, `?area=cam`, Feature `cam`) | `services`, `menu`, `log` | Slot-Filter-Select CI 1–6 + Alle (leere Slots disabled), Services mit expandierbaren PID-Rows (Mode Descramble / Pass through / Block, ECM ohne Block), CI-Menu mit Back-Navigation, Log mit Slot-/Level-Filter, als Artikel-Tabs. **Keine Action-Bar** — PID-Mode persistiert per Row |
+| **CAS** (Maintenance, `?area=cas`, Feature `simulcrypt`) | — (ein Artikel) | Platzhalter bis Phase 6 |
+| **SMARTPortal** (Maintenance, `?area=portal`) | `portal` | Zugangsdaten + Support, inline Apply (Formular mit Netzwerk) |
+| **Konfigurationsdatei** (Maintenance, `?area=config`) | `export`, `import`, `clear` | Gerätekonfiguration exportieren (vollständig, reimportierbar — nicht die Config-JSON aus Daten; Demo nutzt dieselbe Exportfunktion)/importieren/löschen (Danger) — eigene `.card`s im Grid (1 Spalte, ab `xl`/1280 px 2 Spalten). Keine Action-Bar |
+| **Lizenzen** (Maintenance, `?area=licenses`) | — (ein Artikel) | Alle Features aus `FEATURES` als `dl.kv-fixed` (`renderLicenses`): *Permanent* `badge-soft badge-success` / *Not activated* `badge-ghost`; Lizenzdatei-Upload |
 | **Logs** (Maintenance, `?area=logs`) | — (ein Artikel) | Statisches Demo-Log gemergt mit `getLiveLogs()`, Level-Filter, Clear, Download; Cross-Tab-Sync über das `storage`-Event |
 | **Help** `help.html` / `help-de.html` | — | Standalone ohne Shell (kein `mip.shell.js`), lädt aber `axing.min.css`/`axing-icons.css` und Kit-`theme-init.js` wie die App-Seiten. Content-Typografie (h2/h3/p/li/ul/code) über schlanke Tag-Selektoren im Page-`<style>`, deren Farb-/Spacing-Werte auf echte DaisyUI-Tokens aliasiert sind (kein eigenes Theme-Token-Duplikat mehr). **Bei UI-Änderungen mitziehen** |
 
@@ -359,8 +360,10 @@ Identität.
 8. **Spacing strikt auf der Tailwind-Skala** (0.25-rem-Vielfache, plus die
    Halbschritte 0.125/0.375/0.625/0.875). Keine krummen Werte, keine
    `mt-[64px]`-Arbitraries wo ein Token existiert. Im Zweifel fragen, nicht raten.
-9. **Größen-Sub-Konvention:** Form-Controls in dichten Tabellen → `el-compact`;
-   Chrome-/Action-Buttons → `btn-sm`; Forms in Cards → Default (daisyUI 40 px).
+9. **Größen:** Default ist die daisyUI-Normalgröße (40 px) für Form-Controls und Buttons,
+   auch in Tabellen. Kleinere Varianten (`el-compact`, `*-sm`) nur auf ausdrückliche Anfrage,
+   nie als Grundsatz; bestehende Stellen bleiben. Einzelne Felder und gestapelte Formulare in
+   Cards höchstens `max-w-md`.
 10. **Inline-Detail-Row für Edits am Tabellen-Item, Drawer für Aggregat-Reads.**
 11. **Action-Bar nur auf editierbaren Pages**, feste Reihenfolge
     `[Tool-Trigger…] [Discard] [Apply]`. Discard/Apply bleiben immer
@@ -378,6 +381,11 @@ Identität.
     per `@media` in `input.css` schreiben.
 19. **Sub-Section-Tabs scrollfrei halten** — > 6 Tabs bedeutet konsolidieren, nicht scrollen.
 20. **Zieladresse heißt „Destination IP"** (Unicast erlaubt), Quell- und Zielport sind getrennt.
+21. **Farbe nach Folge**, für Button und Bestätigungsdialog gleich: Primary = normales Speichern,
+    Warning = Unterbrechung (Neustart, Import), Error nur, wenn etwas gelöscht wird.
+22. **Karten-Rhythmus:** Beschreibung `mb-4`, Inhaltsblöcke in einer `flex flex-col gap-4`-Hülle,
+    Aktionen `mt-4` in `.card-actions`.
+23. **Status nur bei Abweichung markieren** (Warnfarbe + Icon + `title`), Normalwerte bleiben neutral.
 
 **Fallen** — S15–S43, stabile IDs (Code-Kommentare verweisen darauf) → ausgelagert nach
 [docs/FALLEN.md](docs/FALLEN.md).
