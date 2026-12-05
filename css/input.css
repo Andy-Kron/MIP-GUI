@@ -997,6 +997,10 @@ body {
     transform: none;
     z-index: auto;
     flex: none;
+    /* Align the menu text with the header/footer content edge: their inner
+     * containers use lg:px-12 (3rem); the menu's own p-2 + item padding
+     * (1.25rem) already indent the text, so the column takes the rest. */
+    margin-inline-start: calc(3rem - 1.25rem);
   }
   /* The nav's sticky-top behaviour now lives on the injected inner wrapper
    * (Tailwind `sticky top-0` in injectSidebar) — it stays visible while a long
