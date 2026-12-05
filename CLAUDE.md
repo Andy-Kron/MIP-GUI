@@ -291,8 +291,8 @@ Prev/Next-Kacheln (`.btn.btn-outline`, back linksbündig, forward rechtsbündig)
 Config-Flow leiten — Input→Programs, Processing↔Input/LCN/Output je nach aktivem Sub-Tab,
 Output→Processing. Kein `menu` (keine „aktive Auswahl", nur Punkt-zu-Punkt-Navigation).
 Processing trägt darunter eine eigene, page-lokale Sub-Nav (`renderTabs`,
-`[data-subtabs-host]`, tabs-box mit Primary-Pille als aktivem Tab statt der neutralen
-`.mip-quicknav`-Optik) mit **Programs · LCN**. LCN sitzt bewusst hier (hängt an
+`[data-subtabs-host]`, daisyUI-natives `tabs-box tabs-lg`, aktiver Tab = neutrale Pille ohne Teal,
+inaktive Tabs 70 % statt 50 %) mit **Programs · LCN**. LCN sitzt bewusst hier (hängt an
 Programmauswahl/MPTS-Zuweisung, nicht am Output), nicht auf `outputip.html`. Die SI/PSI-Config
 ist **kein eigener Sub-Tab mehr**, sondern lebt auf **Programs**: die „Transport Streams and
 Network"-Card (MPTS, oberhalb der Suchleiste) plus ein „Advanced settings"-Modal mit EIT / SDT

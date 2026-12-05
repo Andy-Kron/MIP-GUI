@@ -1337,8 +1337,9 @@ header .join .btn:active {
   color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
 /* DaisyUI's tabs-md sizes the label at 0.875rem — bump to page-base (1rem)
- * to match .mip-main-tabs' own font-size override above. */
-[data-subtabs-host] .tab {
+ * to match .mip-main-tabs' own font-size override above. tabs-lg keeps
+ * DaisyUI's own 1.125rem. */
+[data-subtabs-host] .tabs-md > .tab {
   font-size: 1rem;
 }
 /* Active main-tab in tabs-border mode: primary-coloured underline + label.
@@ -1361,18 +1362,6 @@ header .join .btn:active {
 .mip-main-tabs.tabs-box > .tab[aria-selected="true"] {
   background-color: var(--color-base-100);
   color: var(--color-base-content);
-  border-radius: var(--radius-field);
-}
-
-/* TS-Processing Programs/LCN sub-nav (renderTabs variant "tabs-box",
- * [data-subtabs-host]). Unlike the neutral Maintenance pill above, its active
- * tab is a solid primary pill with on-primary (white) text instead of the
- * default base-100 — scoped to the host so the shared config strip and
- * Maintenance strip stay neutral. */
-[data-subtabs-host] .tabs-box > .tab.tab-active,
-[data-subtabs-host] .tabs-box > .tab[aria-selected="true"] {
-  background-color: var(--color-primary);
-  color: var(--color-primary-content);
   border-radius: var(--radius-field);
 }
 

@@ -3747,7 +3747,7 @@
     window.renderConfigTabs({ container: tabsHost, onChange: showSec, variant: "box" });
   }
 
-  // TS Processing's own sub-nav — Programs / LCN — as a tabs-lift bar below the
+  // TS Processing's own sub-nav — Programs / LCN — as a tabs-box bar below the
   // shared strip. SI/PSI is not a sub-tab: its NIT card + EIT/SDT(/Unref)
   // Advanced-settings modal live on the Programs tab. onChange re-uses the same
   // showSec as above, so both bars drive the same data-sec sections. getActive()
@@ -3760,7 +3760,7 @@
       { id: "services", label: "Programs" },
       { id: "lcn",      label: "LCN" },
     ];
-    subtabsCtl = window.renderTabs({ tabs: subTabs, container: subtabsHost, variant: "tabs-box", size: "tabs-md", onChange: showSec });
+    subtabsCtl = window.renderTabs({ tabs: subTabs, container: subtabsHost, variant: "tabs-box", size: "tabs-lg", onChange: showSec });
   }
   if (subtabsCtl) currentSec = subtabsCtl.getActive();
 
