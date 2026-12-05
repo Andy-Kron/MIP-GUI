@@ -1,0 +1,1676 @@
+/*
+ * MIP 16-06 Web UI — Tailwind source (npm run build → css/axing.min.css).
+ *
+ * The AXING UI-Kit brings Tailwind, daisyUI, the themes axing-light / axing-dark, the fonts and
+ * all component rules (css/axing-ui-kit.css, a pinned copy of the kit's src/input.css — never edit
+ * it here). This file only adds the MIP sources, a few project tokens and the MIP-unique classes.
+ */
+@import "./axing-ui-kit.css";
+
+/* Tailwind 4: explicit content sources */
+@source "../*.html";
+@source "../js/**/*.js";
+
+/* Safelist for class names built via string interpolation at runtime (toast / confirm-dialog /
+ * validation variants): Tailwind only sees class names that appear as literal tokens. */
+@source inline("text-{success,warning,error,info}");
+@source inline("alert-{success,warning,error,info}");
+@source inline("input-{warning,error}");
+
+/* Project tokens (not in the kit) */
+@theme {
+  /* Symmetric primary-tinted halo, stronger sibling of the kit's shadow-around-sm:
+   * sticky / floating elements (action bar, LCN drag clone). */
+  --shadow-around:
+    0 0 28px -4px color-mix(in oklab, var(--color-primary) 20%, transparent),
+    0 0 10px -3px color-mix(in oklab, var(--color-primary) 15%, transparent);
+
+  /* Faint primary wash for the action bar */
+  --tint-primary-faint: color-mix(in oklab, var(--color-primary) 5%, var(--color-base-100));
+}
+
+/* Service-type accents for the Processing sub-line (radio = steel blue, data = purple), per theme */
+:root,
+[data-theme="axing-light"] {
+  --color-svc-radio: oklch(60% 0.15 250);
+  --color-svc-data: oklch(48% 0.19 305);
+}
+[data-theme="axing-dark"] {
+  --color-svc-radio: oklch(70% 0.06 250);
+  --color-svc-data: oklch(72% 0.15 305);
+}
+
+/* Font-size tokens used by the MIP classes below */
+:root {
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.25rem;
+}
+
+/* Heading scale — Tailwind's preflight resets h1–h6 to inherit; many MIP headings are bare tags.
+ * Semibold like every emphasis in the kit; margins come from the layout (gap), not the heading. */
+@layer base {
+  h1 { font-size: 1.75rem;  font-weight: 600; line-height: 1.25; }
+  h2 { font-size: 1.5rem;   font-weight: 600; line-height: 1.3;  }
+  h3 { font-size: 1.25rem;  font-weight: 600; line-height: 1.4;  }
+  h4 { font-size: 1rem;     font-weight: 600; line-height: 1.4;  }
+  h5 { font-size: 0.875rem; font-weight: 600; line-height: 1.5;  }
+  h6 { font-size: 0.875rem; font-weight: 600; line-height: 1.5;  }
+}
+
+/* Cards carry a divider border everywhere (the kit spells it card-border; MIP builds many cards in JS) */
+.card {
+  border: var(--border) solid var(--color-divider);
+}
+
+/* Input-page collapsibles (Signal monitor + Tuner programs, the only elements with
+ * data-collapse-key): same inner spacing as the card bodies beside them (daisyUI 1.5rem). */
+[data-collapse-key] > .collapse-title {
+  padding: 1.5rem;
+  padding-inline-end: 3rem;
+}
+[data-collapse-key] > .collapse-content {
+  padding-inline: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+/* .table-hover — whole-table row hover (daisyUI only has per-row .row-hover) */
+.table-hover tbody tr:hover {
+  background-color: color-mix(in oklab, var(--color-base-content) 5%, transparent);
+}
+
+/*
+ * .el-compact — between-md-and-sm size modifier for form controls.
+ * Tightens height to 2rem (32px) and inline padding to 0.75rem
+ * while keeping --fs-base font-size. Sits outside @layer so it wins
+ * over DaisyUI's .btn-md / .input-md / .select-md / etc.
+ */
+.el-compact.btn,
+.el-compact.input,
+.el-compact.select {
+  --size: 2rem;
+  --btn-p: 0.75rem;
+  padding-inline: 0.75rem;
+}
+
+/* Tabs: el-compact shrinks the per-tab height (DaisyUI uses --tab-height for
+ * tab buttons). 1.75rem tab + 0.25rem tabs-box padding (top/bottom) = 36px, so
+ * the SAT-DB mode tabs-box lines up exactly with the 36px search input beside it. */
+.tabs.el-compact {
+  --tab-height: 1.75rem;
+}
+
+.el-compact.select {
+  padding-inline: 0.75rem 1.75rem;
+}
+
+/* btn-square + el-compact: the rule above forces 0.75rem inline padding,
+ * but btn-square needs 0 to actually render as a square. Restore. */
+.el-compact.btn-square {
+  padding-inline: 0;
+}
+
+/*
+ * file-input is special: the ::file-selector-button must hug the left edge
+ * (it uses negative margin-inline-start to overlap the border). Setting
+ * padding-inline-start would push the button away from the edge. Only set
+ * padding-inline-end. Also pin line-height to 1.5rem — daisyui's unitless
+ * line-height: 2 collides with the smaller box at fs-base = 1rem.
+ */
+.el-compact.file-input {
+  --size: 2rem;
+  --btn-p: 0.75rem;
+  padding-inline-end: 0.75rem;
+  line-height: 1.5rem;
+}
+
+.el-compact.file-input::file-selector-button {
+  font-size: var(--fs-base);
+}
+
+.el-compact.textarea {
+  padding-block: 0.375rem;
+  padding-inline: 0.75rem;
+}
+
+/* Table: el-compact tightens cell padding to 0.5rem (matches form-control
+ * compact spacing) while keeping md row sizing and fs-base font size — the
+ * "tight rows of normal-text + .el-compact form controls" pattern used
+ * across data-heavy pages (Processing, Output, …). Distinct from .table-sm,
+ * which also shrinks font size and row gap. */
+.el-compact.table > thead > tr > th,
+.el-compact.table > tbody > tr > td {
+  padding: 0.5rem;
+}
+
+/* Table: .table-narrow trims only horizontal cell padding to 0.25rem.
+ * Vertical padding stays at whatever the table size modifier sets
+ * (.table-sm, .el-compact, default md). Used when columns are width-
+ * constrained but rows should keep their normal row height. */
+.table-narrow > thead > tr > th,
+.table-narrow > tbody > tr > td {
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+}
+
+/* Table: .table-flat trims only vertical cell padding to 0.25rem (py-1).
+ * Horizontal padding stays at whatever the size modifier / .table-narrow sets.
+ * Combine with .table-narrow for a fully tight 0.25rem-all-around table
+ * without pulling in .el-compact's font/row behaviour. */
+.table-flat > thead > tr > th,
+.table-flat > tbody > tr > td {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+/*
+ * Hide native spin buttons on input[type="number"]. Matches modern frameworks
+ * (shadcn, Tailwind Forms, Material UI default) — the default OS triangles
+ * look dated and inconsistent across browsers. HTML5 min/max validation and
+ * arrow-key/wheel stepping still work.
+ */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+/* Tables in an overflow-x-auto wrapper need natural content width to scroll —
+ * daisyui's .table is width: 100%, which makes it always fit the parent and
+ * never trigger overflow. min-width: max-content lets the table grow to its
+ * natural content width on narrow viewports (wrapper scrolls) while keeping
+ * width: 100% behavior on wide viewports (table fills container nicely). */
+.overflow-x-auto > .table {
+  min-width: max-content;
+}
+
+/* Processing services table opts out of the wrapper's max-content min-width
+ * so it stays flexible inside the Services card. The Service name and CAM
+ * <th> carry their own min-w-[…] so those columns can't collapse. Selector
+ * is double-class to beat the unlayered wrapper rule above (specificity tie
+ * → source-order wins; .tsp-svc-table appears later so it takes precedence). */
+.overflow-x-auto > .tsp-svc-table {
+  min-width: 0;
+}
+
+/* MPTS inline aside (Processing/Services) — permanently visible from 64rem
+ * (1024px; no toggle button). data-state="open" → expanded (max-width matches the
+ * fixed w-[15rem] Tailwind class). No shadow, divider border like the cards.
+ * The transition + the (now unused)
+ * data-state="closed" collapse are kept for a smooth appear/disappear on
+ * viewport crossings; the panel stays open in normal use. */
+#mpts-inline-host {
+  transition:
+    max-width 220ms ease,
+    opacity 180ms ease,
+    transform 220ms ease,
+    margin-left 220ms ease,
+    padding 220ms ease;
+}
+@media (min-width: 64rem) {
+  #mpts-inline-host[data-state="open"] {
+    max-width: 15rem;
+    opacity: 1;
+    transform: none;
+  }
+  #mpts-inline-host[data-state="closed"] {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(0.5rem);
+    margin-left: -1.5rem;  /* swallow the parent's xl:gap-6 so the layout closes cleanly */
+    border-width: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+}
+
+/* ============================================================
+ * Group A — Foundation primitives
+ * Status-Pip, Empty-State, Key-Value-List, Status-tinted Card.
+ * Building blocks reused across engineering dashboards; kept in
+ * @layer-less scope so they win against daisyui defaults the same
+ * way the rest of this file does.
+ * ============================================================ */
+
+/*
+ * .pip — small status dot (filled circle) for inline use next to text
+ * (table cells, list rows, headers). Single uniform size 0.5rem (8px),
+ * matching DaisyUI's .status; no size modifiers.
+ *
+ * Variants: .pip-success / -warning / -error / -info / -primary.
+ * No -neutral — the bare .pip already paints --color-divider for the "idle"
+ * tone. Using the divider token (not base-300) keeps the idle pip readable:
+ * base-300 is a pale surface (L 95%/L 21%) while divider holds the visible
+ * outline values (L 90%/L 32%). .pip-pulse adds a soft expanding glow.
+ */
+.pip {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background-color: var(--color-divider);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.pip-success { background-color: var(--color-success); }
+.pip-warning { background-color: var(--color-warning); }
+.pip-error   { background-color: var(--color-error);   }
+/* .pip-muted — dims relative to currentColor instead of the divider token.
+ * Use when the pip sits next to dimmed text and should match its weight
+ * (e.g. dashboard alarm rows where the row itself is text-base-content/70). */
+.pip-muted   { background-color: color-mix(in oklab, currentColor 30%, transparent); }
+/* .pip-lg — 1rem size variant for pips that need to read as their own table
+ * cell content rather than a small inline marker next to text (e.g. the
+ * CAM/descrambling-status pip in the Programs and LCN tables). */
+.pip-lg { width: 1rem; height: 1rem; }
+
+.pip-pulse {
+  animation: pip-pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+.pip-success.pip-pulse { --pip-glow: var(--color-success); }
+.pip-warning.pip-pulse { --pip-glow: var(--color-warning); }
+.pip-error.pip-pulse   { --pip-glow: var(--color-error);   }
+
+@keyframes pip-pulse {
+  0%        { box-shadow: 0 0 0 0 color-mix(in oklab, var(--pip-glow, currentColor) 50%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 0.5rem transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-pulse { animation: none; }
+}
+
+/*
+ * .kv — semantic <dl><dt><dd> as a label/value grid. Default: two-column
+ * grid with dt sized to content within 6–16rem; dd takes the rest.
+ * Override gap or grid-template-columns inline to fit denser layouts.
+ */
+.kv {
+  display: grid;
+  grid-template-columns: minmax(6rem, max-content) 1fr;
+  gap: 0.375rem 1rem;
+  margin: 0;
+}
+.kv > dt {
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+  font-weight: 500;
+  margin: 0;
+}
+.kv > dd {
+  color: var(--color-base-content);
+  margin: 0;
+}
+
+/*
+ * .kv-fixed — label/value list with a FIXED 12rem label column at >=640px,
+ * stacking to a single column on mobile. Distinct from .kv (always two-column,
+ * label sized to content) — used on the Device + Config maintenance detail
+ * pages. Layout only; the <dt> keeps its own text-base-content/80 class.
+ * Reproduces the former verbatim utility string exactly:
+ * "grid grid-cols-1 sm:grid-cols-[12rem_1fr] gap-x-4 gap-y-2 sm:items-center".
+ */
+.kv-fixed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.5rem;
+}
+@media (min-width: 40rem) {
+  .kv-fixed {
+    grid-template-columns: 12rem 1fr;
+    align-items: center;
+  }
+}
+
+/* ============================================================
+ * Group B — Layout & data patterns
+ * Sticky-Action-Bar, Right-Drawer, Expandable Table-Row.
+ * (Table-Responsive-Swap is markup-only — see index.html demo.)
+ * ============================================================ */
+
+/*
+ * .action-bar — page-footer-style sticky surface for form pages. Sits at
+ * the end of <main> (or any scrollable container) and stays glued to the
+ * bottom while the user scrolls long forms. Left slot = status (e.g. pip
+ * + "ungespeicherte Änderungen"), right slot = Discard/Apply buttons.
+ *
+ * Opaque base-100 surface + symmetric ambient shadow (--shadow-around, see
+ * @theme) so the bar reads as "raised above" the scrolling content rather
+ * than "dropped below" — a directional shadow-lg would push the visible
+ * blur toward the bottom edge where it gets clipped by the viewport.
+ * z-index sits above page content but below modals + toasts.
+ */
+.action-bar {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  padding-inline: 0.75rem;
+  /* Faint primary tint (5%) over base-100 — keeps the bar visually distinct
+     from page-bg without competing with the primary-glow shadow halo. */
+  background-color: var(--tint-primary-faint);
+  box-shadow: var(--shadow-around);
+  margin-inline: 0;
+  border: 1px solid var(--color-divider);
+  /* Border-radius via the .rounded-box utility on the markup (DaisyUI token). */
+}
+
+/*
+ * .drawer-right — mirror of the left sidebar but defaults to collapsed
+ * and uses overlay semantics (no main-content shift). Use for secondary
+ * tools: detail panels, filters, ad-hoc configuration. Same
+ * data-state="open|collapsed" pattern as the sidebar so toggle JS stays
+ * uniform.
+ *
+ * Always overlays — no responsive push-vs-overlay split like the sidebar
+ * (which pushes on desktop, overlays on mobile) — because tool drawers
+ * conventionally sit on top, not displace primary content.
+ */
+.drawer-right {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 19rem;
+  background-color: var(--color-base-100);
+  border-left: 1px solid var(--color-divider);
+  overflow-y: auto;
+  transition: transform 0.2s ease;
+  z-index: 40;
+}
+/* MPTS drawer (Processing's "MPTS output" overlay) is narrower than the
+   19rem default — the SPTS detail drawer (Output) keeps the default. */
+.drawer-right[data-context="mpts"] {
+  width: 15rem;
+}
+.drawer-right[data-state="collapsed"] {
+  transform: translateX(100%);
+  /* Release hit-testing immediately when collapsed — the transform transition
+   * still runs visually, but clicks pass through to elements behind right
+   * away (otherwise the in-flight panel swallows clicks on the trigger
+   * during the 0.2s slide-off). */
+  pointer-events: none;
+}
+.drawer-right-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: oklch(0% 0 0 / 0.4);
+  z-index: 35;
+  transition: opacity 0.2s ease;
+}
+.drawer-right-backdrop[data-state="collapsed"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * Expandable table row. The detail <tr> is hidden by default and toggled
+ * via .is-open. The trigger row gets a chevron that rotates 90° on open.
+ * Click handler in axing.js delegates on the document, so dynamic content
+ * works without re-binding.
+ *
+ * NOTE: place the chevron on the parent row, not inside the detail row —
+ * the click area is the whole row (input/button/select/a descendants are
+ * excluded by the JS handler so inline form controls still work).
+ */
+.expand-row {
+  display: none;
+}
+.expand-row.is-open {
+  display: table-row;
+}
+[data-expand-target] {
+  cursor: pointer;
+}
+.expand-chevron {
+  transition: transform 0.15s ease;
+}
+[data-expand-target][aria-expanded="true"] .expand-chevron {
+  transform: rotate(90deg);
+}
+
+/* ============================================================
+ * Group C — Overlays & feedback
+ * Toast system, confirm-dialog (Promise API), full-screen
+ * countdown overlay (reboot).
+ * ============================================================ */
+
+/* DaisyUI's .alert inherits body weight (400). Bump to 500 so alert
+ * messages read with the same emphasis as labels/badges — applies to
+ * inline alerts AND toasts (#toast-host > .alert inherits this). */
+.alert {
+  font-weight: 500;
+}
+
+/*
+ * Toast host + items. Host uses DaisyUI's .toast (positioning + flex column)
+ * with .toast-top .toast-end (DaisyUI default top:1rem, no override needed).
+ * Each toast IS a daisyui .alert (`alert alert-soft alert-{variant}`) — filled
+ * soft surface in the variant color with -content text. We piggyback on
+ * daisyui's alert styling instead of recreating it, so toasts share visual
+ * language with inline alerts and read as actual notifications.
+ *
+ * Anything that lives inside #toast-host IS a toast — no marker class
+ * needed. The selectors below add what .alert doesn't ship: a floating
+ * drop-shadow (alert assumes inline context with --depth=0), slide-in/out
+ * animations that override DaisyUI's default scale-in on .toast > *,
+ * pointer-events reset for the host's pointer-events-none gate, and bumped
+ * font-size for visibility. All color/bg/border/padding comes from .alert.
+ *
+ * The host carries pointer-events-none (Tailwind utility) so the empty
+ * container doesn't block clicks under it; individual items reset to "auto".
+ */
+#toast-host {
+  /* override DaisyUI's max-width: calc(100vw - 2rem) — we want narrower so
+   * long messages don't span the whole viewport on wide screens. */
+  max-width: 24rem;
+  z-index: 70;
+}
+/* Override DaisyUI's `.toast > * { animation: .25s ease-out toast }` (a
+ * scale+fade keyframe baked into the component) with our slide-in-from-right
+ * which reads as "a notification arrived" rather than "the toast resized
+ * into place". Specificity #toast-host > .alert (1,1,1) > daisyui's .toast > *
+ * (0,1,1), so this wins even though DaisyUI lives in @layer utilities. */
+#toast-host > .alert {
+  pointer-events: auto;
+  box-shadow: 0 8px 24px -4px oklch(0% 0 0 / 0.25);
+  animation: toast-in 0.2s ease;
+  font-size: var(--fs-base);
+}
+#toast-host > .alert.toast-out {
+  animation: toast-out 0.15s ease forwards;
+}
+
+@keyframes toast-in {
+  from { transform: translateX(1.25rem); opacity: 0; }
+  to   { transform: translateX(0);       opacity: 1; }
+}
+@keyframes toast-out {
+  from { transform: translateX(0);       opacity: 1; }
+  to   { transform: translateX(1.25rem); opacity: 0; }
+}
+
+/*
+ * Countdown overlay — fullscreen modal for blocking long operations
+ * (reboot, factory-reset, firmware-flash). Spinner icon + heading +
+ * message + progress + remaining-seconds. Driven by showCountdown() in
+ * axing.js. z-index sits above toasts (70) and below browser-native modal
+ * dialogs.
+ */
+.countdown-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background-color: oklch(0% 0 0 / 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.countdown-overlay[hidden] {
+  display: none;
+}
+.countdown-content {
+  background-color: var(--color-base-100);
+  border-radius: var(--radius-box);
+  padding: 2rem;
+  max-width: 28rem;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.countdown-spinner {
+  color: var(--color-primary);
+  animation: spin 1.5s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.countdown-progress-track {
+  width: 100%;
+  height: 0.5rem;
+  background-color: var(--color-base-200);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.countdown-progress-fill {
+  height: 100%;
+  background-color: var(--color-primary);
+  transition: width 1s linear;
+  width: 0;
+}
+.countdown-timer {
+  font-family: var(--font-mono);
+  color: var(--color-base-content);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown-spinner { animation: none; }
+  .countdown-progress-fill { transition: none; }
+}
+
+/*
+ * .input.input-{error,warning,success,info} — permanent border tint.
+ * DaisyUI's variant rule sets --input-color only inside :focus-within,
+ * which means an invalid input only signals during focus. For our
+ * mip.output.js validation feedback we want the tint to stay regardless
+ * of focus, so we redeclare --input-color at the element itself.
+ * Sits outside @layer so it wins over DaisyUI's layered rule.
+ */
+.input.input-error   { --input-color: var(--color-error);   }
+.input.input-warning { --input-color: var(--color-warning); }
+
+/* Active-filter cue (TS-Processing filter bar): DaisyUI tints .select-warning only
+ * on focus-within, so redeclare --input-color at the element for a permanent
+ * warning border while a filter is active. Program-search field gets a soft
+ * warning fill while it holds a query (kept on focus too). */
+.select.select-warning { --input-color: var(--color-warning); }
+/* Program-search field: soft warning fill (10% warning over base-100 — the
+ * normal soft tint) while it holds a query; kept on focus too. */
+.input.tsp-search-warn,
+.input.tsp-search-warn:focus-within {
+  background-color: color-mix(in oklab, var(--color-warning) 10%, var(--color-base-100));
+}
+
+/*
+ * .action-bar.action-bar-dirty — surface state for unsaved-changes on form
+ * pages. 2 px warning-coloured outline sits outside the border-box (no
+ * layout shift) and reads as a quiet but unmistakable "this surface has
+ * pending changes" cue. Replaces the earlier bg-tint + pulse-animation:
+ * border-style state is calmer and doesn't compete with the .action-bar's
+ * own primary-tinted shadow-around halo.
+ */
+.action-bar.action-bar-dirty {
+  outline: 2px solid var(--color-warning);
+  outline-offset: 0;
+}
+
+/* ============================================================
+ * Group E — Print baseline (@media print)
+ * Sensible defaults for printing any page built with this template.
+ * Hides chrome (sidebar, drawer, header, overlays, action bars), drops
+ * the dark-theme bg, strips form-control chrome to plain text, and keeps
+ * status colors intact via print-color-adjust: exact. Projects override
+ * locally with .no-print / .print-only utilities or section-specific
+ * @media print rules.
+ * ============================================================ */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm 12mm 18mm 12mm;
+  }
+
+  /* Always print on a white surface, regardless of theme. */
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Hide chrome + interactive overlays. */
+  header,
+  #sidebar,
+  #sidebar-backdrop,
+  .drawer-right,
+  .drawer-right-backdrop,
+  #toast-host,
+  .countdown-overlay,
+  .action-bar,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Reset main layout — no fixed offsets / sidebar shifts. The .shell-row
+   * push split collapses to a plain block (sidebar is display:none above). */
+  .shell-row {
+    display: block !important;
+    max-width: none !important;
+  }
+  #main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .pt-14 {
+    padding-top: 0 !important;
+  }
+
+  /* Cards: drop shadow + tint, add a thin neutral border so the box is
+   * visible on paper. break-inside avoids splitting a card across pages. */
+  .card {
+    box-shadow: none !important;
+    background: white !important;
+    border: 1px solid #ccc !important;
+    break-inside: avoid;
+  }
+
+  /* Preserve color for status-bearing artifacts — without this, browsers
+   * strip backgrounds and the meaning is lost. */
+  .badge,
+  .pip,
+  .alert {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Tables: avoid breaking rows; repeat thead on each page if a table spans. */
+  table { break-inside: auto; }
+  tr    { break-inside: avoid; }
+  thead { display: table-header-group; }
+  tfoot { display: table-footer-group; }
+
+  /* Form controls: strip chrome, render as plain text. textareas keep their
+   * line breaks via pre-line. Inputs lose padding so values align with text. */
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="password"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="url"],
+  select,
+  textarea {
+    border: 0 !important;
+    box-shadow: none !important;
+    background: white !important;
+    color: black !important;
+    padding-inline: 0 !important;
+    appearance: none !important;
+  }
+  textarea {
+    white-space: pre-line;
+  }
+
+  /* Visibility utilities for print-specific content. */
+  .print-only { display: revert !important; }
+}
+
+/* Hide .print-only on screen — only visible during printing. */
+@media screen {
+  .print-only { display: none !important; }
+}
+
+/* Inline <code> — base-content color so code chips stay readable in both
+ * themes. Excludes <pre><code> blocks via :not(pre). */
+:not(pre) > code {
+  color: var(--color-base-content);
+}
+
+/* =============================================================================
+ *  MIP v5 — custom additions
+ *  Components that the AXING template does not ship but the MIP UI needs.
+ *  Kept at the end of input.css so all template tokens are already defined.
+ *
+ *  Convention:
+ *    - prefix `.mip-` for MIP-specific classes (no naming collision with template)
+ *    - rely on template tokens (--color-*, --radius-*, --fs-*, --color-divider)
+ *    - mobile-first media queries (min-width / min-height only)
+ *    - keep comments English (CLAUDE.md / commits / chat stay German)
+ * ============================================================================= */
+
+/* Global text rendering — enable kerning/ligatures for cleaner glyph spacing
+ * (negligible perf cost at this DOM size). Note: this shapes glyphs, it does
+ * not change antialiasing; -webkit-/-moz-osx-font-smoothing are macOS-only and
+ * intentionally not used. */
+body { text-rendering: optimizeLegibility; }
+
+/* Slashed zero on every digit in the UI — both IBM Plex Sans and Mono expose the
+ * `zero` OpenType feature. Disambiguates 0 from O in IPs / PIDs / ports / hex.
+ * Set on body so it inherits everywhere: sans data cells (e.g. the Overview
+ * tables, which deliberately render numbers in the sans font) and mono alike.
+ * Test rule — delete this block to revert to the plain oval zero. */
+body { font-variant-numeric: slashed-zero; }
+
+/* Layout-shell adjustments — the page has a fixed bottom footer (h-8) so
+ * <main> needs matching bottom margin. */
+body {
+  min-height: 100vh;
+}
+
+/* === Input page — tuner rail (master) + detail, two separate cards ==========
+ * Replaces the former 5-card grid (and the later single-framed-block variant).
+ * The rail is its own sticky 12rem card at ≥36rem; below that it collapses to
+ * a <select> at the top of the detail card. Field grids reflow 1→4 columns via
+ * viewport media queries (no sidebar push on this page, so viewport width ≈
+ * content width). The rail list is a daisyUI menu; the active row carries
+ * aria-current="true", which the menu styles natively. */
+/* align-items: flex-start (not stretch) — the rail is position:sticky and
+ * needs its own content height, not the detail card's, to have room to
+ * stick against (S35). */
+.rail-detail-md { display: flex; align-items: flex-start; gap: 1rem; }
+@media (min-width: 64rem) { .rail-detail-md { gap: 1.5rem; } }
+
+/* Same idea, TS-Processing: form-controls inside an actual <table> go
+ * compact ≥1024px. Scoped to `table` specifically (not the page at large)
+ * so the MPTS grid's identical renderCamSelect() output — same markup,
+ * but div-based, not a <table> — stays untouched. Effectively only the
+ * SPTS table's CAM select now; the LCN table's LCN-number input carries
+ * its own permanent .el-compact class instead (compact at every width,
+ * not just ≥1024px), so this rule is a no-op for it. */
+@media (min-width: 64rem) {
+  [data-page="processing"] table :is(.input, .select) {
+    --size: 2rem;
+    padding-inline: 0.75rem;
+  }
+  [data-page="processing"] table .select {
+    padding-inline: 0.75rem 1.75rem;
+  }
+}
+
+/* Rail (master) card — hidden <36rem (the #tuner-select fallback takes over).
+   The select's visible state keeps DaisyUI's own display (inline-flex, which
+   vertically centers the option text) — we only hide it ≥36rem, never override
+   its display in the shown state (a `display:block` override would break that
+   centering and lift the text). Height is intrinsic (own row count), capped by
+   the viewport so it never grows taller than necessary just because the detail
+   card is short. Cap = viewport - 1rem top - 4rem action-bar - 1rem gap = 6rem
+   (same approximation as #mpts-inline-host — verify visually, not a hard CSS
+   token); .rail-detail-body scrolls internally only once content exceeds that cap. */
+.rail-detail-rail { display: none; }
+@media (min-width: 36rem) {
+  .rail-detail-rail {
+    display: flex; flex-direction: column;
+    width: 13rem; flex: 0 0 13rem;
+    position: sticky; top: 1rem;
+    max-height: calc(100vh - 6rem);
+  }
+  .rail-detail-select { display: none; }
+}
+
+/* Maintenance defers the rail switch to 48rem/768px instead of the shared
+   36rem threshold above — its area labels ("Output mode"/"Ausgangsmodus")
+   need more room than Tuner/Output's short numbered items. No select
+   fallback below that: narrow-viewport area navigation goes through the
+   sidebar drawer instead, so the rail just hides. Scoped to
+   [data-page="maintenance"] so Input/Output keep 36rem; both blocks below
+   out-specificity the generic rule above (attribute + class selector), the
+   48rem block winning at ≥48rem via source order. */
+@media (min-width: 36rem) {
+  [data-page="maintenance"] .rail-detail-rail { display: none; }
+}
+/* Cap is viewport - 1rem top - 1rem bottom = 2rem, not the 6rem Input/Output
+   use above — most maintenance areas have no page-wide sticky action-bar
+   (Device/Network/Config apply per-article, CAM has none at all), so there's
+   no bottom chrome to reserve room for. */
+@media (min-width: 48rem) {
+  [data-page="maintenance"] .rail-detail-rail {
+    display: flex; flex-direction: column;
+    width: 13rem; flex: 0 0 13rem;
+    position: sticky; top: 1rem;
+    max-height: calc(100vh - 2rem);
+  }
+}
+/* From 80rem the push nav-aside (when open) already lists every maintenance
+   area, so the in-page area rail is redundant — hide it and let .maint-detail
+   reclaim the full width. Reacts live to the aside toggle via :has() on the
+   sidebar's data-state; only while the aside is actually open, so collapsing it
+   brings the rail back and the page keeps its area navigation. Maintenance-only
+   (Input/Output rails list per-tuner/per-modulator items, not nav links).
+   Out-specifies the 48rem rule above (id+attr in :has() → wins). */
+@media (min-width: 80rem) {
+  .shell-row:has(> #sidebar[data-state="open"]) [data-page="maintenance"] .rail-detail-rail {
+    display: none;
+  }
+}
+
+/* Maintenance's detail column doesn't reuse .rail-detail-panel at all —
+   that class carries Input/Output's card chrome (bg/border/radius/shadow/
+   padding), all of which Maintenance would just have to un-style again.
+   Dedicated, minimal class instead: just enough flex-item sizing to keep
+   the area's cards from overflowing next to the sticky rail, no padding,
+   nothing to neutralise. Every <article> inside is its own .card,
+   uniformly across all areas (single-article areas like Output mode
+   included). */
+.maint-detail {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Tuner inputs + Active streams + LCN overview tables: tighter row padding
+ * (0.25rem vertical, matching .table-flat's recipe) but the header stays a
+ * fixed 2.5rem regardless. Not done via the .table-flat class itself —
+ * .el-compact.table's own `padding: 0.5rem` rule outspecifies .table-flat's
+ * single-class padding-top/-bottom (two classes beat one), so combining the
+ * classes would silently do nothing; .table-flat also has no way to exempt
+ * <thead>. Dedicated overrides on all three tables instead, same pattern as
+ * #tsp-grid-wrap/#ov-lcn-table above. */
+#overview-tuner-table > tbody > tr > td,
+#overview-streams-table > tbody > tr > td,
+#overview-lcn-table > tbody > tr > td {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+#overview-tuner-table > thead > tr > th,
+#overview-streams-table > thead > tr > th,
+#overview-lcn-table > thead > tr > th {
+  height: 2.5rem;
+}
+
+/* Rail header — title only, no counter. shrink-0 so .rail-detail-body claims
+   all remaining height inside the fixed-height rail. */
+.rail-detail-head {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-divider);
+  flex-shrink: 0;
+}
+
+/* Rail body — scrolls internally within the fixed-height rail once its
+   content (row list) exceeds the available space. */
+.rail-detail-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+/* Detail zone — base-100 surface. flex-col; major sections are separated by
+   .rail-detail-hr dividers whose negative inline margins bleed to the detail edges. */
+.rail-detail-panel {
+  flex: 1 1 auto; min-width: 0;
+  background-color: var(--color-base-100);
+  padding: 1rem;
+  display: flex; flex-direction: column;
+}
+@media (min-width: 64rem) { .rail-detail-panel { padding: 1.5rem; } }
+
+/* Section divider — asymmetric block margin (1rem top, 1.5rem bottom);
+   full-bleed to the detail edges via negative inline margins matching the
+   detail padding. */
+.rail-detail-hr {
+  margin-top: 1rem;
+  margin-bottom: 1.5rem;
+  margin-inline: -1rem;
+}
+@media (min-width: 64rem) {
+  .rail-detail-hr { margin-inline: -1.5rem; }
+}
+
+/* Field grid — label above control (fieldset/legend). 1 col (<48rem) →
+   2 (≥48rem) → 3 (≥64rem). */
+.rail-detail-field-grid {
+  display: grid; gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 48rem) {
+  .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) { .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Signal parameters + Programs — always stacked (1 col) with an
+   .rail-detail-hr divider between them. */
+.rail-detail-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+/* Signal parameters — Level/CNR/BER + the rest as two tables, stacked
+   (gap-3) by default, 3fr/2fr columns (bar table gets more width) from
+   64rem (1024px, TS Processing's own breakpoint, CLAUDE.md §4). Tables
+   fill their grid column. align-items: start keeps each table at its own
+   intrinsic height — grid's default stretch would otherwise grow the
+   shorter table's row heights to match the taller one. */
+.signal-params-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+@media (min-width: 64rem) {
+  .signal-params-grid { grid-template-columns: 3fr 2fr; gap: 1.5rem; }
+}
+
+/* Mobile-nav burger uses DaisyUI's .swap swap-rotate (hamburger ↔ close X).
+ * The hidden checkbox inside #sidebar-toggle drives the visual; axing.js'
+ * setSidebarState() syncs checkbox.checked to the sidebar's data-state so
+ * external close paths (backdrop tap, nav-link click, viewport crossing)
+ * keep the icon in sync. */
+
+
+/* The header is a normal flow item at every viewport width (scrolls away
+ * with the page) — no fixed/static breakpoint split. The Config-page step
+ * cards ([data-tabs-host]) scroll away normally with the page; Maintenance's
+ * own area rail is sticky via .rail-detail-rail (S35) instead of a page-wide
+ * sticky-tabs wrapper. */
+
+/* Reserve height on the JS-filled Config-page tab host so injecting the
+ * cards after first paint doesn't shift the content below (FOUC). The
+ * Config-page tabs-box (.mip-quicknav, renderConfigTabs variant "box") is
+ * hidden below 48rem (768px, see .mip-quicknav below) so there's nothing to
+ * reserve for there; from 768px its 7rem-min-height tabs + 0.25rem box
+ * padding top/bottom need ~7.5rem. */
+@media (min-width: 48rem) {
+  [data-tabs-host] {
+    min-height: 7.5rem;
+  }
+}
+
+/* App-wide 80rem cap + horizontal centering. The .shell-row wraps #sidebar
+ * and #main-content so that in push mode the nav-aside and main content share
+ * this one cap. Above 80rem viewports the column is centered with equal
+ * gutters. Header stays edge-to-edge for its tinted surface + bottom border;
+ * its inner flex row is capped via injectHeader (mip.shell.js) with a
+ * max-w-[80rem] mx-auto container. .shell-row also carries the body's
+ * vertical flex-grow so the footer stays pinned to the bottom on short pages
+ * (#main-content keeps its own flex-1 for the horizontal split under push). */
+.shell-row {
+  width: 100%;
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+  flex: 1 1 0%;
+}
+
+/* Push layout — from 80rem the sidebar leaves its fixed overlay and becomes
+ * an in-flow, sticky column beside main (collapsible; see axing.js for the
+ * matching state model and the separate 100rem auto-open threshold). Custom
+ * component, so the responsive switch lives here as an @media rule, not a
+ * Tailwind variant (§18). */
+@media (min-width: 80rem) {
+  .shell-row {
+    display: flex;
+    align-items: stretch; /* let the sidebar column reach down to the footer */
+    gap: 0.5rem; /* gutter between the nav-aside and main */
+  }
+  /* Full-height in-flow column — stretched by the row, so it spans from the
+   * header down to the footer. overflow:visible keeps it from becoming a
+   * scroll container that would trap the sticky menu below. */
+  .shell-row > #sidebar {
+    position: static;
+    top: auto;
+    left: auto;
+    bottom: auto;
+    height: auto;
+    overflow: visible;
+    transform: none;
+    z-index: auto;
+    flex: none;
+  }
+  /* The nav's sticky-top behaviour now lives on the injected inner wrapper
+   * (Tailwind `sticky top-0` in injectSidebar) — it stays visible while a long
+   * page scrolls even though this column spans the full height. overflow:visible
+   * above keeps it from being trapped in a scroll container (S35 — the sticky
+   * target is the inner wrapper, not the stretched column). */
+  /* Collapsed under push: drop the column entirely so main reclaims 80rem. */
+  .shell-row > #sidebar[data-state="collapsed"] {
+    display: none;
+  }
+}
+
+/* DaisyUI's .menu-title defaults to a small caption size at 40% dim — bump
+ * to page-base (1rem) and 50% for the sidebar's top-level group headers
+ * (Configuration) and the header settings popover's Language/Theme headers.
+ * Maintenance's sub-group titles stay native. */
+#sidebar .menu > .menu-title,
+#settings-menu-popover .menu-title {
+  font-size: 1rem;
+  color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+}
+
+/* Header-nav split-button :active flash — force solid primary (the project's
+ * .btn-outline:active rule mixes primary 19 % into base-100 which still reads
+ * as a pale wash; here we want a full primary press-down). */
+header .join .btn:active {
+  --btn-bg: var(--color-primary);
+  --btn-border: var(--color-primary);
+  --btn-fg: var(--color-primary-content);
+}
+
+/* =============================================================================
+ *  Processing page (tsprocessing.html)
+ * ============================================================================= */
+
+/* .sticky-thead-card-lg — table thead sticks to the viewport top edge above
+ * lg (>=64rem / 1024px). Below the breakpoint the table wrapper carries
+ * overflow-x:auto which implicitly forces overflow-y:auto and breaks
+ * sticky-to-viewport, so the rule only applies once the wrapper has switched
+ * to overflow-visible.
+ *
+ * Sticky on <thead> renders unreliably (table-header-group swallows position
+ * and background); setting them on each <th> works everywhere. z-index gates
+ * the expand-row content (which can outflow) below the header.
+ *
+ * First/last visible header cell get rounded corners hugging the card's
+ * rounded top (the opaque th background would otherwise paint a square corner
+ * over the card border). The :has(+ th.hidden:last-child) selector covers the
+ * SPTS mode in Processing where the trailing MPTS column is hidden and CAM
+ * becomes the visually-last cell. */
+@media (min-width: 64rem) {
+  .sticky-thead-card-lg > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--color-base-100);
+  }
+  .sticky-thead-card-lg > thead > tr > th:first-child {
+    border-top-left-radius: var(--radius-box);
+  }
+  .sticky-thead-card-lg > thead > tr > th:last-child:not(.hidden),
+  .sticky-thead-card-lg > thead > tr > th:not(.hidden):has(+ th.hidden:last-child) {
+    border-top-right-radius: var(--radius-box);
+  }
+}
+
+/* Sort indicator next to sortable <th> labels. .active hides the inactive ↕
+ * glyph behind a stronger arrow; the inactive state stays dim so it doesn't
+ * compete with the column label. */
+.th-sort-ind {
+  display: inline-block;
+  color: var(--color-base-content);
+  opacity: 0.4;
+  font-size: var(--fs-sm);
+  margin-inline-start: 0.25rem;
+}
+.th-sort-ind.active {
+  opacity: 1;
+  color: var(--color-primary);
+}
+
+/* .th-sort — applied to the element that triggers the sort cycle. Sits on the
+ * whole <th> when the cell is the click target, or on an inner <span> when the
+ * cell hosts other interactive widgets (e.g. a search input alongside the
+ * sortable label). Provides cursor + user-select; the indicator <span> handles
+ * the visual feedback for the current sort direction. */
+.th-sort {
+  cursor: pointer;
+  user-select: none;
+}
+
+/* MPTS capacity bar inside the drawer-right detail view. Width is set inline
+ * (style="width:..."); tone (success/warning/error) is picked at render time. */
+.mpts-cap-bar {
+  position: relative;
+  height: 0.25rem;
+  background-color: var(--color-base-300);
+  border-radius: var(--radius-box);
+  overflow: hidden;
+}
+/* MPTS streams fill-rate bar (Output detail): taller 0.5rem than the shared
+ * 0.25rem default. Scoped to .ov-mdetail so the Processing capacity bar keeps
+ * the project-wide 0.25rem. */
+.ov-mdetail .mpts-cap-bar { height: 0.5rem; }
+.mpts-cap-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.2s ease;
+}
+.mpts-cap-success { background-color: var(--color-success); }
+.mpts-cap-warning { background-color: var(--color-warning); }
+.mpts-cap-error   { background-color: var(--color-error); }
+
+/* MPTS Output detail — alias as a subdued subtitle under the card title
+ * instead of a bordered form field; reveals as an editable input on focus. */
+.ov-mdetail-alias {
+  width: 100%; background: transparent; border: 0;
+  border-bottom: 1px solid transparent; padding: 0.125rem 0;
+  font-size: var(--fs-base);
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+.ov-mdetail-alias:focus {
+  outline: none; border-bottom-color: var(--color-divider);
+  color: var(--color-base-content);
+}
+.ov-mdetail-alias::placeholder {
+  color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
+}
+
+/* DVB-C reference marker — vertical line at the reference Mbit/s position.
+ * Sits above the fill so it remains visible regardless of fill width. */
+.mpts-cap-ref {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background-color: var(--color-base-content);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* `.text-warning` — pinned to a fixed vivid orange for the warning TEXT
+ * utility. DaisyUI's default is just `color: var(--color-warning)`, and our
+ * --color-warning token is tuned as a FILL color (badges, pips, progress bars,
+ * alert bg-mix) — a light amber (~L 0.80) that only reaches ~1.6:1 as text on
+ * white base-100. Rather than derive from the token, this uses a chosen value
+ * (L 0.769, hue 70 → a bright orange ≈ #FE9A00). Trade-off: on light base-100
+ * the WCAG contrast is ~2.15:1 (below AA 4.5:1), accepted as a design
+ * preference for a punchier orange over strict legibility. On dark base-100
+ * the full-bright orange glares, so dark mode uses a dampened variant (lower
+ * L + chroma, same hue) that still reads clearly (~7:1) without buzzing.
+ *
+ * Override targets ONLY the .text-warning text utility — badge/pip/bar/alert
+ * fills keep the raw amber token. Unlayered so it beats Tailwind's
+ * @layer utilities .text-warning rule. */
+.text-warning { color: oklch(76.9% 0.188 70.08); }
+:where([data-theme="axing-dark"], [data-theme="dark"]) .text-warning {
+  color: oklch(71% 0.15 70.08);
+}
+
+/* Service-type text colors (Radio = steelblue, Data = purple). Unlayered so
+ * they beat Tailwind's utilities; values are the theme-aware tokens above. */
+.text-svc-radio { color: var(--color-svc-radio); }
+.text-svc-data { color: var(--color-svc-data); }
+
+/* Outline / soft / dash WARNING buttons (app-wide: MPTS rail, "Clear log",
+ * "Clear LCNs"). DaisyUI's default amber (--color-warning, L 0.80) is a touch
+ * light as a border/label on light surfaces, so darken it in LIGHT mode only
+ * via a relative color: L → 0.70 with chroma + hue inherited from
+ * --color-warning. Stays amber and re-tracks the token automatically if
+ * warning is re-tuned (light warning is oklch(80% 0.20 88) → this resolves to
+ * oklch(70% 0.20 88), the former literal). Dark mode keeps the raw token
+ * (already legible on a dark surface). Solid .btn-warning is NOT matched —
+ * its dark content text on the amber fill is already fine. */
+.btn-outline.btn-warning,
+.btn-dash.btn-warning,
+.btn-soft.btn-warning {
+  --btn-color: oklch(from var(--color-warning) 0.70 c h);
+}
+:where([data-theme="axing-dark"], [data-theme="dark"]) .btn-outline.btn-warning,
+:where([data-theme="axing-dark"], [data-theme="dark"]) .btn-dash.btn-warning,
+:where([data-theme="axing-dark"], [data-theme="dark"]) .btn-soft.btn-warning {
+  --btn-color: var(--color-warning);
+}
+
+/* MPTS cell remove button — the assigned M{n} chip (btn-secondary). Hovering it
+   turns error-red to signal "click removes the assignment". */
+.tsp-mpts-remove:hover { --btn-color: var(--color-error); }
+
+/* One raised/pressed shadow pair shared by ALL three MPTS colour surfaces —
+ * the M-cell pill, the popover assign tiles and the aside chip — so they read
+ * identically (the DaisyUI default .btn shadow at alpha 0.10 barely registers
+ * against 16 tinted fills, hence a dedicated, stronger treatment). Values live
+ * in tokens so there's a single source of truth; the raised state uses a light
+ * halo in dark mode (a near-black drop shadow disappears on the dark surface),
+ * the pressed state an inset. Own unlayered classes so later source order wins
+ * over DaisyUI's unlayered default (a Tailwind shadow utility would sit in
+ * @layer utilities and lose regardless of specificity). */
+:root {
+  --mpts-shadow-raised: 0 2px 3px -1px oklch(20% 0.005 252 / 0.22), 0 1px 2px -1px oklch(20% 0.005 252 / 0.14);
+  --mpts-shadow-pressed: inset 0 2px 3px -1px oklch(20% 0.005 252 / 0.28);
+}
+:where([data-theme="axing-dark"], [data-theme="dark"]) {
+  --mpts-shadow-raised: 0 0 0 1px oklch(100% 0 0 / 0.14), 0 2px 6px oklch(100% 0 0 / 0.10);
+  --mpts-shadow-pressed: inset 0 2px 4px 0 oklch(0% 0 0 / 0.5);
+}
+.tsp-mpts-raised { box-shadow: var(--mpts-shadow-raised); }
+.tsp-mpts-pressed { box-shadow: var(--mpts-shadow-pressed); }
+
+/* The 16 MPTS colour swatches (M-cell in the grid list, popover assign tiles,
+ * SI/PSI NIT badge) take their fill/text from the data-mpts map below. Full
+ * palette strength in light mode; dimmed 10% in dark mode where the raw values
+ * read too saturated/bright against the darker surfaces. */
+.tsp-mpts-swatch {
+  background: var(--mpts-c);
+  color: var(--mpts-fg);
+}
+:where([data-theme="axing-dark"], [data-theme="dark"]) .tsp-mpts-swatch {
+  filter: saturate(0.9) brightness(0.9);
+}
+
+/* MPTS colour tokens M1–M16. Four hues — one per block of four modulators — ×
+ * four brightness steps (position within the block). Raw Tailwind palette
+ * values; the dark-theme dimming lives on .tsp-mpts-swatch (above) and
+ * .tsp-chip-id (below), so these stay theme-independent. -950 carries the
+ * on-colour text at 200–400; step 500 uses black. */
+:root {
+  --mpts-lime-200: #d9f99d;    --mpts-lime-300: #bef264;    --mpts-lime-400: #a3e635;    --mpts-lime-500: #84cc16;    --mpts-lime-950: #1a2e05;
+  --mpts-cyan-200: #a5f3fc;    --mpts-cyan-300: #67e8f9;    --mpts-cyan-400: #22d3ee;    --mpts-cyan-500: #06b6d4;    --mpts-cyan-950: #083344;
+  --mpts-indigo-200: #c7d2fe;  --mpts-indigo-300: #a5b4fc;  --mpts-indigo-400: #818cf8;  --mpts-indigo-500: #6366f1;  --mpts-indigo-950: #1e1b4b;
+  --mpts-fuchsia-200: #f5d0fe; --mpts-fuchsia-300: #f0abfc; --mpts-fuchsia-400: #e879f9; --mpts-fuchsia-500: #d946ef; --mpts-fuchsia-950: #4a044e;
+}
+
+/* Per-modulator colour, keyed by data-mpts="1..16" so every coloured element
+ * (chip, swatch, pill, NIT badge) stays style-attribute-free — mip.processing.js
+ * emits only the id. --mpts-c = fill, --mpts-fg = on-colour text (inherited by
+ * .tsp-chip-id from the chip button). */
+[data-mpts="1"]  { --mpts-c: var(--mpts-lime-200);    --mpts-fg: var(--mpts-lime-950); }
+[data-mpts="2"]  { --mpts-c: var(--mpts-lime-300);    --mpts-fg: var(--mpts-lime-950); }
+[data-mpts="3"]  { --mpts-c: var(--mpts-lime-400);    --mpts-fg: var(--mpts-lime-950); }
+[data-mpts="4"]  { --mpts-c: var(--mpts-lime-500);    --mpts-fg: #000; }
+[data-mpts="5"]  { --mpts-c: var(--mpts-cyan-200);    --mpts-fg: var(--mpts-cyan-950); }
+[data-mpts="6"]  { --mpts-c: var(--mpts-cyan-300);    --mpts-fg: var(--mpts-cyan-950); }
+[data-mpts="7"]  { --mpts-c: var(--mpts-cyan-400);    --mpts-fg: var(--mpts-cyan-950); }
+[data-mpts="8"]  { --mpts-c: var(--mpts-cyan-500);    --mpts-fg: #000; }
+[data-mpts="9"]  { --mpts-c: var(--mpts-fuchsia-200); --mpts-fg: var(--mpts-fuchsia-950); }
+[data-mpts="10"] { --mpts-c: var(--mpts-fuchsia-300); --mpts-fg: var(--mpts-fuchsia-950); }
+[data-mpts="11"] { --mpts-c: var(--mpts-fuchsia-400); --mpts-fg: var(--mpts-fuchsia-950); }
+[data-mpts="12"] { --mpts-c: var(--mpts-fuchsia-500); --mpts-fg: #000; }
+[data-mpts="13"] { --mpts-c: var(--mpts-indigo-200);  --mpts-fg: var(--mpts-indigo-950); }
+[data-mpts="14"] { --mpts-c: var(--mpts-indigo-300);  --mpts-fg: var(--mpts-indigo-950); }
+[data-mpts="15"] { --mpts-c: var(--mpts-indigo-400);  --mpts-fg: var(--mpts-indigo-950); }
+[data-mpts="16"] { --mpts-c: var(--mpts-indigo-500);  --mpts-fg: #000; }
+
+/* MPTS modulator chip (buildMptsBody). The list is a single-column grid that
+ * scrolls inside the panel; align-content:start stops the grid stretching the
+ * 16 rows and breaking the 4px rhythm. */
+.tsp-chip-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem;
+  align-content: start;
+}
+/* The chip is a default .btn re-gridded into four columns: coloured ID block |
+ * assigned-program count | dot | bitrate. Buttons don't inherit font-family, so
+ * set it explicitly or the ID digits lose the slashed zero; likewise the size
+ * (el-compact keeps the full 1rem). Raised at rest via the shared
+ * --mpts-shadow-raised token (same treatment as the pill/popover swatches). */
+/* .btn is unlayered inline-flex; this later unlayered rule wins display+box.
+ * Inline padding, though, comes from .el-compact.btn at specificity 0-2-0 —
+ * out-specify it with the 0-2-0 .tsp-chip.el-compact rule below (no !important)
+ * so the four grid cells fill the button edge-to-edge (no white side stripes). */
+.tsp-chip {
+  display: grid;
+  grid-template-columns: 3rem 3ch 0.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: stretch;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-size: 1rem;
+  font-weight: 500;
+  box-shadow: var(--mpts-shadow-raised);
+}
+.tsp-chip.el-compact { padding: 0; }
+.tsp-chip > span { display: flex; align-items: center; justify-content: center; }
+.tsp-chip > span:last-child { justify-content: flex-end; padding-inline-end: 0.5rem; }
+.tsp-chip-id {
+  background: var(--mpts-c);
+  color: var(--mpts-fg);
+  border-start-start-radius: calc(var(--radius-field) - 1px);
+  border-end-start-radius: calc(var(--radius-field) - 1px);
+  font-weight: 700;
+}
+/* Active (aria-current) = the Output filter is on this mux: pressed shadow on
+ * the button AND the ID block (the opaque block would otherwise mask the inset
+ * shadow), plus a border mixed from the fill so it stays visible on base-200
+ * (the raw pastel fill would read ~1.2:1; the 45% mix to base-content gives
+ * ~3.6:1–11.9:1 and flips direction in dark mode automatically). */
+.tsp-chip[aria-current="true"] {
+  box-shadow: var(--mpts-shadow-pressed);
+  border-color: color-mix(in oklab, var(--mpts-c), var(--color-base-content) 45%);
+}
+.tsp-chip[aria-current="true"] .tsp-chip-id {
+  box-shadow: var(--mpts-shadow-pressed);
+}
+/* Dark mode: mirror the swatch dimming on the ID block. The raised/pressed
+ * shadows themselves are theme-aware via the --mpts-shadow-* tokens above. */
+:where([data-theme="axing-dark"], [data-theme="dark"]) .tsp-chip-id {
+  filter: saturate(0.9) brightness(0.9);
+}
+
+/* Dashed outline for the "Mixed" routing badge in the MPTS group header. */
+.tsp-badge-dashed { border-style: dashed; }
+
+/* Main-tab strips (.mip-main-tabs): bigger label (1rem instead of DaisyUI
+ * default 0.875rem) and a less aggressive fade on inactive tabs (80% instead
+ * of 50%). Same :not()-gate DaisyUI uses so only non-active chips pick up the
+ * override. Covers the Maintenance tabs-border strip and tabs-box strip.
+ * renderTabs() skips this class entirely when called with an explicit
+ * size (e.g. TS Processing's tabs-lift/tabs-lg sub-nav) — that bar stays
+ * plain DaisyUI, sized by DaisyUI's own size variant. */
+.mip-main-tabs .tab { font-size: 1rem; }
+.mip-main-tabs .tab:not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+}
+/* TS Processing's plain-DaisyUI tabs-lift/tabs-lg sub-nav ([data-subtabs-host])
+ * doesn't carry .mip-main-tabs, so its inactive tabs run on DaisyUI's own
+ * 50%-opacity dimming — too faint at the larger size. Same :not()-gate as
+ * DaisyUI's own rule, just bumped to 70%. */
+[data-subtabs-host] .tab:not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+/* DaisyUI's tabs-md sizes the label at 0.875rem — bump to page-base (1rem)
+ * to match .mip-main-tabs' own font-size override above. */
+[data-subtabs-host] .tab {
+  font-size: 1rem;
+}
+/* Active main-tab in tabs-border mode: primary-coloured underline + label.
+ * DaisyUI's tabs-border renders a 3px ::before underline whose colour comes
+ * from --tab-border-color (default base-300). Override to primary on the
+ * active tab and pull the label colour up too so underline + text match. */
+.mip-main-tabs.tabs-border > .tab.tab-active,
+.mip-main-tabs.tabs-border > .tab[aria-selected="true"],
+.mip-main-tabs.tabs-border > .tab[aria-current="page"] {
+  color: var(--color-primary);
+  --tab-border-color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Maintenance main-tab strip uses tabs-box (pill). DaisyUI's tabs-box only
+ * tints the container; give the active tab the default neutral pill
+ * (base-100 fill on the base-300 container) with default text — no primary
+ * tint. The active affordance is the lighter pill + the semibold label. */
+.mip-main-tabs.tabs-box > .tab.tab-active,
+.mip-main-tabs.tabs-box > .tab[aria-selected="true"] {
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+  border-radius: var(--radius-field);
+}
+
+/* TS-Processing Programs/LCN sub-nav (renderTabs variant "tabs-box",
+ * [data-subtabs-host]). Unlike the neutral Maintenance pill above, its active
+ * tab is a solid primary pill with on-primary (white) text instead of the
+ * default base-100 — scoped to the host so the shared config strip and
+ * Maintenance strip stay neutral. */
+[data-subtabs-host] .tabs-box > .tab.tab-active,
+[data-subtabs-host] .tabs-box > .tab[aria-selected="true"] {
+  background-color: var(--color-primary);
+  color: var(--color-primary-content);
+  border-radius: var(--radius-field);
+}
+
+/* TS-Processing bottom quick-nav (renderConfigTabs variant "box", mip.shell.js).
+ * Plain DaisyUI tabs-box otherwise — active pill + box padding stay default.
+ * Overrides:
+ * - Mobile-first: below 48rem (768px) there isn't enough room for 3 columns
+ *   of badge + title + description, so the strip is hidden entirely rather
+ *   than cramping it.
+ * - 48rem–64rem: content top-aligns instead of centering, since the taller
+ *   tabs still leave slack space at these narrower widths; centers from
+ *   64rem (1024px, lg) once there's enough width to look intentional.
+ * - DaisyUI's tabs-box .tab is a single-line pill (--tab-height ~2.5-3rem);
+ *   switch to auto height + a tall flex-column cell so the badge/title/
+ *   description stack fits, evenly split across the 3 tabs.
+ * - DaisyUI dims inactive, non-hovered .tab text to color-mix(...50%,
+ *   transparent) — too little contrast against the card background for the
+ *   title/description stack here. Raised to 70%; unlayered so it wins over
+ *   DaisyUI's layered rule regardless of selector specificity. */
+.mip-quicknav {
+  display: none;
+}
+.mip-quicknav.tabs-box > .tab {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 6rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.5rem;
+  justify-content: flex-start;
+}
+@media (min-width: 48rem) {
+  .mip-quicknav {
+    display: flex;
+  }
+}
+@media (min-width: 64rem) {
+  .mip-quicknav.tabs-box > .tab {
+    justify-content: center;
+  }
+}
+/* Number badge as a circle — DaisyUI's .badge radius (--radius-selector) is
+ * a rounded rectangle, not round, for single-digit content. */
+.mip-quicknav .badge {
+  border-radius: 999px;
+}
+.mip-quicknav.tabs-box > .tab:not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+
+/* LCN-tab drag-and-drop reorder visuals. SortableJS attaches the ghost /
+ * chosen / drag classes to the row at runtime; we paint them so the user
+ * has clear feedback about source, target and floating clone. The shadow
+ * token reuses --shadow-around from the action-bar surface — gives the
+ * floating drag-clone the same ambient lift as a sticky surface, reads
+ * as "this is detached and moving over the page". */
+.ov-lcn-handle:active {
+  cursor: grabbing;
+}
+.ov-lcn-ghost {
+  /* Source row left behind during drag — dim so the user reads it as
+   * "this is going somewhere else". */
+  opacity: 0.25;
+}
+.ov-lcn-ghost > td {
+  background-color: color-mix(in oklab, var(--color-primary) 20%, var(--color-base-100));
+}
+.ov-lcn-chosen {
+  /* Picked-up row before drag-mode kicks in — subtle primary tint. */
+  background-color: color-mix(in oklab, var(--color-primary) 6%, var(--color-base-100));
+}
+.ov-lcn-drag {
+  /* SortableJS' floating clone — keep opaque and lifted so it reads
+   * "in mid-flight" over the rest of the table. */
+  background-color: var(--color-base-100);
+  box-shadow: var(--shadow-around);
+  opacity: 1;
+}
+/* Swap-plugin: row currently hovered as swap-target gets an info tint so
+ * the user sees which row will exchange places with the dragged one. */
+.ov-lcn-swap-highlight {
+  background-color: color-mix(in oklab, var(--color-info) 14%, var(--color-base-100));
+}
+/* Touch-fallback target: bigger hit-area for finger precision without
+ * widening the visual icon. Negative margin compensates so the layout
+ * doesn't shift. */
+@media (pointer: coarse) {
+  .ov-lcn-handle {
+    padding: 0.5rem;
+    margin: -0.5rem;
+  }
+}
+
+/* Fieldset-legend override: DaisyUI's default is .75rem / 600 weight (designed
+ * as a compact section-heading). We bump the size to .875rem for readability
+ * (matches our previous label-above-input convention) and tighten padding to
+ * .25rem (default .5rem visually decoupled label from input too much in dense
+ * forms). Color stays at DaisyUI's default (var(--color-base-content), full
+ * opacity) — semibold-on-base reads as a deliberate field heading.
+ * Unlayered so it beats DaisyUI's nested @layer daisyui.l1.l2.l3 sublayer. */
+.fieldset-legend {
+  font-size: 0.875rem;
+  padding-block: 0.25rem;
+}
+
+/* .tsp-grid — MPTS grid wrapper only now (#tsp-mgrid-wrap); SPTS's
+   #tsp-grid-wrap is a plain .overflow-x-auto div around a real <table>, see
+   below. display:flex here is unlayered, so it beats Tailwind's .hidden (in
+   @layer utilities) — without this the "hidden" grid wrapper stays an empty
+   flex child of .card-body and its 0.5rem gap pushes the visible grid down
+   (0.5rem above the top tuner row). Re-assert display:none for the hidden
+   state — (0,2,0) unlayered wins over both .tsp-grid and .hidden. */
+.tsp-grid { display: flex; flex-direction: column; }
+.tsp-grid.hidden { display: none; }
+
+/* === Processing SPTS programs table ===============================================
+   Real <table> in SPTS mode (routing-only — destination IP/Port/Protocol +
+   stream state live on the Output tab). #tsp-grid-wrap is a plain
+   .overflow-x-auto div (Tailwind utility) wrapping the <table>; horizontal
+   scroll on narrow viewports comes for free from the existing
+   ".overflow-x-auto > .table { min-width: max-content }" rule (input.css
+   ~1329) — head, tuner-group rows and program rows scroll together since
+   they're all part of the same table. Tuner groups are collapsible
+   .tsp-grid-group-row rows (colspan across every column), not a separate
+   div — .tsp-grid-group itself stays MPTS-only (see below). */
+/* Programs + LCN tables: tighter row padding (0.25rem vertical, matching
+ * .table-flat's recipe) but the header stays a fixed 2.5rem regardless.
+ * Not done via the .table-flat class itself — .el-compact.table's own
+ * `padding: 0.5rem` rule outspecifies .table-flat's single-class
+ * padding-top/-bottom (two classes beat one), so combining the classes
+ * would silently do nothing; .table-flat also has no way to exempt
+ * <thead>. Dedicated overrides on both tables instead. box-sizing:
+ * border-box (Tailwind preflight) keeps el-compact's own 0.5rem padding
+ * inside the fixed 2.5rem header height. */
+#tsp-grid-wrap table > tbody > tr > td,
+#ov-lcn-table > tbody > tr > td {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+#tsp-grid-wrap table > thead > tr > th,
+#ov-lcn-table > thead > tr > th {
+  height: 2.5rem;
+}
+
+.tsp-c-decrypt { display: flex; align-items: center; gap: 0.5rem; }
+/* CI select pinned (like the MPTS decrypt cell) so it + the lock icon don't
+   balloon to DaisyUI's default .select clamp width. */
+.tsp-c-decrypt .select { width: 5rem; }
+
+.tsp-grid-group-row > td {
+  padding: 0.375rem 1rem;
+  padding-right: 0.25rem;    /* pr-1 — slightly tighter on the right */
+  /* Lighter than base-300, theme-aware: 40% base-300 + 60% base-100
+     (~98% L light / ~23% L dark). base-200 is unusable here — in the light
+     theme it sits at 99% (near white). The border-top is what actually
+     separates consecutive collapsed tuner groups (a lighter fill alone leaves
+     same-coloured blocks flush); mirrors the row divider. */
+  background-color: color-mix(in oklab, var(--color-base-300) 40%, var(--color-base-100));
+  font-weight: 600;
+  border-top: 1px solid var(--color-divider);
+}
+/* The topmost group needs no separator — it follows the sticky-free <thead>,
+   which carries its own border-bottom (avoids a double line there). */
+.tsp-grid-group-row:first-child > td { border-top: 0; }
+
+.tsp-grid-group {
+  padding: 0.375rem 1rem;
+  padding-right: 0.25rem;    /* pr-1 — slightly tighter on the right */
+  /* Lighter than base-300, theme-aware: 40% base-300 + 60% base-100
+     (~98% L light / ~23% L dark). base-200 is unusable here — in the light
+     theme it sits at 99% (near white). The border-top is what actually
+     separates consecutive collapsed tuner groups (a lighter fill alone leaves
+     same-coloured blocks flush); mirrors the row divider. */
+  background-color: color-mix(in oklab, var(--color-base-300) 40%, var(--color-base-100));
+  font-weight: 600;
+  border-top: 1px solid var(--color-divider);
+}
+/* The topmost group needs no separator — it's the first child. */
+.tsp-grid-group:first-child,
+.tsp-mgrid-head + .tsp-grid-group { border-top: 0; }
+
+/* === Processing MPTS grid card list ==============================================
+   Replaces the <table> in MPTS mode. ONE row per program: MPTS · name(flex) ·
+   [Type · Encryption from 48rem/768px] · CAM+lock · edit. The row's own
+   padding + the column gap do the spacing, so the cells carry no padding. The
+   name column flexes (minmax 10rem 1fr) so the row fits the services card without
+   a reflow; below ~44rem each tuner's service rows scroll horizontally inside
+   their own wrap (.tsp-mg-svcwrap) while the group header stays put. No sort
+   header. Reuses .tsp-grid (flex column) as the wrapper and .tsp-grid-group for
+   group rows.
+   Row padding is 0.25rem vertical — the .table-flat recipe (S-* pattern used
+   by the real <table>-based grids), applied directly here since this is a
+   CSS-grid of <div>s, not an actual <table>, so the .table-flat class itself
+   has nothing to attach to (its selectors are table/thead/tbody-scoped). */
+.tsp-mgrid-row {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.25rem 0.25rem 0.25rem 1rem;   /* top/bottom 0.25 (table-flat), right 0.25 (pr-1), left 1rem */
+  border-top: 1px solid var(--color-divider);
+  /* MPTS · name(flex) · CAM+lock · edit below 48rem/768px; Type + Encryption
+     insert as their own tracks from 48rem up (see the media query below).
+     Auto-placement fills these in DOM order (no grid-areas). The CAM+lock
+     track is 7rem (= SPTS CAM 5rem + lock 2rem; CI select stays pinned at
+     5rem below). */
+  grid-template-columns: 3rem minmax(10rem, 1fr) 7rem 3rem;
+}
+/* MPTS grid column head — MPTS · Program name · [Type · Encryption from
+   48rem] · CAM · Edit. Same track template + horizontal padding as
+   .tsp-mgrid-row so the labels line up over the row cells (keep in sync). */
+.tsp-mgrid-head {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  height: 2.5rem;
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  grid-template-columns: 3rem minmax(10rem, 1fr) 7rem 3rem;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+  border-bottom: 1px solid var(--color-divider);
+}
+.tsp-mg-type, .tsp-mg-scrambled { display: none; }
+@media (min-width: 48rem) {
+  .tsp-mgrid-row, .tsp-mgrid-head {
+    grid-template-columns: 3rem minmax(10rem, 1fr) 4rem 2rem 7rem 3rem;
+  }
+  .tsp-mg-type, .tsp-mg-scrambled { display: block; }
+}
+.tsp-mgrid-row .tsp-mg-name { min-width: 0; }
+/* Program name at weight 500 in both TS-routing grids — targets the name span only,
+   not the type·crypt sub-line. .tsp-c-name (SPTS) wraps the name in an extra
+   flex div (see renderGridRow), so it needs a descendant selector; .tsp-mg-name
+   (MPTS) holds the span directly. Scoped here rather than in the shared
+   renderSvcNameCell so other pages (Input/Output/CAM) are unaffected. */
+.tsp-c-name .truncate,
+.tsp-mg-name > .truncate { font-weight: 500; }
+/* CI select would balloon to DaisyUI's 20rem clamp in the flex decryption cell —
+   pin it so "CI 6" / "—" fit beside the lock icon. */
+.tsp-mgrid-row .tsp-mg-decrypt .select { width: 5rem; }
+/* Per-tuner service rows scroll horizontally inside their own wrap when the fixed
+   6-column row (~44rem) is wider than the card, so the full-width group header
+   (tuner band) stays put instead of the whole grid scrolling and leaving the
+   header behind. The wrapper itself does not scroll — its group headers wrap
+   (flex-wrap) and shrink freely. */
+.tsp-mg-svcwrap { overflow-x: auto; }
+
+/* Changed (pending) row — a left 3px warning accent on the row's left edge (full
+   height, before the row padding — the first cell starts 1rem in, so accenting it
+   sat inside the row / hid behind the MPTS button). Cleared on Apply/Discard
+   (snapshot). SPTS rows are real <tr> now (no .tsp-grid-row wrapper class).
+   .ov-row-dirty is the Output-page twin (SPTS streams table, mip.output.js) —
+   same rule, kept as a separate class per the tsp-/ov- namespace split. */
+.tsp-row-dirty,
+.tsp-mgrid-row.tsp-row-dirty,
+.ov-row-dirty { box-shadow: inset 3px 0 0 var(--color-warning); }
+
+/* === Output SPTS streams table ==================================================
+ * Tighter 0.25rem vertical row padding + fixed 2.5rem header height. Not via
+ * .table-flat directly — .el-compact.table's `padding: 0.5rem` outspecifies
+ * .table-flat's single-class padding-top/-bottom, so combining the classes
+ * would silently do nothing; .table-flat also can't exempt <thead>. Only
+ * <table> on the Output page (MPTS side is a grid, not a table), so no
+ * data-page scoping needed. Destination IP/Port and Output-mode carry their
+ * own permanent .el-compact class (compact at every width, not just
+ * ≥1024px) instead of a media-query override here. */
+#ov-streams-table > tbody > tr > td {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+#ov-streams-table > thead > tr > th {
+  height: 2.5rem;
+}
+
+/* === Maintenance — Network / Ethernet interfaces table =========================
+ * Same treatment as the other el-compact tables above: 0.25rem vertical row
+ * padding, fixed 2.5rem header height, form-controls (IP-mode selects,
+ * IP/mask/gateway/DNS inputs) compact ≥1024px. Static markup (no JS render
+ * function), so the id is just for CSS scoping. */
+#net-eth-table > tbody > tr > td {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+#net-eth-table > thead > tr > th {
+  height: 2.5rem;
+}
+@media (min-width: 64rem) {
+  #net-eth-table :is(.input, .select) {
+    --size: 2rem;
+    padding-inline: 0.75rem;
+  }
+  #net-eth-table .select {
+    padding-inline: 0.75rem 1.75rem;
+  }
+}
+
+/* === Output MPTS streams master-detail =========================================
+   Two separate cards (mirrors the Input page's tuner-list + config 1:1):
+   .rail-detail-rail / .rail-detail-md / .rail-detail-panel are reused as-is, so #ov-mgrid only
+   carries the apply-gate scope (`#ov-mgrid input.input-error`) — no layout
+   rules of its own. The rail list is a daisyUI menu; the
+   detail is a linear stack of sections (header / alias / fill rate / settings
+   / programs), mirroring the Input page's tuner detail — no tabs. Settings
+   fields reuse .rail-detail-field-grid + fieldset/legend verbatim (same
+   grid-template-columns breakpoints as the tuner detail). */
+

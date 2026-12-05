@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AXING MIP 16-06</title>
+
+  <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
+  <script src="./js/mip.init.js?v=1.0.1"></script>
+  <script src="./js/theme-init.js?v=3.0.87"></script>
+
+  <meta name="theme-color" content="#009993">
+  <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.312">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
+</head>
+<body class="min-h-screen flex flex-col bg-base-200">
+
+  <!-- ============ HEADER (h-20/5rem, filled by mip.shell.js) ============ -->
+  <header class="h-20 bg-base-100 shadow-[inset_0_-1px_0_var(--color-divider)]
+                 flex items-center gap-3"></header>
+
+  <!-- ============ SIDEBAR (filled by mip.shell.js) ============ -->
+  <div class="shell-row">
+  <aside id="sidebar" data-state="collapsed"
+         class="fixed top-20 bottom-0 left-0 w-52 bg-base-200 border-r border-divider
+                overflow-y-auto transition-transform duration-200 z-40
+                data-[state=collapsed]:-translate-x-full"></aside>
+  <div id="sidebar-backdrop" data-state="collapsed"
+       class="fixed inset-0 top-20 bg-black/40 z-35 transition-opacity duration-200
+              data-[state=collapsed]:opacity-0 data-[state=collapsed]:pointer-events-none"></div>
+
+  <!-- ============ MAIN (body is flex-col; main flex-1 fills space between
+       header and footer at body's end; header scrolls with the page) =============== -->
+  <main id="main-content" data-page="overview"
+        class="min-w-0 px-4 sm:px-8 lg:px-12 py-8 flex-1">
+
+    <div class="max-w-screen-xl mx-auto flex flex-col gap-8">
+
+    <div>
+      <h1 class="text-4xl font-bold tracking-tight" data-i18n="Overview">Overview</h1>
+      <p class="text-base-content/70 text-sm" data-device-info>MIP 16-06 <span class="opacity-60">·</span> <span data-firmware>v4.05</span></p>
+    </div>
+
+    <!-- The overview shows only the essentials: input, output, CAM -->
+    <div class="flex flex-col gap-6">
+
+    <!-- Tuner inputs -->
+    <section class="card bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title mb-4">
+          <span data-i18n="Tuner inputs">Tuner inputs</span>
+          <span class="text-base-content/70 font-normal">(<span id="overview-tuner-count">0 / 8</span>)</span>
+        </h2>
+        <!-- Column filters: toggle buttons in a join (vertical below sm), aria-pressed = filter state -->
+        <div class="join join-vertical sm:join-horizontal mb-4">
+          <button type="button" class="btn btn-sm join-item" data-col-filter="switch" aria-pressed="false" data-i18n="Switch details">Switch details</button>
+          <button type="button" class="btn btn-sm join-item" data-col-filter="unicable" aria-pressed="false" data-i18n="Unicable details">Unicable details</button>
+          <button type="button" class="btn btn-sm join-item" data-col-filter="modulation" aria-pressed="false" data-i18n="Modulation details">Modulation details</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table id="overview-tuner-table" class="table el-compact">
+            <!-- Column set depends on tunerColFilters (switch/unicable/modulation
+                 toggles) — thead is built in mip.overview.js. -->
+            <thead id="overview-tuner-thead" class="bg-base-200"></thead>
+            <tbody id="overview-tuner-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Output streams -->
+    <section class="card bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title mb-4">
+          <span data-i18n="Output streams">Output streams</span>
+          <span class="text-base-content/70 font-normal">(<span id="overview-streams-count">0 / 16</span>)</span>
+        </h2>
+        <div class="overflow-x-auto">
+          <table id="overview-streams-table" class="table el-compact">
+            <!-- Column set differs by TSTYPE (Name/SID are SPTS-only, Bitrate's
+                 position differs too) — thead is built in mip.overview.js. -->
+            <thead id="overview-streams-thead" class="bg-base-200"></thead>
+            <tbody id="overview-streams-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAM modules — one button per CI slot (soft status colour, empty = disabled) -->
+    <section class="card bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title mb-4" data-i18n="CAM modules">CAM modules</h2>
+        <div id="overview-cam-grid"
+             class="grid grid-cols-1 sm:grid-cols-3 sm:grid-rows-2 sm:grid-flow-col gap-3"
+             data-i18n-aria-label="CAM slot status" aria-label="CAM slot status"></div>
+      </div>
+    </section>
+
+    </div>
+
+    </div>
+
+  </main>
+  </div>
+
+  <!-- ============ DRAWER-RIGHT (filled by mip.shell.js) ============ -->
+  <aside id="drawer-right" data-state="collapsed" class="drawer-right"></aside>
+  <div id="drawer-right-backdrop" data-state="collapsed" class="drawer-right-backdrop"></div>
+
+  <!-- ============ FOOTER (h-16, filled by mip.shell.js) ============ -->
+  <footer class="h-16 bg-base-300 border-t border-divider flex items-center
+                 text-base-content/70 text-sm">
+    <span data-i18n="MIP 16-06">MIP 16-06</span>
+  </footer>
+
+  <!-- mip.config.js exposes window.MipConfig so mip.shell.js can read
+       cfg.device.name for the breadcrumb during inject*. mip.shell.js then
+       runs before axing.js so the injected markup is in place when axing.js
+       queries its module-level constants (#sidebar-toggle,
+       #drawer-right-close, [data-set-theme], …). All deferred, executing in
+       document order after DOM parse. -->
+  <script src="./js/mip.config.js?v=3.0.99" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.230" defer></script>
+  <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
+  <script src="./js/axing.js?v=3.0.96" defer></script>
+  <script src="./js/mip.overview.js?v=3.0.117" defer></script>
+</body>
+</html>

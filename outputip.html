@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AXING MIP 16-06</title>
+
+  <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
+  <script src="./js/mip.init.js?v=1.0.1"></script>
+  <script src="./js/theme-init.js?v=3.0.87"></script>
+
+  <meta name="theme-color" content="#009993">
+  <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.312">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
+</head>
+<body class="min-h-screen flex flex-col bg-base-200">
+
+  <header class="h-20 bg-base-100 shadow-[inset_0_-1px_0_var(--color-divider)]
+                 flex items-center gap-3"></header>
+
+  <div class="shell-row">
+  <aside id="sidebar" data-state="collapsed"
+         class="fixed top-20 bottom-0 left-0 w-52 bg-base-200 border-r border-divider
+                overflow-y-auto transition-transform duration-200 z-40
+                data-[state=collapsed]:-translate-x-full"></aside>
+  <div id="sidebar-backdrop" data-state="collapsed"
+       class="fixed inset-0 top-20 bg-black/40 z-35 transition-opacity duration-200
+              data-[state=collapsed]:opacity-0 data-[state=collapsed]:pointer-events-none"></div>
+
+  <main id="main-content" data-page="output"
+        class="min-w-0 px-4 sm:px-8 lg:px-12 py-8 flex-1">
+
+    <!-- Hidden entirely below 768px (not just its inner .mip-quicknav) — the
+         wrapper's own mb-8 margin would otherwise still reserve empty space
+         even though nothing renders inside it below that width. -->
+    <div class="hidden md:block mb-8 max-w-screen-xl mx-auto">
+      <!-- Shared configuration tab strip (renderConfigTabs). -->
+      <div data-tabs-host></div>
+    </div>
+
+    <!-- Output ==================================================================== -->
+    <section data-sec="streams" class="max-w-screen-xl mx-auto">
+
+      <!-- SPTS filter toolbar — search + single Filter button (badge = active-
+           filter count), same pattern as TS-Processing's Programs-tab bar
+           (mip.processing.js renderTspFilterBar). render() hides this whole
+           block in MPTS mode alongside #ov-spts-card. The Filter button
+           itself is inserted/removed at runtime by renderOvFilterBar()
+           (tagged data-qfilter) directly after the search label as a real
+           sibling — no wrapper element (a display:contents wrapper here hits
+           a long-standing Chromium/WebKit bug where flex-wrap ignores items
+           whose parent is display:contents; they overflow instead of
+           wrapping). -->
+      <div id="ov-spts-toolbar" class="mb-4 lg:mb-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4">
+        <!-- Static toolbar search (deliberately NOT the renderSearchInput
+             helper): it lives outside the table so it survives every
+             re-render — a thead-embedded search loses focus mid-typing. -->
+        <label class="input w-full sm:flex-1 sm:min-w-[14rem]">
+          <span class="ico ico-search ico-16 text-base-content/60"></span>
+          <input type="text" id="ov-ab-search" placeholder="Search program…"
+                 data-i18n-placeholder="Search program…" oninput="ovSetNameSearch(this.value)">
+          <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
+                  onclick="ovClearNameSearch()" data-i18n-aria-label="Clear" aria-label="Clear"
+                  data-i18n-title="Clear" title="Clear" tabindex="-1">
+            <span class="ico ico-close ico-16 text-base-content/60"></span>
+          </button>
+        </label>
+        <!-- Filter button is inserted here at runtime by renderOvFilterBar(). -->
+
+        <!-- Persistent total-program counter — always visible, independent of
+             any filter (the chip row below covers "{visible} of {total}"
+             once a filter is active). Updated by updateOvFilterCounts().
+             Twin of TS-Processing's LCN tab (#ov-lcn-total). -->
+        <span id="ov-spts-total" class="sm:ms-auto font-mono text-sm text-base-content/70 whitespace-nowrap"></span>
+      </div>
+
+      <!-- Chip row: one badge per active filter + "Reset all" + the
+           "{visible} of {total}" counter. Hidden entirely while no filter is
+           active (S21: display utility on the INNER div, never on the
+           element carrying [hidden]). -->
+      <div id="ov-chiprow" class="mb-4 lg:mb-6 -mt-2" hidden>
+        <div class="flex flex-wrap items-center gap-2 p-2 rounded-box bg-warning/10">
+          <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
+          <span id="ov-chiplist" class="flex flex-wrap items-center gap-2"></span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="resetOvFilters()"
+                  data-i18n="Reset all">Reset all</button>
+          <span id="ov-chip-count" class="ms-auto font-mono text-sm text-base-content/70"></span>
+        </div>
+      </div>
+
+      <!-- Filter modal (SPTS Output): Tuner select, Type join, Output mode
+           join (Off/UDP/RTP — replaces the Encryption block, not shown on
+           this page), Destination-status join (No destination/Duplicate).
+           No Apply/Cancel — every control fires immediately, "Done" just
+           closes. Controls kept in sync by syncOvFilterModal(). -->
+      <dialog id="ov-filter-modal" class="modal">
+        <div class="modal-box max-w-sm">
+          <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
+          <div class="flex flex-col gap-4">
+            <label class="select w-full">
+              <span class="label" data-i18n="Tuner">Tuner</span>
+              <select id="ov-fm-tuner" onchange="ovFilterTuner(this.value)"></select>
+            </label>
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="Type">Type</div>
+              <div id="ov-fm-type" class="join w-full">
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-type="all"
+                        onclick="ovFilterType('all')" data-i18n="All">All</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-type="TV"
+                        onclick="ovFilterType('TV')" data-i18n="TV">TV</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-type="Radio"
+                        onclick="ovFilterType('Radio')" data-i18n="Radio">Radio</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-type="Data"
+                        onclick="ovFilterType('Data')" data-i18n="Data">Data</button>
+              </div>
+            </div>
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="Output mode">Output mode</div>
+              <div id="ov-fm-mode" class="join w-full">
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="all"
+                        onclick="ovFilterMode('all')" data-i18n="All">All</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="off"
+                        onclick="ovFilterMode('off')" data-i18n="Off">Off</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="UDP"
+                        onclick="ovFilterMode('UDP')">UDP</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="RTP"
+                        onclick="ovFilterMode('RTP')">RTP</button>
+              </div>
+            </div>
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="Destination status">Destination status</div>
+              <div id="ov-fm-dest" class="join w-full">
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-dest="all"
+                        onclick="ovFilterDest('all')" data-i18n="All">All</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-dest="missing"
+                        onclick="ovFilterDest('missing')" data-i18n="No destination">No destination</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-dest="duplicate"
+                        onclick="ovFilterDest('duplicate')" data-i18n="Duplicate">Duplicate</button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-action justify-between items-center">
+            <span id="ov-fm-total" class="font-mono text-sm text-base-content/70"></span>
+            <form method="dialog" class="contents">
+              <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
+            </form>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+      </dialog>
+
+      <!-- SPTS: per-program destination table in its own card. render() hides
+           it in MPTS mode. Program selection stays owned by TS Processing —
+           this tab only edits IP/Port/Protocol/on-off + shows the resulting
+           stream state. `overflow-clip` keeps rounded corners against the
+           table backgrounds without establishing a scroll container. -->
+      <section id="ov-spts-card" class="card bg-base-100 overflow-clip">
+        <div class="card-body p-0">
+          <div id="ov-streams-table-wrap" class="overflow-x-auto">
+            <table id="ov-streams-table" class="table el-compact">
+              <thead id="ov-streams-thead" class="bg-base-100"></thead>
+              <tbody id="ov-streams-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MPTS master-detail: two separate cards, mirrors the Input page's
+           tuner rail + detail 1:1 (.rail-detail-md/.rail-detail-rail/.rail-detail-panel reused
+           as-is). renderMpts() fills #ov-mrail-host and #ov-mdetail-host;
+           render() hides this wrap in SPTS mode. #ov-mgrid stays an id — it is
+           the apply-gate's `#ov-mgrid input.input-error` scope for the detail
+           fields. -->
+      <div id="ov-mgrid-wrap" class="hidden">
+
+        <!-- <36rem fallback: modulator select instead of the rail. Sibling of
+             #ov-mgrid on purpose (see the Input page's #tuner-select for why:
+             #ov-mgrid is display:flex regardless of viewport, so a select
+             inside it would sit beside the detail card instead of above it). -->
+        <select id="ov-mpts-select" class="select w-full rail-detail-select mb-4 max-w-screen-xl mx-auto"
+                data-i18n-aria-label="Output selector" aria-label="Output selector"></select>
+
+        <div id="ov-mgrid" class="rail-detail-md mb-4">
+
+          <!-- Rail (master) card — modulator list, ≥36rem, sticky below the
+               header. renderMpts() fills #ov-mrail-host. -->
+          <aside class="rail-detail-rail overflow-hidden rounded-box border border-divider bg-base-100" data-i18n-aria-label="Output selector" aria-label="Output selector">
+            <div class="rail-detail-head">
+              <h3 class="text-lg font-semibold text-base-content" data-i18n="Outputs">Outputs</h3>
+            </div>
+            <div class="rail-detail-body">
+              <ul id="ov-mrail-host" class="menu w-full"></ul>
+            </div>
+          </aside>
+
+          <!-- Detail card (base-100). -->
+          <div class="rail-detail-panel overflow-clip rounded-box border border-divider">
+            <div id="ov-mdetail-host"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Action bar mounted directly into <main> by mip.output.js. -->
+
+  </main>
+  </div>
+
+  <!-- Drawer right: SPTS row detail ("Stream details") opens here via
+       openSptsDrawer (CLAUDE.md §7.4); MPTS detail stays inline. -->
+  <aside id="drawer-right" data-state="collapsed" class="drawer-right"></aside>
+  <div id="drawer-right-backdrop" data-state="collapsed" class="drawer-right-backdrop"></div>
+
+  <footer class="h-16 bg-base-300 border-t border-divider flex items-center
+                 text-base-content/70 text-sm">
+    <span data-i18n="MIP 16-06">MIP 16-06</span>
+  </footer>
+
+  <script src="./js/mip.config.js?v=3.0.99" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.230" defer></script>
+  <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
+  <script src="./js/axing.js?v=3.0.96" defer></script>
+  <script src="./js/mip.output.js?v=3.0.157" defer></script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>AXING MIP 16-06 | Help</title>
+<link rel="icon" href="logos/axing-favicon.svg" type="image/svg+xml">
+<!-- Before any CSS link, sync: the kit theme (no FOUC) -->
+<script src="js/theme-init.js?v=3.0.87"></script>
+<link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.312">
+<link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
+<style>
+/* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
+ * so the layout/typography rules below don't need touching yet; theme
+ * switching is handled by axing.min.css's own [data-theme] scoping. */
+:root {
+  --bg-page: var(--color-base-200);
+  --bg-code: var(--color-base-300);
+  --text-1:  var(--color-base-content);
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--text-1);
+  line-height: 1.6;
+}
+
+.help-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 40px 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-divider);
+}
+h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 24px 0 6px;
+  color: var(--text-1);
+}
+p, li {
+  color: var(--text-1);
+  line-height: 1.7;
+}
+ul, ol { padding-left: 1.25rem; margin: 6px 0 12px; }
+li { margin-bottom: 4px; }
+b, strong { color: var(--text-1); font-weight: 500; }
+em { color: var(--text-1); font-style: italic; }
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  background: var(--bg-code);
+  color: var(--text-1);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+</style>
+</head>
+<body>
+<div class="max-w-3xl mx-auto pt-10 px-6 pb-20">
+
+<div class="help-header">
+  <span class="inline-flex items-center">
+    <img src="logos/axing-logo-a.png" alt="AXING" class="h-4 w-auto sm:hidden">
+    <span class="hidden sm:contents">
+      <img src="logos/axing-logo-i-black.svg" alt="AXING" width="276" height="68" class="axing-logo-on-light h-8 w-auto">
+      <img src="logos/axing-logo-i-white.svg" alt="AXING" width="276" height="68" class="axing-logo-on-dark h-8 w-auto">
+    </span>
+  </span>
+</div>
+
+<div class="mb-10">
+  <h1 class="text-2xl font-semibold mb-2">AXING MIP 16-06 &mdash; User Guide</h1>
+  <p class="text-base-content leading-relaxed">The MIP 16-06 is an IPTV Streamer headend with 16 multi-tuner inputs (DVB-S/S2/S2X, DVB-T/T2, DVB-C), 6 CI module slots for Pay-TV descrambling, and IP output to unicast or multicast destinations (SPTS or MPTS). This guide covers all configuration and monitoring options available in the web interface.</p>
+</div>
+
+<details class="collapse collapse-arrow bg-base-100 border border-divider rounded-lg mb-5">
+  <summary class="collapse-title text-lg font-semibold">Interface basics</summary>
+  <div class="collapse-content">
+  <ul class="space-y-3">
+    <li><strong>Navigation</strong> &mdash; On larger viewports (&ge;&nbsp;1024&nbsp;px) the navigation lives in the <strong>header</strong> as three pill-shaped buttons centered horizontally: <em>Overview</em>, <em>Configuration</em>, <em>Maintenance</em>. Each is a single link that jumps directly to the first page of the group (e.g. <em>Configuration</em> &rarr; Input, <em>Maintenance</em> &rarr; Device); page-level navigation within each group lives on the pages themselves (the shared configuration tab strip; the maintenance area rail &mdash; see below). A <strong>hamburger button</strong> on the left of the header (animating to a close-X when open) is always visible, independent of viewport width, and slides in a sidebar drawer with the three groups flattened into a vertical list, dimmed backdrop, dismissed by tapping a link or the backdrop.</li>
+    <li><strong>Header layout</strong> &mdash; Left: hamburger (always visible) + AXING logo. Center: header navigation (only &ge;&nbsp;1024&nbsp;px). Right: a status pip (links to the Logs page; color reflects headend status), the user menu with a live session-timer countdown, and the settings menu (&middot;&middot;&middot; button &mdash; opens Help, Language, Theme submenus). Maintenance carries no page-level heading either &mdash; each area's card(s) carry their own title; the three Configuration pages (Input, Processing, Output) carry no page-level heading at all &mdash; the shared configuration tab strip alone carries their identity.</li>
+    <li><strong>Apply / Discard</strong> &mdash; Live in a sticky <strong>action bar</strong> at the bottom of every editable page. A 2&nbsp;px warning-coloured outline appears around the bar as soon as you change anything. <em>Discard</em> reloads the page state from the saved config; <em>Apply</em> persists your changes. Trying to navigate away from a Configuration page (Input / Processing / Output) with pending edits opens a <em>"Unsaved changes &mdash; leave this page?"</em> confirm dialog; reload and tab-close trigger the browser's native leave-site prompt.</li>
+    <li><strong>Configuration tabs</strong> &mdash; Input, Processing, and Output share a configuration tab strip directly under the header: <strong>1 Input</strong>, <strong>2 Processing</strong>, and (MPTS mode only) <strong>3 Output</strong>, each a tab with a number badge, a title, and a one-line description; the current page's tab is highlighted, the others stay neutral. On viewports below 768&nbsp;px the strip is hidden and configuration navigation moves to the sidebar drawer. In <strong>SPTS mode</strong> only 2 tabs show; <em>Output</em> is MPTS-only and disappears completely in that mode &mdash; from the tab strip, the sidebar, the header popover, and the breadcrumb. The active page persists in the URL as <code>?sec=&hellip;</code>, so deep-links and browser-back land exactly where you were. Clicking a tab for a different page (e.g. <em>Processing</em> &rarr; <em>Output</em>) navigates there, subject to the unsaved-changes guard if you have pending edits. Input, Processing, and Output also each show compact <em>Prev&nbsp;/&nbsp;Next</em> step tiles below their action bar (same 768&nbsp;px cutoff as the strip above) that guide you through the configuration flow &mdash; Input &rarr; Processing, Processing &harr; Input/LCN/Output depending on the active sub-tab, Output &rarr; Processing. <em>Processing</em> carries its own second-level tab strip (see <a href="#processing">4. Processing</a>) with <em>Programs &middot; LCN</em>; SI/PSI configuration is not a sub-tab but lives on the <em>Programs</em> tab (Transport Streams and Network card + <em>Advanced settings</em> modal).</li>
+    <li><strong>Maintenance page</strong> &mdash; One page with 18 areas in six groups &mdash; <em>Device</em> (General, Cooling, Password, Licenses, Update, Reboot), <em>Network</em> (Interfaces, SMARTPortal, SNMP), <em>Output</em> (Output type, SAP, M3U), <em>Data</em> (Configuration file, Documentation, SAT database), <em>Conditional access</em> (CAM, CAS), <em>Status</em> (Logs) &mdash; with a sticky <strong>area rail</strong> on the left instead of a tab strip; below &asymp;&nbsp;768&nbsp;px the rail hides and area navigation goes through the sidebar drawer instead (no inline dropdown). Switching areas swaps content in place (no page reload). Every area's content is one or more cards, each carrying its own title and short description directly &mdash; no separate page heading. CAM carries a second-level tab strip for its 3 articles (one card each, one visible at a time); General, Interfaces and Configuration file show up to three cards (General and Configuration file in a responsive grid, one column by default and two from 1280&nbsp;px; Interfaces stacked in one column); the remaining areas show a single card.</li>
+    <li><strong>System status</strong> &mdash; A status pip in the header (next to <em>admin</em>) reflects the headend's overall state: green ok, amber for warnings (weak tuner, orphaned CAM service), red pulsing when something has actually failed (tuner not locked, CAM slot errored).</li>
+    <li><strong>Theme / Language / Help</strong> &mdash; All in the top-right settings menu (&middot;&middot;&middot; button). Theme toggle is Light / System / Dark.</li>
+    <li><strong>App width</strong> &mdash; On viewports wider than 80&nbsp;rem (1280&nbsp;px) the whole app (header content, main, footer) is capped at 80&nbsp;rem and centred horizontally &mdash; equal gutters on both sides.</li>
+  </ul>
+  </div>
+</details>
+
+<nav class="card bg-base-100 border border-divider px-5 py-4 mb-10">
+  <div class="text-sm font-medium uppercase text-base-content tracking-wider mb-2">Contents</div>
+  <ol class="list-decimal pl-5 leading-loose">
+    <li><a href="#workflow" class="link link-primary link-hover">Typical Workflow</a></li>
+    <li><a href="#overview" class="link link-primary link-hover">Overview</a></li>
+    <li><a href="#input" class="link link-primary link-hover">Input</a></li>
+    <li><a href="#processing" class="link link-primary link-hover">Processing</a></li>
+    <li><a href="#output" class="link link-primary link-hover">Output</a></li>
+    <li><a href="#cam" class="link link-primary link-hover">CAM</a></li>
+    <li><a href="#network" class="link link-primary link-hover">Network</a></li>
+    <li><a href="#data" class="link link-primary link-hover">Data</a></li>
+    <li><a href="#m3u" class="link link-primary link-hover">M3U</a></li>
+    <li><a href="#cas" class="link link-primary link-hover">CAS</a></li>
+    <li><a href="#device" class="link link-primary link-hover">Device</a></li>
+    <li><a href="#output-type" class="link link-primary link-hover">Output type</a></li>
+    <li><a href="#sap" class="link link-primary link-hover">SAP</a></li>
+    <li><a href="#licenses" class="link link-primary link-hover">Licenses</a></li>
+    <li><a href="#reboot" class="link link-primary link-hover">Reboot</a></li>
+    <li><a href="#logs" class="link link-primary link-hover">Logs</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================ -->
+<h2 id="workflow">1. Typical Workflow</h2>
+<p>Setting up the device follows the configuration tab strip (Input &rsaquo; Processing &rsaquo; Output) from left to right, with a final check on the Overview page. LCN is a sub-tab inside Processing and SI/PSI configuration lives on its Programs tab &mdash; neither is a separate top-level stop:</p>
+<ol>
+  <li><strong>Input</strong> &mdash; Select the input signal per tuner, enter transponder parameters, and run a scan to receive programs.</li>
+  <li><strong>Processing &rsaquo; Programs</strong> &mdash; Choose which programs go out: in SPTS mode tick each program's <em>Select</em> checkbox; in MPTS mode assign each program to a modulator via the modulator panel. Optionally assign CAM slots for descrambling.</li>
+  <li><strong>Processing &rsaquo; Programs</strong> &mdash; Optionally configure SI/PSI: the Transport Streams and Network card (MPTS only) above the search bar, and SDT / EIT via the <em>Advanced settings</em> button (below that card in MPTS, below the program table in SPTS).</li>
+  <li><strong>Processing &rsaquo; LCN</strong> &mdash; Assign logical channel numbers for the channel list.</li>
+  <li><strong>Output</strong> &mdash; Configure the actual streams: in SPTS mode each selected program's destination IP / port / protocol and its own on/off switch; in MPTS mode each modulator's output (destination IP, port, protocol) and its on/off switch. Processing only decides what's selected/assigned &mdash; all destination configuration lives here.</li>
+  <li><strong>Overview</strong> &mdash; Verify that all tuners are locked, programs are streaming, and no alarms are active.</li>
+</ol>
+
+<div class="card bg-base-100 border border-divider px-5 py-4 mt-3 mb-5 space-y-1.5">
+  <p><strong>Simple setup:</strong> If you don't need CAM descrambling, LCN channel numbering, or other TS processing, the flow is short:</p>
+  <ul>
+    <li><strong>SPTS mode</strong> &mdash; On <em>Processing</em>, tick <em>Select</em> for the programs you want to stream, then switch to the <em>Output</em> tab and enter each one's destination address / port / protocol, switch it on, and click Apply. Each on-program gets its own stream.</li>
+    <li><strong>MPTS mode</strong> &mdash; On <em>Processing</em>, select the programs (row-click or checkbox) and click a target modulator in the <strong>modulator panel</strong> to assign them, then switch to the <em>Output</em> tab to set that modulator's destination address / port / protocol and switch it on, and click Apply.</li>
+  </ul>
+  <p>CAM, LCN, SI/PSI, and SAP are optional steps that you can skip entirely if not needed.</p>
+</div>
+
+<!-- ============================================ -->
+<h2 id="overview">2. Overview</h2>
+<p>The Overview page is a read-only monitoring dashboard. It shows live data based on the running configuration.</p>
+<ul>
+  <li><strong>CAM modules</strong> &mdash; One button per CI slot, coloured by status with the status word (green active, red error, amber orphaned decrypt assignment); empty slots are greyed out and cannot be clicked. Click a slot to jump to CAM &rsaquo; Services with that slot pre-filtered.</li>
+  <li><strong>Tuner inputs table</strong> &mdash; Per-tuner signal quality: system (S2/S2X/C/T2), frequency, polarization, level, MER, BER always shown; switch type, SAT system, UB, UB frequency, SR and modulation are hidden by default and toggled on via the three buttons below the card title (Switch details, Unicable details, Modulation details — independently combinable). The card title shows the active/total count. A status pip in the first column signals lock state (green locked, amber weak signal, red enabled-but-not-locked, idle grey for disabled tuners); the tuner id and value cells render in the default colour. Click the tuner link to jump to Input on that tuner.</li>
+  <li><strong>Output streams table</strong> &mdash; Lists every configured output, ID/output mode/destination IP/dest. port always first. SPTS adds name, bitrate, SID (source S1&hellip;); MPTS adds bitrate (source M1&hellip;16 &mdash; all 16 modulators are listed, fixed count). Outputs that are off (SPTS: output mode Off) or inactive/misconfigured (MPTS: deactivated or missing a valid destination) appear too, dimmed, with output mode showing "Off" and bitrate 0. A destination IP used more than once is shown in amber with a warning icon. If the SPTS-only <strong>Combined EIT stream</strong> (see Processing &rsaquo; SI/PSI below) is enabled, an extra read-only <strong>EIT</strong> row is appended, linking straight to that setting.</li>
+</ul>
+<p>The Overview updates automatically when you apply changes on other pages, including from another browser tab.</p>
+
+<!-- ============================================ -->
+<h2 id="input">3. Input</h2>
+<p>Configure the 16 independent tuner inputs. Each tuner can receive a different transponder from any supported standard. The page is a <strong>master-detail layout</strong> of two separate cards: a sticky tuner rail (master) on the left and the selected tuner's detail on the right.</p>
+
+<h3>Tuner Rail</h3>
+<p>Click T1&ndash;T16 in the rail to switch tuners. Each row shows a status pip, the tuner id, and the configured frequency (with polarization on satellite). Below&nbsp;576&nbsp;px the rail collapses to a <strong>select</strong> at the top of the detail (option label e.g. <em>T3 &middot; 11347&nbsp;V</em>); from 576&nbsp;px the rail sits as its own sticky 12&nbsp;rem card on the left. Switching tuners discards unsaved changes &mdash; only <strong>Apply and scan</strong> saves.</p>
+
+<h3>Detail Header</h3>
+<p>The detail opens with a header row showing just the tuner name, with the <strong>Input signal</strong> select on a second row directly beneath it &mdash; status and frequency/polarization are already shown in the rail/select and aren't duplicated here. Below it the detail is split by dividers into <em>Tuner settings</em> (which includes the transponder / channel parameters) and a <em>Signal parameters&nbsp;/&nbsp;Programs</em> section.</p>
+<p><strong>Input signal</strong>: Off, DVB-S/S2/S2X, DVB-T/T2, or DVB-C. Off is a signal value, not a separate flag &mdash; picking it disables (rather than hides) the Tuner settings / Transponder fields, still showing them with the last concrete type's values (only the auto-detect hint disappears outright). Applying an off tuner clears its signal parameters; Programs instead keeps showing the last scan, dimmed and marked as no longer live.</p>
+
+<h3>Tuner settings</h3>
+<p>Fields lay out in a grid that reflows from 1 column (&lt;&nbsp;768&nbsp;px) to 2 (&ge;&nbsp;768) and 3 columns (&ge;&nbsp;1024&nbsp;px), in this order: Frequency, Polarization, LOF Low/High, LNB voltage, ISI, PLS mode/code, PLP&nbsp;ID, Switch type, SAT system, User band/frequency, then SAT-DB lookup on its own trailing row (full width). Fields appear or hide by input signal &mdash; hiding rather than greying is the rule:</p>
+<ul>
+  <li><strong>Frequency</strong> &mdash; shown once a signal type is picked (hidden only when Off). On cable/terrestrial inputs it's the only field alongside <strong>PLP&nbsp;ID</strong> (DVB-T/T2 only); a note explains the remaining parameters are detected automatically during the scan.</li>
+  <li><strong>Polarization, LOF Low/High, LNB voltage, ISI, PLS mode/code, SAT system, User band/frequency</strong> (satellite only) &mdash; LOF Low/High are the LNB's local oscillator frequencies as a joined field pair, always editable (default 9750/10600). ISI shows whenever the input signal is DVB-S/S2/S2X, independent of PLS mode; the PLS code stays disabled while PLS mode = None.</li>
+  <li><strong>Switch type</strong> (satellite) &mdash; Legacy (LNB), DiSEqC (adds <em>SAT system</em>), or one of four Unicable variants (add the joined <em>User band / frequency</em> field): <em>Unicable 1 (AXING)</em> (8 UB) and <em>Unicable 2 (AXING)</em> (24 UB) compute the frequency read-only as 975&nbsp;+&nbsp;(UB&minus;1)&times;50&nbsp;MHz; <em>Unicable 2 (Sky Italia)</em> (16 UB) looks the frequency up read-only from a fixed, non-linear table; <em>Unicable (custom)</em> (up to 32 UB) pre-fills the frequency from Inverto's default UB table on each user-band change but leaves it freely editable for other multiswitch mappings.</li>
+</ul>
+
+<h3>SAT-DB Lookup</h3>
+<p>For satellite inputs, the SAT-DB lookup &mdash; the settings grid's last row, full width &mdash; lets you search the SAT database. A select joined to the search field picks the field to search: <em>Program</em> (default, matches name anywhere or SID from the start) or <em>Transponder</em> (matches frequency or alias/transponder name anywhere). Program searches list programs (name/SID as the main line, its transponder as sub-line); Transponder searches list transponders inline instead. Results group by satellite in a dropdown below. Selecting an entry auto-fills frequency and polarization and does <strong>not</strong> raise a validation error (the error tint appears only on manual input); a short note below the search field explains this.</p>
+
+<h3>Signal parameters &amp; Programs</h3>
+<p>Below the parameters, <em>Signal parameters</em> and <em>Programs</em> always stack in rows with a divider between them:</p>
+<ul>
+  <li><strong>Signal parameters</strong> &mdash; Two tables: Level/MER/BER with bars, and a second table with the remaining rows (Freq, SR, Modulation, TSID, ONID, TS rate). They stack by default and sit side by side (3&nbsp;fr&nbsp;/&nbsp;2&nbsp;fr) from 1024&nbsp;px.</li>
+  <li><strong>Programs (n)</strong> &mdash; A table of all received programs: Program name, Type, CA, SID, with a colour-coded <em>Type</em> column (TV / Radio / Data) and a <em>CA</em> column showing a filled lock icon for encrypted programs (blank for FTA), mirroring the Processing table.</li>
+</ul>
+<p>During a scan a progress strip with the current step appears below. The sticky <strong>Discard</strong> / <strong>Apply and scan</strong> action bar stays at the bottom of the page.</p>
+
+<!-- ============================================ -->
+<h2 id="processing">4. Processing</h2>
+<p>The Processing page is one entry in the shared configuration strip; it carries its own sub-tabs (<em>tabs-lift</em> style, right below the shared strip):</p>
+<ul>
+  <li><strong>Programs</strong> &mdash; The main program table for selecting which programs to stream and assigning CAM / MPTS. It also hosts the SI/PSI configuration (see below): the Transport Streams and Network card above the search bar (MPTS only) plus an <em>Advanced settings</em> modal opened from a button below that card in MPTS, or below the program table in SPTS.</li>
+  <li><strong>LCN</strong> &mdash; Channel-list-wide LCN assignment, including external services from other headends. Always shown, in both SPTS and MPTS mode.</li>
+</ul>
+
+<h3>Program Table</h3>
+<p>SPTS mode is a real table &mdash; routing only, no destination fields (those live on <em>Output</em>). MPTS mode keeps the card-list layout with a <strong>transient working selection</strong>: click a row (or its checkbox) to toggle it, <strong>Shift-click</strong> selects a range in the visible order; that selection is never saved and is untouched by Apply / Discard, it only feeds the modulator panel's assign action.</p>
+<ul>
+  <li><strong>Select</strong> (&#9745;) &mdash; <em>SPTS mode.</em> The real output-inclusion flag &mdash; ticking it is what actually adds the program to the output (destination + on/off switch are then configured on <em>Output</em>). In MPTS mode there is no such column; the group header's select-all badge and row clicks drive the transient selection described above instead.</li>
+  <li><strong>Program name</strong> &mdash; Just the name; MPTS mode puts its own MPTS-assignment column first, ahead of the name.</li>
+  <li><strong>Type</strong> / <strong>Encryption</strong> (filled lock icon as column head) &mdash; <em>Type</em> is colour-coded (TV = slate, Radio = steel&nbsp;blue, Data = purple, Unknown = grey); the <em>Encryption</em> column shows a filled lock icon for encrypted (CA) programs and stays blank for free-to-air (FTA). Own columns in both modes; in MPTS mode these two only show from &asymp;&nbsp;768&nbsp;px up.</li>
+  <li><strong>MPTS cell</strong> &mdash; <em>MPTS mode only.</em> The assigned modulator as a solid <strong>M{n}</strong> button (or <em>&mdash;</em> when unassigned). <strong>Clicking it opens a 4&times;4 popover</strong> of M1&hellip;M16 &mdash; pick a modulator to assign, or click the currently-assigned one (highlighted, turns red on hover) to remove it. In <em>Remux mode</em> (see SI/PSI below) every M other than the row's own tuner number is dimmed &mdash; picking one anyway opens a <em>Cross Multiplex required</em> explainer instead of assigning. Assigning is also possible in bulk from the modulator panel (see below). Assigning a program automatically adds it to the output; removing it takes it out.</li>
+  <li><strong>CAM</strong> &mdash; Per-row select (&mdash;, CI&nbsp;1&hellip;CI&nbsp;6). Disabled until the program reaches the output &mdash; in SPTS mode until <em>Select</em> is ticked, in MPTS mode until it is assigned to a modulator (hover shows an <em>&ldquo;Assign modulator first&rdquo;</em> tooltip). A previously chosen CAM is kept when you switch it off (only the control is locked).</li>
+  <li><strong>Lock icon</strong> &mdash; Encryption status: empty (FTA), amber lock (encrypted, no CAM), green open lock (being descrambled), red lock (CAM assigned but failed).</li>
+  <li><strong>Edit</strong> (&#9998;) &mdash; The pencil opens a detail <em>dialog</em> holding a local <strong>draft</strong>: the <strong>Average bitrate</strong> (read-only), a <strong>Name override</strong>, a <strong>SID override</strong> (read-only source SID + editable override, 1&ndash;65535), and a persisted per-PID table (<em>PID out</em> 32&ndash;8190, <em>Fixed</em>, <em>Block</em>). <strong>Cancel discards</strong> the draft; <strong>Apply</strong> commits it as a pending change (the action bar persists). A duplicate PID-out within a modulator, or an out-of-range value, turns the field red and blocks the dialog's Apply.</li>
+</ul>
+
+<p><strong>Tuner groups</strong> &mdash; Programs are grouped by tuner, each under a header showing the tuner number and a <strong>select-all badge</strong>. In SPTS mode clicking it ticks/clears <em>Select</em> for the whole tuner (the real output flag). In MPTS mode it depends on the SI/PSI routing mode (see below): in <em>Remux mode</em> it directly assigns (or clears) the whole tuner to its own modulator M{n}; in <em>Cross Multiplex mode</em> it instead adds the whole tuner to the transient working selection, same as before. Click anywhere on the group header (or the chevron on the right) to collapse or expand a group. An active search, filter, or single-tuner selection auto-expands the matching groups; your manual collapse/expand choices are remembered per mode.</p>
+
+<h3>Action Bar &amp; Selection</h3>
+<p>The sticky action bar's <strong>Apply</strong> / <strong>Discard</strong> are always clickable, independent of whether anything changed &mdash; only the <strong>dirty pip</strong> signals pending changes, and <em>Discard</em> restores the last-applied state in place (no reload). Edited rows carry a left <strong>amber accent</strong>. In MPTS mode, when at least one program is selected the bar also shows a <strong>&ldquo;{n} selected&rdquo;</strong> pill (click to clear) and an <strong>Unassign</strong> button that removes the selection's modulator assignment; SPTS mode has neither &mdash; there's no bulk action left here now that destinations and Quick settings live on <em>Output</em>.</p>
+
+<h3>Filter &amp; Search</h3>
+<p>A filter toolbar sits above the table: a search field (magnifier icon + <em>Search program&hellip;</em> placeholder) plus a single <em>Filter</em> button (badge = number of active filters). It opens a modal:</p>
+<ul>
+  <li><strong>Tuner</strong> &mdash; <em>All tuners</em> or Tuner&nbsp;1&hellip;16 (disabled tuners are listed but not selectable).</li>
+  <li><strong>Type</strong> &mdash; <em>All</em> / TV / Radio / Data button group.</li>
+  <li><strong>Scrambled</strong> &mdash; <em>All</em> / FTA / CA button group.</li>
+  <li><strong>Output</strong> (MPTS mode) &mdash; a select for <em>All outputs</em> / <em>Unassigned</em> / M1&hellip;M16. In SPTS mode this slot instead offers a button group <em>All</em> / <em>Selected</em> / <em>Not selected</em>.</li>
+</ul>
+<p>Active filters (including the search) show as a chip row below the toolbar &mdash; click a chip to clear just that filter, or <em>Reset all</em> to clear everything; the row also carries a <em>&ldquo;{visible} of {total}&rdquo;</em> counter.</p>
+<p><strong>Sort</strong> (SPTS only) &mdash; Click the <em>Program name</em> column header to cycle ascending &rarr; descending &rarr; default. MPTS mode shows the grouped-by-tuner view without free sorting.</p>
+<p>When a filter or search matches nothing, the table shows a <strong>&ldquo;No services match the current filters&rdquo;</strong> message &mdash; use <em>Reset all</em> in the chip row above to clear every filter.</p>
+
+<h3>MPTS Modulator Panel</h3>
+<p><em>MPTS mode only.</em> From about 1024&nbsp;px a permanent 14&nbsp;rem side panel (a card) sits to the right of the program table, listing every modulator as a compact colour-coded <strong>chip</strong> &mdash; the M{n} block, the count of assigned programs, a separator, and the bitrate; fill against capacity shows in the bitrate's tooltip. Below that width the panel isn't shown inline &mdash; a <strong>MPTS Assignment</strong> button in the action bar opens it as an overlay drawer instead (icon-only below 640&nbsp;px, labelled above). Cross-multiplex assignment (any program to any modulator) is only allowed in <em>Cross Multiplex mode</em> (manual Network ID, see SI/PSI below); in <em>Remux mode</em> a click that doesn't match every selected program's own tuner is refused with an explainer instead of assigning.</p>
+<p>The panel is where you <strong>assign and filter</strong> &mdash; it does not configure output. Its header is <strong>mode-dependent</strong>: <strong>with nothing selected</strong> it shows &ldquo;Modulators&rdquo; plus a hint that clicking a chip filters the table to that modulator's programs (click again to clear); <strong>with programs selected</strong> it shows the selection count plus two actions &mdash; <strong>Unassign</strong> (resets the selection's routing) and <strong>Clear</strong> (drops the selection only) &mdash; and clicking a chip assigns the selection to it (and clears it). Modulator aliases are no longer edited here &mdash; do that on the <em>Output</em> tab. Destination IP, port, protocol, rate, bitrate, and the on/off switch are not set here either.</p>
+
+<h3>SI/PSI</h3>
+<p>SI/PSI configuration lives on the <em>Programs</em> tab. Edits stay in memory as you work; only <strong>Apply</strong> persists everything in one go, and the pending state shows on the action bar.</p>
+<ul>
+  <li><strong>Transport Streams and Network</strong> &mdash; A collapsible card directly above the search bar (<em>MPTS mode only</em>): the per-modulator TSID/ONID grid first, then a <strong>Network ID</strong> <em>Auto</em>&nbsp;/&nbsp;<em>Manual</em> segmented join plus a Network name field. <em>Auto</em> (the field reads &ldquo;Auto&rdquo;) is <strong>Remux mode</strong>: every tuner routes only to its own modulator M{n}, and TSID/ONID are read straight from that tuner's own scanned transponder (0 when none is configured). <em>Manual</em> (1&ndash;65535) is <strong>Cross Multiplex mode</strong>: free tuner-to-modulator routing, TSID/ONID entered per modulator. A badge shows the active mode; there is no NIT table version setting (not needed for an IP output).</li>
+  <li><strong>Advanced settings</strong> &mdash; A button below that row (right-aligned, full-width under 640&nbsp;px) that opens a modal with independently collapsible cards; in SPTS it sits below the program table instead. <strong>Cancel</strong> (or closing the modal any other way) discards edits made inside it; <strong>Apply</strong> keeps them, still pending until the page-wide <strong>Apply</strong>:
+    <ul>
+      <li><strong>EIT</strong> &mdash; A Tuner select (same in both modes) sits above a per-tuner PID remap grid (Custom EIT, default PID&nbsp;18, range 0&ndash;8190): with <em>Default</em> each tuner relays its own EIT, remappable in the grid; selecting a specific tuner instead relays that tuner's EIT schedule onward &mdash; in <em>MPTS mode</em> to a chosen modulator (<em>Default</em> or M1&ndash;M16), in <em>SPTS mode</em> implicitly to every program currently selected for output (no modulator to pick). A hint below the select notes this only makes sense if that tuner's transponder actually carries EIT for the entire lineup, not just its own services. <em>SPTS mode</em> adds a <strong>Combined EIT stream</strong> checkbox below: enabling it merges the EIT of every output-selected program into one dedicated UDP multicast, with its own Destination IP / Dest. Port right there; <em>Apply</em> silently disables it again if that destination is missing or invalid. A matching read-only row then shows up on <em>Output</em> and <em>Overview</em>.</li>
+      <li><strong>SDT</strong> &mdash; per-tuner PID remap grid (Custom SDT PID), default PID&nbsp;17, range 0&ndash;8190. Both modes.</li>
+      <li><strong>Unreferenced PIDs</strong> &mdash; PIDs not referenced by any selected program, forwarded per row via source tuner + input PID &rarr; target modulator + output PID. <em>MPTS mode only.</em></li>
+    </ul>
+  </li>
+</ul>
+
+<h3>LCN</h3>
+<p>Columns: LCN, Program name (with drag-handle), Type, Encrypt, Details.</p>
+<ul>
+  <li>The table lists all selected programs plus any program that still holds a non-zero LCN even though it's no longer streaming (deactivated, or removed from Output with the trash action on the Output tab) &mdash; those rows are tinted amber as a reminder ("this slot was assigned").</li>
+  <li><strong>Drag &amp; drop reorder</strong> &mdash; A grip-handle icon sits left of each program name and is itself the drag handle (only the icon, not the whole cell). Grab it (mouse or touch) to drop the program at a new position. The visual order is persisted in <code>cfg.lcnOrder</code>. Drag-start auto-clears any active column sort because manual reorder under a column sort doesn't make sense. An <em>Insert</em>/<em>Swap</em> toggle in the <em>Options</em> (gear) menu switches between two behaviours:
+    <ul>
+      <li><em>Insert</em> (default) &mdash; insert-and-shift. If both the moved entry and its drop target have an LCN&nbsp;&gt;&nbsp;0, the moved entry takes the target's LCN slot and the rows in between shift by &plusmn;1 &mdash; the channel list stays consistent. If either side has no LCN yet, only the position changes; LCN assignment happens later.</li>
+      <li><em>Swap</em> &mdash; exchange two rows in place. If both partners have an LCN&nbsp;&gt;&nbsp;0, their LCN values swap too; if either side is empty, only the positions exchange (no LCN mutation). The hover target gets an info-tinted highlight so you see which row will trade places with the one you're dragging.</li>
+    </ul>
+  </li>
+  <li><strong>Edit LCN</strong> &mdash; Type the new number; duplicate detection offers <em>Keep / Insert &amp; shift others / Use first free LCN / Cancel</em>. Clearing a value drops the LCN through the happy path (no confirmation dialog).</li>
+  <li><strong>Filter bar</strong> above the table &mdash; Search plus a single <em>Filter</em> button (badge = number of active filters). It opens a modal: <em>Type</em> and <em>Scrambled</em> button groups, an <em>LCN</em> button group (<em>All</em> / <em>With LCN</em> / <em>Without LCN</em>), then an independent group of checkboxes &mdash; <em>LCN status</em> (<em>Duplicates</em> / <em>External</em> / <em>Unassigned</em>), each showing a live count next to its label. <em>Without LCN</em> shows entries that still need a number; <em>Duplicates</em> shows entries whose LCN collides with another; <em>External</em> shows entries added via <em>Add external program</em>; <em>Unassigned</em> shows internal entries not actually leaving the headend right now (MPTS: no modulator assigned; SPTS: output switched off) &mdash; the status checks run against the full unfiltered list, so a colliding pair or a count stays accurate even if another filter would otherwise hide part of it. Active filters (including the search) show as a chip row below the toolbar &mdash; click a chip to clear just that filter, or <em>Reset all</em> to clear everything; the row also carries a <em>"{visible} of {total}"</em> counter. Per-row Tuner is shown in <em>Details</em> instead (see below).</li>
+  <li><strong>Encrypt</strong> &mdash; a status pip mirrors the Programs table's CAM-aware lock indicator (empty for FTA, amber for encrypted with no CAM assigned, green while descrambling, red on a CAM error). External entries have no stored encryption info and default to FTA.</li>
+  <li><strong>Details</strong> &mdash; The dots button opens a read-only info panel: Type, Encrypt, SID, TSID, ONID, Origin (Internal / External), Tuner (&ldquo;&mdash;&rdquo; for external entries), and Output (destination IP:port; &ldquo;Unassigned&rdquo; for an internal entry with none set, &ldquo;External&rdquo; for an external entry with no source IP configured). External entries carry a <strong>Remove</strong> button in this panel &mdash; their only way to be deleted, since they don't have a row anywhere else in the app.</li>
+  <li><strong>Select rows &amp; bulk-number</strong> &mdash; Click anywhere on a row (except the LCN field, drag handle, or Details button) to toggle it into a transient selection; Shift-click extends a range from the last click, following the table's current visible order (filter bar and sort/drag order all apply). The <strong>Options</strong> modal's <strong>Select all visible</strong> checkbox is the fast way to grab everything currently shown (tri-state: empty / all selected / indeterminate for a partial selection). The action bar shows only a <em>Number selected&hellip;</em> button (disabled until you select at least one row; a hint appears in its place from 1024&nbsp;px). Opening it shows the current selection count plus:
+    <ul>
+      <li><em>Clear</em> &mdash; clears the selection and closes the dialog, no LCN changes.</li>
+      <li><em>Clear LCNs</em> &mdash; clears the LCN of every selected entry (no confirmation, fully reversible via Discard) and closes the dialog; the programs themselves stay in Output.</li>
+      <li>A <em>Start at</em> field with a live <em>Result</em> preview of the sequence that will be assigned (e.g. "401" for one program, "401 &middot; 402 &hellip; 412" for several) and, if any of those numbers are already used outside the selection, a red <em>"{k} of {n} collide with numbers already in use"</em> line &mdash; informational only, it doesn't block <em>Renumber</em>.</li>
+    </ul>
+  </li>
+</ul>
+
+<p>The toolbar row (search, Filter button, and an <em>Options</em> gear button) also carries a persistent <em>&ldquo;{total} Programs&rdquo;</em> counter on the right. The <em>Options</em> button opens a modal with:</p>
+<ul>
+  <li><strong>Dragging</strong> &mdash; the <em>Insert</em>/<em>Swap</em> toggle, see Drag &amp; drop reorder above.</li>
+  <li><strong>Add external program</strong> &mdash; Modal for entering services from <em>other</em> headends (LCN + name + type + SID + TSID + ONID + optional source IP). They persist in <code>cfg.externalServices</code> and integrate into sort, drag-reorder, and duplicate handling alongside internal programs.</li>
+</ul>
+
+<div class="card bg-base-100 border border-divider px-5 py-4 mt-3 mb-5">
+  <p><strong>Tip:</strong> Changes on Processing (program selection, SI/PSI, and LCN together) only commit when you click <strong>Apply</strong>. Click <strong>Discard</strong> to revert. Switching tabs without applying keeps your edits visible until you do.</p>
+</div>
+
+<!-- ============================================ -->
+<h2 id="output">5. Output</h2>
+<p>Part of the tab strip in both modes now &mdash; Processing only decides what's selected/assigned, this page configures the actual streams.</p>
+
+<h3>Output (SPTS)</h3>
+<p>A real table, one row per program that's <strong>Select</strong>ed on <em>Processing &rsaquo; Programs</em> (programs you haven't selected there don't appear here at all &mdash; selection stays exclusively Processing's job). Each row has its own destination and its own on/off switch, independent of any other row's.</p>
+<ul>
+  <li><strong>Program name</strong> &mdash; Click it to pick the row (narrows <em>Quick settings</em> to just the picked rows), <strong>Shift-click</strong> extends a range in the current sort/filter order. Picking is transient, untouched by Apply/Discard; a &ldquo;{n} selected&rdquo; pill appears in the action bar (click to clear).</li>
+  <li><strong>Destination IP / Dest. Port</strong> &mdash; The stream's destination (unicast or multicast). An out-of-range address turns red and blocks <em>Apply</em>; a duplicate destination (shared with another active row) is only flagged amber &mdash; duplicate multicast addresses are valid and stay applyable.</li>
+  <li><strong>Output mode</strong> &mdash; One select combining protocol and on/off: <strong>Off / UDP / RTP</strong>. Switching to <em>Off</em> only turns the stream off &mdash; the last-used protocol is remembered for next time. UDP/RTP stay selectable even without a destination yet; <em>Apply</em> auto-disables (and toasts a warning for) any stream still missing one.</li>
+  <li><strong>Mbps</strong> &mdash; The read-only average bitrate.</li>
+  <li><strong>Details</strong> (&#8942;) &mdash; Opens a right-hand drawer with the stream's SID / TSID / ONID and a link back to the program on <em>Processing</em>.</li>
+</ul>
+<p>If the <strong>Combined EIT stream</strong> is enabled on <em>Processing &rsaquo; Programs &rsaquo; Advanced settings</em>, a read-only <strong>EIT</strong> row is appended at the bottom of this table (Destination IP/Port, fixed UDP, no inputs) &mdash; its link icon jumps straight back to that setting.</p>
+<p>Only <strong>Program name</strong> and <strong>Destination IP</strong> are sortable (click the column header); Dest. Port and Output mode aren't.</p>
+<p><strong>Filter &amp; Search</strong> &mdash; A toolbar above the table mirrors Processing's: a program-name search field plus a single <em>Filter</em> button (badge = active-filter count) opening a modal with <strong>Tuner</strong> (all or Tuner&nbsp;1&hellip;16), <strong>Type</strong> (All / TV / Radio / Data), <strong>Output mode</strong> (All / Off / UDP / RTP), and <strong>Destination status</strong> (All / No destination / Duplicate &mdash; finds programs still missing a destination or sharing one). Active filters (including the search) show as a chip row below with a <em>&ldquo;{visible} of {total}&rdquo;</em> counter; click a chip to clear just that filter, or <em>Reset all</em> to clear everything.</p>
+<p><strong>Quick settings</strong> in the action bar opens a bulk-edit dialog for the picked rows (or every filtered row when nothing is picked): Destination IP / Dest. Port (same for all or sequential) and a single <strong>Output mode</strong> select (unchanged / Off / UDP / RTP). Empty fields stay unchanged; a live preview lists the resulting IP:port &middot; mode per program and flags duplicate destinations with a <em>Skip colliding</em> option. One Apply writes only real changes.</p>
+
+<h3>Output (MPTS)</h3>
+<p>This tab is the sole place to configure per-modulator output and turn modulators on or off; Processing &rsaquo; Programs only assigns programs to modulators. All 16 modulators are listed and individually activatable, including ones with no assigned programs &mdash; an active modulator with no programs still counts as a valid active output (it just carries an empty transport stream).</p>
+<p>The view is a <strong>master-detail layout of two cards</strong> &mdash; same as the tuner inputs: a separate <strong>rail</strong> card with all sixteen modulators on the left, the selected modulator's <strong>detail</strong> card on the right. Click a modulator in the rail to select it &mdash; the item is highlighted and its detail appears on the right. From 36&nbsp;rem the rail is sticky below the header and 12&nbsp;rem wide; below that a select replaces the rail.</p>
+<ul>
+  <li><strong>Rail item</strong> &mdash; A <strong>status pip</strong> next to <strong>Output&nbsp;{id}</strong>: green when the modulator is active and valid, amber when active but its destination IP is out of range or duplicated, grey when off.</li>
+  <li><strong>Detail header</strong> &mdash; The title <em>Output&nbsp;{id}</em>. No tabs anymore &mdash; after a divider the <strong>Settings</strong> heading follows, under which every section stacks linearly.</li>
+  <li><strong>Alias</strong> &mdash; A borderless input directly below the title, styled as a subdued subtitle rather than a form field (max 20 characters) &mdash; it only reveals its editable underline on focus/click.</li>
+  <li><strong>Output fields</strong> &mdash; The six editable fields: <strong>Output mode</strong> (Off&nbsp;/&nbsp;UDP&nbsp;/&nbsp;RTP &mdash; one select combining protocol and on/off, same as on SPTS Output; switching to Off only turns the stream off, the last-used protocol is remembered), <strong>Destination IP</strong> (unicast or multicast), <strong>Dest. Port</strong>, <strong>Source Port</strong> (1000&ndash;65535, default 1000), <strong>Rate</strong> (VBR / CBR&nbsp;auto / CBR), and <strong>Mbps</strong> (disabled unless Rate is CBR).</li>
+  <li><strong>Fill rate</strong> &mdash; The <strong>fill-rate bar</strong> with its value in Mbps, below the output fields, also capped at 20&nbsp;rem.</li>
+  <li><strong>Programs&nbsp;(n)</strong> &mdash; After the second divider, a table (Program name / Type / CA / SID, same styling as the tuner inputs' Programs table) with an extra link icon per row back to its program on Processing &rsaquo; Programs at the owning tuner. Empty modulators show &ldquo;No programs assigned&rdquo;.</li>
+  <li><strong>Quick settings</strong> &mdash; The <strong>Quick settings</strong> button in the action bar opens a flat dialog that edits all sixteen modulators at once: Destination IP (same or sequential), Dest. Port (same or sequential), and a single <strong>Output mode</strong> select (unchanged / Off / UDP / RTP). Empty/unchanged fields are left alone; a live preview lists the resulting IP:port &middot; mode per modulator and flags duplicate destinations with a <em>Skip colliding</em> option. One Apply writes only real changes.</li>
+  <li><strong>Apply</strong> validates model-based across all modulators: an out-of-range destination IP (or port/source-port) among active modulators turns the field red, selects the first offending modulator and blocks Apply. A duplicate destination IP is only flagged amber &mdash; informational, doesn't block Apply (duplicate multicast addresses are valid).</li>
+</ul>
+
+<!-- ============================================ -->
+<h2 id="cam">6. CAM</h2>
+<p>Manage the 6 CI (Common Interface) module slots used for descrambling encrypted Pay-TV programs. One of 18 areas on the single Maintenance page, switched via the area rail on the left; CAM itself has three articles as tabs: <em>Services</em>, <em>CI Menu</em>, <em>Log</em>.</p>
+
+<h3>Services</h3>
+<p>Lists all programs assigned to CAM slots. A slot-filter dropdown on top (<em>All slots</em> + CI&nbsp;1&hellip;CI&nbsp;6, matching the Processing filter pattern) &mdash; empty slots are listed but disabled. Each row can be expanded to show per-PID descrambling settings:</p>
+<ul>
+  <li><strong>Descramble</strong> &mdash; The PID is descrambled by the module (default).</li>
+  <li><strong>Pass through</strong> &mdash; The PID is passed without descrambling.</li>
+  <li><strong>Block</strong> &mdash; The PID is removed from the stream. Not available for ECM PIDs.</li>
+</ul>
+<p>PID-mode changes persist immediately (no Apply required) &mdash; one row, one save. Programs assigned to a CAM whose tuner is disabled or whose <em>Select</em> has been turned off appear with a red "Not active" status (orphan).</p>
+
+<h3>CI Menu</h3>
+<p>Interactive menu provided by the CI module: module information, CA system details, subscription status, and module-specific settings. Pick the slot via the dropdown (empty slots are disabled). Sub-pages navigate via chevron rows and a <em>Back</em> button.</p>
+
+<h3>Log</h3>
+<p>CAM-specific event log. Filter by slot (All / CI&nbsp;1&hellip;CI&nbsp;6) and severity (All / Info / Warning / Error). Download as <code>mip-16-06-cam.log</code>. <em>Clear</em> empties the buffer after a confirmation dialog (warning).</p>
+
+<!-- ============================================ -->
+<h2 id="network">7. Network</h2>
+<p>The Network group has three menu items: <em>Interfaces</em> (cards <em>Ethernet</em> and <em>Neighbor devices</em>, stacked), <em>SMARTPortal</em> and <em>SNMP</em> (one card each). <em>Neighbor devices</em> is read-only; every other card carries its own inline <em>Apply</em> button at the bottom. There is no page-wide action bar &mdash; saves are scoped to one card at a time.</p>
+
+<h3>Ethernet</h3>
+<p>Per-interface (ETH1 / ETH2): role, IP mode (DHCP / static), IP, mask, gateway, DNS&nbsp;1, DNS&nbsp;2, MAC. When DHCP is on, the static-IP fields go read-only and dim.</p>
+
+<h3>Neighbors</h3>
+<p>Read-only table of discovered network neighbors. No Apply button on this card.</p>
+
+<h3>SNMP</h3>
+<p>SNMP agent: enable/disable, version, read and read-write community strings, trap host + port. When the agent is off, the dependent fields are disabled (not just read-only) to make it clear they have no effect.</p>
+
+<h3>SMARTPortal</h3>
+<p>Credentials for the AXING SMARTPortal remote-management platform: username, key, location, country, town, postal, plus a <em>Support</em> checkbox. The Key field has an eye toggle so you can briefly reveal it for verification.</p>
+
+<!-- ============================================ -->
+<h2 id="data">8. Data</h2>
+<p>The Data group has three menu items: <em>Configuration file</em> (cards Export, Import and Clear device configuration; one column by default, two from 1280&nbsp;px), <em>Documentation</em> and <em>SAT database</em> (one card each).</p>
+
+<ul>
+  <li><strong>Export device configuration</strong> &mdash; Downloads the current configuration as a JSON file (same content as Documentation &rsaquo; Config JSON, just a second entry point next to Import).</li>
+  <li><strong>Import device configuration</strong> &mdash; Upload a previously exported JSON, confirm, and the device reloads with the new configuration.</li>
+  <li><strong>Clear device configuration</strong> &mdash; Reset tuners, scans, services, and assignments to factory defaults. Network settings, CAM hardware status, and theme/language preferences are preserved. Confirmation required.</li>
+</ul>
+
+<h3>Documentation</h3>
+<p>Documentation exports in a grid:</p>
+<ul>
+  <li><strong>Config JSON</strong> &mdash; Same as Configuration file &rsaquo; Export device configuration.</li>
+  <li><strong>Snapshot</strong> &mdash; Generates a self-contained HTML document and opens it in a new tab, fully localized to the current UI language (English or German). The header shows the product type and (when set) the custom device name separated by a dot, plus 8 info tiles (Device, Firmware, Serial number, IP, Board temperature, Fan mode, SMARTPortal, Total bitrate). Below that: tuner inputs, the output streams table (same columns/order/sorting as the Overview page &mdash; off/inactive outputs listed too, dimmed), and the LCN list. A floating <em>Print</em> button in the top-right corner opens the browser print dialog (also lets you save as PDF); the button hides itself in the printed output via <code>@media print</code>.</li>
+  <li><strong>M3U</strong> &mdash; Playlist export in AXING-MIP format (one <code>#EXTINF</code> per channel, multicast URLs with <code>?stype=&amp;onid=&amp;tsid=&amp;svcid=</code>). Sorted by LCN ascending.</li>
+  <li><strong>Streams as CSV</strong> &mdash; One row per active stream (SPTS + MPTS).</li>
+  <li><strong>LCN as CSV</strong> &mdash; One row per LCN entry (internal + external), sorted by LCN ascending.</li>
+</ul>
+
+<h3>SAT database</h3>
+<p>Stats (date, satellite / transponder / program counts) plus the <em>Update from AXING</em> action &mdash; a live fetch from <code>satdb.axing.com</code> that downloads the latest compressed database. (Uploading a custom SAT-DB file from disk has been removed; the AXING-hosted update is the canonical path.)</p>
+
+<!-- ============================================ -->
+<h2 id="m3u">9. M3U</h2>
+<p>One of 18 areas on the Maintenance page — a single card, no article-tabs. Two download buttons; no preview (the M3U body is built on demand).</p>
+<ul>
+  <li><strong>Download M3U</strong> &mdash; The channel-list playlist in AXING-MIP format. Header <code>#EXTM3U</code>; per channel one <code>#EXTINF:0,&lt;lcn&gt;. &lt;name&gt;</code> line followed by <code>&lt;proto&gt;://@&lt;ip&gt;:&lt;port&gt;?stype=&hellip;&amp;onid=&hellip;&amp;tsid=&hellip;&amp;svcid=&hellip;</code>. Sorted by LCN ascending; LCN&nbsp;=&nbsp;0 entries appear at the end without the LCN prefix.</li>
+  <li><strong>Download satip_multicast.txt</strong> &mdash; A short five-line file referencing the IPTV-port IP (ETH2) for SAT&gt;IP clients. Body: <code>#EXTM3U_DOWNLOAD</code> / <code>#EXTUPDATE: On</code> / <code>#EXTUSE_NIT_LCN: Off</code> / <code>#EXTUSE_SDT_NAME: Off</code> / <code>http://&lt;ip&gt;/satip.m3u</code>.</li>
+</ul>
+
+<!-- ============================================ -->
+<h2 id="cas">10. CAS</h2>
+<p>Placeholder area on the Maintenance page for Conditional Access System configuration. Coming in a later release.</p>
+
+<!-- ============================================ -->
+<h2 id="device">11. Device</h2>
+<p>Hardware identity and hardware-bound actions. The Device group has the menu items <em>General</em> (cards Device info and Device name, stacked), <em>Cooling</em>, <em>Password</em> and <em>Update</em> (one card each), plus Licenses and Reboot, see below.</p>
+
+<h3>Device info</h3>
+<p>One card, one definition list: read-only identity (Device name/product type, Hardware version, Serial number, Firmware version, build date, port counts) followed by live telemetry (Uptime, CPU and board temperatures, PSU&nbsp;1 / PSU&nbsp;2 voltages and temperatures, <strong>IP output bitrate</strong> computed live from the active output streams, IP output utilization as a percentage of a fixed 1000&nbsp;Mbps link). No Apply button &mdash; everything here is read-only; the bitrate value reflects the configuration at page-load time.</p>
+
+<h3>Device name (custom)</h3>
+<p>Editable custom name for the device, separate from the read-only product-type field in Info. The custom name appears in the footer ("CustomName &middot; MIP 16&#8209;06 &middot; firmware") and in the snapshot header next to the product type. Inline <em>Apply</em> persists the name.</p>
+
+<h3>Cooling</h3>
+<p>Own menu item. Fan-mode selector: <em>Standard</em>, <em>High</em> or <em>Maximum</em>. Apply persists the choice (no reboot required).</p>
+
+<h3>Password</h3>
+<p>Three fields (Current / New / Confirm) with per-field eye toggles. Minimum 8 characters; new and confirm must match. Submit triggers a toast and log entry; real device-side persistence comes with the API integration.</p>
+
+<h3>Update</h3>
+<p>Current firmware version and build date, plus a file picker for the firmware image. After a successful install the device reboots automatically &mdash; all active streams are briefly interrupted.</p>
+
+<!-- ============================================ -->
+<h2 id="output-type">12. Output type</h2>
+<p>Own menu item and area. Single article, no article-tabs. Two settings: TS-type (SPTS / MPTS) and TS-packets-per-IP-frame (1&nbsp;&ndash;&nbsp;7). Changing either setting reveals a single <em>Apply and reboot</em> button (primary) &mdash; the only CTA here, because both settings require the device to restart to take effect. An inline warning banner above the button explains the reboot requirement.</p>
+
+<!-- ============================================ -->
+<h2 id="sap">13. SAP</h2>
+<p>Menu item in the Output group, one card with its own inline <em>Apply</em> button. Session Announcement Protocol announcements: toggle on/off and set the announcement interval (10&nbsp;&ndash;&nbsp;3600&nbsp;seconds). SAP lets IPTV clients auto-discover the streams the headend produces.</p>
+
+<!-- ============================================ -->
+<h2 id="licenses">14. Licenses</h2>
+<p>Own menu item and area. Single article, no article-tabs. Feature-license list as a definition list (Active / Not activated badges), plus a file picker to apply a license file.</p>
+
+<!-- ============================================ -->
+<h2 id="reboot">15. Reboot</h2>
+<p>One of 18 areas on the Maintenance page — a single <em>Reboot now</em> button (primary). Confirmation required &mdash; a 10-second progress overlay covers the restart, then the browser reloads to Overview.</p>
+
+<!-- ============================================ -->
+<h2 id="logs">16. Logs</h2>
+<p>One of 18 areas on the Maintenance page. Reads the device's system log:</p>
+<ul>
+  <li><strong>Mode</strong> &mdash; System / Status (mode switch comes with the API integration).</li>
+  <li><strong>Level filter</strong> &mdash; All / Info / Warning / Error (Warning includes Error).</li>
+  <li><strong>Clear</strong> &mdash; Empties the locally buffered log.</li>
+  <li><strong>Download</strong> &mdash; Saves the current log as <code>mip-16-06-system.log</code>.</li>
+</ul>
+<p>The page auto-refreshes when other browser tabs write a log entry (via the storage event).</p>
+
+<hr class="border-0 border-t border-divider my-10">
+<p class="text-center text-base-content text-sm mt-6">AXING MIP 16-06 &middot; IPTV Streamer &middot; <a href="https://axing.com/" target="_blank" rel="noopener" class="link link-primary link-hover">axing.com</a></p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+node_modules/
+css/axing.min.css
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# Spartan AI config (contains API keys)
+.spartan/ai.env
+
+old/
+skills-lock.json
+.claude/skills/daisyui/

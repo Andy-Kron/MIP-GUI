@@ -1,0 +1,1309 @@
+/**
+ * mip.input.js — Input page (per-tuner config + SAT-DB scan).
+ *
+ * Tuner state, LNB mode logic, SAT-DB lookup, Apply-and-Scan flow. Master-detail layout:
+ * a tuner rail (master; <36rem falls back to a <select>) and the selected
+ * tuner's detail. Signal parameters + Programs live as lift tabs in the detail.
+ *
+ * Helpers used (all on window): t, $, escapeHtml, svcName, svcSid,
+ * MipConfig, levelColor, merColor, showToast, addLog, updateSystemStatus.
+ */
+(function () {
+  "use strict";
+
+  // Bail when loaded on a non-Input page (shells share script lists).
+  if (document.querySelector("[data-page='input']") == null) return;
+
+  const t = window.t;
+  const $ = window.$;
+
+  // === State =====================================================================
+  let _mipCfg = window.MipConfig.load();
+  const tunerConfigs = {};
+  let activeTuner = 1;
+  let actionBar = null;   // mountActionBar return value, assigned in init()
+  // Concrete signal type to show (disabled) while the form's Input-signal
+  // select is on "off" — seeded from cfg.lastSignalType on load/tuner-switch,
+  // updated live whenever the user picks a real type before Applying. Not
+  // part of tunerConfigs: that object is the last-SAVED state (Discard reads
+  // it), this is transient form state.
+  let formLastSignalType = "DVB-S/S2/S2X";
+
+  // SAT-DB lazy cache + lookup-dropdown state
+  let satDb = null;
+  let satdbMode = "program";   // 'program' | 'transponder'
+  let satdbTpOptions = [];
+  let satdbSvcOptions = [];
+  let satdbBuilt = false;
+
+  // === Tiny helpers ==============================================================
+  // Hide/show via the hidden HTML attribute. Tailwind utility .hidden could be
+  // used too, but `hidden` is a single boolean property and side-steps any
+  // utility-vs-component cascade ordering concerns.
+  function show(el, on) { if (el) el.hidden = !on; }
+  // Like show(), but also toggles the native `disabled` state — used for the
+  // Tuner-settings <fieldset>s, which stay visible-but-inert (not hidden)
+  // when the tuner is off instead of disappearing entirely. `disabled`
+  // cascades natively to every descendant form control.
+  function showField(el, visible, disabled) {
+    if (!el) return;
+    el.hidden = !visible;
+    el.disabled = !!disabled;
+  }
+
+  // === Dirty state ==============================================================
+  // Both forward to mountActionBar's internal state machine (re-entry guarded
+  // so the pulse fires once per false→true edge — keystrokes don't re-trigger).
+  function mark()       { if (actionBar) actionBar.markDirty(); }
+  function clearDirty() { if (actionBar) actionBar.clearDirty(); }
+
+  // === LNB mode helpers (semantics from CLAUDE.md §6.1) ============================
+  // Sky Italia's Unicable 2 user-band table is a fixed, non-linear frequency
+  // assignment (not the 975 + (UB-1)*50 MHz AXING formula) — index 0 = UB1.
+  const SKY_ITALIA_UB_FREQ = [1210, 1420, 1680, 2040, 985, 1050, 1115, 1275, 1340, 1485, 1550, 1615, 1745, 1810, 1875, 1940];
+  // Inverto's default Unicable II UB table (e.g. IDLU-UWT110-CUO1O-32P) is the
+  // starting point for unicable-custom — pre-fills the frequency per UB but,
+  // unlike AXING/Sky Italia, stays editable for other multiswitch mappings.
+  const INVERTO_UB_FREQ = [1210, 1420, 1680, 2040, 984, 1020, 1056, 1092, 1128, 1164, 1256, 1292, 1328, 1364, 1458, 1494, 1530, 1566, 1602, 1638, 1716, 1752, 1788, 1824, 1860, 1896, 1932, 1968, 2004, 2076, 2112, 2148];
+  function isScrMode(v) {
+    return v === "en50494-axing" || v === "en50607-axing"
+        || v === "en50607-sky"   || v === "unicable-custom";
+  }
+  function isAxingMode(v) { return v === "en50494-axing" || v === "en50607-axing"; }
+  function isSkyMode(v) { return v === "en50607-sky"; }
+  function ubCountForMode(v) {
+    if (v === "en50494-axing") return 8;
+    if (v === "en50607-axing") return 24;
+    if (v === "en50607-sky") return 16;
+    return 32; // unicable-custom
+  }
+  // 0 ⇒ SAT-system select not shown
+  function satSystemCountForMode(v) {
+    if (v === "diseqc") return 4;
+    if (v === "en50494-axing") return 2;
+    if (v === "en50607-axing" || v === "en50607-sky" || v === "unicable-custom") return 4;
+    return 0;
+  }
+
+  function populateUb(max) {
+    const sel = $("jess-ub");
+    const cur = parseInt(sel.value, 10) || 1;
+    sel.innerHTML = "";
+    for (let i = 1; i <= max; i++) {
+      const o = document.createElement("option");
+      o.value = i; o.textContent = i;
+      sel.appendChild(o);
+    }
+    sel.value = cur <= max ? cur : 1;
+  }
+  function populateSatSystem(count) {
+    const sel = $("diseqc-sat");
+    const cur = parseInt(sel.value, 10) || 1;
+    sel.innerHTML = "";
+    for (let i = 1; i <= count; i++) {
+      const o = document.createElement("option");
+      o.value = i; o.textContent = i;
+      sel.appendChild(o);
+    }
+    sel.value = cur <= count ? cur : 1;
+  }
+
+  // === Form ↔ in-memory config ==================================================
+  function readFormConfig() {
+    const inputSignal = $("input-signal").value;
+    return {
+      inputSignal,
+      // Off preserves whatever concrete type the form last knew about
+      // (formLastSignalType, seeded on load/switch); any real type just
+      // records itself as its own "last" value.
+      lastSignalType: inputSignal !== "off" ? inputSignal : formLastSignalType,
+      lofLow:     parseInt($("lof-low").value, 10) || 9750,
+      lofHigh:    parseInt($("lof-high").value, 10) || 10600,
+      lnbMode:    $("lnb-mode").value,
+      diseqcSat:  $("diseqc-sat").value,
+      jessUb:     parseInt($("jess-ub").value, 10) || 1,
+      jessFreq:   parseInt($("jess-freq").value, 10) || 975,
+      lnbVoltage: $("lnb-voltage").value,
+      freq:       parseInt($("tp-freq").value, 10) || 0,
+      pol:        $("tp-pol").value,
+      plsMode:    $("pls-mode").value,
+      plsCode:    parseInt($("pls-code").value, 10) || 0,
+      isi:        parseInt($("tp-isi").value, 10) || 0,
+      plp:        parseInt($("tp-plp").value, 10) || 0,
+    };
+  }
+
+  function loadTunerToForm(tunerNum) {
+    const cfg = tunerConfigs[tunerNum];
+    if (!cfg) return;
+
+    $("input-signal").value = cfg.inputSignal;
+    // Off is a fourth signal value now (not a separate enabled flag). Off no
+    // longer hides the Tuner-settings fieldsets — they stay visible, disabled,
+    // showing the tuner's last concrete signal type (cfg.lastSignalType) so
+    // re-enabling doesn't lose context; paintTuner still blanks the live
+    // signal-monitor panel and shows the Programs panel as a "last scan".
+    formLastSignalType = cfg.lastSignalType || "DVB-S/S2/S2X";
+
+    $("lof-low").value     = cfg.lofLow;
+    $("lof-high").value    = cfg.lofHigh;
+    $("lnb-mode").value    = cfg.lnbMode;
+    $("lnb-voltage").value = cfg.lnbVoltage;
+    $("tp-freq").value     = cfg.freq;
+    $("tp-pol").value      = cfg.pol;
+    $("pls-mode").value    = cfg.plsMode;
+    $("pls-code").value    = cfg.plsCode;
+    $("pls-code").disabled = cfg.plsMode === "None";
+    $("tp-isi").value      = cfg.isi;
+    $("tp-plp").value      = cfg.plp != null ? cfg.plp : 0;
+
+    const isOff = cfg.inputSignal === "off";
+    const effectiveType = isOff ? formLastSignalType : cfg.inputSignal;
+    const isSat = effectiveType === "DVB-S/S2/S2X";
+    const isTer = effectiveType === "DVB-T/T2";
+    // Transponder/channel parameters hint switches by input signal; off keeps
+    // Frequency visible (disabled) but hides the hint text itself — nothing
+    // pending to scan for a disabled tuner.
+    show($("tp-hint"), !isOff && !isSat);
+    // Toggle conditional field groups without triggering mark()
+    showField($("tp-freq-field"),    true,  isOff);
+    showField($("lof-field"),         isSat, isOff);
+    showField($("lnb-mode-field"),    isSat, isOff);
+    showField($("lnb-voltage-field"), isSat, isOff);
+    showField($("tp-pol-field"),      isSat, isOff);
+    showField($("pls-field"),         isSat, isOff);
+    showField($("isi-field"),         isSat, isOff);
+    showField($("plp-field"),         isTer, isOff);
+    showField($("satdb-lookup"),      isSat, isOff);
+
+    const satCount = satSystemCountForMode(cfg.lnbMode);
+    showField($("diseqc-sat-field"), isSat && satCount > 0, isOff);
+    if (satCount) {
+      populateSatSystem(satCount);
+      $("diseqc-sat").value = cfg.diseqcSat;
+    }
+    const jessVisible = isSat && isScrMode(cfg.lnbMode);
+    showField($("jess-field"), jessVisible, isOff);
+    if (jessVisible) {
+      populateUb(ubCountForMode(cfg.lnbMode));
+      $("jess-ub").value = cfg.jessUb;
+      $("jess-freq").value = cfg.jessFreq;
+      $("jess-freq").readOnly = isAxingMode(cfg.lnbMode) || isSkyMode(cfg.lnbMode);
+    }
+
+    // Refresh frequency range + validation for the loaded input type.
+    validateFreq();
+
+    // Clear SAT-DB search when switching tuners
+    if ($("satdb-input")) $("satdb-input").value = "";
+    show($("satdb-clear"), false);
+    closeSatdbMenu();
+
+    updateDetailHeader(tunerNum);
+  }
+
+  function saveFormToTuner(tunerNum) {
+    const cfg = readFormConfig();
+    tunerConfigs[tunerNum] = cfg;
+    _mipCfg.tuners[String(tunerNum)] = JSON.parse(JSON.stringify(cfg));
+    return window.MipConfig.save(_mipCfg);
+  }
+
+  // === Master (rail + <36rem select fallback) ====================================
+  // Human-readable freq+pol / freq(+MHz) summary shared by the rail row, the
+  // select option label and the detail header. The rail/select are space-
+  // constrained lists of many entries, so they drop the "MHz" unit for
+  // DVB-C/T/T2; the detail header keeps it as a standalone label.
+  function freqSummary(cfg, withUnit = true) {
+    if (!cfg || !cfg.freq) return "";
+    return cfg.inputSignal === "DVB-S/S2/S2X"
+      ? cfg.freq + " " + cfg.pol
+      : cfg.freq + (withUnit ? " MHz" : "");
+  }
+
+  function renderTunerList() {
+    const ul = $("tuner-list");
+    if (ul) {
+      let h = "";
+      for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) {
+        h += `
+          <li>
+            <button type="button" data-tuner="${i}" class="flex" aria-current="false">
+              <span class="pip" data-tuner-pip></span>
+              <span>Tuner ${i}</span>
+              <span class="ms-auto font-mono truncate text-sm" data-tuner-freq>—</span>
+            </button>
+          </li>
+        `;
+      }
+      ul.innerHTML = h;
+    }
+    renderTunerSelect();
+    for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) updateSidebarEntry(i);
+    markActiveTuner();
+  }
+
+  // <36rem select fallback — same data as the rail. Option label "T3  11347 V".
+  function renderTunerSelect() {
+    const sel = $("tuner-select");
+    if (!sel) return;
+    let h = "";
+    for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) h += `<option value="${i}"></option>`;
+    sel.innerHTML = h;
+    for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) updateSelectOption(i);
+  }
+
+  function updateSelectOption(tunerNum) {
+    const sel = $("tuner-select");
+    if (!sel) return;
+    const opt = sel.querySelector(`option[value="${tunerNum}"]`);
+    if (!opt) return;
+    const fs = freqSummary(tunerConfigs[tunerNum], false);
+    opt.textContent = "T" + tunerNum + (fs ? " · " + fs : "");
+  }
+
+  function markActiveTuner() {
+    document.querySelectorAll("#tuner-list [data-tuner]").forEach((b) => {
+      const isActive = parseInt(b.dataset.tuner, 10) === activeTuner;
+      b.setAttribute("aria-current", isActive ? "true" : "false");
+    });
+    const sel = $("tuner-select");
+    if (sel) sel.value = String(activeTuner);
+  }
+
+  function updateSidebarEntry(tunerNum) {
+    updateSelectOption(tunerNum);
+    const btn = document.querySelector(`#tuner-list [data-tuner="${tunerNum}"]`);
+    if (!btn) return;
+    const cfg = tunerConfigs[tunerNum];
+    if (!cfg) return;
+    const freqEl = btn.querySelector("[data-tuner-freq]");
+    const pip = btn.querySelector("[data-tuner-pip]");
+
+    if (freqEl) freqEl.textContent = freqSummary(cfg, false) || "—";
+
+    // Pip color: disabled = neutral, scanned-Locked = success, Weak = warning,
+    // anything else = error (enabled tuner without a lock is an error state).
+    pip.classList.remove("pip-success", "pip-warning", "pip-error");
+    if (cfg.inputSignal === "off") {
+      btn.classList.add("opacity-60");
+      return;
+    }
+    btn.classList.remove("opacity-60");
+    let cls = "pip-error";
+    const scanRaw = localStorage.getItem("mip-tuner-" + tunerNum);
+    if (scanRaw) {
+      try {
+        const scan = JSON.parse(scanRaw);
+        if (scan.signal?.status === "Locked")      cls = "pip-success";
+        else if (scan.signal?.status === "Weak signal") cls = "pip-warning";
+      } catch (e) { /* fall through to error */ }
+    }
+    pip.classList.add(cls);
+  }
+
+  // === Detail header (name only — status + freq/pol live in the rail/select) =====
+  function updateDetailHeader(tunerNum) {
+    const nameEl = $("detail-name");
+    if (nameEl) nameEl.textContent = "Tuner " + tunerNum;
+  }
+
+  // Switch the active tuner (rail click / select change). Drops unsaved edits.
+  function switchTuner(num) {
+    if (!(num >= 1 && num <= MipConfig.TUNER_COUNT) || num === activeTuner) return;
+    activeTuner = num;
+    markActiveTuner();
+    loadTunerToForm(num);
+    clearDirty();
+    paintTuner(num);
+  }
+
+  // === Frequency validation ======================================================
+  // Plausible ranges per input type (MHz):
+  //   DVB-S/S2/S2X: 5000…18000 (IF after LNB conversion, before reaching tuner)
+  //   DVB-C / DVB-T/T2: 100…1800 (cable/terrestrial RF)
+  // Sets min/max on the input for browser-native validation hint + toggles
+  // .input-error class for the project's permanent border tint.
+  function freqRange(inputType) {
+    return inputType === "DVB-S/S2/S2X"
+      ? { min: 5000, max: 18000 }
+      : { min: 100, max: 1800 };
+  }
+  function validateFreq(showInvalid) {
+    // Updates min/max so DaisyUI's .validator (browser :user-invalid) tints
+    // on user input. The aria-invalid escape hatch only fires when
+    // showInvalid=true (input event, apply) — programmatic paths (tuner
+    // switch, input-signal change, SAT-DB pick) just refresh the range and
+    // clear any stale invalid state so they don't distract from SAT-DB lookup.
+    const inp = $("tp-freq");
+    if (!inp) return;
+    const r = freqRange($("input-signal").value);
+    inp.min = r.min;
+    inp.max = r.max;
+    if (!showInvalid) {
+      inp.removeAttribute("aria-invalid");
+      return;
+    }
+    const raw = inp.value.trim();
+    const v = +raw;
+    const invalid = raw === "" || !isFinite(v) || v < r.min || v > r.max;
+    if (invalid) inp.setAttribute("aria-invalid", "true");
+    else inp.removeAttribute("aria-invalid");
+  }
+
+  // === Form event handlers =======================================================
+  // Handles both the type/off switch (was onInputType) and the former
+  // onTunerEnabled — Off is a fourth signal value now, not a separate enabled
+  // flag. Off keeps every fieldset visible (disabled) instead of hiding it,
+  // using formLastSignalType (the last concrete type picked in this form
+  // session) to decide isSat/isTer; only the hint text hides outright.
+  function onInputSignal() {
+    const type = $("input-signal").value;
+    const isOff = type === "off";
+    if (!isOff) formLastSignalType = type;
+    const effectiveType = isOff ? formLastSignalType : type;
+    const isSat = effectiveType === "DVB-S/S2/S2X";
+    const isTer = effectiveType === "DVB-T/T2";
+    validateFreq();
+    show($("tp-hint"), !isOff && !isSat);
+    showField($("tp-freq-field"),    true,  isOff);
+    showField($("lof-field"),         isSat, isOff);
+    showField($("lnb-mode-field"),    isSat, isOff);
+    showField($("lnb-voltage-field"), isSat, isOff);
+    showField($("tp-pol-field"),      isSat, isOff);
+    showField($("pls-field"),         isSat, isOff);
+    showField($("isi-field"),         isSat, isOff);
+    showField($("plp-field"),         isTer, isOff);
+    showField($("satdb-lookup"),      isSat, isOff);
+    if (!isSat) {
+      showField($("diseqc-sat-field"), false, false);
+      showField($("jess-field"),       false, false);
+    } else if (!isOff) {
+      // Live, real selection — recompute via the normal lnb-mode handler
+      // (populates dropdowns + the jess-freq formula). It only toggles
+      // `hidden`, so clear any stale `disabled` left over from a prior off
+      // state explicitly.
+      onLnbMode();
+      const dEl = $("diseqc-sat-field"); if (dEl) dEl.disabled = false;
+      const jEl = $("jess-field");       if (jEl) jEl.disabled = false;
+    } else {
+      // Off, last type was satellite — mirror loadTunerToForm: show the
+      // LNB-cascade fields disabled with their stored values, no live
+      // formula recompute (nothing changed, just re-displaying).
+      const satCount = satSystemCountForMode($("lnb-mode").value);
+      showField($("diseqc-sat-field"), satCount > 0, true);
+      if (satCount) populateSatSystem(satCount);
+      const jessVisible = isScrMode($("lnb-mode").value);
+      showField($("jess-field"), jessVisible, true);
+      if (jessVisible) populateUb(ubCountForMode($("lnb-mode").value));
+    }
+    updateDetailHeader(activeTuner);
+    mark();
+  }
+  function onLnbMode() {
+    const v = $("lnb-mode").value;
+    const satCount = satSystemCountForMode(v);
+    show($("diseqc-sat-field"), satCount > 0);
+    if (satCount) populateSatSystem(satCount);
+    const jessVisible = isScrMode(v);
+    show($("jess-field"), jessVisible);
+    if (jessVisible) {
+      populateUb(ubCountForMode(v));
+      onJessUb();
+    }
+    mark();
+  }
+  function onJessUb() {
+    const ub = parseInt($("jess-ub").value, 10);
+    const freq = $("jess-freq");
+    const mode = $("lnb-mode").value;
+    if (isAxingMode(mode)) {
+      // AXING variants derive freq from UB index via 975 + (UB-1)*50 MHz
+      freq.value = 975 + (ub - 1) * 50;
+      freq.readOnly = true;
+    } else if (isSkyMode(mode)) {
+      freq.value = SKY_ITALIA_UB_FREQ[ub - 1] || 0;
+      freq.readOnly = true;
+    } else {
+      // unicable-custom: Inverto's default table pre-fills the value but
+      // stays editable — other multiswitches may use a different mapping.
+      freq.value = INVERTO_UB_FREQ[ub - 1] || freq.value;
+      freq.readOnly = false;
+    }
+    mark();
+  }
+  function onPlsMode() {
+    $("pls-code").disabled = $("pls-mode").value === "None";
+  }
+
+  // === SAT-DB ====================================================================
+  function loadSatDb() {
+    if (satDb) return Promise.resolve(satDb);
+    return fetch("satdb/sat_db_compressed.json")
+      .then((r) => r.json())
+      .then((data) => { satDb = data; return data; });
+  }
+  // Initial fetch — populates the label suffix with the DB date.
+  loadSatDb().then((data) => {
+    if (!data || !data.Date) return;
+    const lbl = $("satdb-lookup-label");
+    if (lbl) lbl.textContent = t("SAT-DB lookup") + " (" + t("Date") + ": " + data.Date.replace(/\./g, "-") + ")";
+  }).catch(() => {});
+
+  function buildSatdbOptions() {
+    if (satdbBuilt || !satDb || !satDb.Satellites) return;
+    satDb.Satellites.forEach((sat) => {
+      (sat.Transponders || []).forEach((tp) => {
+        const tpLabel = tp.Frequency + " " + tp.Pol.toUpperCase();
+        const tpSub = tp.TPName || "";
+        const tpVal = sat.SATPrefix + "|" + tp.Frequency + "|" + tp.Pol;
+        satdbTpOptions.push({ label: tpLabel, sub: tpSub, value: tpVal, sat, tp });
+
+        (tp.Services || []).forEach((svc) => {
+          const svcLabel = svc.Name + (svc.SID ? " (SID " + svc.SID + ")" : "");
+          const svcSub = sat.SATPrefix + " " + tp.Frequency + " " + tp.Pol.toUpperCase();
+          satdbSvcOptions.push({ label: svcLabel, sub: svcSub, value: tpVal + "|" + svc.SID, sat, tp, svc });
+        });
+      });
+    });
+    satdbBuilt = true;
+  }
+
+  // 'program' searches the service list and renders it two-line style;
+  // 'transponder' searches the transponder list and renders it inline.
+  function isSatdbServiceStyle() {
+    return satdbMode === "program";
+  }
+  function getSatdbOpts() {
+    return isSatdbServiceStyle() ? satdbSvcOptions : satdbTpOptions;
+  }
+
+  function setSatdbMode(mode) {
+    satdbMode = mode;
+    const select = $("satdb-mode");
+    if (select) select.value = mode;
+    $("satdb-input").value = "";
+    show($("satdb-clear"), false);
+    closeSatdbMenu();
+  }
+
+  function openSatdbMenu() {
+    loadSatDb().then(() => {
+      buildSatdbOptions();
+      renderSatdbMenu();
+      show($("satdb-menu"), true);
+    });
+  }
+  function closeSatdbMenu() {
+    show($("satdb-menu"), false);
+  }
+  function filterSatdb() {
+    const val = $("satdb-input").value;
+    show($("satdb-clear"), !!val);
+    renderSatdbMenu();
+  }
+  function clearSatdbSearch() {
+    $("satdb-input").value = "";
+    show($("satdb-clear"), false);
+    closeSatdbMenu();
+  }
+
+  function renderSatdbMenu() {
+    const filter = ($("satdb-input").value || "").toLowerCase();
+    const menu = $("satdb-menu");
+    const opts = getSatdbOpts();
+    const MAX_PER_GROUP = 20;
+
+    if (!filter) {
+      menu.innerHTML = `<div class="px-3 py-2 text-sm text-base-content/70 italic">${t("Type to search...")}</div>`;
+      return;
+    }
+    const matches = opts.filter((o) => {
+      if (satdbMode === "transponder") {
+        return String(o.tp.Frequency).indexOf(filter) !== -1
+          || (o.tp.TPName || "").toLowerCase().indexOf(filter) !== -1;
+      }
+      // program — name substring, or SID starts-with
+      return (o.svc.Name || "").toLowerCase().indexOf(filter) !== -1
+        || String(o.svc.SID).indexOf(filter) === 0;
+    });
+    if (!matches.length) {
+      menu.innerHTML = `<div class="px-3 py-2 text-sm text-base-content/70 italic">${t("No matches")}</div>`;
+      return;
+    }
+    // Group by satellite SATPrefix, cap per group, render
+    const groups = {};
+    matches.forEach((o) => {
+      const key = o.sat.SATPrefix;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(o);
+    });
+    let html = "";
+    Object.keys(groups).forEach((key) => {
+      const items = groups[key];
+      html += `<div class="px-3 py-2 text-sm text-base-content/70 bg-base-300">${window.escapeHtml(key)}</div>`;
+      items.slice(0, MAX_PER_GROUP).forEach((o) => {
+        html += `
+          <button type="button" data-satdb-pick="${encodeURIComponent(o.value)}"
+                  class="block w-full text-left px-3 py-2 text-sm hover:bg-primary/10 border-b border-divider last:border-0">
+            ${isSatdbServiceStyle()
+              ? `<div class="font-medium">${window.escapeHtml(o.label)}</div>
+                 <div class="text-xs text-base-content/70">${window.escapeHtml(o.sub)}</div>`
+              : `<span class="font-medium">${window.escapeHtml(o.label)}</span>
+                 <span class="font-medium text-base-content/70 ml-1">${window.escapeHtml(o.sub)}</span>`}
+          </button>
+        `;
+      });
+      if (items.length > MAX_PER_GROUP) {
+        html += `<div class="px-3 py-1 text-xs italic text-base-content/70">+ ${items.length - MAX_PER_GROUP} ${t("more — narrow your search")}</div>`;
+      }
+    });
+    menu.innerHTML = html;
+  }
+
+  function selectSatdbOption(encodedVal) {
+    const val = decodeURIComponent(encodedVal);
+    const parts = val.split("|");      // [SATPrefix, Frequency, Pol] (+ optional SID)
+    const freq = parseInt(parts[1], 10);
+    const pol = parts[2].toUpperCase();
+
+    $("tp-freq").value = freq;
+    $("tp-pol").value = pol === "V" ? "V" : "H";
+    // Programmatic .value assignment doesn't fire the input event, so the
+    // validator wired to it (validateFreq) doesn't auto-reevaluate. Drive
+    // it manually so a stale aria-invalid="true" (from a previous invalid
+    // typed entry) gets cleared once the SAT-DB-picked value is in.
+    validateFreq();
+
+    const opts = getSatdbOpts();
+    const match = opts.find((o) => o.value === val);
+    if (match) {
+      $("satdb-input").value = match.label;
+      show($("satdb-clear"), true);
+    }
+    closeSatdbMenu();
+    mark();
+  }
+
+  // Find transponder matching freq (MHz) + pol with ±3 MHz tolerance
+  function findTransponder(freq, pol) {
+    if (!satDb || !satDb.Satellites) return null;
+    const polLower = pol.toLowerCase();
+    for (let s = 0; s < satDb.Satellites.length; s++) {
+      const tps = satDb.Satellites[s].Transponders;
+      for (let i = 0; i < tps.length; i++) {
+        if (Math.abs(tps[i].Frequency - freq) <= 3 && tps[i].Pol.toLowerCase() === polLower) {
+          return { sat: satDb.Satellites[s], tp: tps[i] };
+        }
+      }
+    }
+    return null;
+  }
+
+  // Simulate signal metrics from SAT-DB transponder data
+  function simulateSignal(tp) {
+    const brMbit = tp.BR || 38;
+    const sr = tp.SR || 27500;
+    const freqOffset = Math.random() < 0.33 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+    const freqFraction = Math.floor(Math.random() * 100) * 0.25;
+    const lockedFreq = tp.Frequency + freqOffset + freqFraction * 0.01;
+    const levelBase = 50 + Math.random() * 25;
+    const merBase = 11 + Math.random() * 5;
+    const berMant = 1 + Math.random() * 9;
+    const berExp = 6 + Math.floor(Math.random() * 3);
+
+    const levelPct = Math.min(100, Math.max(0, ((levelBase - 30) / 50) * 100));
+    const merPct = Math.min(100, Math.max(0, (merBase / 20) * 100));
+    const berPct = Math.max(5, 100 - berExp * 12);
+
+    let status, statusCls;
+    if (merBase >= 12)     { status = "Locked";       statusCls = "text-success"; }
+    else if (merBase >= 9) { status = "Weak signal";  statusCls = "text-warning"; }
+    else                   { status = "No lock";      statusCls = "text-error";   }
+
+    return {
+      level: Math.round(levelBase).toString(), levelPct: levelPct.toFixed(0),
+      mer: Math.round(merBase).toString(), merPct: merPct.toFixed(0),
+      berMant: berMant.toFixed(1), berExp, berPct: berPct.toFixed(0),
+      tsRate: brMbit.toFixed(1),
+      sr, modulation: tp.PSK || tp.Stream || "", lockedFreq,
+      tsId: tp.TSID || 0, onId: tp.ONID || 0,
+      status, statusCls,
+    };
+  }
+
+  // Simulate signal metrics for DVB-C/DVB-T/T2 — no transponder database
+  // backs these types (SAT-DB only carries satellite transponders), so
+  // values are generated standalone from the entered frequency instead of
+  // being derived from a looked-up entry like simulateSignal() does.
+  // Both MER ranges reflect real-world operating values (well above
+  // failure thresholds, not marginal-reception edge cases):
+  // DVB-C mostly 30–45 dB (256-QAM failure ~28–30 dB, good minimums run
+  // ~27 dB for 64-QAM up to ~31–36 dB for 256-QAM). DVB-T2 mostly 27–40 dB
+  // (256-QAM good minimum ~28.5–31.5 dB, 64-QAM ~27 dB — T2's LDPC/BCH FEC
+  // keeps thresholds close together across modulations, unlike DVB-C).
+  function simulateCableTerrestrialSignal(freq, inputSignal) {
+    const isCable = inputSignal === "DVB-C";
+    const levelBase = isCable ? 55 + Math.random() * 20 : 45 + Math.random() * 20;
+    const merBase = isCable ? 30 + Math.random() * 15 : 27 + Math.random() * 13;
+    const berMant = 1 + Math.random() * 9;
+    const berExp = 6 + Math.floor(Math.random() * 3);
+
+    const levelPct = Math.min(100, Math.max(0, ((levelBase - 30) / 50) * 100));
+    const merPct = Math.min(100, Math.max(0, ((merBase - 20) / 25) * 100));
+    const berPct = Math.max(5, 100 - berExp * 12);
+
+    const status = merBase >= 12 ? "Locked" : "Weak signal";
+    const statusCls = merBase >= 12 ? "text-success" : "text-warning";
+
+    const modOptions = ["QAM-256", "QAM-128", "QAM-64", "QAM-16", "QPSK"];
+    const modulation = modOptions[Math.floor(Math.random() * modOptions.length)];
+    const sr = isCable ? 6900 : 0;
+
+    return {
+      level: Math.round(levelBase).toString(), levelPct: levelPct.toFixed(0),
+      mer: Math.round(merBase).toString(), merPct: merPct.toFixed(0),
+      berMant: berMant.toFixed(1), berExp, berPct: berPct.toFixed(0),
+      tsRate: (isCable ? 38 : 31).toFixed(1),
+      sr, modulation, lockedFreq: freq,
+      tsId: 1 + Math.floor(Math.random() * 999), onId: 1 + Math.floor(Math.random() * 99),
+      status, statusCls,
+    };
+  }
+
+  // === Drawer-right: signal monitor + services ===================================
+  // Map severity (ok | warn | err) to the status text utilities.
+  const TXT = { ok: "text-success", warn: "text-warning", err: "text-error" };
+
+  function berSeverity(berExp, berMant) {
+    const e = parseInt(berExp, 10);
+    const m = parseFloat(berMant);
+    if (e >= 8) return "ok";
+    if (e < 4 || (e === 4 && m > 1)) return "err";
+    return "warn";
+  }
+
+  function tbar(pct, severity) {
+    const bg = severity ? `var(--color-${severity === "ok" ? "success" : severity === "warn" ? "warning" : "error"})` : "var(--color-base-300)";
+    return `
+      <div class="h-2 rounded-full bg-base-300 overflow-hidden">
+        <div class="h-full transition-[width] duration-300" style="width:${pct}%; background:${bg}"></div>
+      </div>
+    `;
+  }
+
+  // Wraps the inner rows in a DaisyUI table with three columns:
+  // label (6rem) | bar (or empty) | value (right-aligned, mono).
+  function signalTable(rows) {
+    return `
+      <table class="table table-narrow table-flat table-fixed">
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  // Two tables — Level/MER/BER + the rest — via .signal-params-grid (stacked
+  // by default, 2 columns from 64rem/1024px, each capped at 20rem so the
+  // bars don't run needlessly wide).
+  function signalTables(barRows, restRows) {
+    return `
+      <div class="signal-params-grid">
+        ${signalTable(barRows)}
+        ${signalTable(restRows)}
+      </div>
+    `;
+  }
+
+  function renderSignalMonitorEmpty(variant) {
+    // variant 'disabled' → faded values; default → muted "no data"
+    const cls = variant === "disabled" ? "text-base-content/40" : "text-base-content/70";
+    const row = (label, v) => `
+      <tr>
+        <td class="w-24">${label}</td>
+        <td></td>
+        <td class="${cls} font-mono text-right w-28">${v}</td>
+      </tr>
+    `;
+    const barRow = (label, v) => `
+      <tr>
+        <td class="w-24">${label}</td>
+        <td class="w-full">${tbar(0, null)}</td>
+        <td class="${cls} font-mono text-right w-28">${v}</td>
+      </tr>
+    `;
+    return signalTables(`
+      ${barRow(t("Level"), "— dBµV")}
+      ${barRow(t("MER"), "— dB")}
+      ${barRow(t("BER"), "—")}
+    `, `
+      ${row(t("TS rate"), "—")}
+      ${row(t("SR"), "—")}
+      ${row(t("Modulation"), "—")}
+      ${row(t("TSID"), "—")}
+      ${row(t("ONID"), "—")}
+    `);
+  }
+
+  function renderSignalMonitorPanel(sig) {
+    const inputSignal = $("input-signal") ? $("input-signal").value : "DVB-S/S2/S2X";
+    const lSev = window.levelColor(parseFloat(sig.level), inputSignal);
+    const cSev = window.merColor(parseFloat(sig.mer));
+    const bSev = berSeverity(sig.berExp, sig.berMant);
+
+    const lCls = TXT[lSev], cCls = TXT[cSev], bCls = TXT[bSev];
+
+    const barRow = (label, pct, severity, valCls, valText) => `
+      <tr>
+        <td class="w-24">${label}</td>
+        <td class="w-full">${tbar(pct, severity)}</td>
+        <td class="${valCls} font-mono text-right w-28">${valText}</td>
+      </tr>
+    `;
+    const row = (label, valCls, valText) => `
+      <tr>
+        <td class="w-24">${label}</td>
+        <td></td>
+        <td class="${valCls || ""} font-mono text-right w-28">${valText}</td>
+      </tr>
+    `;
+
+    return signalTables(`
+      ${barRow(t("Level"), sig.levelPct, lSev, lCls, sig.level + " dBµV")}
+      ${barRow(t("MER"),   sig.merPct,   cSev, cCls, sig.mer + " dB")}
+      ${barRow(t("BER"),   sig.berPct,   bSev, bCls, sig.berMant + "e-" + sig.berExp)}
+    `, `
+      ${row(t("Freq"),     "", (sig.lockedFreq ? Math.round(parseFloat(sig.lockedFreq)) : "") + " MHz")}
+      ${row(t("SR"),       "", sig.sr + " kS/s")}
+      ${row(t("Modulation"), "", sig.modulation || "—")}
+      ${row(t("TSID"),    "", sig.tsId)}
+      ${row(t("ONID"),    "", sig.onId)}
+      ${row(t("TS rate"),  "", sig.tsRate + " Mbps")}
+    `);
+  }
+
+  // Signal parameters panel (max 20rem). sig present → live values, else the
+  // dashed empty/disabled template.
+  function renderSignalPanel(sig, variant) {
+    const host = $("signal-panel");
+    if (!host) return;
+    host.innerHTML = sig ? renderSignalMonitorPanel(sig) : renderSignalMonitorEmpty(variant);
+  }
+
+  // Programs panel — 3-column table: Program name | Type | Encryption.
+  // Type/CA use the shared svcTypeMeta/svcCryptMeta color coding (same as the
+  // TS-Processing grid), just split into their own columns instead of a sub-line.
+  function renderProgramsPanel(services, variant) {
+    const host = $("programs-panel");
+    if (!host) return;
+    const cnt = services ? services.length : 0;
+    let body;
+    if (variant === "scanning") {
+      body = `<div class="text-sm text-base-content/70 italic">${t("Waiting for scan…")}</div>`;
+    } else if (!cnt) {
+      body = `<div class="text-sm text-base-content/70 italic">${t("Not scanned")}</div>`;
+    } else {
+      // Off tuners fall through here too, fed from the raw scan cache (see
+      // paintTuner) rather than cfg.services (which stays cleared for
+      // routing purposes) — flag it so it doesn't read as live data.
+      const note = variant === "lastscan"
+        ? `<div class="text-sm text-base-content/60 italic mb-2">${t("Last scan — tuner disabled")}</div>`
+        : "";
+      const rows = services.map((svc) => {
+        const name = window.escapeHtml(svc.name || "");
+        const tm = window.svcTypeMeta(svc);
+        return `
+          <tr>
+            <td>${name}</td>
+            <td class="${tm.cls}">${tm.label}</td>
+            <td>${window.svcCryptCell(svc)}</td>
+          </tr>
+        `;
+      }).join("");
+      const tableCls = variant === "lastscan" ? "table table-narrow table-flat opacity-50" : "table table-narrow table-flat";
+      body = note + `
+        <table class="${tableCls}">
+          <thead>
+            <tr>
+              <th>${t("Program name")}</th>
+              <th>${t("Type")}</th>
+              <th><span class="ico ico-lock-filled" title="${t("Encryption")}" aria-label="${t("Encryption")}"></span></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+    host.innerHTML = body;
+  }
+
+  function updateProgramsCount(cnt) {
+    const el = $("programs-count");
+    if (el) el.textContent = cnt;
+  }
+
+  // Scan-progress strip (below the tabs) — shown only during a scan.
+  function renderScanProgress(on) {
+    show($("scan-progress"), on);
+    if (on) {
+      const el = document.querySelector("#scan-progress [data-scan-step]");
+      if (el) el.textContent = t("Applying configuration…");
+    }
+  }
+
+  // Central paint: updates the signal + programs panels for the given tuner.
+  // Variant resolution: scanning > explicit sig > disabled > stored scan > empty.
+  function paintTuner(tunerNum, opts = {}) {
+    const cfg = tunerConfigs[tunerNum] || {};
+
+    if (opts.variant === "scanning") {
+      renderScanProgress(true);
+      renderSignalPanel(null, "empty");
+      renderProgramsPanel(null, "scanning");
+      updateProgramsCount(0);
+      return;
+    }
+    renderScanProgress(false);
+
+    // An off tuner blanks the live signal-monitor panel; the Tuner-settings
+    // fieldsets stay visible/disabled instead (see onInputSignal/loadTunerToForm).
+    // The Programs panel isn't blanked though — cfg.services is cleared for
+    // routing purposes (buildServicesFromScan, mip.config.js), but the raw
+    // mip-tuner-N scan cache survives untouched, so the last-known program
+    // list can still be shown, flagged as a "last scan" snapshot.
+    if (cfg.inputSignal === "off") {
+      renderSignalPanel(null, "disabled");
+      let lastServices = null;
+      const raw = localStorage.getItem("mip-tuner-" + tunerNum);
+      if (raw) {
+        try { lastServices = JSON.parse(raw).services || null; } catch (e) { lastServices = null; }
+      }
+      renderProgramsPanel(lastServices, lastServices && lastServices.length ? "lastscan" : "empty");
+      updateProgramsCount(lastServices ? lastServices.length : 0);
+      return;
+    }
+
+    // Resolve the tuner's stored data (explicit sig wins, then localStorage).
+    let variant, sig, services;
+    if (opts.sig) {
+      variant = "ok"; sig = opts.sig; services = opts.services || [];
+    } else if (opts.variant === "empty") {
+      variant = "empty"; sig = null; services = [];
+    } else {
+      const raw = localStorage.getItem("mip-tuner-" + tunerNum);
+      if (raw) {
+        try {
+          const scan = JSON.parse(raw);
+          variant = "ok";
+          sig = restoreSigFromScan(scan);
+          services = scan.services || [];
+        } catch (e) {
+          variant = "empty"; sig = null; services = [];
+        }
+      } else {
+        variant = "empty"; sig = null; services = [];
+      }
+    }
+
+    renderSignalPanel(sig, variant);
+    renderProgramsPanel(services, variant);
+    updateProgramsCount(services ? services.length : 0);
+  }
+
+  function restoreSigFromScan(scan) {
+    const sig = scan.signal || {};
+    const lv = sig.level || 0, mer = sig.mer || 0;
+    return {
+      level: Math.round(lv).toString(),
+      levelPct: Math.min(100, Math.max(0, ((lv - 30) / 50) * 100)).toFixed(0),
+      mer: Math.round(mer).toString(),
+      merPct: Math.min(100, Math.max(0, (mer / 20) * 100)).toFixed(0),
+      berMant: sig.berMant || "2.3",
+      berExp: sig.berExp || 7,
+      berPct: "16",
+      tsRate: (scan.br || 0).toFixed(1),
+      sr: scan.sr || 0,
+      modulation: scan.modulation || "",
+      lockedFreq: sig.lockedFreq || scan.freq || 0,
+      tsId: scan.tsId || 0,
+      onId: scan.onId || 0,
+      status: sig.status,
+    };
+  }
+
+  // === Scan workflow =============================================================
+  function storeScanResult(tunerNum, tp, services, sig) {
+    const data = {
+      tuner: tunerNum,
+      freq: tp.Frequency,
+      pol: tp.Pol.toUpperCase(),
+      std: tp.DVB,
+      sr: tp.SR,
+      tsId: tp.TSID,
+      onId: tp.ONID,
+      br: tp.BR,
+      modulation: sig.modulation || "",
+      signal: {
+        level: parseFloat(sig.level),
+        mer: parseFloat(sig.mer),
+        berMant: sig.berMant,
+        berExp: sig.berExp,
+        lockedFreq: sig.lockedFreq,
+        status: sig.status,
+      },
+      services: services.map((svc) => ({
+        name: svc.Name,
+        sid: svc.SID,
+        type: svc.ServiceType === "radio" ? "Radio" : "TV",
+        crypt: svc.Encrypted === "encrypted" ? "CA" : "FTA",
+        lang: svc.Lang || "",
+        serviceType: window.MipConfig.toServiceType(svc.ServiceType === "radio" ? "Radio" : "TV", svc.Resolution || ""),
+      })),
+      scannedAt: new Date().toISOString(),
+    };
+    window.safeLocalStorageSet("mip-tuner-" + tunerNum, JSON.stringify(data), "tuner " + tunerNum + " scan data");
+    localStorage.removeItem("mip-tuner-nolock-" + tunerNum);
+    _mipCfg.tuners[String(tunerNum)].tsId = tp.TSID || 0;
+    _mipCfg.tuners[String(tunerNum)].onId = tp.ONID || 0;
+    window.MipConfig.save(_mipCfg);
+  }
+
+  function setActionButtons(disabled) {
+    if (!actionBar) return;
+    const apply = actionBar.el.querySelector("[data-action-apply]");
+    const discard = actionBar.el.querySelector("[data-action-discard]");
+    if (apply) apply.disabled = disabled;
+    if (discard) discard.disabled = disabled;
+  }
+
+  function applyF() {
+    if ($("input-signal").value !== "off") {
+      validateFreq(true);
+      if ($("tp-freq").getAttribute("aria-invalid") === "true") {
+        if (window.showToast) window.showToast(t("Frequency out of range for selected input type"), { variant: "warning" });
+        $("tp-freq").focus();
+        return;
+      }
+    }
+    clearDirty();
+    clearSatdbSearch();
+
+    if (!saveFormToTuner(activeTuner)) return;   // quota toast already shown
+    updateSidebarEntry(activeTuner);
+    updateDetailHeader(activeTuner);
+
+    if ($("input-signal").value === "off") {
+      paintTuner(activeTuner);
+      if (window.showToast) window.showToast(t("Tuner") + " " + activeTuner + " " + t("disabled"), { variant: "info" });
+      if (window.addLog) window.addLog("info", t("Tuner") + " T" + activeTuner + " " + t("disabled by user"));
+      return;
+    }
+    doScan();
+  }
+
+  function doScan() {
+    const freq = parseInt($("tp-freq").value, 10);
+    const pol = $("tp-pol").value;
+    const tunerNum = activeTuner;
+
+    setActionButtons(true);
+    paintTuner(tunerNum, { variant: "scanning" });
+    if (typeof window.showToast === "function") {
+      window.showToast(t("Scanning…"), { variant: "info" });
+    }
+
+    const steps = [
+      { text: t("Tuning to") + " " + freq + " MHz " + pol + "…", delay: 600 },
+      { text: t("Acquiring signal…"),         delay: 800 },
+      { text: t("Reading transport stream…"), delay: 700 },
+      { text: t("Parsing program list…"),     delay: 500 },
+    ];
+
+    function setStepText(txt) {
+      document.querySelectorAll("[data-scan-step]").forEach((el) => { el.textContent = txt; });
+    }
+    // Returns a Promise that resolves once finishScan has run, so callers
+    // (e.g. the post-import auto-scan) can chain off real completion instead
+    // of guessing the duration of the chained step setTimeouts.
+    return new Promise((resolve) => {
+      function runStep(i) {
+        if (i < steps.length) {
+          setStepText(steps[i].text);
+          setTimeout(() => runStep(i + 1), steps[i].delay);
+          return;
+        }
+        loadSatDb().then(() => {
+          setStepText(t("Matching transponder…"));
+          setTimeout(() => { finishScan(tunerNum, freq, pol); resolve(); }, 400);
+        });
+      }
+      setTimeout(() => runStep(0), 300);
+    });
+  }
+
+  function finishScan(tunerNum, freq, pol) {
+    setActionButtons(false);
+    const inputSignal = $("input-signal") ? $("input-signal").value : "DVB-S/S2/S2X";
+    // SAT-DB only carries DVB-S/S2/S2X transponders — DVB-C/DVB-T/T2 simulate
+    // a lock standalone instead of looking one up (simulateCableTerrestrialSignal).
+    if (inputSignal !== "DVB-S/S2/S2X") {
+      finishCableTerrestrialScan(tunerNum, freq, pol, inputSignal);
+      return;
+    }
+    const result = findTransponder(freq, pol);
+    if (!result) {
+      renderNoSignal(tunerNum, freq, pol);
+      return;
+    }
+    const tp = result.tp;
+    const rawServices = tp.Services || [];
+    // Dedup by SID — the SAT-DB occasionally contains duplicate service entries
+    // within the same transponder's Services array (e.g. M+LCAMPEON2 SID 29854
+    // appears twice on 10758v). Drop subsequent occurrences and report the
+    // skipped names so the user sees that the data was sanitized.
+    const seenSids = new Set();
+    const dupSkipped = [];
+    const services = rawServices.filter((svc) => {
+      if (seenSids.has(svc.SID)) {
+        dupSkipped.push({ name: svc.Name, sid: svc.SID });
+        return false;
+      }
+      seenSids.add(svc.SID);
+      return true;
+    });
+    const sig = simulateSignal(tp);
+    const normalizedServices = services.map((svc) => ({
+      name: svc.Name,
+      sid: svc.SID,
+      type: svc.ServiceType === "radio" ? "Radio" : "TV",
+      crypt: svc.Encrypted === "encrypted" ? "CA" : "FTA",
+    }));
+
+    paintTuner(tunerNum, { sig, services: normalizedServices });
+    storeScanResult(tunerNum, tp, services, sig);
+    updateSidebarEntry(tunerNum);
+    updateDetailHeader(tunerNum);
+    if (window.updateSystemStatus) window.updateSystemStatus();
+
+    if (window.showToast) {
+      window.showToast(
+        t("Tuner") + " " + tunerNum + " — " + t("Locked"),
+        { variant: "success" }
+      );
+    }
+    if (window.addLog) {
+      const std = tp.DVB || "DVB-S2";
+      window.addLog("info",
+        t("Tuner") + " T" + tunerNum + " " + t("locked") + " – " + std + " " + tp.Frequency + " MHz"
+        + (tp.Pol ? " " + tp.Pol : "") + (tp.SR ? " SR " + tp.SR : ""));
+      window.addLog("info", t("Tuner") + " T" + tunerNum + " – " + services.length + " " + t("programs found"));
+      if (sig.status === "Weak signal") {
+        window.addLog("warn", t("Tuner") + " T" + tunerNum + " " + t("signal weak") + " – " + t("MER") + " " + sig.mer + " dB");
+      }
+    }
+
+    if (dupSkipped.length) {
+      const names = dupSkipped.map((d) => d.name + " (SID " + d.sid + ")").join(", ");
+      if (window.showToast) {
+        window.showToast(
+          t("Tuner") + " " + tunerNum + " — " + dupSkipped.length + " " + t("duplicate program(s) in SAT-DB skipped"),
+          { variant: "warning", duration: 5000 }
+        );
+      }
+      if (window.addLog) {
+        window.addLog("warn",
+          t("Tuner") + " T" + tunerNum + " — " +
+          t("duplicate program(s) in SAT-DB skipped") + ": " + names);
+      }
+    }
+  }
+
+  // DVB-C/DVB-T/T2 counterpart to the SAT-DB branch above — builds a
+  // synthetic transponder-shaped object so storeScanResult() can stay
+  // uniform, but has no program list since there's no database to draw one from.
+  function finishCableTerrestrialScan(tunerNum, freq, pol, inputSignal) {
+    const sig = simulateCableTerrestrialSignal(freq, inputSignal);
+    const std = inputSignal === "DVB-C" ? "DVB-C" : "DVB-T2";
+    const tp = {
+      Frequency: freq, Pol: pol || "", DVB: std,
+      SR: sig.sr, TSID: sig.tsId, ONID: sig.onId, BR: parseFloat(sig.tsRate),
+    };
+
+    paintTuner(tunerNum, { sig, services: [] });
+    storeScanResult(tunerNum, tp, [], sig);
+    updateSidebarEntry(tunerNum);
+    updateDetailHeader(tunerNum);
+    if (window.updateSystemStatus) window.updateSystemStatus();
+
+    if (window.showToast) {
+      window.showToast(t("Tuner") + " " + tunerNum + " — " + t("Locked"), { variant: "success" });
+    }
+    if (window.addLog) {
+      window.addLog("info",
+        t("Tuner") + " T" + tunerNum + " " + t("locked") + " – " + std + " " + freq + " MHz"
+        + (sig.sr ? " SR " + sig.sr : ""));
+      if (sig.status === "Weak signal") {
+        window.addLog("warn", t("Tuner") + " T" + tunerNum + " " + t("signal weak") + " – " + t("MER") + " " + sig.mer + " dB");
+      }
+    }
+  }
+
+  function renderNoSignal(tunerNum, freq, pol) {
+    paintTuner(tunerNum, { variant: "empty" });
+    localStorage.removeItem("mip-tuner-" + tunerNum);
+    // Mark as scanned-with-no-lock so the header reads "No lock" (not "Not scanned").
+    window.safeLocalStorageSet("mip-tuner-nolock-" + tunerNum, "1", "tuner " + tunerNum + " no-lock flag");
+    updateSidebarEntry(tunerNum);
+    updateDetailHeader(tunerNum);
+    if (window.updateSystemStatus) window.updateSystemStatus();
+    if (window.showToast) {
+      window.showToast(t("Tuner") + " " + tunerNum + " — " + t("No signal at") + " " + freq + " MHz", { variant: "error" });
+    }
+    if (window.addLog) {
+      window.addLog("err", t("Tuner") + " T" + tunerNum + " " + t("no lock") + " – " + freq + " MHz " + pol + " – " + t("no signal"));
+    }
+  }
+
+  function resetF() {
+    loadTunerToForm(activeTuner);
+    clearDirty();
+  }
+
+  // === Event wiring ==============================================================
+  function wireEvents() {
+    // Rail tuner switch (event delegation — list is rebuilt by renderTunerList).
+    // Drops unsaved edits on switch.
+    $("tuner-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tuner]");
+      if (btn) switchTuner(parseInt(btn.dataset.tuner, 10));
+    });
+    // <36rem select fallback — same switch path.
+    $("tuner-select").addEventListener("change", (e) => {
+      switchTuner(parseInt(e.target.value, 10));
+    });
+
+    // Form field change → mark dirty
+    ["tp-freq", "lof-low", "lof-high", "jess-freq", "pls-code", "tp-isi", "tp-plp",
+     "lnb-voltage", "tp-pol", "diseqc-sat"].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener("change", mark);
+    });
+
+    // Live frequency validation — re-check on every keystroke so the
+    // input-error border shows up immediately when the user types an
+    // out-of-range value.
+    const tpFreq = $("tp-freq");
+    if (tpFreq) tpFreq.addEventListener("input", () => validateFreq(true));
+
+    // Conditional handlers
+    $("input-signal").addEventListener("change", onInputSignal);
+    $("lnb-mode").addEventListener("change", onLnbMode);
+    $("jess-ub").addEventListener("change", onJessUb);
+    $("pls-mode").addEventListener("change", () => { onPlsMode(); mark(); });
+
+    // SAT-DB search field select
+    $("satdb-mode").addEventListener("change", (e) => setSatdbMode(e.target.value));
+
+    // SAT-DB input
+    $("satdb-input").addEventListener("input", filterSatdb);
+    $("satdb-input").addEventListener("focus", openSatdbMenu);
+    $("satdb-clear").addEventListener("click", clearSatdbSearch);
+    // Menu pick (delegated — buttons are re-rendered on every filter)
+    $("satdb-menu").addEventListener("mousedown", (e) => {
+      const btn = e.target.closest("[data-satdb-pick]");
+      if (!btn) return;
+      e.preventDefault();
+      selectSatdbOption(btn.dataset.satdbPick);
+    });
+    // Close on outside click
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#satdb-lookup")) closeSatdbMenu();
+    });
+    // Action bar is mounted in init() — click handlers come from mountActionBar.
+  }
+
+  // === Init ======================================================================
+  (function init() {
+    actionBar = window.mountActionBar({
+      onDiscard: resetF,
+      onApply: applyF,
+      applyLabel: "Apply and scan",
+      applyI18n: "Apply and scan",
+    });
+    // Match the page-wide 80rem cap + centering used by the other config
+    // pages. mx-auto! beats the unlayered .action-bar { margin-inline: 0 }
+    // rule at sm+ (which would otherwise defeat the centering utility).
+    actionBar?.el.classList.add("max-w-screen-xl", "mx-auto!");
+
+    // Prev/next step tile — Input is the first Config step, forward-only.
+    if (window.renderStepNav && actionBar) {
+      const stepnavHost = document.createElement("div");
+      actionBar.el.insertAdjacentElement("afterend", stepnavHost);
+      window.renderStepNav({
+        container: stepnavHost,
+        forward: [{ label: "Select programs", href: "tsprocessing.html" }],
+      });
+    }
+
+    // Shared configuration tab strip. Input has no in-page sub-sections, so no
+    // onChange — every tab click other than "Input" is a cross-page navigation.
+    // variant "box": same tabs-box strip as the bottom quick-nav on TS
+    // Processing, just top-only here (Input has no long-scroll table).
+    if (window.renderConfigTabs) {
+      window.renderConfigTabs({ container: document.querySelector("[data-tabs-host]"), variant: "box" });
+    }
+
+    for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) {
+      const tc = _mipCfg.tuners[String(i)];
+      tunerConfigs[i] = tc
+        ? JSON.parse(JSON.stringify(tc))
+        : JSON.parse(JSON.stringify(window.MipConfig.TUNER_EMPTY));
+    }
+    const urlTuner = parseInt(new URLSearchParams(window.location.search).get("tuner"), 10);
+    if (urlTuner >= 1 && urlTuner <= MipConfig.TUNER_COUNT) activeTuner = urlTuner;
+
+    renderTunerList();
+    loadTunerToForm(activeTuner);
+    wireEvents();
+    paintTuner(activeTuner);
+
+    // Auto-scan all enabled tuners after a config import. The redirect from
+    // mip.maintenance.js sets ?autoscan=1; we walk enabled tuners sequentially,
+    // chaining each step off the previous doScan()'s completion Promise (no
+    // wall-clock guess — no overlap if a step delay changes), then continue on
+    // to the Overview page so the user lands on the freshly scanned result.
+    // Strip the param via replaceState so a reload doesn't re-trigger.
+    if (new URLSearchParams(window.location.search).get("autoscan") === "1") {
+      const enabled = [];
+      for (let n = 1; n <= MipConfig.TUNER_COUNT; n++) {
+        if (window.MipConfig.isTunerEnabled(n)) enabled.push(n);
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.delete("autoscan");
+      window.history.replaceState({}, "", url);
+      if (enabled.length) {
+        if (window.showToast) {
+          window.showToast(t("Scanning") + " " + enabled.length + " " + t("tuner(s)…"), { variant: "info" });
+        }
+        let idx = 0;
+        const runNext = () => {
+          if (idx >= enabled.length) {
+            window.location.href = "index.html";
+            return;
+          }
+          const num = enabled[idx++];
+          if (num !== activeTuner) {
+            activeTuner = num;
+            markActiveTuner();
+            loadTunerToForm(num);
+            clearDirty();
+            paintTuner(num);
+          }
+          Promise.resolve(doScan()).then(runNext);
+        };
+        setTimeout(runNext, 400);
+      } else {
+        window.location.href = "index.html";
+      }
+    }
+  })();
+})();

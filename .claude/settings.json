@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/a.kronschnabel/.claude/plugins/cache/superpowers-marketplace/superpowers/6.0.3/skills/requesting-code-review/**)",
+      "Bash(node -e \"const d = require\\('./satdb/sat_db_compressed.json'\\); console.log\\('Date:', d.Date, '| Sats:', d.Satellites.length, '| Sample TP keys:', Object.keys\\(d.Satellites[0].Transponders[0]\\).join\\(','\\), '| Sample Svc keys:', Object.keys\\(d.Satellites[0].Transponders[0].Services[0]\\).join\\(','\\)\\);\")",
+      "Bash(git commit -m ' *)",
+      "Bash(grep -v \":1$\")",
+      "Bash(git branch *)"
+    ]
+  }
+}

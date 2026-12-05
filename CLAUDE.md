@@ -1,0 +1,432 @@
+# AXING MIP 16-06 — Web UI v5
+
+Browser-basierte Konfigurations- und Monitoring-Oberfläche für die **AXING MIP 16-06**
+(IPTV-Streamer, 16 Tuner-Eingänge + 16 MPTS-Modulatoren + 6 CI-Slots).
+Multi-Page-Anwendung ohne Framework, Frontend-Foundation **Tailwind 4 + DaisyUI 5 + AXING UI-Kit**.
+
+Historie: siehe [CHANGELOG.md](CHANGELOG.md) und `git log`.
+
+---
+
+## 0. Pflegeregeln für dieses Dokument
+
+1. **Ein Ist-Zustand pro Sachverhalt.** Keine `seit <Datum>` / `vorher` / `war kurz` /
+   `davor 56 px`. Eine Änderung heißt: **alte Zeile ersetzen, nicht ergänzen.**
+   Begründungen nur, wenn sie eine künftige Entscheidung steuern.
+2. **Changelog gehört in [CHANGELOG.md](CHANGELOG.md)** — max. 5 Zeilen pro Session
+   (Was · Wo · Warum). Verworfene Iterationen, Zwischenstände und Asset-Version-Bumps
+   kommen dort **nicht** vor.
+3. **Nichts dokumentieren, was aus dem Code ablesbar ist** — keine Klassenlisten,
+   Spaltenbreiten, IDs, Zeilennummern. Zeilennummern (`mip.output.js:638`) veralten
+   beim nächsten Commit und sind damit schlimmer als keine Angabe.
+4. **DaisyUI-Verhalten nicht erklären, nur Abweichungen.** Was DaisyUI 5 / Tailwind 4
+   von Haus aus tun, steht in deren Docs. Hier stehen nur Projekt-Overrides,
+   Custom-Klassen (§7) und die Fallen, die uns real getroffen haben (§9).
+5. **Harte Obergrenze 500 Zeilen.** Wird sie überschritten: Detailtiefe nach
+   `docs/<thema>.md` auslagern und von hier verlinken — nicht hier weiterwachsen lassen.
+
+---
+
+## 1. Tech-Stack
+
+| Schicht | Tool |
+|---|---|
+| Utility-CSS | Tailwind 4 (CSS-first via `@theme`) |
+| Component-Library | DaisyUI 5 |
+| Theme + Komponenten-Regeln | **AXING UI-Kit 3.2.0** — festgehaltene Kopie `css/axing-ui-kit.css` (= Kit-`src/input.css`, hier nie editieren), dazu Kit-`axing-icons.css`, `theme-init.js`, `theme-switcher.js`, Fonts, Logos |
+| Icons | `css/axing-icons.css` (Kit-Kopie) — Tabler-Style-SVGs als `mask-image` |
+| Fonts | IBM Plex Sans + Mono als Variable-woff2, `@font-face` aus dem Kit-Build |
+| Helpers | `js/axing.js` (Sidebar, Toast, Confirm, Countdown …) + MIP-Erweiterungen |
+| Domain-Logik | eigene Module (`MipConfig`, Page-Module, i18n) |
+| Build | npm + `tailwindcss --watch / --minify` |
+
+**Kein Framework, kein SPA-Router** — Multi-Page mit per-Page-JS-Modul.
+
+---
+
+## 2. Projektstruktur
+
+```
+MIP_v5/
+├── index.html            Overview
+├── inputrf.html          Input — Tuner-Config, SAT-DB-Scan
+├── tsprocessing.html     Processing/Programmauswahl, SI/PSI, LCN
+├── outputip.html         Streams (SPTS/MPTS)
+├── maintenance.html      18 Maintenance-Areas in sechs Gruppen (Areas + Artikel)
+├── help.html / help-de.html   Standalone-Hilfe (eigenes Inline-CSS, kein Shell-Skeleton)
+│
+├── css/  input.css (Source-of-Truth) · axing-ui-kit.css (Kit-Kopie) · axing.min.css (Build-Output, gitignored)
+│         axing-icons.css (Kit-Kopie)
+├── js/   mip.init · theme-init + theme-switcher (Kit) · axing · mip.shell · mip.config
+│         mip.overview · mip.input · mip.processing · mip.output · mip.maintenance
+│         sortable.min.js (SortableJS, LCN-Drag&Drop)
+├── lang/de.json          DE-Translations (EN = Key-Fallback)
+├── fonts/ logos/ satdb/  Assets (SAT-DB ~693 KB)
+└── package.json .gitignore CLAUDE.md CHANGELOG.md
+```
+
+5 App-HTMLs teilen sich das Shell-Skeleton (Header/Sidebar/Footer via `mip.shell.js`); Help-Seiten
+(`help.html`/`help-de.html`) bleiben ohne Shell, laden aber dieselben `axing.min.css`/
+`axing-icons.css` (siehe §8). `maintenance.html` bündelt alle Maintenance-Areas als eine Datei — siehe §8.
+
+**Asset-Versionierung:** jede CSS/JS-Ref trägt `?v=<major>.<minor>.<patch>` für Cache-Busting,
+**pro Datei unabhängig** vergeben und **manuell gepflegt** (kein Auto-Tooling). **Jede JS-/CSS-
+Änderung braucht einen Patch-Bump** (`+1` auf die letzte Stelle der betroffenen Datei) **mit
+identischem Wert in allen 5 App-HTMLs + `help.html`/`help-de.html`** — ohne ihn serviert der
+Browser das gecachte File.
+Major/Minor werden nur bei bewussten Meilensteinen angefasst. Die Asset-Version ist unabhängig
+von der angezeigten Firmware-Version.
+
+---
+
+## 3. Setup & Build
+
+```bash
+npm install                       # einmalig
+npm run dev                       # tailwindcss --watch
+npm run build                     # tailwindcss --minify → css/axing.min.css
+```
+
+Zweites Terminal / VS Code: Live Server auf `index.html`.
+`css/axing.min.css` ist gitignored — vor dem Push lokal bauen, nicht committen.
+
+**`css/input.css`** ist Source-of-Truth, Reihenfolge nicht ändern:
+`@import "./axing-ui-kit.css"` (Tailwind, daisyUI, Themes, Fonts, Kit-Regeln) → `@source`-Pfade →
+`@source inline(...)`-Safelist für string-konstruierte Klassen → MIP-Tokens (`@theme`, `svc`-Farben je Theme,
+`--fs-*`) → Überschriften-Skala → MIP-Custom-Block.
+
+**Kit-Update:** Kit-`src/input.css` als `css/axing-ui-kit.css` (Kopfkommentar mit Version), dazu `axing-icons.css`,
+`theme-init.js`, `theme-switcher.js`, Fonts/Logos kopieren und die Kit-Versionen von `daisyui`/`tailwindcss` in
+`package.json` übernehmen; Kit-`CHANGELOG.md` ab der alten Version lesen. Die Kit-Kopie hier nie editieren.
+
+**Verifikation vor Commit:** `node --check` auf geänderte JS-Module, `lang/de.json`
+auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vorhanden.
+
+---
+
+## 4. Layout-Shell
+
+```
+┌──────────────────────────────────────────────────────────┐
+│ HEADER (5rem, im Fluss) — Burger(<lg) · Logo · Inline-Nav │
+│                        · Status-Pip · User · Settings     │
+├──────────┬───────────────────────────────────────────────┤
+│ SIDEBAR  │ MAIN                                          │
+│ (nur     │  h1 + Tab-Bar                                 │
+│  <1024px,│  Sections …                                   │
+│  Drawer) │  .action-bar (sticky bottom)                  │
+├──────────┴───────────────────────────────────────────────┤
+│ FOOTER (h-8, im Flow)                                     │
+└──────────────────────────────────────────────────────────┘
+```
+
+- **Header** — Höhe 5 rem (`h-20`), sitzt als erstes Flow-Item im
+  Flex-Column-Body und scrollt auf jeder Viewport-Breite mit der Seite weg
+  (kein `fixed`/`sticky`, kein Breakpoint-Split). `<main>` braucht dadurch
+  keine Fixed-Header-Clearance mehr. Fläche `base-100`, untere Linie `divider` als
+  Inset-Schatten (Kit-Muster, keine Teal-Tönung). Ab `lg` sitzt
+  die zentrale Inline-Nav im Header: Overview · Configuration · Maintenance,
+  die letzten beiden als Split-Pair (Text navigiert, Chevron öffnet Popover).
+- **Popover-Dropdowns** (User, Settings, Header-Nav) — Popover API + `anchor-name`/
+  `position-anchor`, Trigger und Popover sind **Siblings**. Positionierung läuft
+  nativ über CSS Anchor Positioning, kein JS-Fallback mehr (siehe S33).
+- **Sidebar** — `#sidebar` liegt im `.shell-row`-Wrapper (umschließt Sidebar +
+  Main, trägt den 80rem-Cap; §7). Zwei-Schwellen-Verhalten, gesteuert in
+  `axing.js`: **< 80 rem** Overlay-Drawer mit Backdrop (`position: fixed`,
+  default zu, schließt bei Nav-Klick/Escape/Backdrop); **≥ 80 rem** In-Flow-
+  Push-Spalte neben Main (voll­höhe bis zum Footer, Nav sticky, kein Backdrop,
+  bleibt bei Nav-Klick offen), **ab 100 rem** default offen (80–100 rem default
+  zu). Ein expliziter Toggle wird in `mip-nav-aside` persistiert und schlägt
+  die Defaults. Header-Hamburger immer sichtbar (kein Icon-Swap, keine
+  `btn-active`-Markierung — offen/zu nur via `aria-expanded`), Sidebar-intern
+  oben ein „Hide"-Button. Nav (`renderSidebarNav`, daisyUI „Menu with title“): Overview,
+  Configuration, Maintenance als einklappbares `<details>` (offen nur auf `maintenance.html`)
+  mit Gruppentiteln aus `MAINT_AREAS` wie der Rail; dessen Unterliste flach (`ms-0 ps-0 before:hidden`),
+  Links unter einem Titel leicht eingerückt (`ps-6`); aktiver Link = `aria-current="page"` im
+  nativen daisyUI-Stil, kein Primary/Teal. Auf Maintenance blendet ein offenes Push-Aside den Area-Rail aus
+  (`:has()`, die Areas stehen ohnehin in der Nav).
+- **Main** — `min-w-0` ist Pflicht (Flex-Min-Width-Falle bei breiten Tabellen).
+  Sub-Sections als `<section data-sec="…">`-Geschwister, aktiv = `hidden` weg,
+  Umschaltung über `?sec=`-URL-Parameter. Jede Seite ohne eigenes `<h1>` bekommt automatisch
+  Titel + eine kurze, max. zweisätzige Bedienungs-Beschreibung injiziert (`injectPageH1` /
+  `PAGE_DESCRIPTIONS` in `mip.shell.js`, nach dem Nav-Host der Seite) — nur Overview hat
+  ein eigenes `<h1>` und wird übersprungen.
+- **Drawer-Right** — Single-Instance, Inhalt wird beim Öffnen ersetzt (kein Stack).
+  `openDrawer({title, body, context, actions})` / `closeDrawer()`; `context` macht den
+  Re-Open desselben Items zum Toggle, `actions` füllt einen Header-Slot rechts vom Titel
+  (z. B. der MPTS-Alias-Edit-Pencil). Breite 19 rem, MPTS-Drawer (`data-context="mpts"`) 15 rem
+  (identisch mit der MPTS-Inline-Aside auf Processing, §4/§8).
+- **Footer** — `h-16`, `base-300` mit Linie oben (`border-divider`); Gerätekennung links,
+  „© AXING AG“ rechts. Bewusst ohne Kit-Rechtslinks und App-Titel (Geräte-LAN, oft offline).
+- **Breakpoints** — nur Tailwind-Standard (Kit-Regel); der Processing-Content nutzt `sm`/`xl`
+  (640 / 1280 px) und teilt sich `lg` (1024 px) mit der App-Shell (u. a. Header-Nav/Burger-Umschaltpunkt,
+  MPTS-Inline-Aside). `.mip-quicknav` erscheint bereits ab `md` (768 px, top-aligned
+  Content), zentriert sich aber erst ab `lg` (1024 px). App-Content-Cap `max-w-screen-xl` (80 rem);
+  Main-, Header- und Footer-Innenabstand wie die Kit-Inhaltsspalte `px-4 sm:px-8 lg:px-12`.
+
+---
+
+## 5. Theme
+
+| Theme | `data-theme` |
+|---|---|
+| Light | `axing-light` |
+| Dark | `axing-dark` |
+
+- Themes, Farben und Tokens kommen unverändert aus dem Kit (Werte und Begründung: Kit-`design/DESIGN.md`).
+- localStorage-Key `axing-theme` (`light` / `dark` / `system`), Umschalter = Kit-`theme-switcher.js`
+  (Theme-Gruppe im Settings-Popover, `aria-pressed` + Häkchen).
+- `js/mip.init.js` (setzt `<html lang>`) und
+  Kit-`js/theme-init.js` laufen **synchron vor allen CSS-Links** im `<head>`; die Hilfe-Seiten laden nur `theme-init.js`.
+- MIP-eigene Farben: nur `--color-svc-radio`/`--color-svc-data` (je Theme in `input.css`).
+
+---
+
+## 6. Shared Patterns
+
+### 6.1 `MipConfig` (`js/mip.config.js`)
+
+Single-Source-of-Truth, persistiert in `localStorage('mip-config')`.
+Gespeicherter Stand = `deepMerge(DEFAULTS, gespeichert)`, ohne Versionsnummer und ohne Migration.
+Dimensions-Konstanten `TUNER_COUNT = 16` / `MPTS_COUNT = 16` — nie 16 hardcoden.
+
+API: `load` · `save` (mtime-Race-Check zwischen Tabs) · `exportJson` /
+`importJson` · `buildServicesFromScan` · `loadTuners` · `isTunerEnabled` ·
+`serviceTypeLabel` · `lnbModeLabel` · `getTunerScanIds` · `resolveMptsIds` · `clearAll`
+(behält CAM-Hardware + Theme/Lang-Preferences + Output-Type SPTS/MPTS + Network).
+
+Top-Level-Zweige: `device` · `tuners` · `output` · `services` · `externalServices` ·
+`lcnOrder` · `spts` · `mpts` · `cam` · `sipsi` · `network`.
+
+Weitere localStorage-Keys außerhalb `mip-config`:
+`mip-tuner-N` (Scan-Ergebnisse) · `mip-tuner-nolock-N` (erfolgloser Scan) ·
+`mip-cam` (CI-Slot-Hardware) · `mip-log` (max 200) ·
+`mip-lang` · `axing-theme` · `mip-lcn-view` · `mip-nav-aside` (Push-Sidebar offen/zu).
+
+### 6.2 i18n
+
+`window.t(key)` (DE oder Key-Fallback) · `translatePage(root?)` · `setLang('en'|'de')`.
+Markup: `data-i18n`, `-placeholder`, `-title`, `-aria-label`.
+**Jeder dynamisch erzeugte Subtree braucht `translatePage(subtree)`** — siehe S30.
+
+### 6.3 Helpers (`axing.js` + `mip.shell.js`)
+
+| Helper | Zweck |
+|---|---|
+| `showToast(msg,{variant,duration})` | Soft-Alert |
+| `confirmDialog({…})` → `Promise<boolean>` | `confirmClass` als Escape-Hatch für Compound-Klassen |
+| `showCountdown({…})` | Reboot / Firmware / Reset |
+| `pulseValidate(el)` · `bindThresholdBar(…)` | Validierungs-Puls, Range ↔ `.tbar` |
+| `safeLocalStorageSet(k,v,label)` | Quota-Handling mit Toast + Log |
+| `addLog(level,msg)` · `escapeHtml(s)` | Live-Log, XSS-Schutz bei String-Concat |
+| `svcName(s)` / `svcSid(s)` | respektieren `nameOv` / `sidOv` |
+| `setupFocusTrap(modalEl)` | Modals + Overlay-Drawer |
+| `openDrawer` / `closeDrawer` / `getDrawerContext()` | Drawer-API; `getDrawerContext` verhindert Shadow-State (S20) |
+| `flashRow(el, ms)` | Highlight-Puls, u. a. für Deep-Links |
+| `mountActionBar(…)` · `mountSubSections({…})` | Action-Bar bzw. kanonischer Sub-Section-Switcher |
+| `renderTabs(…)` · `renderConfigTabs(…)` · `updateBreadcrumb()` | Tab-Bars inkl. `?sec=`-Routing (siehe §8) |
+| `renderSearchInput({…})` · `emptyRow(colspan,msg,opts)` | kanonisches Such- bzw. Empty-Row-Markup |
+| `downloadBlob(content,filename,mime)` | inkl. `revokeObjectURL` (Pflicht) |
+| `bindFilePicker(fileId,btnId)` | File-Input → Button-Enable |
+| `setInnerHTMLPreservingFocus(el,html)` | Fokus + Cursor über `innerHTML=` retten |
+| `loadExportData()` · `buildM3uContent()` | Export-Bundle, M3U im AXING-MIP-Format |
+
+### 6.4 Routing
+
+`?sec=ID` (Sub-Section) · `?tuner=N` · `?svc=SID` · `?slot=N` · `?tab=KEY` ·
+`?highlight=…` (Row-Flash) · `?advanced=eit` (Processing: öffnet die Advanced-settings-
+Modal, klappt die EIT-Card auf und scrollt sie ins Bild — Deep-Link von Output's
+Combined-EIT-Zeile) · `?autoscan=1` (nach Config-Import, scannt alle aktivierten
+Tuner nacheinander und springt danach auf die Overview).
+`mip.shell.js` parsed beim Load und ruft `applyUrlParams()` nach `translatePage()`.
+Discard/Reset niemals per `location.reload()` — sonst geht der `?sec=`-Tab verloren.
+
+---
+
+## 7. Custom-CSS-Klassen
+
+Alles in `css/input.css`. **Nur diese Klassen sind Projekt-Erfindung — alles andere ist
+DaisyUI 5 und wird hier nicht dokumentiert.**
+
+| Klasse / Token | Zweck |
+|---|---|
+| `.el-compact` | 32 px Form-Höhe **bei voller Font-Size** (Gegenstück zu DaisyUIs `*-sm`); als `.el-compact.table` = 0.5 rem Cell-Padding |
+| `.table-narrow` | trimmt **horizontales** Cell-Padding auf 0.25 rem |
+| `.table-flat` | trimmt **vertikales** Cell-Padding auf 0.25 rem (kombinierbar mit `.table-narrow`) |
+| `.mip-main-tabs` | Haupt-Tab-Leiste (`tabs-border` + Primary-Underline) |
+| `.mip-quicknav` | Config-Navigation als taller-than-default `tabs-box` (Nummer-Badge + Titel + Kurzbeschreibung je Tab statt DaisyUIs Einzeiler); unter `md`/768 px ausgeblendet, Content top-aligned bis `lg`/1024 px, danach zentriert |
+| `.sticky-thead-card-md` / `-lg` | Sticky-`<th>` ab 48 rem bzw. 64 rem (S16a) |
+| `.action-bar` | Sticky Apply/Discard-Leiste inkl. `--shadow-around` |
+| `.drawer-right` | Single-Instance-Overlay von rechts |
+| `.shell-row` | Wrapper um `#sidebar` + `#main-content`; trägt den 80rem-Content-Cap + vertikalen Flex-Grow. Ab 80 rem `display:flex` (Sidebar-Push-Spalte, 0.5 rem Gap), darunter Block (Sidebar fällt auf `fixed`-Overlay zurück) — §4 |
+| `.pip` / `.pip-pulse` | Status-Punkt, projektweit 0.5 rem (`.pip-lg` = 1 rem, für die CAM-Status-Pips in Programs/LCN); bewusst kein DaisyUI `status` — dezenter Idle-Ton (`--color-divider` statt `status-neutral`s dunklem `--color-neutral`), `.pip-muted` (currentColor-relativ) und die Pulse-Glow-Animation haben dort kein Äquivalent |
+| `.kv` | Label-Wert-Paare (`.kv-fixed` = fixe Label-Spalte) |
+| `.expand-row` / `.expand-chevron` | Inline-Detail-Row in Tabellen |
+| `.th-sort` / `.th-sort-ind` | Sortier-Klick-Target + Indikator (kein Inline-`cursor-pointer`) |
+| `.rail-detail-md` / `.rail-detail-rail` / `.rail-detail-panel` / `.rail-detail-field-grid` / `.rail-detail-hr` / `.rail-detail-split` | Master-Detail-Rail+Detail-Layout, geteilt von Input (Tuner) und Output/Streams (MPTS-Modulatoren); die Rail-Liste ist ein daisyUI-`menu` (aktiv per `aria-current`), Rail-Kasten, Detail-Karte und deren Trennlinien mit `border-divider`, ohne Schatten |
+| `.signal-params-grid` | Input-Tuner-Detail: Level/MER/BER-Tabelle + Rest-Tabelle, gestapelt (`gap-3`) bis `lg`/1024 px, danach 3fr/2fr (`gap-6`) |
+| `.maint-detail` | Maintenance-Pendant zu `.rail-detail-panel` — reine Layout-Hülle (Breite/Flex, kein Padding, keine Karten-Optik), da jedes `<article>` dort selbst eine `.card` ist |
+| `.tsp-*` (`-mgrid-row`, `-mpts-grid`, `-grid-group-row`, `-mg-svcwrap`, …) | MPTS-Grid-Kartenliste + gemeinsame Zellen-Helferklassen (`-c-name`, `-c-decrypt`); SPTS-Programmliste ist eine echte `<table>` |
+| `.ov-*` (`-mdetail`, `-lcn-*`) | Streams-Tab im Output (`-mdetail`); LCN-Tab-Markup (`-lcn-*`), Namensraum unverändert seit dem Umzug nach Processing |
+| `.mpts-cap-bar` / `-fill` / `-ref` | Modulator-Kapazitätsbalken |
+| Logo · `.ico` + `ico-*` | Kit-Klassen `axing-logo-on-light`/`-on-dark` (unter `sm` nur das „a“), Kit-Icon-System |
+| `--shadow-around` | symmetrischer, primary-getönter Ambient-Halo (S23) |
+
+`tbar()` ist ein JS-Helper in `mip.input.js` (emittiert Tailwind-Markup), **keine** CSS-Klasse.
+
+---
+
+## 8. Pages
+
+Funktional identisch zur v2-Spec; hier nur die aktuelle Struktur.
+
+**Configuration-Navigation:** Die drei Config-Pages (Input, Processing, Output) teilen sich
+**eine** mode-abhängige `.mip-quicknav`-Leiste (`renderConfigTabs` / `CONFIG_TABS` in
+`mip.shell.js`), unter `md`/768 px ausgeblendet, Klick navigiert seitenübergreifend via `?sec=`.
+Sie sitzt oben auf allen drei Seiten, kein zweites Vorkommen unterhalb der Action-Bar mehr.
+Output und Processing tauschen im SPTS-Modus ihren Beschreibungstext. Stattdessen sitzt dort
+(gleicher `md`/768-px-Umschaltpunkt) `renderStepNav()` (`mip.shell.js`): 1–3 schlanke
+Prev/Next-Kacheln (`.btn.btn-outline`, back linksbündig, forward rechtsbündig), die durch den
+Config-Flow leiten — Input→Programs, Processing↔Input/LCN/Output je nach aktivem Sub-Tab,
+Output→Processing. Kein `menu` (keine „aktive Auswahl", nur Punkt-zu-Punkt-Navigation).
+Processing trägt darunter eine eigene, page-lokale Sub-Nav (`renderTabs`,
+`[data-subtabs-host]`, tabs-box mit Primary-Pille als aktivem Tab statt der neutralen
+`.mip-quicknav`-Optik) mit **Programs · LCN**. LCN sitzt bewusst hier (hängt an
+Programmauswahl/MPTS-Zuweisung, nicht am Output), nicht auf `outputip.html`. Die SI/PSI-Config
+ist **kein eigener Sub-Tab mehr**, sondern lebt auf **Programs**: die „Transport Streams and
+Network"-Card (MPTS, oberhalb der Suchleiste) plus ein „Advanced settings"-Modal mit EIT / SDT
+(beide Modi) und Unreferenced PIDs (nur MPTS). Der Advanced-settings-Trigger ist ein normaler
+(nicht `w-full`) Button — in MPTS sitzt er in der Card direkt unter der NIT-table-version-Zeile,
+in SPTS (keine Card) unterhalb der Programmtabelle, linksbündig. `?sec=lcn` löst über
+`CONFIG_TABS`' `secAliases` auf den Processing-Tab auf. Die „Sub-Sections"-Spalte unten nennt die `data-sec`-Blöcke je Page.
+
+**Maintenance-Navigation:** 18 Areas auf der einen `maintenance.html`, im Rail nach Gruppen
+gegliedert (daisyUI „Menu with title“: flaches `<li class="menu-title">` je Gruppe, Einträge leicht eingerückt `ps-6`): Gerät (Allgemein, Belüftung, Passwort, Lizenzen, Update, Neustart) ·
+Netzwerk (Schnittstellen, SMARTPortal, SNMP) · Ausgang (Ausgangstyp, SAP, M3U) · Daten
+(Konfigurationsdatei, Dokumentation, SAT-Datenbank) · Conditional Access (CAM, CAS) · Status (Log).
+Grundsatz: Eine eigene Aufgabe, nach der man gezielt sucht, ist ein Menüpunkt; kleine
+Einstellungen bleiben Karte ihrer Area (höchstens drei Karten je Area). Area-IDs folgen dem
+englischen Anzeigenamen (`general`, `interfaces`, `config-file`, `output-type` …); keine Umleitungen alter IDs.
+`?area=` wählt die Area über ein seitliches Rail (`renderMaintenanceAreaTabs`/`MAINT_AREAS`,
+Rail-Teil aus dem Master-Detail-Layout §7, aktiver Eintrag per `aria-current="page"`). Die Detail-Spalte nutzt `.maint-detail` statt
+`.rail-detail-panel`, weil jedes `<article>` dort selbst eine `.card` ist. **Kein
+Select-Fallback** — unter dem Rail-Umschaltpunkt (48 rem, höher als Input/Output wegen längerer
+Area-Labels) läuft die Area-Navigation über das Sidebar-Drawer. In-Page-Switching über
+`<section data-area="…">`; nur CAM hat zusätzlich eine eigene `tabs-lift`-Leiste (`?sec=`
+zwischen `<article data-sec="…">`). Jedes `<article>` ist eine eigene `.card` mit `<h3
+class="card-title">` + Description. Kein Area-weites H1 — jede Karte trägt ihre eigene
+Identität.
+
+| Page | Sub-Sections | Kern |
+|---|---|---|
+| **Overview** `index.html` | — | Nur das Wichtigste — Eingang, Ausgang, CAM: Tuner-Tabelle (Spaltenfilter als Umschalt-Buttons `btn btn-sm` im `join join-vertical sm:join-horizontal`, `aria-pressed` + an = `btn-active`), Output-Streams-Tabelle (doppeltes Ziel = Warnfarbe + Icon), CAM-Slots als Buttons (`btn-soft` success/warning/error mit Status-Wort, leer = disabled, ohne Pip); Tabellen mit `row-hover` und Kopf `base-200`, Deep-Links per `.link` |
+| **Input** `inputrf.html` | — (Config-Tab „Input") | **Master-Detail als zwei getrennte Karten**: links Tuner-Rail-Karte (13 rem, sticky unter dem Header, ab 36 rem; darunter `<select>`), rechts Detail-Karte, Gap 1 rem (ab `lg`/1024 px 1.5 rem). Detail-Reihenfolge: Kopfzeile (Name · Select „Input signal" Off/DVB-S/S2/S2X/DVB-T/T2/DVB-C; Status + Freq/Pol nur in Rail/Select, nicht dupliziert) → Tuner settings (eine Überschrift, ein `rail-detail-field-grid` für Cascade- und Transponder-/Channel-Parameter zusammen, Reihenfolge Frequency · Polarization · LOF · LNB voltage · ISI · PLS mode/code · PLP ID · Switch type · SAT system · Userband/Freq, SAT-DB lookup als letztes Feld eigene Zeile) → `Signal parameters` (zwei Tabellen — Level/MER/BER + Rest — via `.signal-params-grid`) / `Programs (n)` stets gestapelt mit Divider → Scan-Strip. Feld-Sichtbarkeit statt Ausgrauen zwischen den Signal-Typen: ISI immer bei DVB-S/S2/S2X sichtbar (unabhängig vom PLS mode), PLP nur DVB-T/T2, LNB-Kaskaden. Off ist ein vierter Signal-Wert (kein separates Enabled-Flag) — Ausnahme von der Sichtbarkeits-Regel: die Tuner-settings-Felder bleiben bei Off sichtbar, aber disabled (`<fieldset disabled>`, kaskadiert nativ), gezeigt für den zuletzt gewählten konkreten Typ (`tuner.lastSignalType`, Schema-Feld seit v17) statt zu verschwinden — Auto-Erkennungs-Hinweis bleibt die einzige Ausnahme, die weiterhin ausblendet. Live-Wechsel merkt sich den zuletzt gewählten Typ transient (`formLastSignalType`) bis zum Apply. Signal-monitor-Panel bleibt bei Off leer; Programs zeigt stattdessen weiter die zuletzt gescannten Services aus dem `mip-tuner-N`-Cache (nicht `cfg.services`, das für Routing-Zwecke geleert bleibt) mit Vermerk „Last scan" |
+| **Processing** `tsprocessing.html` | `services` (Processing), `lcn` (LCN) | **Programs:** SPTS ist eine echte `<table>` (routing-only), MPTS eine CSS-Grid-Kartenliste (kein echtes `<table>`). Beide: Tuner-Gruppen collapsible mit Status, Auto-Aufklappen bei Filter/Suche; der Gruppenheader-Badge „Select all programs" (Klick statt Checkbox, `badge-primary`/`badge-dash`) ist bei SPTS mit der echten Output-Auswahl (`s.select`) verdrahtet, bei MPTS modusabhängig — im Remux-Modus direkte M{n}-Zuweisung, im Cross-Multiplex-Modus transiente Panel-Auswahl (Details siehe SI/PSI unten). Filterleiste = Suche + ein Filter-Button (Badge = Anzahl aktiver Filter) → Modal + Chip-Zeile mit „{sichtbar} of {gesamt}" (gemeinsames Muster mit Output/LCN, vierter Modal-Block modusabhängig). Ziel-IP/Port/Protokoll + Stream-State liegen bei SPTS auf dem Output-Tab, nicht hier. MPTS-Zuweisung per Popover an der M-Zelle (4×4-Grid) oder Panel-Mehrfachauswahl; Modulatoren sind farbcodiert, dieselbe Codierung auf M-Zelle und im NIT-Badge. CAM-Select gesperrt, solange das Programm nicht am Ausgang ankommt (MPTS: Tooltip „Assign modulator first"). **SI/PSI** (kein eigener Sub-Tab mehr, lebt auf Programs): „Transport Streams and Network"-Card oberhalb der Suche (MPTS only, collapsible) — zuerst die Per-Modulator-TSID/ONID-Grid, darunter eine Reihe mit Network ID (Auto/Manual-Join) + Network name (je 2 von 4 Spalten); kein NIT-table-version mehr (bei IP-Ausgang nicht nötig). Network ID **Auto** = Remux-Modus: jeder Tuner routet fest auf sein eigenes M{n}, TSID/ONID werden 1:1 vom Tuner-Scan übernommen (kein Transponder konfiguriert → 0/0). **Manual** (1–65535) = Cross-Multiplex-Modus: freie Tuner→Modulator-Zuordnung. Ein `badge-lg badge-soft badge-info` zeigt den aktiven Modus, darunter rechtsbündig (unter 640 px `w-full`) der „Advanced settings"-Button; in SPTS (keine Card) sitzt derselbe Button unterhalb der Programmtabelle. Im Remux-Modus ist jede MPTS-Zuweisung (Row-Popover, Panel-Bulk-Assign, „Select all programs") auf Tuner-N→M-N gesperrt — ein Fehlversuch zeigt das Info-Modal „Cross Multiplex required" statt eines stillen Reroutes. Das Modal öffnet EIT (Tuner-Source-Select in beiden Modi identisch — Default/Tuner N, Hinweistext zum geräteweit geteilten EIT; das Modulator-Ziel-Select ist MPTS-only, in SPTS ist das Ziel implizit „alle aktuell ausgewählten Programme"; SPTS zusätzlich ein „Combined EIT stream"-Block — Checkbox + Destination-IP/Port für ein dediziertes UDP-Multicast mit dem kombinierten EIT aller Output-Programme, Apply deaktiviert bei fehlendem/ungültigem Ziel still) / SDT (beide Modi identisch) + Unreferenced PIDs (nur MPTS). Dirty zeigt nur die Action-Bar (kein Marker am Button); `sipsiDirty` fällt in den Programs-Sub-Tab-Pip. **LCN:** unified Liste intern + extern (keine Output-Spalte); Filterleiste wie Programs, Modal mit Type-/Encryption-Join + LCN-Join (All/With LCN/Without LCN, ohne Live-Anzahl — die deckt der „{sichtbar} of {gesamt}"-Zähler unten ab) + drei sich gegenseitig ausschließenden LCN-Status-Checkboxen (Duplicates / External / Unassigned, je Live-Anzahl über den Gesamtbestand). Tuner, Origin und Output stecken pro Zeile nur im Details-Modal. Klick/Shift-Mehrfachauswahl + „Select all visible" (Tri-State) im Options-Modal; Action-Bar zeigt nur den Trigger „Number selected…" (disabled ohne Auswahl) + Hint ab `lg`/1024 px — Auswahl-Count, Clear und Clear LCNs leben im Dialog selbst (Muster wie der MPTS-Panel-Head). Drag&Drop (SortableJS) mit Insert-and-Shift, deaktiviert bei Mehrfachauswahl/Suche; MPTS-Kriterium = reine Modulator-Zuweisung (`s.mpts > 0`), SPTS = reine Programmauswahl (`s.select`), beide unabhängig vom Aktiv-/Output-Schalter. Apply/Discard teilen sich die Action-Bar über beide Sub-Tabs — ein `.pip-warning` am Tab-Label zeigt, welcher die offene Änderung hat |
+| **Output** `outputip.html` | `streams` (Output) | MPTS als Master-Detail in zwei getrennten Karten wie beim Input-Tuner-Rail (Rail „Output 1"–„Output 16" nur mit Pip + Label). Detail linear wie die Tuner-Detailkarte: Titel → randloses Alias-Feld als Untertitel (`setMptsProp`) → Settings-Felder (inkl. **Output mode** Off/UDP/RTP via `setMptsOutputMode`) → Auslastung → Programme-Tabelle (+ Link zurück ins Processing). SPTS: eigene `<table>` — Program name · Destination IP · Dest. Port · Output mode · Mbps · Details. **Output mode** ist ein Select Off/UDP/RTP (`setSvcOutputMode`): „Off" ändert nur `streamOn`, `proto` bleibt im Modell (Rückwechsel zeigt das zuletzt genutzte Protokoll); UDP/RTP bleiben ohne Destination wählbar, Apply deaktiviert fehlende Ziele mit Toast. Duplicate-Destination ist erlaubt — nur informativ per `input-warning`, blockiert Apply nicht; blockierend ist allein eine wertebereichs-ungültige IP/Port (`input-error`, live via `checkDestDuplicates`). Programmauswahl bleibt exklusiv Processing, hier nur Ziel + Output-mode je Zeile. Zeilen-Klick auf den Namen (Shift = Bereich) wählt transient aus (`sptsSelection`) und schränkt Quick Settings auf die Auswahl ein, sonst wirkt es auf alle sichtbaren Zeilen. Filterleiste = Suche + Filter-Button (gleiches Modal-Muster wie Processing/LCN, Destination-status-Join All/No destination/Duplicate). Quick-Settings-Button (IP/Port sequenziell oder gleich + kombiniertes Output-mode-Select) in der Action-Bar, gleiches Muster wie MPTS-Batch. Zeilen-Modal „Stream details" verlinkt zurück zu Processing (kein Remove-from-output). Ausgang + Aktivierung gehören dem Output-Tab. Ist der Combined-EIT-Multicast (Processing-EIT-Card) aktiv, hängt eine zusätzliche read-only Monitoring-Zeile („Combined EIT", gedämpft/kursiv + Badge) unten an — keine Inputs, kein `data-spts`, daher aus Duplicate-Check/Filtern/„{sichtbar} of {gesamt}" ausgenommen; Details-Spalte verlinkt zurück zu Processing |
+| **Allgemein** (Maintenance, `?area=general`) | `info`, `name` | Device info (Artikel-Titel; Inhalt vereint Geräte-Identität + Live-Telemetrie in einer `table.el-compact`, inkl. live berechneter IP-Ausgangsbitrate + -Auslastung, ohne Description-Zeile) · Device name — ohne Artikel-Tabs, je eine `.card`, gestapelt. Device name mit eigenem Apply, keine page-weite Action-Bar |
+| **Belüftung** (Maintenance, `?area=cooling`) | — (ein Artikel) | Lüftermodus `standard`/`high`/`maximum` (Standard/Hoch/Maximum), inline Apply, gespeichert in `cfg.device.cooling` |
+| **Output type** (Maintenance, `?area=output-type`) | — (ein Artikel) | TS-type + TS-packets-per-IP, läuft ausschließlich über `Apply and reboot` |
+| **SAP** (Maintenance, `?area=sap`) | — (ein Artikel) | Ein/aus + Intervall, inline Apply; teilt das Formular mit Schnittstellen/SMARTPortal/SNMP, gespeichert in `cfg.output.sap` |
+| **Licenses** (Maintenance, `?area=licenses`) | — (ein Artikel) | Feature-Lizenzen (Active/Not activated) + Lizenzdatei-Upload |
+| **Passwort** / **Update** (Maintenance, `?area=password` / `update`) | — (je ein Artikel) | Passwortwechsel; Firmware-Upload (Platzhalter bis Phase 6) |
+| **Schnittstellen** (Maintenance, `?area=interfaces`) | `ethernet`, `neighbors` | Forms je Artikel: Default-Form-Größen; einzige Ausnahme Ethernet mit `el-compact`. DHCP schaltet abhängige Felder readonly. Neighbors read-only, sonst je Artikel ein inline Apply, keine page-weite Action-Bar |
+| **SMARTPortal** / **SNMP** (Maintenance, `?area=portal` / `snmp`) | — (je ein Artikel) | Teilen sich `applyF`/`cfg.network` und die Änderungserkennung mit Schnittstellen; SNMP-Agent-off schaltet die abhängigen Felder disabled |
+| **Konfigurationsdatei** (Maintenance, `?area=config-file`) | `export`, `import`, `clear` | Gerätekonfiguration exportieren/importieren/löschen (Danger) — ohne Artikel-Tabs, jeweils eigene `.card` in einem Grid (1 Spalte, ab `xl`/1280 px 2 Spalten). Keine Action-Bar |
+| **Dokumentation** / **SAT-Datenbank** (Maintenance, `?area=docs` / `satdb`) | — (je ein Artikel) | Docu-Exporte (Snapshot-HTML, Config-JSON, LCN-CSV, Streams-CSV); SAT-DB-Stats + `Update from AXING` |
+| **CAM** (Maintenance, `?area=cam`) | `services`, `menu`, `log` | Slot-Filter-Select CI 1–6 + Alle (leere Slots disabled), Services mit expandierbaren PID-Rows (Mode Descramble / Pass through / Block, ECM ohne Block), CI-Menu mit Back-Navigation, Log mit Slot-/Level-Filter, als Artikel-Tabs. **Keine Action-Bar** — PID-Mode persistiert per Row |
+| **M3U** (Maintenance, `?area=m3u`) | — (ein Artikel) | Download M3U (AXING-MIP-Format, LCN-sortiert) + `satip_multicast.txt` |
+| **CAS** (Maintenance, `?area=cas`) | — (ein Artikel) | Platzhalter bis Phase 6 |
+| **Reboot** (Maintenance, `?area=reboot`) | — (ein Artikel) | Single-Action: Confirm (warning) → 10 s Countdown → `index.html` |
+| **Logs** (Maintenance, `?area=logs`) | — (ein Artikel) | Statisches Demo-Log gemergt mit `getLiveLogs()`, Level-Filter, Clear, Download; Cross-Tab-Sync über das `storage`-Event |
+| **Help** `help.html` / `help-de.html` | — | Standalone ohne Shell (kein `mip.shell.js`), lädt aber `axing.min.css`/`axing-icons.css` und Kit-`theme-init.js` wie die App-Seiten. Content-Typografie (h2/h3/p/li/ul/code) über schlanke Tag-Selektoren im Page-`<style>`, deren Farb-/Spacing-Werte auf echte DaisyUI-Tokens aliasiert sind (kein eigenes Theme-Token-Duplikat mehr). **Bei UI-Änderungen mitziehen** |
+
+---
+
+## 9. Konventionen & Fallen
+
+**Konventionen**
+
+0. **Prototyp ohne Altlasten:** frei umbenennen und umbauen; keine Umleitungen, Aliase oder Migrationen für alte IDs, Links oder Keys.
+1. **Mobile-first** — Media-Queries nur `min-width`.
+2. **Basis-Textgröße 1 rem**; `text-sm`/`text-xs` nur für echte Captions/Sub-Zeilen.
+3. **Erst AXING UI-Kit, dann DaisyUI-Docs + Source, dann eigenes CSS.** DaisyUIs
+   Sublayer-Kaskade ist unintuitiv (S19/S32) — Utility-Improvisation bricht Zustandsregeln.
+4. **DaisyUI-5-Konventionen** — `.input`, `.select`, kein `*-bordered`.
+5. **Tokens vor Hardcodes** — `bg-base-100`, `text-primary`, `border-divider`.
+6. **Keine eigenen `font-size`-Regeln** — Utilities oder `--fs-*`-Tokens.
+7. **Mono für technische Werte** — IP, Frequenz, Bitrate, PID, BER.
+8. **Spacing strikt auf der Tailwind-Skala** (0.25-rem-Vielfache, plus die
+   Halbschritte 0.125/0.375/0.625/0.875). Keine krummen Werte, keine
+   `mt-[64px]`-Arbitraries wo ein Token existiert. Im Zweifel fragen, nicht raten.
+9. **Größen-Sub-Konvention:** Form-Controls in dichten Tabellen → `el-compact`;
+   Chrome-/Action-Buttons → `btn-sm`; Forms in Cards → Default (daisyUI 40 px).
+10. **Inline-Detail-Row für Edits am Tabellen-Item, Drawer für Aggregat-Reads.**
+11. **Action-Bar nur auf editierbaren Pages**, feste Reihenfolge
+    `[Tool-Trigger…] [Discard] [Apply]`. Discard/Apply bleiben immer
+    klickbar (kein `disabled` je nach Änderungsstatus) — eine amberfarbene
+    2-px-Outline um die Bar (`.action-bar-dirty`) zeigt, ob es etwas zu
+    speichern gibt.
+12. **Pip statt Label** für sprachunabhängige Status-Marker (Bedeutung via `aria-label`/`title`).
+13. **Action-Buttons in Cards gehören in `.card-actions`** (Default `justify-start`).
+14. **Checkbox/Radio immer `-primary`.**
+15. **Keine Auto-IP/Port-Vergabe** — der Operator vergibt explizit; Apply deaktiviert
+    Streams ohne IP/Port; leere Eingabe = „kein Ziel" → still aus, ungültige Eingabe → sichtbar blockiert.
+16. **Header zeigt den Produkt-Typ, der Custom-Name lebt im Footer.**
+17. **Code-Kommentare auf Englisch**; CLAUDE.md, Commits und Chat auf Deutsch.
+18. **Custom-Components erzeugen keine Tailwind-Variants** — responsive Verhalten
+    per `@media` in `input.css` schreiben.
+19. **Sub-Section-Tabs scrollfrei halten** — > 6 Tabs bedeutet konsolidieren, nicht scrollen.
+20. **Zieladresse heißt „Destination IP"** (Unicast erlaubt), Quell- und Zielport sind getrennt.
+
+**Fallen** — S15–S43, stabile IDs (Code-Kommentare verweisen darauf) → ausgelagert nach
+[docs/FALLEN.md](docs/FALLEN.md).
+
+---
+
+## 10. Offene Punkte
+
+- [ ] v2-Call-Sites von `confirmDialog` vollständig auf `await` migrieren
+- [ ] `manifest.webmanifest` validieren
+- [ ] Cross-Browser-Smoke-Test (Chromium, Firefox, Safari)
+- [ ] Light-/Dark-Visual-Audit über alle Pages
+- [ ] ARIA-Audit (Drawer, Modals, Tabs, Action-Bar) + Focus-Trap-Verifikation
+- [ ] Performance-Profil bei 200+ Programmen
+- [ ] **Phase 6 — echte API:** REST/WebSocket-Endpoints, Live-Signalwerte,
+      CSRF/Auth/Session, CAS-Konfiguration, Firmware-/Lizenz-Upload, Passwort-Persistenz
+
+---
+
+## 11. Referenzen
+
+- AXING UI-Kit (Foundation): `../AXING-UI-Kit/` (Regeln: `design/DESIGN.md`)
+- MIP_v2 (funktionale Vorlage): `../MIP_v2/`
+- Tailwind 4 — https://tailwindcss.com/docs · DaisyUI 5 — https://daisyui.com/docs
+- Tabler Icons (Stil-Vorbild für `axing-icons.css`) — https://tabler-icons.io
+
+## 12. Arbeitsmodus
+
+[SYSTEM: TOKEN-SAVING PLAN MODE]
+Du operierst ab sofort im "Einfachen Plan-Modus". Dein Hauptziel ist maximale Token-Effizienz.
+
+STRIKTE REGELN FÜR DIE AUSFÜHRUNG:
+1. Keine automatischen Subagenten: Starte unter keinen Umständen 'subagent-driven-development' oder autonome Sub-Instanzen.
+2. Keine iterativen Schleifen: Führe keine automatischen Korrektur- oder Test-Schleifen (Auto-TDD) durch.
+3. Nur Text-Output: Erstelle bei Anfragen zuerst NUR einen strukturierten, textbasierten Ablaufplan. Generiere noch keinen Code, es sei denn, ich fordere dich explizit dazu auf.
+4. Stop-and-Wait: Halte nach der Erstellung des Plans sofort an und warte auf meine Freigabe oder Korrektur.
+5. Minimale Skill-Nutzung: Verwende Skills (wie write-file oder execute-command) NIEMALS automatisch, sondern schlage deren Nutzung nur kurz im Plan vor.
+Antworte mit "Einfacher Plan-Modus aktiv", um zu bestätigen.
+
+## 13. Sessionende
+Wenn ich "session beenden" oder "session ende" schreibe:
+1. Prüfe anhand von `git status`/`git diff`, was von Folgendem für diese Session
+   tatsächlich nötig ist:
+   - **CLAUDE.md** — ist ein Ist-Zustand aus dieser Session veraltet (§0)?
+   - **Asset-Bump** — wurde JS/CSS geändert und fehlt der `?v=`-Bump in den 5 App-HTMLs
+     (+ `help.html`/`help-de.html` bei den drei von ihnen mitgenutzten Assets)?
+   - **help.html** — betreffen die Änderungen sichtbare UI (§8)?
+   - **CHANGELOG.md** — fehlt ein Eintrag für diese Session (§0 Regel 2, max. 5 Zeilen)?
+2. Melde mir kurz, welche der obigen Punkte nötig sind (und welche nicht) —
+   ohne Rückfrage weiterzumachen.
+3. Führe nur die tatsächlich nötigen Schritte aus.
+4. Committe — nur wenn es etwas zu committen gibt.
+5. Liste kurz die ausgeführten Schritte auf.

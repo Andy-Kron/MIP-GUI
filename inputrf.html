@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AXING MIP 16-06</title>
+
+  <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
+  <script src="./js/mip.init.js?v=1.0.1"></script>
+  <script src="./js/theme-init.js?v=3.0.87"></script>
+
+  <meta name="theme-color" content="#009993">
+  <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.312">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
+</head>
+<body class="min-h-screen flex flex-col bg-base-200">
+
+  <header class="h-20 bg-base-100 shadow-[inset_0_-1px_0_var(--color-divider)]
+                 flex items-center gap-3"></header>
+
+  <div class="shell-row">
+  <aside id="sidebar" data-state="collapsed"
+         class="fixed top-20 bottom-0 left-0 w-52 bg-base-200 border-r border-divider
+                overflow-y-auto transition-transform duration-200 z-40
+                data-[state=collapsed]:-translate-x-full"></aside>
+  <div id="sidebar-backdrop" data-state="collapsed"
+       class="fixed inset-0 top-20 bg-black/40 z-35 transition-opacity duration-200
+              data-[state=collapsed]:opacity-0 data-[state=collapsed]:pointer-events-none"></div>
+
+  <main id="main-content" data-page="input"
+        class="min-w-0 px-4 sm:px-8 lg:px-12 py-8 flex-1">
+
+    <!-- Shared configuration tab strip (renderConfigTabs). Hidden entirely
+         below 768px (not just its inner .mip-quicknav) — the wrapper's own
+         mb-8 margin would otherwise still reserve empty space even though
+         nothing renders inside it below that width. -->
+    <div class="hidden md:block mb-8 max-w-screen-xl mx-auto">
+      <div data-tabs-host></div>
+    </div>
+
+    <!-- <36rem fallback: tuner select instead of the rail. Lives outside the
+         .rail-detail-md flex row on purpose — that row is display:flex regardless
+         of viewport (only .rail-detail-rail itself hides <36rem via a media query),
+         so a select inside it would sit beside the detail card instead of
+         above it. As a sibling here it just stacks above the (rail-less)
+         card at these widths and is display:none itself ≥36rem. -->
+    <select id="tuner-select" class="select w-full rail-detail-select mb-4 max-w-screen-xl mx-auto"
+            data-i18n-aria-label="Tuner selector" aria-label="Tuner selector"></select>
+
+    <!-- Master-detail: two separate cards — a sticky tuner rail (master) on
+         the left and the selected tuner's detail on the right. Responsive
+         shuffles are viewport media queries in .rail-detail-md* (input.css): below
+         36rem the rail collapses (the select above takes over).
+         Capped at 80rem, centered like the other configuration pages. -->
+    <div class="rail-detail-md mb-4 max-w-screen-xl mx-auto">
+
+      <!-- Rail (master) card — tuner list, ≥36rem, sticky below the header.
+           JS fills #tuner-list. -->
+      <aside class="rail-detail-rail overflow-hidden rounded-box border border-divider bg-base-100" data-i18n-aria-label="Tuner selector" aria-label="Tuner selector">
+        <div class="rail-detail-head">
+          <h3 class="text-lg font-semibold text-base-content" data-i18n="Tuner inputs">Tuner inputs</h3>
+        </div>
+        <div class="rail-detail-body">
+          <ul id="tuner-list" class="menu w-full"></ul>
+        </div>
+      </aside>
+
+      <!-- Detail card (base-100). flex-col; major sections split by .rail-detail-hr. -->
+      <div class="rail-detail-panel overflow-clip rounded-box border border-divider">
+
+        <!-- 1. Header: row 1 = name; row 2 = the input-signal select directly
+             under the name (was an enable checkbox — Off is now a fourth
+             signal value instead of a separate enabled flag). Status +
+             freq/pol already shown in the rail/select, so not duplicated here. -->
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h3 id="detail-name" class="text-xl font-semibold">Tuner 1</h3>
+          </div>
+          <div class="rail-detail-field-grid">
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Input signal">Input signal</legend>
+              <select id="input-signal" class="select w-full">
+                <option value="off" data-i18n="Off">Off</option>
+                <option value="DVB-S/S2/S2X" data-i18n="DVB-S/S2/S2X">DVB-S/S2/S2X</option>
+                <option value="DVB-T/T2" data-i18n="DVB-T/T2">DVB-T/T2</option>
+                <option value="DVB-C" data-i18n="DVB-C">DVB-C</option>
+              </select>
+            </fieldset>
+          </div>
+        </div>
+
+        <!-- 3. Tuner settings — includes transponder/channel parameters under
+             one heading; #tp-hint note still switches by input signal. -->
+        <div id="detail-settings">
+          <hr class="rail-detail-hr border-divider">
+          <h3 class="text-lg font-semibold mb-4" data-i18n="Tuner settings">Tuner settings</h3>
+          <p id="tp-hint" hidden class="text-sm text-base-content/70 mb-4"
+             data-i18n="The remaining parameters are detected automatically during the scan.">The remaining parameters are detected automatically during the scan.</p>
+
+          <div id="tuner-config" class="rail-detail-field-grid">
+            <fieldset id="tp-freq-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Frequency (MHz)">Frequency (MHz)</legend>
+              <input id="tp-freq" type="number" class="input validator w-full font-mono" value="0" required>
+            </fieldset>
+
+            <fieldset id="tp-pol-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Polarization">Polarization</legend>
+              <select id="tp-pol" class="select w-full">
+                <option value="H" data-i18n="Horizontal">Horizontal</option>
+                <option value="V" data-i18n="Vertical">Vertical</option>
+              </select>
+            </fieldset>
+
+            <fieldset id="lof-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="LOF Low/High (MHz)">LOF Low/High (MHz)</legend>
+              <div class="join w-full">
+                <input id="lof-low" type="number" class="input join-item flex-1 min-w-0" value="9750"
+                       data-i18n-aria-label="LOF Low (MHz)" aria-label="LOF Low (MHz)">
+                <input id="lof-high" type="number" class="input join-item flex-1 min-w-0" value="10600"
+                       data-i18n-aria-label="LOF High (MHz)" aria-label="LOF High (MHz)">
+              </div>
+            </fieldset>
+
+            <fieldset id="lnb-voltage-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="LNB voltage">LNB voltage</legend>
+              <select id="lnb-voltage" class="select w-full">
+                <option value="On" data-i18n="On">On</option>
+                <option value="Off" data-i18n="Off">Off</option>
+              </select>
+            </fieldset>
+
+            <fieldset id="isi-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="ISI (Stream ID)">ISI (Stream ID)</legend>
+              <input id="tp-isi" type="number" class="input w-full font-mono" value="0" min="0" max="255">
+            </fieldset>
+
+            <fieldset id="pls-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="PLS mode / code">PLS mode / code</legend>
+              <div class="join w-full">
+                <select id="pls-mode" class="select join-item flex-1 min-w-0"
+                        data-i18n-aria-label="PLS mode" aria-label="PLS mode">
+                  <option value="None" data-i18n="None">None</option>
+                  <option value="Root" data-i18n="Root">Root</option>
+                  <option value="Gold" data-i18n="Gold">Gold</option>
+                </select>
+                <input id="pls-code" type="number" class="input join-item flex-1 min-w-0 font-mono" value="0" min="0" max="262143" disabled
+                       data-i18n-aria-label="PLS code" aria-label="PLS code">
+              </div>
+            </fieldset>
+
+            <fieldset id="plp-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="PLP ID">PLP ID</legend>
+              <input id="tp-plp" type="number" class="input w-full font-mono" value="0" min="0" max="255">
+            </fieldset>
+
+            <fieldset id="lnb-mode-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Switch type">Switch type</legend>
+              <select id="lnb-mode" class="select w-full">
+                <option value="legacy" data-i18n="Legacy (LNB)">Legacy (LNB)</option>
+                <option value="diseqc" data-i18n="DiSEqC">DiSEqC</option>
+                <option value="en50494-axing" data-i18n="Unicable 1 (AXING)">Unicable 1 (AXING)</option>
+                <option value="en50607-axing" data-i18n="Unicable 2 (AXING)">Unicable 2 (AXING)</option>
+                <option value="en50607-sky" data-i18n="Unicable 2 (Sky Italia)">Unicable 2 (Sky Italia)</option>
+                <option value="unicable-custom" data-i18n="Unicable (custom)">Unicable (custom)</option>
+              </select>
+            </fieldset>
+
+            <fieldset id="diseqc-sat-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="SAT system">SAT system</legend>
+              <select id="diseqc-sat" class="select w-full"></select>
+            </fieldset>
+
+            <fieldset id="jess-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="User band / frequency (MHz)">User band / frequency (MHz)</legend>
+              <div class="join w-full">
+                <select id="jess-ub" class="select join-item flex-1 min-w-0"
+                        data-i18n-aria-label="User band (UB)" aria-label="User band (UB)"></select>
+                <input id="jess-freq" type="number" class="input join-item flex-1 min-w-0" value="975"
+                       data-i18n-aria-label="UB frequency (MHz)" aria-label="UB frequency (MHz)">
+              </div>
+            </fieldset>
+
+            <!-- SAT-DB lookup — last field, full grid width. -->
+            <fieldset id="satdb-lookup" class="fieldset col-span-full relative">
+              <legend class="fieldset-legend" id="satdb-lookup-label" data-i18n="SAT-DB lookup">SAT-DB lookup</legend>
+              <div class="join w-full">
+                <select id="satdb-mode" class="select join-item w-36 flex-none"
+                        data-i18n-aria-label="SAT-DB search field" aria-label="SAT-DB search field">
+                  <option value="program" data-i18n="Program" selected>Program</option>
+                  <option value="transponder" data-i18n="Transponder">Transponder</option>
+                </select>
+                <div class="relative flex-1 min-w-0">
+                  <span class="ico ico-search ico-16 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/60 pointer-events-none z-10"></span>
+                  <input id="satdb-input" type="text" class="input join-item w-full pl-9 pr-8" placeholder="Search…"
+                         data-i18n-placeholder="Search…" autocomplete="off">
+                  <button id="satdb-clear" type="button" hidden
+                          class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-ghost btn-xs btn-square"
+                          data-i18n-aria-label="Clear search" aria-label="Clear search">
+                    <span class="ico ico-muted ico-close ico-16"></span>
+                  </button>
+                  <div id="satdb-menu" hidden
+                       class="absolute left-0 right-0 top-full mt-1 bg-base-100 border border-divider
+                              rounded-box shadow-lg max-h-72 overflow-y-auto z-20"></div>
+                </div>
+              </div>
+              <p class="text-sm text-base-content/80 mt-1"
+                 data-i18n="Selecting an entry fills Frequency and Polarization automatically.">
+                Selecting an entry fills Frequency and Polarization automatically.
+              </p>
+            </fieldset>
+          </div>
+        </div>
+
+        <!-- 7. Signal parameters + Programs, always stacked with an
+             .rail-detail-hr divider between them. JS fills #signal-panel /
+             #programs-panel innerHTML per tuner. -->
+        <div id="detail-io">
+          <hr class="rail-detail-hr border-divider">
+          <div class="rail-detail-split">
+            <div>
+              <h3 class="text-lg font-medium mb-2" data-i18n="Signal parameters">Signal parameters</h3>
+              <div id="signal-panel"></div>
+            </div>
+            <hr class="rail-detail-hr border-divider">
+            <div>
+              <h3 class="text-lg font-medium mb-2">
+                <span data-i18n="Programs">Programs</span>&nbsp;(<span id="programs-count">0</span>)
+              </h3>
+              <div id="programs-panel"></div>
+            </div>
+          </div>
+
+          <!-- 8. Scan progress — shown only during a scan. -->
+          <div id="scan-progress" hidden class="flex items-center gap-2 pt-4">
+            <span class="ico ico-refresh ico-20 animate-spin"></span>
+            <span data-scan-step></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Sticky action bar — injected by window.mountActionBar (mip.input.js init) -->
+
+  </main>
+  </div>
+
+  <footer class="h-16 bg-base-300 border-t border-divider flex items-center
+                 text-base-content/70 text-sm">
+    <span data-i18n="MIP 16-06">MIP 16-06</span>
+  </footer>
+
+  <script src="./js/mip.config.js?v=3.0.99" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.230" defer></script>
+  <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
+  <script src="./js/axing.js?v=3.0.96" defer></script>
+  <script src="./js/mip.input.js?v=3.0.126" defer></script>
+</body>
+</html>

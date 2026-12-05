@@ -1,0 +1,462 @@
+/* ==========================================================================
+   AXING icons & SVGs
+   --------------------------------------------------------------------------
+   Two-layer system, single source of truth for all inline SVG artwork:
+
+     1. :root --icon-* — SVG URLs as custom properties. Pure data, no
+        opinion on rendering. Consumers can pull them via background-image,
+        mask-image, content, list-style-image, etc.
+
+     2. .ico / .ico-* — mask-image icon component. Each .ico-NAME binds
+        --ico to the matching --icon-NAME, the base .ico rule renders it
+        in currentColor at the chosen size.
+
+   Adding an icon: define the SVG in :root, then add one binding rule
+   .ico-NAME{--ico:var(--icon-NAME)} in section 3.
+
+   Most icons use Tabler Icons artwork (https://tabler.io/icons, MIT). A few
+   domain-specific glyphs (snmp, smartportal, neighbors, splitter, combiner,
+   amp, switch, onu, sat, cam-slot, circle-x, etc.) and the topology/service
+   set are hand-drawn to match Tabler's stroke language (24×24 viewBox,
+   stroke-width 2, round caps/joins).
+   ========================================================================== */
+
+
+/* === 1. SVG ARTWORK ====================================================== */
+:root {
+  /* Navigation — arrows & chevrons */
+  --icon-arrow-left: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='19' y1='12' x2='5' y2='12'/><polyline points='12 19 5 12 12 5'/></svg>");
+  --icon-arrow-right: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='5' y1='12' x2='19' y2='12'/><polyline points='12 5 19 12 12 19'/></svg>");
+  --icon-arrow-up: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12 7-7 7 7'/><path d='M12 19V5'/></svg>");
+  --icon-arrow-down: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 5v14'/><path d='m19 12-7 7-7-7'/></svg>");
+  --icon-arrow-up-to-line: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 3h14'/><path d='m18 13-6-6-6 6'/><path d='M12 7v14'/></svg>");
+  --icon-arrow-narrow-left: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l14 0' /><path d='M5 12l4 4' /><path d='M5 12l4 -4' /></svg>");
+  --icon-arrow-narrow-right: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l14 0' /><path d='M15 16l4 -4' /><path d='M15 8l4 4' /></svg>");
+  --icon-arrow-back-up: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 14l-4 -4l4 -4' /><path d='M5 10h11a4 4 0 1 1 0 8h-1' /></svg>");
+  --icon-arrow-badge-down: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M17 13v-6l-5 4l-5 -4v6l5 4l5 -4' /></svg>");
+  --icon-arrow-fork: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16 3h5v5' /><path d='M8 3h-5v5' /><path d='M21 3l-7.536 7.536a5 5 0 0 0 -1.464 3.534v6.93' /><path d='M3 3l7.536 7.536a5 5 0 0 1 1.464 3.534v.93' /></svg>");
+  --icon-arrow-fork-down: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 3l-7.536 7.536a5 5 0 0 0 -1.464 3.534v6.93' /><path d='M3 3l7.536 7.536a5 5 0 0 1 1.464 3.534v.93' /><path d='M9 18l3 3l3 -3' /></svg>");
+  --icon-arrow-merge: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M8 7l4 -4l4 4' /><path d='M12 3v5.394a6.737 6.737 0 0 1 -3 5.606a6.737 6.737 0 0 0 -3 5.606v1.394' /><path d='M12 3v5.394a6.737 6.737 0 0 0 3 5.606a6.737 6.737 0 0 1 3 5.606v1.394' /></svg>");
+  --icon-arrow-up-from-arc: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 9v12' /><path d='M8 17l4 4l4 -4' /><path d='M21 12a9 9 0 0 0 -18 0' /></svg>");
+  --icon-arrow-down-to-arc: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v12' /><path d='M16 11l-4 4l-4 -4' /><path d='M3 12a9 9 0 0 0 18 0' /></svg>");
+  --icon-arrow-left-from-arc: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 12h12' /><path d='M17 16l4 -4l-4 -4' /><path d='M12 3a9 9 0 1 0 0 18' /></svg>");
+  --icon-arrow-right-to-arc: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12h12' /><path d='M11 8l4 4l-4 4' /><path d='M12 21a9 9 0 0 0 0 -18' /></svg>");
+  --icon-arrow-bar-to-right: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 12l-10 0' /><path d='M14 12l-4 4' /><path d='M14 12l-4 -4' /><path d='M20 4l0 16' /></svg>");
+  --icon-move-up: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M8 6L12 2L16 6'/><path d='M12 2V22'/></svg>");
+  --icon-direction: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 10l3 -3l3 3' /><path d='M9 14l3 3l3 -3' /></svg>");
+  --icon-chevron-left: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 18 9 12 15 6'/></svg>");
+  --icon-chevron-right: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='9 18 15 12 9 6'/></svg>");
+  --icon-chevron-down: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  --icon-input-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4'/><polyline points='10 17 15 12 10 7'/><line x1='15' y1='12' x2='3' y2='12'/></svg>");
+  --icon-prompt: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 7l5 5l-5 5' /><path d='M13 17l6 0' /></svg>");
+
+  /* Shell chrome — header toggle, dialogs, overflow */
+  --icon-hamburger: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l16 0' /><path d='M4 12l16 0' /><path d='M4 18l16 0' /></svg>");
+  --icon-close: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18 6l-12 12' /><path d='M6 6l12 12' /></svg>");
+  --icon-dots: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='none'><circle cx='5' cy='12' r='2'/><circle cx='12' cy='12' r='2'/><circle cx='19' cy='12' r='2'/></svg>");
+  --icon-dots-v: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='none'><circle cx='12' cy='5' r='2'/><circle cx='12' cy='12' r='2'/><circle cx='12' cy='19' r='2'/></svg>");
+
+  /* Theme toggles */
+  --icon-pc: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='14' rx='2'/><line x1='8' y1='21' x2='16' y2='21'/><line x1='12' y1='17' x2='12' y2='21'/></svg>");
+  --icon-contrast: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/><path d='M12 3a9 9 0 0 0 0 18z' fill='black' stroke='none'/></svg>");
+  --icon-moon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z'/></svg>");
+  --icon-sun: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='4'/><path d='M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7'/></svg>");
+  --icon-sun-filled: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'><path d='M12 19a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1zM18.313 16.91l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.218 -1.567l.102 .07zM7.007 16.993a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0zM4 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1zM21 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1zM6.213 4.81l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.217 -1.567l.102 .07zM19.107 4.893a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0zM12 2a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1zM12 7a5 5 0 1 1 -4.995 5.217l-.005 -.217l.005 -.217a5 5 0 0 1 4.995 -4.783z'/></svg>");
+  --icon-moon-filled: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'><path d='M12 1.992a10 10 0 1 0 9.236 13.838c.341 -.82 -.476 -1.644 -1.298 -1.31a6.5 6.5 0 0 1 -6.864 -10.787l.077 -.08c.551 -.63 .113 -1.653 -.758 -1.653h-.266l-.068 -.006l-.06 -.002z'/></svg>");
+  --icon-contrast-filled: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'><path d='M17 3.34a10 10 0 1 1 -15 8.66l.005 -.324a10 10 0 0 1 14.995 -8.336m-9 1.732a8 8 0 0 0 4.001 14.928l-.001 -16a8 8 0 0 0 -4 1.072'/></svg>");
+
+  /* Status & info */
+  --icon-help: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0' /><path d='M12 17l0 .01' /><path d='M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4' /></svg>");
+  --icon-circle-i: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0' /><path d='M12 9h.01' /><path d='M11 12h1v4h1' /></svg>");
+  --icon-circle-x: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><line x1='15' y1='9' x2='9' y2='15'/><line x1='9' y1='9' x2='15' y2='15'/></svg>");
+  --icon-triangle-warn: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 9v4' /><path d='M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0' /><path d='M12 16h.01' /></svg>");
+
+  /* Actions */
+  --icon-plus: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 5l0 14' /><path d='M5 12l14 0' /></svg>");
+  --icon-heart: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.566' /></svg>");
+  --icon-download: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2' /><path d='M7 11l5 5l5 -5' /><path d='M12 4l0 12' /></svg>");
+  --icon-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5l10 -10' /></svg>");
+  --icon-undo: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='4 7 4 12 9 12'/><path d='M5.5 17a8 8 0 1 0 1.7-8.3L4 12'/></svg>");
+  --icon-trash: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7l16 0' /><path d='M10 11l0 6' /><path d='M14 11l0 6' /><path d='M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12' /><path d='M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3' /></svg>");
+  --icon-trash-x: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16' /><path d='M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12' /><path d='M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3' /><path d='M10 12l4 4m0 -4l-4 4' /></svg>");
+  --icon-upload: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4'/><polyline points='17 8 12 3 7 8'/><line x1='12' y1='3' x2='12' y2='15'/></svg>");
+  --icon-refresh: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4' /><path d='M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4' /></svg>");
+  --icon-reload: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.933 13.041a8 8 0 1 1 -9.925 -8.788c3.899 -1 7.935 1.007 9.425 4.747' /><path d='M20 4v5h-5' /></svg>");
+  --icon-copy: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666' /><path d='M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1' /></svg>");
+  --icon-arrows-sort: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9l4 -4l4 4m-4 -4v14' /><path d='M21 15l-4 4l-4 -4m4 4v-14' /></svg>");
+  --icon-sort-ascending: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l7 0' /><path d='M4 12l7 0' /><path d='M4 18l9 0' /><path d='M15 9l3 -3l3 3' /><path d='M18 6l0 12' /></svg>");
+  --icon-sort-descending: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l9 0' /><path d='M4 12l7 0' /><path d='M4 18l7 0' /><path d='M15 15l3 3l3 -3' /><path d='M18 6l0 12' /></svg>");
+  --icon-arrows-split: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 17h-8l-3.5 -5h-6.5' /><path d='M21 7h-8l-3.495 5' /><path d='M18 10l3 -3l-3 -3' /><path d='M18 20l3 -3l-3 -3' /></svg>");
+  --icon-arrows-split-2: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 17h-5.397a5 5 0 0 1 -4.096 -2.133l-.514 -.734a5 5 0 0 0 -4.096 -2.133h-3.897' /><path d='M21 7h-5.395a5 5 0 0 0 -4.098 2.135l-.51 .73a5 5 0 0 1 -4.097 2.135h-3.9' /><path d='M18 10l3 -3l-3 -3' /><path d='M18 20l3 -3l-3 -3' /></svg>");
+  --icon-external-link: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6' /><path d='M11 13l9 -9' /><path d='M15 4h5v5' /></svg>");
+  --icon-user: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0' /><path d='M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2' /></svg>");
+  --icon-output: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/><polyline points='16 17 21 12 16 7'/><line x1='21' y1='12' x2='9' y2='12'/></svg>");
+  --icon-square-arrow-right-exit: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 12h11'/><path d='m17 16 4-4-4-4'/><path d='M21 6.344V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1.344'/></svg>");
+  --icon-square-arrow-right-enter: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m10 16 4-4-4-4'/><path d='M3 12h11'/><path d='M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3'/></svg>");
+  --icon-edit: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1' /><path d='M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415' /><path d='M16 5l3 3' /></svg>");
+  --icon-pencil: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4' /><path d='M13.5 6.5l4 4' /></svg>");
+  --icon-search: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0' /><path d='M21 21l-6 -6' /></svg>");
+
+  /* Locks */
+  --icon-lock-open: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='11' width='18' height='10' rx='2'/><path d='M7 11V8a5 5 0 0 1 5-5 5 5 0 0 1 5 5'/></svg>");
+  --icon-lock-closed: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='11' width='18' height='10' rx='2'/><path d='M7 11V8a5 5 0 0 1 10 0v3'/></svg>");
+  --icon-lock-list: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='11' width='18' height='10' rx='2'/><path d='M7 11V8a5 5 0 0 1 5-5 5 5 0 0 1 5 5'/><line x1='9' y1='15' x2='15' y2='15'/><line x1='9' y1='18' x2='15' y2='18'/></svg>");
+  --icon-lock-filled: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='11' width='18' height='10' rx='2'/><path d='M7 11V8a5 5 0 0 1 10 0v3' fill='none'/></svg>");
+  --icon-play: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 4v16l13-8z'/></svg>");
+  --icon-player-play: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='1.5' stroke-linejoin='round'><path d='M7 4v16l13 -8z'/></svg>");
+  --icon-player-stop: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='1.5' stroke-linejoin='round'><rect x='5' y='5' width='14' height='14' rx='2'/></svg>");
+  --icon-step-forward: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z'/><path d='M3 4v16'/></svg>");
+
+  /* Layout & panels */
+  --icon-aside: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='16' rx='2'/><line x1='15' y1='4' x2='15' y2='20'/></svg>");
+  --icon-sliders: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' /><path d='M4 6l8 0' /><path d='M16 6l4 0' /><path d='M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' /><path d='M4 12l2 0' /><path d='M10 12l10 0' /><path d='M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' /><path d='M4 18l11 0' /><path d='M19 18l1 0' /></svg>");
+  --icon-grid: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='3' y='14' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/></svg>");
+  --icon-grip-vertical: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 5l.01 0'/><path d='M9 12l.01 0'/><path d='M9 19l.01 0'/><path d='M15 5l.01 0'/><path d='M15 12l.01 0'/><path d='M15 19l.01 0'/></svg>");
+  --icon-list-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16 5H3'/><path d='M16 12H3'/><path d='M11 19H3'/><path d='m15 18 2 2 4-4'/></svg>");
+  --icon-list-ordered: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M11 5h10'/><path d='M11 12h10'/><path d='M11 19h10'/><path d='M4 4h1v5'/><path d='M4 9h2'/><path d='M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02'/></svg>");
+  --icon-table-of-contents: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16 5H3'/><path d='M16 12H3'/><path d='M16 19H3'/><path d='M21 5h.01'/><path d='M21 12h.01'/><path d='M21 19h.01'/></svg>");
+  --icon-panel-right: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'><path d='M6 21a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3zm8 -16h-8a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1h8z'/></svg>");
+  --icon-ci-menu: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='4 17 10 11 4 5'/><line x1='12' y1='19' x2='20' y2='19'/></svg>");
+  --icon-cross-split: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='4' y1='5' x2='20' y2='19'/><polyline points='15 18 20 19 18 14'/><line x1='4' y1='19' x2='20' y2='5'/><polyline points='18 10 20 5 15 6'/></svg>");
+  --icon-cam-slot: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='M12 5v14M7 9h3M7 12h3M7 15h2'/></svg>");
+  --icon-layout-sidebar-left-collapse: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z' /><path d='M9 3v18' /><path d='M16 10l-2 2l2 2' /></svg>");
+  --icon-layout-sidebar-left-expand: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z' /><path d='M9 3v18' /><path d='M14 10l2 2l-2 2' /></svg>");
+  --icon-layout-sidebar-right-collapse: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z' /><path d='M15 3v18' /><path d='M8 10l2 2l-2 2' /></svg>");
+  --icon-layout-sidebar-right-expand: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z' /><path d='M15 3v18' /><path d='M10 10l-2 2l2 2' /></svg>");
+  --icon-logs: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12h.01' /><path d='M4 6h.01' /><path d='M4 18h.01' /><path d='M8 18h2' /><path d='M8 12h2' /><path d='M8 6h2' /><path d='M14 6h6' /><path d='M14 12h6' /><path d='M14 18h6' /></svg>");
+  --icon-minimize: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 19v-2a2 2 0 0 1 2 -2h2' /><path d='M15 5v2a2 2 0 0 0 2 2h2' /><path d='M5 15h2a2 2 0 0 1 2 2v2' /><path d='M5 9h2a2 2 0 0 0 2 -2v-2' /></svg>");
+
+  /* Files & packaging */
+  --icon-file: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3v4a1 1 0 0 0 1 1h4' /><path d='M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2' /></svg>");
+  --icon-files: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3v4a1 1 0 0 0 1 1h4' /><path d='M18 17h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h4l5 5v7a2 2 0 0 1 -2 2' /><path d='M16 17v2a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2' /></svg>");
+  --icon-file-text: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/><polyline points='14 3 14 9 20 9'/><line x1='8' y1='13' x2='16' y2='13'/><line x1='8' y1='17' x2='16' y2='17'/><line x1='8' y1='9' x2='10' y2='9'/></svg>");
+  --icon-file-download: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3v4a1 1 0 0 0 1 1h4' /><path d='M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2' /><path d='M12 17v-6' /><path d='M9.5 14.5l2.5 2.5l2.5 -2.5' /></svg>");
+  --icon-file-upload: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3v4a1 1 0 0 0 1 1h4' /><path d='M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2' /><path d='M12 11v6' /><path d='M9.5 13.5l2.5 -2.5l2.5 2.5' /></svg>");
+  --icon-file-export: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/><polyline points='14 3 14 9 20 9'/><line x1='7' y1='15' x2='15' y2='15'/><polyline points='10 12 7 15 10 18'/><polyline points='12 12 15 15 12 18'/></svg>");
+  --icon-package: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5' /><path d='M12 12l8 -4.5' /><path d='M12 12l0 9' /><path d='M12 12l-8 -4.5' /></svg>");
+  --icon-package-import: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21l-8 -4.5v-9l8 -4.5l8 4.5v4.5' /><path d='M12 12l8 -4.5' /><path d='M12 12v9' /><path d='M12 12l-8 -4.5' /><path d='M22 18h-7' /><path d='M18 15l-3 3l3 3' /></svg>");
+  --icon-file-import: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3v4a1 1 0 0 0 1 1h4' /><path d='M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3' /></svg>");
+  --icon-save: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2' /><path d='M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' /><path d='M14 4l0 4l-6 0l0 -4' /></svg>");
+  --icon-mail: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10' /><path d='M3 7l9 6l9 -6' /></svg>");
+
+  /* Data, system & monitoring */
+  --icon-database: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0' /><path d='M4 6v6a8 3 0 0 0 16 0v-6' /><path d='M4 12v6a8 3 0 0 0 16 0v-6' /></svg>");
+  --icon-key: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 3l-2 2m-6.61 6.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L21 7l-3-3m-3.5 3.5L18 4'/></svg>");
+  --icon-snmp: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='8' y='3' width='8' height='5' rx='1'/><line x1='12' y1='8' x2='12' y2='11'/><line x1='6' y1='11' x2='18' y2='11'/><line x1='6' y1='11' x2='6' y2='14'/><line x1='18' y1='11' x2='18' y2='14'/><rect x='3' y='14' width='6' height='5' rx='1'/><rect x='15' y='14' width='6' height='5' rx='1'/></svg>");
+  --icon-activity: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12h-3l-3 9L9 3l-3 9H3'/></svg>");
+  --icon-eye: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><ellipse cx='12' cy='12' rx='9' ry='5'/><circle cx='12' cy='12' r='3'/></svg>");
+  --icon-eye-off: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.585 10.587a2 2 0 0 0 2.829 2.828'/><path d='M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87'/><path d='M3 3l18 18'/></svg>");
+  --icon-funnel: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='21 3 3 3 10 12.46 10 19 14 21 14 12.46 21 3'/></svg>");
+  --icon-funnel-solid: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'><polygon points='21 3 3 3 10 12.46 10 19 14 21 14 12.46 21 3'/></svg>");
+  --icon-filter: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227' /></svg>");
+  --icon-filter-solid: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'><path d='M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227' /></svg>");
+  --icon-split: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='3' y1='12' x2='9' y2='12'/><polyline points='9 12 13 7 21 7'/><polyline points='9 12 13 17 21 17'/><polyline points='18 4 21 7 18 10'/><polyline points='18 14 21 17 18 20'/></svg>");
+  --icon-gear: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065' /><path d='M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0' /></svg>");
+  --icon-smartportal: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='16 16 12 12 8 16'/><line x1='12' y1='12' x2='12' y2='21'/><path d='M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3'/></svg>");
+  --icon-router: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 15a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -4' /><path d='M17 17l0 .01' /><path d='M13 17l0 .01' /><path d='M15 13l0 -2' /><path d='M11.75 8.75a4 4 0 0 1 6.5 0' /><path d='M8.5 6.5a8 8 0 0 1 13 0' /></svg>");
+  --icon-neighbors: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='6' height='6' rx='1'/><rect x='15' y='3' width='6' height='6' rx='1'/><rect x='3' y='15' width='6' height='6' rx='1'/><rect x='15' y='15' width='6' height='6' rx='1'/><path d='M9 6h6M9 18h6M6 9v6M18 9v6'/></svg>");
+  --icon-globe: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><line x1='3' y1='12' x2='21' y2='12'/><path d='M12 3a13.5 13.5 0 0 1 3.6 9 13.5 13.5 0 0 1-3.6 9 13.5 13.5 0 0 1-3.6 -9 13.5 13.5 0 0 1 3.6-9z'/></svg>");
+  --icon-network: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9a6 6 0 1 0 12 0a6 6 0 0 0 -12 0' /><path d='M12 3c1.333 .333 2 2.333 2 6s-.667 5.667 -2 6' /><path d='M12 3c-1.333 .333 -2 2.333 -2 6s.667 5.667 2 6' /><path d='M6 9h12' /><path d='M3 20h7' /><path d='M14 20h7' /><path d='M10 20a2 2 0 1 0 4 0a2 2 0 0 0 -4 0' /><path d='M12 15v3' /></svg>");
+  --icon-rj45: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 4h18v12h-5v4h-8v-4h-5z' /></svg>");
+  --icon-hotel: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21l18 0' /><path d='M9 8l1 0' /><path d='M9 12l1 0' /><path d='M9 16l1 0' /><path d='M14 8l1 0' /><path d='M14 12l1 0' /><path d='M14 16l1 0' /><path d='M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16' /></svg>");
+  --icon-home: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l-2 0l9 -9l9 9l-2 0' /><path d='M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7' /><path d='M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6' /></svg>");
+  --icon-house: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' /><path d='M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' /></svg>");
+  --icon-houses: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m12.681 4.24.834-.715a1.45 1.45 0 011.88 0l5.09 4.364A1.45 1.45 0 0121 9v6.546a1.45 1.45 0 01-1 1.381' /><path d='M15.485 11.889A1.45 1.45 0 0116 13v6.546A1.454 1.454 0 0114.546 21H4.364a1.454 1.454 0 01-1.454-1.454V13a1.45 1.45 0 01.515-1.111l5.09-4.364a1.45 1.45 0 011.88 0z' /><path d='M7.41 20.546v-4a1 1 0 011-1h2a1 1 0 011 1v4' /></svg>");
+  --icon-hexagons: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7.67 3.25L12 5.75L12 10.75L7.67 13.25L3.34 10.75L3.34 5.75Z' /><path d='M16.33 3.25L20.66 5.75L20.66 10.75L16.33 13.25L12 10.75L12 5.75Z' /><path d='M12 10.75L16.33 13.25L16.33 18.25L12 20.75L7.67 18.25L7.67 13.25Z' /></svg>");
+  --icon-blocks: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='6' height='6' rx='1' /><rect x='15' y='3' width='6' height='6' rx='1' /><rect x='3' y='15' width='6' height='6' rx='1' /><rect x='15' y='15' width='6' height='6' rx='1' /><path d='M9 6h6' /><path d='M18 9v6' /><path d='M15 18H9' /></svg>");
+  --icon-circuit-diode: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12h-5' /><path d='M3 12h5' /><path d='M8 7l8 5l-8 5l0 -10' /><path d='M16 7v10' /></svg>");
+  --icon-cloud-data-connection: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 9.897c0 -1.714 1.46 -3.104 3.26 -3.104c.275 -1.22 1.255 -2.215 2.572 -2.611c1.317 -.397 2.77 -.134 3.811 .69c1.042 .822 1.514 2.08 1.239 3.3h.693a2.42 2.42 0 0 1 2.425 2.414a2.42 2.42 0 0 1 -2.425 2.414h-8.315c-1.8 0 -3.26 -1.39 -3.26 -3.103' /><path d='M12 13v3' /><path d='M10 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' /><path d='M14 18h7' /><path d='M3 18h7' /></svg>");
+  --icon-cloud-lock: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 18a3.5 3.5 0 0 0 0 -7h-1c.397 -1.768 -.285 -3.593 -1.788 -4.787c-1.503 -1.193 -3.6 -1.575 -5.5 -1s-3.315 2.019 -3.712 3.787c-2.199 -.088 -4.155 1.326 -4.666 3.373c-.512 2.047 .564 4.154 2.566 5.027' /><path d='M8 16a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1l0 -3' /><path d='M10 15v-2a2 2 0 1 1 4 0v2' /></svg>");
+  --icon-signal-in: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='6'/><path d='M3 12h9'/><circle cx='12' cy='12' r='2' fill='black' stroke='none'/></svg>");
+  --icon-signal-out: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='6'/><path d='M12 12h7'/><circle cx='19' cy='12' r='2' fill='black' stroke='none'/></svg>");
+
+  /* Service-card icons (Step 1 "Additional Services") */
+  --icon-wifi: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='18' r='1.5' fill='black' stroke='none'/><path d='M9.172 15.172a4 4 0 0 1 5.656 0' /><path d='M6.343 12.343a8 8 0 0 1 11.314 0' /><path d='M3.515 9.515c4.686 -4.687 12.284 -4.687 17 0' /></svg>");
+  --icon-waves: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M 3 5 Q 6 1 9 5 T 15 5 T 21 5'/><path d='M 3 12 Q 6 8 9 12 T 15 12 T 21 12'/><path d='M 3 19 Q 6 15 9 19 T 15 19 T 21 19'/></svg>");
+  --icon-ripple: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7c3 -2 6 -2 9 0s6 2 9 0' /><path d='M3 17c3 -2 6 -2 9 0s6 2 9 0' /><path d='M3 12c3 -2 6 -2 9 0s6 2 9 0' /></svg>");
+  --icon-bolt: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11' /></svg>");
+  --icon-tv: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9' /><path d='M16 3l-4 4l-4 -4' /></svg>");
+
+  /* Topology icons (Signalweg) — sources, core equipment, client devices.
+     Internet node uses --icon-globe (same shape). */
+  --icon-sat: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 10a7.3 7.3 0 0 0 10 10Z'/><path d='M9 15l3-3'/><path d='M17 13a6 6 0 0 0-6-6'/><path d='M21 13A10 10 0 0 0 11 3'/></svg>");
+  --icon-server: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3' /><path d='M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2' /><path d='M7 8l0 .01' /><path d='M7 16l0 .01' /></svg>");
+  --icon-switch: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='8' width='18' height='8' rx='1.5'/><line x1='6' y1='12' x2='6.01' y2='12'/><line x1='10' y1='12' x2='10.01' y2='12'/><line x1='14' y1='12' x2='14.01' y2='12'/><line x1='18' y1='12' x2='18.01' y2='12'/></svg>");
+  --icon-mux: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 17h5l1.67 -2.386m3.66 -5.227l1.67 -2.387h6' /><path d='M18 4l3 3l-3 3' /><path d='M3 7h5l7 10h6' /><path d='M18 20l3 -3l-3 -3' /></svg>");
+  --icon-mux-2: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 17h2.397a5 5 0 0 0 4.096 -2.133l.177 -.253m3.66 -5.227l.177 -.254a5 5 0 0 1 4.096 -2.133h3.397' /><path d='M18 4l3 3l-3 3' /><path d='M3 7h2.397a5 5 0 0 1 4.096 2.133l4.014 5.734a5 5 0 0 0 4.096 2.133h3.397' /><path d='M18 20l3 -3l-3 -3' /></svg>");
+  --icon-amp: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='5 4 19 12 5 20 5 4'/><line x1='19' y1='12' x2='21' y2='12'/><line x1='5' y1='12' x2='3' y2='12'/></svg>");
+  --icon-onu: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='8' width='18' height='8' rx='1.5'/><line x1='6' y1='12' x2='6.01' y2='12'/><line x1='13' y1='12' x2='15' y2='12'/><line x1='17' y1='12' x2='18' y2='12'/></svg>");
+  --icon-headend: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='8' width='18' height='8' rx='1.5'/><line x1='6' y1='12' x2='7' y2='12'/><line x1='10' y1='12' x2='10.01' y2='12'/><line x1='14' y1='12' x2='14.01' y2='12'/><line x1='17' y1='12' x2='18' y2='12'/></svg>");
+  --icon-laptop: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='12' rx='1.5'/><line x1='3' y1='20' x2='21' y2='20'/></svg>");
+  --icon-ap: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='1.5' fill='black' stroke='none'/><path d='M14.828 9.172a4 4 0 0 1 0 5.656' /><path d='M17.657 6.343a8 8 0 0 1 0 11.314' /><path d='M9.168 14.828a4 4 0 0 1 0 -5.656' /><path d='M6.337 17.657a8 8 0 0 1 0 -11.314' /></svg>");
+  --icon-device-desktop: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10' /><path d='M7 20h10' /><path d='M9 16v4' /><path d='M15 16v4' /></svg>");
+  --icon-device-mobile: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14' /><path d='M11 4h2' /><path d='M12 17v.01' /></svg>");
+
+  /* Domain glyphs (option cards) — property types, TV kinds and endpoint
+     categories. Hand-drawn to match the icon set's stroke language
+     (24×24 viewBox, stroke-width 2, round caps/joins). Rendered via .ico at the
+     card sizes; they adopt the card's text colour. */
+  --icon-type-cityhotel: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 8h.01M9 12h.01M9 16h.01M14 8h.01M14 12h.01M14 16h.01'/></svg>");
+  --icon-type-apartments: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 21V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v17M3 21h18M4 9.5h16M4 15h16M9.5 3.5v17.5M14.5 3.5v17.5'/></svg>");
+  --icon-type-office: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01'/></svg>");
+  --icon-type-holiday: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M12 4 4 21M12 4 20 21M9 21 12 14 15 21'/></svg>");
+  --icon-type-care: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4M10 9h4M12 7v4'/></svg>");
+  --icon-tv-rf: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9q3 -5 6 0t6 0t6 0M3 17h18'/></svg>");
+  --icon-tv-iptv: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7h18v11H3zM8 21h8M7 4l5 3 5-3M12 11v4M10 13h4'/></svg>");
+  --icon-tv-coax: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12h6M9 8.5h4.5v7H9zM13.5 12H18M18 9.5a2.5 2.5 0 0 1 0 5M20.5 7.5a5 5 0 0 1 0 9'/></svg>");
+  --icon-endpoint-reception: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M4 21v-7h16v7M6 14v-3h12v3M8 11V8h8v3M10 17h4'/></svg>");
+  --icon-endpoint-lobby: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3v7a2 2 0 0 0 2 2 2 2 0 0 0 2-2V3M8 3v9M8 12v9M17 3c-1.5 2-2 3.5-2 6v3h4V9c0-2.5-.5-4-2-6zM17 12v9'/></svg>");
+  --icon-endpoint-conference: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 4h18M4 4v9h16V4M12 13v4M8 21l4-4 4 4'/></svg>");
+  --icon-endpoint-aps: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 18h.01M9.5 15a3.5 3.5 0 0 1 5 0M7 12a7 7 0 0 1 10 0M4.5 9a10.5 10.5 0 0 1 15 0'/></svg>");
+  --icon-endpoint-aps-outdoor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17ZM12 22v-3'/></svg>");
+  --icon-endpoint-cameras: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97'/><path d='M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z'/><path d='M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15'/><path d='M2 21v-4'/><path d='M7 9h.01'/></svg>");
+  --icon-minus: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14'/></svg>");
+
+  /* UI-Kit additions — needed by the UI-Kit reference page, not (yet) part
+     of the upstream file. Tabler Icons artwork (MIT). Merge upstream before
+     re-downloading axing-icons.css. */
+  --icon-circle-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0' /><path d='M9 12l2 2l4 -4' /></svg>");
+  --icon-bell: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6' /><path d='M9 17v1a3 3 0 0 0 6 0v-1' /></svg>");
+  --icon-calendar: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z' /><path d='M16 3v4' /><path d='M8 3v4' /><path d='M4 11h16' /><path d='M11 15h1' /><path d='M12 15v3' /></svg>");
+  --icon-send: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 14l11 -11' /><path d='M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5' /></svg>");
+  --icon-volume: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 8a5 5 0 0 1 0 8' /><path d='M17.7 5a9 9 0 0 1 0 14' /><path d='M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5' /></svg>");
+  --icon-volume-x: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5' /><path d='M16 10l4 4m0 -4l-4 4' /></svg>");
+  --icon-click: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12l3 0' /><path d='M12 3l0 3' /><path d='M7.8 7.8l-2.2 -2.2' /><path d='M16.2 7.8l2.2 -2.2' /><path d='M7.8 16.2l-2.2 2.2' /><path d='M12 12l9 3l-4 2l-2 4l-3 -9' /></svg>");
+  --icon-forms: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3a3 3 0 0 0 -3 3v12a3 3 0 0 0 3 3' /><path d='M6 3a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3' /><path d='M13 7h7a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-7' /><path d='M5 7h-1a1 1 0 0 0 -1 1v8a1 1 0 0 0 1 1h1' /><path d='M17 12h.01' /><path d='M13 12h.01' /></svg>");
+  --icon-table: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z' /><path d='M3 10h18' /><path d='M10 3v18' /></svg>");
+  --icon-compass: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M8 16l2 -6l6 -2l-2 6l-6 2' /><path d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0' /><path d='M12 3l0 2' /><path d='M12 19l0 2' /><path d='M3 12l2 0' /><path d='M19 12l2 0' /></svg>");
+  --icon-palette: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25' /><path d='M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0' /><path d='M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0' /><path d='M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0' /></svg>");
+  --icon-layers: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4l-8 4l8 4l8 -4l-8 -4' /><path d='M4 12l8 4l8 -4' /><path d='M4 16l8 4l8 -4' /></svg>");
+  --icon-broadcast-tower: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0' /><path d='M16.616 13.924a5 5 0 1 0 -9.23 0' /><path d='M20.307 15.469a9 9 0 1 0 -16.615 0' /><path d='M9 21l3 -9l3 9' /><path d='M10 19h4' /></svg>");
+}
+
+
+/* === 2. MASK-IMAGE ICON COMPONENT ========================================
+   HTML usage: <span class="ico ico-NAME"></span>          (16px default)
+               <span class="ico ico-NAME ico-24"></span>   (any size 16..48)
+   Size scale (steps of 4, plus a 36→48 jump for prominent standalone use):
+       16  20  24  28  32  36  48
+   Each binding rule in section 3 sets --ico to the matching --icon-NAME;
+   the base .ico rule wires --ico into mask-image and renders it in
+   currentColor — so the icon adopts the parent's text color. */
+.ico{display:inline-block;width:16px;height:16px;background-color:currentColor;flex-shrink:0;vertical-align:-3px;
+     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+     -webkit-mask-position:center;mask-position:center;
+     -webkit-mask-size:contain;mask-size:contain;
+     -webkit-mask-image:var(--ico);mask-image:var(--ico)}
+.ico-16{width:16px;height:16px}
+.ico-20{width:20px;height:20px}
+.ico-24{width:24px;height:24px}
+.ico-28{width:28px;height:28px}
+.ico-32{width:32px;height:32px}
+.ico-36{width:36px;height:36px}
+.ico-48{width:48px;height:48px}
+
+/* Muted tone — mixes currentColor with transparent so the icon adopts the
+   parent's text color at 80% strength. Overrides .ico's currentColor fill
+   via source-order (same specificity, declared after). Use on chrome icons
+   that should read as secondary affordances (e.g. header toggles). */
+.ico-muted{background-color:color-mix(in oklab,currentColor 80%,transparent)}
+
+
+/* === 3. ICON BINDINGS ====================================================
+   One line per icon: bind .ico-NAME to var(--icon-NAME). */
+
+/* Navigation */
+.ico-arrow-left         {--ico:var(--icon-arrow-left)}
+.ico-arrow-right        {--ico:var(--icon-arrow-right)}
+.ico-arrow-up           {--ico:var(--icon-arrow-up)}
+.ico-arrow-down         {--ico:var(--icon-arrow-down)}
+.ico-arrow-up-to-line   {--ico:var(--icon-arrow-up-to-line)}
+.ico-arrow-narrow-left  {--ico:var(--icon-arrow-narrow-left)}
+.ico-arrow-narrow-right {--ico:var(--icon-arrow-narrow-right)}
+.ico-arrow-back-up      {--ico:var(--icon-arrow-back-up)}
+.ico-arrow-badge-down   {--ico:var(--icon-arrow-badge-down)}
+.ico-arrow-fork         {--ico:var(--icon-arrow-fork)}
+.ico-arrow-fork-down    {--ico:var(--icon-arrow-fork-down)}
+.ico-arrow-merge        {--ico:var(--icon-arrow-merge)}
+.ico-arrow-up-from-arc  {--ico:var(--icon-arrow-up-from-arc)}
+.ico-arrow-down-to-arc  {--ico:var(--icon-arrow-down-to-arc)}
+.ico-arrow-left-from-arc{--ico:var(--icon-arrow-left-from-arc)}
+.ico-arrow-right-to-arc {--ico:var(--icon-arrow-right-to-arc)}
+.ico-arrow-bar-to-right {--ico:var(--icon-arrow-bar-to-right)}
+.ico-move-up            {--ico:var(--icon-move-up)}
+.ico-direction          {--ico:var(--icon-direction)}
+.ico-chevron-left       {--ico:var(--icon-chevron-left)}
+.ico-chevron-right      {--ico:var(--icon-chevron-right)}
+.ico-chevron-down       {--ico:var(--icon-chevron-down)}
+.ico-input-arrow        {--ico:var(--icon-input-arrow)}
+.ico-prompt             {--ico:var(--icon-prompt)}
+
+/* Shell chrome */
+.ico-hamburger          {--ico:var(--icon-hamburger)}
+.ico-close              {--ico:var(--icon-close)}
+.ico-dots               {--ico:var(--icon-dots)}
+.ico-dots-v             {--ico:var(--icon-dots-v)}
+
+/* Theme */
+.ico-pc                 {--ico:var(--icon-pc)}
+.ico-contrast           {--ico:var(--icon-contrast)}
+.ico-moon               {--ico:var(--icon-moon)}
+.ico-sun                {--ico:var(--icon-sun)}
+.ico-contrast-filled    {--ico:var(--icon-contrast-filled)}
+.ico-moon-filled        {--ico:var(--icon-moon-filled)}
+.ico-sun-filled         {--ico:var(--icon-sun-filled)}
+
+/* Status & info */
+.ico-help               {--ico:var(--icon-help)}
+.ico-circle-i           {--ico:var(--icon-circle-i)}
+.ico-circle-x           {--ico:var(--icon-circle-x)}
+.ico-triangle-warn      {--ico:var(--icon-triangle-warn)}
+
+/* Actions */
+.ico-plus               {--ico:var(--icon-plus)}
+.ico-heart              {--ico:var(--icon-heart)}
+.ico-download           {--ico:var(--icon-download)}
+.ico-check              {--ico:var(--icon-check)}
+.ico-undo               {--ico:var(--icon-undo)}
+.ico-trash              {--ico:var(--icon-trash)}
+.ico-trash-x            {--ico:var(--icon-trash-x)}
+.ico-upload             {--ico:var(--icon-upload)}
+.ico-refresh            {--ico:var(--icon-refresh)}
+.ico-reload             {--ico:var(--icon-reload)}
+.ico-copy               {--ico:var(--icon-copy)}
+.ico-arrows-sort        {--ico:var(--icon-arrows-sort)}
+.ico-sort-ascending     {--ico:var(--icon-sort-ascending)}
+.ico-sort-descending    {--ico:var(--icon-sort-descending)}
+.ico-arrows-split       {--ico:var(--icon-arrows-split)}
+.ico-arrows-split-2     {--ico:var(--icon-arrows-split-2)}
+.ico-external-link      {--ico:var(--icon-external-link)}
+.ico-user               {--ico:var(--icon-user)}
+.ico-output             {--ico:var(--icon-output)}
+.ico-square-arrow-right-exit  {--ico:var(--icon-square-arrow-right-exit)}
+.ico-square-arrow-right-enter {--ico:var(--icon-square-arrow-right-enter)}
+.ico-edit               {--ico:var(--icon-edit)}
+.ico-pencil             {--ico:var(--icon-pencil)}
+.ico-search             {--ico:var(--icon-search)}
+
+/* Locks */
+.ico-lock-open          {--ico:var(--icon-lock-open)}
+.ico-lock-closed        {--ico:var(--icon-lock-closed)}
+.ico-lock-list          {--ico:var(--icon-lock-list)}
+.ico-lock-filled        {--ico:var(--icon-lock-filled)}
+.ico-play               {--ico:var(--icon-play)}
+.ico-player-play        {--ico:var(--icon-player-play)}
+.ico-player-stop        {--ico:var(--icon-player-stop)}
+.ico-step-forward       {--ico:var(--icon-step-forward)}
+
+/* Layout & panels */
+.ico-aside              {--ico:var(--icon-aside)}
+.ico-sliders            {--ico:var(--icon-sliders)}
+.ico-grid               {--ico:var(--icon-grid)}
+.ico-grip-vertical      {--ico:var(--icon-grip-vertical)}
+.ico-list-check         {--ico:var(--icon-list-check)}
+.ico-list-ordered       {--ico:var(--icon-list-ordered)}
+.ico-table-of-contents  {--ico:var(--icon-table-of-contents)}
+.ico-panel-right        {--ico:var(--icon-panel-right)}
+.ico-ci-menu            {--ico:var(--icon-ci-menu)}
+.ico-cross-split        {--ico:var(--icon-cross-split)}
+.ico-cam-slot           {--ico:var(--icon-cam-slot)}
+.ico-layout-sidebar-left-collapse  {--ico:var(--icon-layout-sidebar-left-collapse)}
+.ico-layout-sidebar-left-expand    {--ico:var(--icon-layout-sidebar-left-expand)}
+.ico-layout-sidebar-right-collapse {--ico:var(--icon-layout-sidebar-right-collapse)}
+.ico-layout-sidebar-right-expand   {--ico:var(--icon-layout-sidebar-right-expand)}
+.ico-logs               {--ico:var(--icon-logs)}
+.ico-minimize           {--ico:var(--icon-minimize)}
+
+/* Files & packaging */
+.ico-file               {--ico:var(--icon-file)}
+.ico-files              {--ico:var(--icon-files)}
+.ico-file-text          {--ico:var(--icon-file-text)}
+.ico-file-download      {--ico:var(--icon-file-download)}
+.ico-file-upload        {--ico:var(--icon-file-upload)}
+.ico-file-export        {--ico:var(--icon-file-export)}
+.ico-package            {--ico:var(--icon-package)}
+.ico-package-import     {--ico:var(--icon-package-import)}
+.ico-file-import        {--ico:var(--icon-file-import)}
+.ico-save               {--ico:var(--icon-save)}
+.ico-mail               {--ico:var(--icon-mail)}
+
+/* Data, system & monitoring */
+.ico-database           {--ico:var(--icon-database)}
+.ico-key                {--ico:var(--icon-key)}
+.ico-snmp               {--ico:var(--icon-snmp)}
+.ico-activity           {--ico:var(--icon-activity)}
+.ico-eye                {--ico:var(--icon-eye)}
+.ico-eye-off            {--ico:var(--icon-eye-off)}
+.ico-funnel             {--ico:var(--icon-funnel)}
+.ico-funnel-solid       {--ico:var(--icon-funnel-solid)}
+.ico-filter             {--ico:var(--icon-filter)}
+.ico-filter-solid       {--ico:var(--icon-filter-solid)}
+.ico-split              {--ico:var(--icon-split)}
+.ico-gear               {--ico:var(--icon-gear)}
+.ico-smartportal        {--ico:var(--icon-smartportal)}
+.ico-router             {--ico:var(--icon-router)}
+.ico-neighbors          {--ico:var(--icon-neighbors)}
+.ico-globe              {--ico:var(--icon-globe)}
+.ico-network            {--ico:var(--icon-network)}
+.ico-rj45               {--ico:var(--icon-rj45)}
+.ico-hotel              {--ico:var(--icon-hotel)}
+.ico-home               {--ico:var(--icon-home)}
+.ico-house              {--ico:var(--icon-house)}
+.ico-houses             {--ico:var(--icon-houses)}
+.ico-hexagons           {--ico:var(--icon-hexagons)}
+.ico-blocks             {--ico:var(--icon-blocks)}
+.ico-circuit-diode      {--ico:var(--icon-circuit-diode)}
+.ico-cloud-data-connection {--ico:var(--icon-cloud-data-connection)}
+.ico-cloud-lock         {--ico:var(--icon-cloud-lock)}
+.ico-signal-in          {--ico:var(--icon-signal-in)}
+.ico-signal-out         {--ico:var(--icon-signal-out)}
+
+/* Service-card icons */
+.ico-wifi               {--ico:var(--icon-wifi)}
+.ico-waves              {--ico:var(--icon-waves)}
+.ico-ripple             {--ico:var(--icon-ripple)}
+.ico-bolt               {--ico:var(--icon-bolt)}
+.ico-tv                 {--ico:var(--icon-tv)}
+
+/* Topology / devices */
+.ico-sat                {--ico:var(--icon-sat)}
+.ico-server             {--ico:var(--icon-server)}
+.ico-switch             {--ico:var(--icon-switch)}
+.ico-mux                {--ico:var(--icon-mux)}
+.ico-mux-2              {--ico:var(--icon-mux-2)}
+.ico-amp                {--ico:var(--icon-amp)}
+.ico-onu                {--ico:var(--icon-onu)}
+.ico-headend            {--ico:var(--icon-headend)}
+.ico-laptop             {--ico:var(--icon-laptop)}
+.ico-ap                 {--ico:var(--icon-ap)}
+.ico-device-desktop     {--ico:var(--icon-device-desktop)}
+.ico-device-mobile      {--ico:var(--icon-device-mobile)}
+
+/* Domain glyphs (option cards) */
+.ico-type-cityhotel     {--ico:var(--icon-type-cityhotel)}
+.ico-type-office        {--ico:var(--icon-type-office)}
+.ico-type-apartments    {--ico:var(--icon-type-apartments)}
+.ico-type-holiday       {--ico:var(--icon-type-holiday)}
+.ico-type-care          {--ico:var(--icon-type-care)}
+.ico-tv-rf              {--ico:var(--icon-tv-rf)}
+.ico-tv-iptv            {--ico:var(--icon-tv-iptv)}
+.ico-tv-coax            {--ico:var(--icon-tv-coax)}
+.ico-endpoint-reception {--ico:var(--icon-endpoint-reception)}
+.ico-endpoint-lobby     {--ico:var(--icon-endpoint-lobby)}
+.ico-endpoint-conference{--ico:var(--icon-endpoint-conference)}
+.ico-endpoint-aps       {--ico:var(--icon-endpoint-aps)}
+.ico-endpoint-aps-outdoor{--ico:var(--icon-endpoint-aps-outdoor)}
+.ico-endpoint-cameras   {--ico:var(--icon-endpoint-cameras)}
+.ico-minus              {--ico:var(--icon-minus)}
+
+/* UI-Kit additions (see section 1) */
+.ico-circle-check       {--ico:var(--icon-circle-check)}
+.ico-bell               {--ico:var(--icon-bell)}
+.ico-calendar           {--ico:var(--icon-calendar)}
+.ico-send               {--ico:var(--icon-send)}
+.ico-volume             {--ico:var(--icon-volume)}
+.ico-volume-x           {--ico:var(--icon-volume-x)}
+.ico-click              {--ico:var(--icon-click)}
+.ico-forms              {--ico:var(--icon-forms)}
+.ico-table              {--ico:var(--icon-table)}
+.ico-compass            {--ico:var(--icon-compass)}
+.ico-palette            {--ico:var(--icon-palette)}
+.ico-layers             {--ico:var(--icon-layers)}
+.ico-broadcast-tower    {--ico:var(--icon-broadcast-tower)}

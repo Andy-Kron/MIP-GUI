@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AXING MIP 16-06</title>
+
+  <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
+  <script src="./js/mip.init.js?v=1.0.1"></script>
+  <script src="./js/theme-init.js?v=3.0.87"></script>
+
+  <meta name="theme-color" content="#009993">
+  <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.312">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
+</head>
+<body class="min-h-screen flex flex-col bg-base-200">
+
+  <header class="h-20 bg-base-100 shadow-[inset_0_-1px_0_var(--color-divider)]
+                 flex items-center gap-3"></header>
+
+  <div class="shell-row">
+  <aside id="sidebar" data-state="collapsed"
+         class="fixed top-20 bottom-0 left-0 w-52 bg-base-200 border-r border-divider
+                overflow-y-auto transition-transform duration-200 z-40
+                data-[state=collapsed]:-translate-x-full"></aside>
+  <div id="sidebar-backdrop" data-state="collapsed"
+       class="fixed inset-0 top-20 bg-black/40 z-35 transition-opacity duration-200
+              data-[state=collapsed]:opacity-0 data-[state=collapsed]:pointer-events-none"></div>
+
+  <main id="main-content" data-page="processing"
+        class="min-w-0 px-4 sm:px-8 lg:px-12 py-8 flex-1">
+
+    <!-- Hidden entirely below 768px (not just its inner .mip-quicknav) — the
+         wrapper's own mb-8 margin would otherwise still reserve empty space
+         even though nothing renders inside it below that width. -->
+    <div class="hidden md:block mb-8 max-w-screen-xl mx-auto">
+      <!-- Shared configuration tab strip (renderConfigTabs). -->
+      <div data-tabs-host></div>
+    </div>
+
+    <!-- TS Processing's own sub-nav: Programs / SI/PSI / LCN (renderTabs,
+         variant "tabs-box", wired in mip.processing.js). mb-6 = 1.5rem gap
+         to the tabs-box above. -->
+    <div class="mb-6 max-w-screen-xl mx-auto">
+      <div data-subtabs-host></div>
+    </div>
+
+    <!-- Services ================================================================== -->
+    <section data-sec="services" class="max-w-screen-xl mx-auto">
+
+      <!-- Transport Streams and Network card (MPTS only) — rendered here by
+           mip.processing.js (renderSipsiPanel → [data-nit-host]) rather than on
+           the SI/PSI tab: the per-modulator TSID/ONID grid derives from the
+           service→modulator assignments made on this tab. Static host so it
+           survives every table re-render. Empty in SPTS mode. -->
+      <div data-nit-host class="mb-6"></div>
+
+      <!-- Filter toolbar — search + single Filter button (badge = active-filter
+           count), same pattern as the LCN tab. renderTspFilterBar() inserts/
+           removes the button (tagged data-qfilter) directly after the search
+           label as a real sibling — no wrapper element (a display:contents
+           wrapper here hits a long-standing Chromium/WebKit bug where
+           flex-wrap ignores items whose parent is display:contents; they
+           overflow instead of wrapping). The search stays static markup so
+           typing focus survives table re-renders. -->
+      <div class="mb-6 flex flex-col sm:flex-row sm:flex-wrap gap-4">
+        <!-- Program-name search. DaisyUI v5 input-with-affix pattern. -->
+        <!-- Static toolbar search (deliberately NOT the renderSearchInput helper):
+             it lives outside the grid so it survives every table re-render — a
+             thead-embedded search loses focus mid-typing. Twin of the LCN search
+             below (#ov-lcn-search); keep the two in sync by hand. -->
+        <label class="input w-full sm:flex-1 sm:min-w-[14rem]">
+          <span class="ico ico-search ico-16 text-base-content/60"></span>
+          <input type="text" id="tsp-ab-search" placeholder="Search program…"
+                 data-i18n-placeholder="Search program…" oninput="setNameSearch(this.value)">
+          <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
+                  onclick="clearNameSearch()" data-i18n-aria-label="Clear" aria-label="Clear"
+                  data-i18n-title="Clear" title="Clear" tabindex="-1">
+            <span class="ico ico-close ico-16 text-base-content/60"></span>
+          </button>
+        </label>
+        <!-- Filter button is inserted here at runtime by renderTspFilterBar(),
+             see comment above. -->
+      </div>
+
+      <!-- Chip row: one badge per active filter + "Reset all" + the
+           "{visible} of {total}" counter. Hidden entirely while no filter is
+           active — twin of #ov-lcn-chiprow (S21: display utility on the INNER
+           div, never on the element carrying [hidden]). -->
+      <div id="tsp-chiprow" class="mb-4 lg:mb-6 -mt-2" hidden>
+        <div class="flex flex-wrap items-center gap-2 p-2 rounded-box bg-warning/10">
+          <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
+          <span id="tsp-chiplist" class="flex flex-wrap items-center gap-2"></span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="resetTsFilters()"
+                  data-i18n="Reset all">Reset all</button>
+          <span id="tsp-chip-count" class="ms-auto font-mono text-sm text-base-content/70"></span>
+        </div>
+      </div>
+
+      <!-- Filter modal (Programs tab): replaces the Tuner/Type/Scrambled/
+           Output-or-Selection selects with one grouped picker. No Apply/
+           Cancel — every control fires immediately via onchange/onclick,
+           "Done" just closes. Controls are kept in sync by
+           syncTspFilterModal() (mip.processing.js). Twin of
+           #ov-lcn-filter-modal. -->
+      <dialog id="tsp-filter-modal" class="modal">
+        <div class="modal-box max-w-sm">
+          <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
+          <div class="flex flex-col gap-4">
+            <label class="select el-compact w-full">
+              <span class="label" data-i18n="Tuner">Tuner</span>
+              <select id="tsp-fm-tuner" onchange="filterTuner(this.value)"></select>
+            </label>
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="Type">Type</div>
+              <div id="tsp-fm-type" class="join w-full">
+                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-type="all"
+                        onclick="filterType('all')" data-i18n="All">All</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-type="TV"
+                        onclick="filterType('TV')" data-i18n="TV">TV</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-type="Radio"
+                        onclick="filterType('Radio')" data-i18n="Radio">Radio</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-type="Data"
+                        onclick="filterType('Data')" data-i18n="Data">Data</button>
+              </div>
+            </div>
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="Scrambled">Scrambled</div>
+              <div id="tsp-fm-crypt" class="join w-full">
+                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-crypt="all"
+                        onclick="filterCrypt('all')" data-i18n="All">All</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-crypt="FTA"
+                        onclick="filterCrypt('FTA')" data-i18n="FTA">FTA</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-crypt="CA"
+                        onclick="filterCrypt('CA')" data-i18n="CA">CA</button>
+              </div>
+            </div>
+            <!-- Mode-dependent 4th block — filled by syncTspFilterModal():
+                 MPTS gets an Output <select> (All/Unassigned/M1…M16), SPTS a
+                 3-button Selection join (All/Active only/Not active). -->
+            <div id="tsp-fm-fourth"></div>
+          </div>
+          <div class="modal-action justify-between items-center">
+            <span id="tsp-fm-total" class="font-mono text-sm text-base-content/70"></span>
+            <form method="dialog" class="contents">
+              <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
+            </form>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+      </dialog>
+
+      <!-- MPTS assignment popover (MPTS mode only): singleton, created and
+           appended to <body> at init by ensureMptsAssignPopover() in
+           mip.processing.js (not declared here — popover="auto", positioned
+           via CSS anchor positioning against whichever M-cell button was
+           clicked). -->
+
+      <!-- Services card + inline MPTS panel side-by-side at lg+. At lg+ in
+           MPTS mode the panel auto-mounts here as a regular page element (no
+           drawer chrome, no close button). Below lg the panel is hidden and
+           the action-bar toggle opens the modulators in an overlay drawer. -->
+      <!-- gap-4 base, lg:gap-6 (wider than the maintenance-stack lg:gap-5 norm):
+           the services grid + MPTS aside sit side-by-side at lg and need the
+           extra breathing room between the two columns. -->
+      <div class="flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-6">
+
+        <!-- Services card. `overflow-clip` enforces the card's rounded corners
+             on every child paint (sticky <th> backgrounds would otherwise paint
+             square corners into the rounded area). `overflow-hidden` would also
+             clip but it establishes a scroll container per CSS spec, which
+             re-anchors the sticky <th> to the card instead of the viewport
+             and the header scrolls away. `clip` clips without that side-effect.
+             lg:flex-1 lets the card fill the remaining main space after
+             the w-[20rem] inline aside (matching the panel's lg breakpoint),
+             instead of staying at its content width and leaving space to the
+             right. -->
+        <section class="card bg-base-100 overflow-clip lg:flex-1 min-w-0">
+          <div class="card-body p-0">
+
+            <!-- SPTS: real <table> (filled by renderGrid()), routing-only —
+                 destination fields live on the Output tab now. Hidden in MPTS
+                 mode. overflow-x-auto + .table's min-width:max-content (S16)
+                 scrolls head+group-bands+rows together on narrow viewports. -->
+            <div id="tsp-grid-wrap" class="overflow-x-auto"></div>
+
+            <!-- MPTS: CSS-grid card list (filled by renderMgrid()). Hidden in
+                 SPTS mode. Name / 16-button strip / cam·lock·edit, two-tier
+                 reflow via .tsp-mgrid-row. -->
+            <div id="tsp-mgrid-wrap" class="tsp-grid"></div>
+
+          </div>
+        </section>
+
+        <!-- Inline MPTS modulators panel — filled by renderMptsInline() at lg+
+             in MPTS mode. Sticky so it stays in view while the services table
+             scrolls. Hidden via JS in non-MPTS mode (Tailwind responsive
+             `lg:block` alone can't be overridden by `[hidden]`, see S21). -->
+        <!-- Sticky full-column panel: header pinned at top via flex layout
+             (shrink-0), body fills remaining height (flex-1) and scrolls
+             internally. The main header scrolls away at >=1024px (lg is well
+             above that) and, since the step-card redesign, so does the
+             Config-page tab row — nothing pins at the viewport top anymore,
+             so the aside only needs a small breathing-room offset (matches
+             .rail-detail-rail's top-1rem override, input.css). Height =
+             viewport - 1rem top - 4rem action-bar - 1rem gap = 6rem. -->
+        <aside id="mpts-inline-host"
+               class="hidden lg:flex lg:flex-col w-[15rem] shrink-0
+                      lg:sticky lg:top-[1rem] lg:h-[calc(100vh-6rem)]
+                      bg-base-100 border border-divider rounded-box overflow-hidden"></aside>
+
+      </div>
+
+      <!-- Advanced settings — SI/PSI config (EIT / SDT) rendered by
+           mip.processing.js into [data-sipsi-body] inside the modal below.
+           SPTS-only placement: sits below the program table. In MPTS this button
+           is hidden (renderSipsiPanel) and the trigger is rendered inside the
+           Transport Streams and Network card instead, below the NIT version.
+           Default button, left-aligned. Dirty state surfaces via the page-wide
+           action bar, not a marker here. -->
+      <button type="button" id="tsp-advanced-btn" class="btn mt-4 lg:mt-6"
+              onclick="openSipsiModal()">
+        <span class="ico ico-sliders ico-16"></span>
+        <span data-i18n="Advanced settings">Advanced settings</span>
+      </button>
+    </section>
+
+    <!-- Advanced settings modal (SI/PSI) — EIT / SDT / Unreferenced-PIDs cards
+         inline-rendered by mip.processing.js into [data-sipsi-body]. The NIT card
+         renders onto the Programs tab ([data-nit-host]), not here. -->
+    <dialog id="tsp-advanced-modal" class="modal">
+      <div class="modal-box max-w-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="card-title" data-i18n="Advanced settings">Advanced settings</h3>
+          <form method="dialog">
+            <button class="btn btn-ghost btn-sm btn-square" data-i18n-aria-label="Close" aria-label="Close">
+              <span class="ico ico-close ico-16"></span>
+            </button>
+          </form>
+        </div>
+        <div data-sipsi-body class="flex flex-col gap-4"></div>
+        <div class="modal-action">
+          <button type="button" class="btn btn-ghost" onclick="cancelSipsiModal()" data-i18n="Cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="applySipsiModal()" data-i18n="Apply">Apply</button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button aria-label="Close">close</button></form>
+    </dialog>
+
+    <!-- LCN ======================================================================= -->
+    <!-- No flex/grid on the section wrapper — would otherwise beat the [hidden]
+         attribute (Tailwind utilities layer wins over preflight, see S21). -->
+    <section data-sec="lcn" class="max-w-screen-xl mx-auto" hidden>
+
+      <!-- Toolbar row: search · single Filter button (badge = active count,
+           inserted at runtime by renderLcnFilterBar()) · Options (gear)
+           modal (select-all + drag-mode preference + Add external program)
+           · persistent total-program counter. Replaces the former two-row
+           layout (Select all / Drag mode / Add external above, Search /
+           Filter below). Select-all lives in the
+           Options modal (not the table head); dragging is always active,
+           only the Insert/Swap preference lives in the modal too. -->
+      <div class="mb-4 lg:mb-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4">
+        <!-- Static toolbar search (deliberately NOT the renderSearchInput helper):
+             outside the table so it survives every LCN re-render, unlike a
+             thead-embedded search. Twin of the TS-Processing program search
+             above (#tsp-ab-search); keep the two in sync by hand. -->
+        <label class="input w-full sm:flex-1 sm:min-w-[14rem]">
+          <span class="ico ico-search ico-16 text-base-content/60"></span>
+          <input type="text" id="ov-lcn-search" placeholder="Search program…"
+                 data-i18n-placeholder="Search program…" oninput="lcnSearch(this.value)">
+          <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
+                  onclick="lcnClearSearch()"
+                  data-i18n-aria-label="Clear" aria-label="Clear"
+                  data-i18n-title="Clear" title="Clear" tabindex="-1">
+            <span class="ico ico-close ico-16 text-base-content/60"></span>
+          </button>
+        </label>
+        <!-- Filter button inserted here at runtime by renderLcnFilterBar(). -->
+
+        <!-- Options (gear) modal: select-all (visible/filtered set) +
+             drag-mode preference (Insert/Swap) + the Add-external-program
+             trigger. Static markup — no filter-count badge, so no
+             rebuild-on-render needed; the select-all checkbox's tri-state
+             and the join buttons are kept in sync by syncLcnHeadCheckbox()
+             / syncLcnGearMenu() (mip.processing.js). -->
+        <button type="button" id="ov-lcn-gear-btn" class="btn btn-outline btn-primary"
+                onclick="document.getElementById('ov-lcn-gear-modal').showModal()"
+                data-i18n-aria-label="Options" aria-label="Options"
+                data-i18n-title="Options" title="Options">
+          <span class="ico ico-gear ico-16"></span>
+          <span data-i18n="Options">Options</span>
+        </button>
+        <dialog id="ov-lcn-gear-modal" class="modal">
+          <div class="modal-box max-w-sm">
+            <h3 class="card-title mb-4" data-i18n="Options">Options</h3>
+            <div class="flex flex-col gap-4">
+              <div>
+                <div class="text-base-content/80 uppercase mb-2 tracking-wider"
+                     data-i18n="Selection">Selection</div>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-head-sel"
+                         data-i18n-title="Select all visible" title="Select all visible"
+                         onchange="lcnHeadSelectToggle(this.checked)">
+                  <span data-i18n="Select all visible">Select all visible</span>
+                </label>
+              </div>
+              <div class="divider my-0"></div>
+              <div>
+                <div class="text-base-content/80 uppercase mb-2 tracking-wider"
+                     data-i18n="Dragging">Dragging</div>
+                <div id="ov-lcn-gear-dragmode" class="join w-full">
+                  <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-dragmode="sort"
+                          onclick="setLcnDragMode('sort')" data-i18n="Insert">Insert</button>
+                  <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-dragmode="swap"
+                          onclick="setLcnDragMode('swap')" data-i18n="Swap">Swap</button>
+                </div>
+                <p class="text-sm text-base-content mt-2 leading-snug"
+                   data-i18n="Insert shifts the rows in between by one place. Swap only exchanges two numbers.">
+                  Insert shifts the rows in between by one place. Swap only exchanges two numbers.
+                </p>
+              </div>
+              <div class="divider my-0"></div>
+              <!-- Add-external-program trigger; external entries come from other
+                   headends and join the LCN list alongside the scanned services.
+                   Required: LCN + Name + SID. Type defaults to SDTV (service_type=1);
+                   TSID, ONID, Source IP optional. Modal defined below. -->
+              <button type="button" class="btn btn-outline btn-primary btn-sm w-full"
+                      onclick="document.getElementById('ov-lcn-gear-modal').close();document.getElementById('ov-ext-modal').showModal()">
+                <span class="ico ico-plus ico-16"></span>
+                <span data-i18n="Add external program">Add external program</span>
+              </button>
+            </div>
+            <div class="modal-action justify-end">
+              <form method="dialog" class="contents">
+                <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
+              </form>
+            </div>
+          </div>
+          <form method="dialog" class="modal-backdrop"><button>close</button></form>
+        </dialog>
+
+        <!-- Persistent total-program counter — always visible, independent of
+             any filter (the chip row below covers "{visible} of {total}"
+             once a filter is active). Updated by updateLcnFilterCounts(). -->
+        <span id="ov-lcn-total" class="sm:ms-auto font-mono text-sm text-base-content/70 whitespace-nowrap"></span>
+      </div>
+
+      <!-- Chip row: one badge per active filter + "Reset all" + the
+           "{visible} of {total}" counter. Hidden entirely while no filter is
+           active (renderLcnChipRow() toggles [hidden] on this wrapper —
+           S21: the display utility lives on the INNER div, never on the
+           element carrying [hidden]). -->
+      <div id="ov-lcn-chiprow" class="mb-4 lg:mb-6 -mt-2" hidden>
+        <div class="flex flex-wrap items-center gap-2 p-2 rounded-box bg-warning/10">
+          <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
+          <span id="ov-lcn-chiplist" class="flex flex-wrap items-center gap-2"></span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="lcnResetFilters()"
+                  data-i18n="Reset all">Reset all</button>
+          <span id="ov-lcn-chip-count" class="ms-auto font-mono text-sm text-base-content/70"></span>
+        </div>
+      </div>
+
+      <!-- Filter modal (LCN tab): replaces the Tuner/Type/Scrambled/LCN-status
+           selects with one grouped picker. No Apply/Cancel — every control
+           fires immediately via onchange, "Done" just closes. Controls are
+           kept in sync by lcnSyncFilterModal() (see mip.processing.js). -->
+      <dialog id="ov-lcn-filter-modal" class="modal">
+        <div class="modal-box max-w-sm">
+          <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
+          <div class="flex flex-col gap-4">
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="Type">Type</div>
+              <div id="ov-lcn-fm-type" class="join w-full">
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-type="all"
+                        onclick="lcnFilterType('all')" data-i18n="All">All</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-type="TV"
+                        onclick="lcnFilterType('TV')" data-i18n="TV">TV</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-type="Radio"
+                        onclick="lcnFilterType('Radio')" data-i18n="Radio">Radio</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-type="Data"
+                        onclick="lcnFilterType('Data')" data-i18n="Data">Data</button>
+              </div>
+            </div>
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="Scrambled">Scrambled</div>
+              <div id="ov-lcn-fm-crypt" class="join w-full">
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-crypt="all"
+                        onclick="lcnFilterCrypt('all')" data-i18n="All">All</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-crypt="FTA"
+                        onclick="lcnFilterCrypt('FTA')" data-i18n="FTA">FTA</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-crypt="CA"
+                        onclick="lcnFilterCrypt('CA')" data-i18n="CA">CA</button>
+              </div>
+            </div>
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="LCN">LCN</div>
+              <div id="ov-lcn-fm-has" class="join w-full">
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-has="all"
+                        onclick="lcnFilterLcnStatus('all')" data-i18n="All">All</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-has="with"
+                        onclick="lcnFilterLcnStatus('with')" data-i18n="With LCN">With LCN</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-has="without"
+                        onclick="lcnFilterLcnStatus('without')" data-i18n="Without LCN">Without LCN</button>
+              </div>
+            </div>
+            <div class="divider my-0"></div>
+            <div class="flex flex-col gap-2">
+              <div class="fieldset-legend" data-i18n="LCN status">LCN status</div>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-dup"
+                         onchange="lcnToggleLcnStatus('duplicates', this.checked)">
+                  <span data-i18n="Duplicates">Duplicates</span>
+                </span>
+                <span id="ov-lcn-fm-dup-count" class="font-mono text-base-content/60"></span>
+              </label>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-external"
+                         onchange="lcnToggleLcnStatus('external', this.checked)">
+                  <span data-i18n="External">External</span>
+                </span>
+                <span id="ov-lcn-fm-external-count" class="font-mono text-base-content/60"></span>
+              </label>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-unassigned"
+                         onchange="lcnToggleLcnStatus('unassigned', this.checked)">
+                  <span data-i18n="Unassigned">Unassigned</span>
+                </span>
+                <span id="ov-lcn-fm-unassigned-count" class="font-mono text-base-content/60"></span>
+              </label>
+            </div>
+          </div>
+          <div class="modal-action justify-between items-center">
+            <span id="ov-lcn-fm-total" class="font-mono text-sm text-base-content/70"></span>
+            <form method="dialog" class="contents">
+              <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
+            </form>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+      </dialog>
+
+      <!-- Number selected…: bulk-assigns sequential LCNs to the current row
+           selection (lcnSelection in mip.processing.js), in the table's
+           visible order. "Select all" in the action bar (respects the
+           active search/funnel filter) plus this dialog covers full-list
+           renumbering too — no separate range-based tool needed. -->
+      <dialog id="ov-lcn-numsel-modal" class="modal">
+        <div class="modal-box max-w-sm">
+          <h3 class="card-title" data-i18n="Number selected…">Number selected…</h3>
+          <!-- Selection count + Clear/Clear LCNs — moved here from the action-bar
+               pill/button (S-analog to the MPTS panel head's title+panelActions()
+               move), populated by updateLcnNumberSelectedPreview(). -->
+          <p id="lcn-numsel-count" class="text-sm text-base-content/70 mb-3"></p>
+          <div class="flex flex-wrap gap-2 px-6 py-3 my-1 -mx-6 border-y border-divider">
+            <button type="button" class="btn el-compact btn-ghost text-sm"
+                    onclick="clearLcnSelectionUI();document.getElementById('ov-lcn-numsel-modal').close()">
+              <span data-i18n="Clear">Clear</span>
+            </button>
+            <button type="button" class="btn el-compact btn-outline btn-error text-sm"
+                    onclick="clearSelectedLcns();document.getElementById('ov-lcn-numsel-modal').close()">
+              <span class="ico ico-trash ico-16"></span>
+              <span data-i18n="Clear LCNs">Clear LCNs</span>
+            </button>
+          </div>
+          <p class="text-base-content/80 mb-4 mt-4" data-i18n="Numbers are assigned to the selected programs in the order shown in the table.">
+            Numbers are assigned to the selected programs in the order shown in the table.
+          </p>
+          <fieldset class="fieldset mb-4">
+            <legend class="fieldset-legend" data-i18n="Start at">Start at</legend>
+            <input id="lcn-numsel-start" type="text" inputmode="numeric"
+                   class="input w-full font-mono"
+                   oninput="validateLcnInput(this);updateLcnNumberSelectedPreview()">
+          </fieldset>
+          <!-- Live preview: sequence (first · second … last, single value when
+               n=1) + a non-blocking collision count against LCNs already used
+               outside the current selection. Updated on input and on open. -->
+          <div class="mb-4">
+            <div class="fieldset-legend" data-i18n="Result">Result</div>
+            <div id="lcn-numsel-preview" class="font-mono"></div>
+            <div id="lcn-numsel-collide" class="text-sm text-error mt-1 hidden"></div>
+          </div>
+          <div class="modal-action">
+            <form method="dialog" class="contents">
+              <button type="submit" class="btn btn-ghost" data-i18n="Cancel">Cancel</button>
+            </form>
+            <button type="button" class="btn btn-primary px-8" onclick="applyLcnNumberSelected()">
+              <span class="ico ico-list-ordered ico-16"></span>
+              <span data-i18n="Renumber">Renumber</span>
+            </button>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+      </dialog>
+
+      <dialog id="ov-ext-modal" class="modal">
+        <div class="modal-box max-w-2xl">
+          <h3 class="card-title mb-4" data-i18n="Add external program">Add external program</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="LCN">LCN</legend>
+              <input id="ov-ext-lcn" type="text" inputmode="numeric"
+                     class="input el-compact w-full font-mono"
+                     oninput="validateLcnInput(this)">
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Program name">Program name</legend>
+              <input id="ov-ext-name" type="text" maxlength="20"
+                     class="input el-compact w-full">
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Type">Type</legend>
+              <select id="ov-ext-type" class="select el-compact w-full">
+                <option value="1" data-i18n="SD TV">SD TV</option>
+                <option value="2" data-i18n="Radio">Radio</option>
+                <option value="12" data-i18n="Data">Data</option>
+                <option value="25" data-i18n="HD TV">HD TV</option>
+                <option value="31" data-i18n="UHD TV">UHD TV</option>
+              </select>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="SID">SID</legend>
+              <input id="ov-ext-sid" type="text" inputmode="numeric"
+                     class="input el-compact w-full font-mono">
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="TSID">TSID</legend>
+              <input id="ov-ext-tsid" type="text" inputmode="numeric"
+                     class="input el-compact w-full font-mono">
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="ONID">ONID</legend>
+              <input id="ov-ext-onid" type="text" inputmode="numeric"
+                     class="input el-compact w-full font-mono">
+            </fieldset>
+            <fieldset class="fieldset sm:col-span-2">
+              <legend class="fieldset-legend" data-i18n="Source">Source</legend>
+              <input id="ov-ext-source" type="text"
+                     class="input el-compact w-full font-mono"
+                     placeholder="extern" data-i18n-placeholder="extern">
+            </fieldset>
+          </div>
+          <div class="modal-action">
+            <form method="dialog" class="contents">
+              <button type="submit" class="btn btn-ghost" data-i18n="Cancel">Cancel</button>
+            </form>
+            <button type="button" class="btn btn-primary px-8"
+                    onclick="lcnAddExternal()">
+              <span class="ico ico-plus ico-16"></span>
+              <span data-i18n="Add">Add</span>
+            </button>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+      </dialog>
+
+      <!-- Read-only per-row info, opened from the Details column (ico-dots).
+           Populated by lcnShowDetails() in mip.processing.js. The Remove
+           button only shows for external entries — internal rows have no
+           delete action here (clear the LCN input instead). -->
+      <dialog id="ov-lcn-details-modal" class="modal">
+        <div class="modal-box max-w-md">
+          <h3 class="card-title mb-4" data-i18n="Details">Details</h3>
+          <dl class="kv-fixed">
+            <dt data-i18n="Type">Type</dt>
+            <dd id="ov-lcn-details-type"></dd>
+            <dt data-i18n="Encrypt">Encrypt</dt>
+            <dd id="ov-lcn-details-crypt"></dd>
+            <dt data-i18n="SID">SID</dt>
+            <dd class="font-mono" id="ov-lcn-details-sid"></dd>
+            <dt data-i18n="TSID">TSID</dt>
+            <dd class="font-mono" id="ov-lcn-details-tsid"></dd>
+            <dt data-i18n="ONID">ONID</dt>
+            <dd class="font-mono" id="ov-lcn-details-onid"></dd>
+            <dt data-i18n="Origin">Origin</dt>
+            <dd id="ov-lcn-details-origin"></dd>
+            <dt data-i18n="Tuner">Tuner</dt>
+            <dd class="font-mono" id="ov-lcn-details-tuner"></dd>
+            <dt data-i18n="Output">Output</dt>
+            <dd class="font-mono" id="ov-lcn-details-output"></dd>
+          </dl>
+          <div class="modal-action">
+            <button type="button" class="btn btn-error hidden" id="ov-lcn-details-remove">
+              <span class="ico ico-trash ico-16"></span>
+              <span data-i18n="Remove external entry">Remove external entry</span>
+            </button>
+            <form method="dialog" class="contents">
+              <button type="submit" class="btn btn-primary px-8" data-i18n="Close">Close</button>
+            </form>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+      </dialog>
+
+      <section class="card bg-base-100 overflow-clip">
+        <div class="card-body p-0">
+          <div class="overflow-x-auto">
+            <table id="ov-lcn-table" class="table el-compact">
+              <thead id="ov-lcn-thead" class="bg-base-100"></thead>
+              <tbody id="ov-lcn-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- Sticky action bar — mounted directly into <main> by mip.processing.js
+         so its containing block (main) is taller than the bar, which is what
+         position: sticky needs to actually stick. Bottom quick-nav (Input /
+         TS Processing / Output, renderConfigTabs variant "box") is mounted
+         right after it, also by mip.processing.js — configure → save/
+         discard → navigate is the intuitive flow, not nav-before-save. -->
+
+  </main>
+  </div>
+
+  <!-- Drawer right (single-instance; populated by openDrawer) -->
+  <aside id="drawer-right" data-state="collapsed" class="drawer-right"></aside>
+  <div id="drawer-right-backdrop" data-state="collapsed" class="drawer-right-backdrop"></div>
+
+  <footer class="h-16 bg-base-300 border-t border-divider flex items-center
+                 text-base-content/70 text-sm">
+    <span data-i18n="MIP 16-06">MIP 16-06</span>
+  </footer>
+
+  <script src="./js/mip.config.js?v=3.0.99" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.230" defer></script>
+  <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
+  <script src="./js/axing.js?v=3.0.96" defer></script>
+  <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
+  <script src="./js/sortable.min.js?v=1.15.6" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.318" defer></script>
+</body>
+</html>
