@@ -62,7 +62,7 @@ MIP_v5/
 │         sortable.min.js (SortableJS, LCN-Drag&Drop)
 ├── lang/de.json          DE-Translations (EN = Key-Fallback)
 ├── fonts/ logos/ satdb/  Assets (SAT-DB ~693 KB)
-└── package.json .gitignore CLAUDE.md CHANGELOG.md
+└── package.json .gitignore README.md CLAUDE.md CHANGELOG.md
 ```
 
 5 App-HTMLs teilen sich das Shell-Skeleton (Header/Sidebar/Footer via `mip.shell.js`); Help-Seiten
@@ -407,6 +407,7 @@ Identität.
 
 ## 11. Referenzen
 
+- Repository: https://github.com/Andy-Kron/MIP-GUI (privat, Remote `origin`, Branch `main`)
 - AXING UI-Kit (Foundation): `../AXING-UI-Kit/` (Regeln: `design/DESIGN.md`)
 - MIP_v2 (funktionale Vorlage): `../MIP_v2/`
 - Tailwind 4 — https://tailwindcss.com/docs · DaisyUI 5 — https://daisyui.com/docs
