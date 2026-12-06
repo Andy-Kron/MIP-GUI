@@ -1,0 +1,41 @@
+# Deploy allowlist — exactly what the browser needs, nothing else (read by tools/make-deploy.mjs).
+#
+# One path per line, or a single-level glob "dir/*.ext". Everything not listed here (.git, node_modules,
+# docs, tools, *.md, package*.json, css/input.css, css/axing-ui-kit.css, skills-lock.json, .claude) stays
+# off the web root. Only git-tracked files can be picked — except css/axing.min.css, the gitignored build
+# output that `npm run deploy:pack` builds first.
+#
+# Adding a runtime file (new script, image, font)? List it here — the packer fails if an HTML page, a JS
+# file or a stylesheet references a file that is not listed.
+
+# pages
+index.html
+inputrf.html
+tsprocessing.html
+outputip.html
+maintenance.html
+help.html
+help-de.html
+manifest.webmanifest
+
+# styles (axing.min.css = build output, see above)
+css/axing.min.css
+css/axing-icons.css
+
+# scripts
+js/*.js
+
+# runtime i18n dictionary (EN = key fallback, no en.json)
+lang/de.json
+
+# SAT database (fetched by the Input page and Maintenance)
+satdb/sat_db_compressed.json
+
+# fonts (+ the license the OFL requires to travel with them)
+fonts/IBMPlexSans-Variable.woff2
+fonts/IBMPlexMono-Variable.woff2
+fonts/OFL.txt
+
+# logos, favicons
+logos/*.png
+logos/*.svg

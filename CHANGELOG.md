@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-06** Deploy-Paket (`tools/make-deploy.mjs`, `tools/deploy-manifest.txt`, `package.json`): `npm run deploy:pack` baut das CSS und legt
+  nur die Server-Dateien (34, ca. 2,2 MB) nach `dist/`, mit Referenz- und `?v=`-Prüfung. Warum: Webroot ohne `.git`, `node_modules`, Doku und Tools.
+
 - **12-06** Input-Seite (`inputrf.html`, `mip.input.js`, `input.css`): Tuner-Rail als 30-rem-Tabelle (Device · Tuner · Freq. · Pol. · Status), unter 1024 px volle Breite
   oben statt Select; Detail-Kopf mit Off/On-Buttons + Typ-Select ohne „Off“; Feldraster und Signal parameters folgen per Container Query der Kartenbreite
   (2 Spalten ab 30 rem, nie 3; nebeneinander ab 36 rem), Rail-Padding wie Detail-Karte. Warum: mehr Übersicht über alle 16 Tuner, schmale Detail-Karte neben der Rail.

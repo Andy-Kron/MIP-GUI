@@ -13,3 +13,6 @@ Thumbs.db
 old/
 skills-lock.json
 .claude/skills/daisyui/
+
+# Deploy package built by `npm run deploy:pack` (tools/make-deploy.mjs)
+dist/

@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "tailwindcss -i ./css/input.css -o ./css/axing.min.css --watch",
-    "build": "tailwindcss -i ./css/input.css -o ./css/axing.min.css --minify"
+    "build": "tailwindcss -i ./css/input.css -o ./css/axing.min.css --minify",
+    "deploy:pack": "node tools/make-deploy.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",

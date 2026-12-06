@@ -61,6 +61,7 @@ MIP_v5/
 │         mip.overview · mip.input · mip.processing · mip.output · mip.maintenance
 │         sortable.min.js (SortableJS, LCN-Drag&Drop)
 ├── lang/de.json          DE-Translations (EN = Key-Fallback)
+├── tools/                make-deploy.mjs + deploy-manifest.txt — Deploy-Paket nach dist/ (§3)
 ├── fonts/ logos/ satdb/  Assets (SAT-DB ~693 KB)
 └── package.json .gitignore README.md CLAUDE.md CHANGELOG.md
 ```
@@ -89,6 +90,12 @@ npm run build                     # tailwindcss --minify → css/axing.min.css
 
 Zweites Terminal / VS Code: Live Server auf `index.html`.
 `css/axing.min.css` ist gitignored — vor dem Push lokal bauen, nicht committen.
+
+**Deploy-Paket:** `npm run deploy:pack` baut das CSS und kopiert **nur** die Dateien aus
+`tools/deploy-manifest.txt` nach `dist/` (vorher geleert; gitignored) — das ist der Inhalt des Webroots. Der Packer bricht ab,
+wenn eine Seite/JS/CSS/Manifest eine nicht gelistete Datei lädt, eine gelistete fehlt oder nicht getrackt ist (Ausnahme:
+`css/axing.min.css`) oder dieselbe Datei mit verschiedenen `?v=` eingebunden wird. `-- --check` prüft ohne Build/Kopie.
+Neue Laufzeit-Datei (Skript, Bild, Font) ⇒ ins Manifest eintragen. Upload macht der Nutzer.
 
 **`css/input.css`** ist Source-of-Truth, Reihenfolge nicht ändern:
 `@import "./axing-ui-kit.css"` (Tailwind, daisyUI, Themes, Fonts, Kit-Regeln) → `@source`-Pfade →
@@ -435,6 +442,7 @@ Wenn ich "session beenden" oder "session ende" schreibe:
      (+ `help.html`/`help-de.html` bei den drei von ihnen mitgenutzten Assets)?
    - **help.html** — betreffen die Änderungen sichtbare UI (§8)?
    - **CHANGELOG.md** — fehlt ein Eintrag für diese Session (§0 Regel 2, max. 5 Zeilen)?
+   - **dist/** — wurden ausgelieferte Dateien geändert? Dann nach dem Commit `npm run deploy:pack`.
 2. Melde mir kurz, welche der obigen Punkte nötig sind (und welche nicht) —
    ohne Rückfrage weiterzumachen.
 3. Führe nur die tatsächlich nötigen Schritte aus.
