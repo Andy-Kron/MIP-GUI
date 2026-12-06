@@ -109,8 +109,14 @@
   }
 
   // === Form ↔ in-memory config ==================================================
+  // Stored model keeps "off" as an inputSignal value; the form splits it into the
+  // #tuner-on/#tuner-off join buttons + a three-type #input-signal select (type stays put
+  // while the tuner is disabled).
+  function signalValue() {
+    return $("tuner-on").checked ? $("input-signal").value : "off";
+  }
   function readFormConfig() {
-    const inputSignal = $("input-signal").value;
+    const inputSignal = signalValue();
     return {
       inputSignal,
       // Off preserves whatever concrete type the form last knew about
@@ -137,7 +143,11 @@
     const cfg = tunerConfigs[tunerNum];
     if (!cfg) return;
 
-    $("input-signal").value = cfg.inputSignal;
+    $("tuner-on").checked  = cfg.inputSignal !== "off";
+    $("tuner-off").checked = cfg.inputSignal === "off";
+    $("input-signal").value = cfg.inputSignal !== "off"
+      ? cfg.inputSignal : (cfg.lastSignalType || "DVB-S/S2/S2X");
+    $("input-signal").disabled = cfg.inputSignal === "off";
     // Off is a fourth signal value now (not a separate enabled flag). Off no
     // longer hides the Tuner-settings fieldsets — they stay visible, disabled,
     // showing the tuner's last concrete signal type (cfg.lastSignalType) so
@@ -209,97 +219,79 @@
     return window.MipConfig.save(_mipCfg);
   }
 
-  // === Master (rail + <36rem select fallback) ====================================
-  // Human-readable freq+pol / freq(+MHz) summary shared by the rail row, the
-  // select option label and the detail header. The rail/select are space-
-  // constrained lists of many entries, so they drop the "MHz" unit for
-  // DVB-C/T/T2; the detail header keeps it as a standalone label.
-  function freqSummary(cfg, withUnit = true) {
-    if (!cfg || !cfg.freq) return "";
-    return cfg.inputSignal === "DVB-S/S2/S2X"
-      ? cfg.freq + " " + cfg.pol
-      : cfg.freq + (withUnit ? " MHz" : "");
+  // === Master (rail table) =======================================================
+  // One table row per tuner: Device chip · Tuner · Freq. · Pol. · Status pip.
+  // Pol. only exists for DVB-S/S2/S2X; Off tuners are dimmed and show dashes.
+  function deviceChip() {
+    const name = (_mipCfg.device && _mipCfg.device.name) || "MIP 16-06";
+    const ip = (_mipCfg.network && _mipCfg.network.eth1 && _mipCfg.network.eth1.ip) || "";
+    return `<span class="inline-flex flex-col rounded-field border border-divider bg-base-200 px-2 py-0.5 font-mono text-xs leading-tight">
+      <span>${escapeHtml(name)}</span><span>${escapeHtml(ip)}</span></span>`;
   }
 
   function renderTunerList() {
-    const ul = $("tuner-list");
-    if (ul) {
+    const tb = $("tuner-list");
+    if (tb) {
+      const chip = deviceChip();
       let h = "";
       for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) {
         h += `
-          <li>
-            <button type="button" data-tuner="${i}" class="flex" aria-current="false">
-              <span class="pip" data-tuner-pip></span>
-              <span>Tuner ${i}</span>
-              <span class="ms-auto font-mono truncate text-sm" data-tuner-freq>—</span>
-            </button>
-          </li>
+          <tr data-tuner="${i}" class="cursor-pointer" aria-current="false">
+            <td>${chip}</td>
+            <td class="text-center font-semibold">${i}</td>
+            <td class="text-end font-mono" data-tuner-freq>—</td>
+            <td class="text-center font-mono" data-tuner-pol>—</td>
+            <td class="text-center"><span class="pip" data-tuner-pip role="img"></span></td>
+          </tr>
         `;
       }
-      ul.innerHTML = h;
+      tb.innerHTML = h;
     }
-    renderTunerSelect();
     for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) updateSidebarEntry(i);
     markActiveTuner();
   }
 
-  // <36rem select fallback — same data as the rail. Option label "T3  11347 V".
-  function renderTunerSelect() {
-    const sel = $("tuner-select");
-    if (!sel) return;
-    let h = "";
-    for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) h += `<option value="${i}"></option>`;
-    sel.innerHTML = h;
-    for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) updateSelectOption(i);
-  }
-
-  function updateSelectOption(tunerNum) {
-    const sel = $("tuner-select");
-    if (!sel) return;
-    const opt = sel.querySelector(`option[value="${tunerNum}"]`);
-    if (!opt) return;
-    const fs = freqSummary(tunerConfigs[tunerNum], false);
-    opt.textContent = "T" + tunerNum + (fs ? " · " + fs : "");
-  }
-
   function markActiveTuner() {
-    document.querySelectorAll("#tuner-list [data-tuner]").forEach((b) => {
-      const isActive = parseInt(b.dataset.tuner, 10) === activeTuner;
-      b.setAttribute("aria-current", isActive ? "true" : "false");
+    document.querySelectorAll("#tuner-list [data-tuner]").forEach((r) => {
+      const isActive = parseInt(r.dataset.tuner, 10) === activeTuner;
+      r.setAttribute("aria-current", isActive ? "true" : "false");
     });
-    const sel = $("tuner-select");
-    if (sel) sel.value = String(activeTuner);
   }
 
   function updateSidebarEntry(tunerNum) {
-    updateSelectOption(tunerNum);
-    const btn = document.querySelector(`#tuner-list [data-tuner="${tunerNum}"]`);
-    if (!btn) return;
+    const row = document.querySelector(`#tuner-list [data-tuner="${tunerNum}"]`);
+    if (!row) return;
     const cfg = tunerConfigs[tunerNum];
     if (!cfg) return;
-    const freqEl = btn.querySelector("[data-tuner-freq]");
-    const pip = btn.querySelector("[data-tuner-pip]");
+    const freqEl = row.querySelector("[data-tuner-freq]");
+    const polEl = row.querySelector("[data-tuner-pol]");
+    const pip = row.querySelector("[data-tuner-pip]");
+    const isOff = cfg.inputSignal === "off";
 
-    if (freqEl) freqEl.textContent = freqSummary(cfg, false) || "—";
+    freqEl.textContent = !isOff && cfg.freq ? cfg.freq : "—";
+    polEl.textContent = !isOff && cfg.freq && cfg.inputSignal === "DVB-S/S2/S2X" ? cfg.pol : "—";
 
     // Pip color: disabled = neutral, scanned-Locked = success, Weak = warning,
     // anything else = error (enabled tuner without a lock is an error state).
     pip.classList.remove("pip-success", "pip-warning", "pip-error");
-    if (cfg.inputSignal === "off") {
-      btn.classList.add("opacity-60");
-      return;
+    row.classList.toggle("opacity-60", isOff);
+    let label = t("Off");
+    if (!isOff) {
+      let cls = "pip-error";
+      label = "No lock";
+      const scanRaw = localStorage.getItem("mip-tuner-" + tunerNum);
+      if (scanRaw) {
+        try {
+          const scan = JSON.parse(scanRaw);
+          if (scan.signal?.status === "Locked")      { cls = "pip-success"; label = "Locked"; }
+          else if (scan.signal?.status === "Weak signal") { cls = "pip-warning"; label = "Weak signal"; }
+        } catch (e) { /* fall through to error */ }
+      }
+      pip.classList.add(cls);
     }
-    btn.classList.remove("opacity-60");
-    let cls = "pip-error";
-    const scanRaw = localStorage.getItem("mip-tuner-" + tunerNum);
-    if (scanRaw) {
-      try {
-        const scan = JSON.parse(scanRaw);
-        if (scan.signal?.status === "Locked")      cls = "pip-success";
-        else if (scan.signal?.status === "Weak signal") cls = "pip-warning";
-      } catch (e) { /* fall through to error */ }
-    }
-    pip.classList.add(cls);
+    label = t(label);
+    pip.setAttribute("aria-label", label);
+    pip.title = label;
   }
 
   // === Detail header (name only — status + freq/pol live in the rail/select) =====
@@ -308,7 +300,7 @@
     if (nameEl) nameEl.textContent = "Tuner " + tunerNum;
   }
 
-  // Switch the active tuner (rail click / select change). Drops unsaved edits.
+  // Switch the active tuner (rail row click). Drops unsaved edits.
   function switchTuner(num) {
     if (!(num >= 1 && num <= MipConfig.TUNER_COUNT) || num === activeTuner) return;
     activeTuner = num;
@@ -358,10 +350,10 @@
   // using formLastSignalType (the last concrete type picked in this form
   // session) to decide isSat/isTer; only the hint text hides outright.
   function onInputSignal() {
-    const type = $("input-signal").value;
-    const isOff = type === "off";
-    if (!isOff) formLastSignalType = type;
-    const effectiveType = isOff ? formLastSignalType : type;
+    const isOff = signalValue() === "off";
+    $("input-signal").disabled = isOff;
+    formLastSignalType = $("input-signal").value;
+    const effectiveType = formLastSignalType;
     const isSat = effectiveType === "DVB-S/S2/S2X";
     const isTer = effectiveType === "DVB-T/T2";
     validateFreq();
@@ -976,7 +968,7 @@
   }
 
   function applyF() {
-    if ($("input-signal").value !== "off") {
+    if (signalValue() !== "off") {
       validateFreq(true);
       if ($("tp-freq").getAttribute("aria-invalid") === "true") {
         if (window.showToast) window.showToast(t("Frequency out of range for selected input type"), { variant: "warning" });
@@ -991,7 +983,7 @@
     updateSidebarEntry(activeTuner);
     updateDetailHeader(activeTuner);
 
-    if ($("input-signal").value === "off") {
+    if (signalValue() === "off") {
       paintTuner(activeTuner);
       if (window.showToast) window.showToast(t("Tuner") + " " + activeTuner + " " + t("disabled"), { variant: "info" });
       if (window.addLog) window.addLog("info", t("Tuner") + " T" + activeTuner + " " + t("disabled by user"));
@@ -1176,10 +1168,6 @@
       const btn = e.target.closest("[data-tuner]");
       if (btn) switchTuner(parseInt(btn.dataset.tuner, 10));
     });
-    // <36rem select fallback — same switch path.
-    $("tuner-select").addEventListener("change", (e) => {
-      switchTuner(parseInt(e.target.value, 10));
-    });
 
     // Form field change → mark dirty
     ["tp-freq", "lof-low", "lof-high", "jess-freq", "pls-code", "tp-isi", "tp-plp",
@@ -1196,6 +1184,8 @@
 
     // Conditional handlers
     $("input-signal").addEventListener("change", onInputSignal);
+    $("tuner-on").addEventListener("change", onInputSignal);
+    $("tuner-off").addEventListener("change", onInputSignal);
     $("lnb-mode").addEventListener("change", onLnbMode);
     $("jess-ub").addEventListener("change", onJessUb);
     $("pls-mode").addEventListener("change", () => { onPlsMode(); mark(); });

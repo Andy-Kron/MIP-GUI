@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.328">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.336">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -153,17 +153,17 @@ code {
 
 <!-- ============================================ -->
 <h2 id="input">3. Eingang</h2>
-<p>Konfiguration der 16 unabhängigen Tuner-Eingänge. Jeder Tuner kann einen anderen Transponder aus jedem unterstützten Standard empfangen. Die Seite ist ein <strong>Master-Detail-Layout</strong> aus zwei getrennten Karten: links eine sticky Tuner-Rail (Master), rechts das Detail des gewählten Tuners.</p>
+<p>Konfiguration der 16 unabhängigen Tuner-Eingänge. Jeder Tuner kann einen anderen Transponder aus jedem unterstützten Standard empfangen. Die Seite ist ein <strong>Master-Detail-Layout</strong> aus zwei getrennten Karten: links eine sticky Tuner-Rail (Master), rechts das Detail des gewählten Tuners. Unter 1024&nbsp;px liegt die Rail in voller Breite oben, das Detail darunter.</p>
 
 <h3>Tuner-Rail</h3>
-<p>T1&ndash;T16 in der Rail anklicken, um den Tuner zu wechseln. Jede Zeile zeigt einen Status-Pip, die Tuner-ID und die konfigurierte Frequenz (bei Satellit mit Polarisation). Unter&nbsp;576&nbsp;px klappt die Rail zu einem <strong>Select</strong> oben im Detail zusammen (Options-Label z.&nbsp;B. <em>T3 &middot; 11347&nbsp;V</em>); ab 576&nbsp;px sitzt die Rail als eigene sticky 12&nbsp;rem-Karte links. Beim Tunerwechsel werden ungespeicherte Änderungen verworfen &mdash; nur <strong>Speichern und scannen</strong> persistiert.</p>
+<p>T1&ndash;T16 in der Rail anklicken, um den Tuner zu wechseln. Die Rail ist eine Tabelle mit den Spalten <em>Gerät</em> (Gerätename und IP), <em>Tuner</em>, <em>Freq. (MHz)</em>, <em>Pol.</em> (nur Satellit) und <em>Status</em> (Pip: grün = Lock, gelb = schwaches Signal, rot = kein Lock, grau = aus); ausgeschaltete Tuner sind abgeblendet, die gewählte Zeile ist hervorgehoben. Ab 1024&nbsp;px ist die Rail eine sticky Karte von etwa 30&nbsp;rem Breite links; darunter nimmt sie die volle Breite über dem Detail ein. Beim Tunerwechsel werden ungespeicherte Änderungen verworfen &mdash; nur <strong>Speichern und scannen</strong> persistiert.</p>
 
 <h3>Detail-Kopfzeile</h3>
-<p>Das Detail beginnt mit einer Kopfzeile, die nur den Tunernamen zeigt, mit dem Select <strong>Eingangssignal</strong> in einer zweiten Zeile direkt darunter &mdash; Status und Frequenz/Polarisation stehen bereits in der Rail/im Select und werden hier nicht dupliziert. Darunter ist das Detail durch Trennlinien in <em>Tuner-Einstellungen</em> (die die Transponder-/Kanal-Parameter mit einschließen) und einen Bereich <em>Signal-Parameter&nbsp;/&nbsp;Programme</em> gegliedert.</p>
-<p><strong>Eingangssignal</strong>: Off, DVB-S/S2/S2X, DVB-T/T2 oder DVB-C. Off ist ein Signalwert, kein separates Flag &mdash; die Auswahl deaktiviert die Felder in Tuner-Einstellungen/Transponder (statt sie auszublenden), weiterhin sichtbar mit den Werten des zuletzt konkret gewählten Typs (nur der Auto-Erkennungs-Hinweis verschwindet ganz). Wird ein Off-Tuner übernommen, werden die Signal-Parameter geleert; Programme zeigt stattdessen weiter den letzten Scan, gedimmt und als nicht mehr live markiert.</p>
+<p>Das Detail beginnt mit einer Kopfzeile, die nur den Tunernamen zeigt, mit dem Button-Paar <strong>Tuner</strong> <em>Off</em>/<em>On</em> und dem Select <strong>Eingangssignal</strong> in einer zweiten Zeile darunter &mdash; Status und Frequenz/Polarisation stehen bereits in der Rail und werden hier nicht dupliziert. Darunter ist das Detail durch Trennlinien in <em>Tuner-Einstellungen</em> (die die Transponder-/Kanal-Parameter mit einschließen) und einen Bereich <em>Signal-Parameter&nbsp;/&nbsp;Programme</em> gegliedert.</p>
+<p><strong>Eingangssignal</strong>: DVB-S/S2/S2X, DVB-T/T2 oder DVB-C (nur wählbar, solange der Tuner <em>On</em> ist). Schaltet man den Tuner <em>Off</em>, bleibt der gewählte Typ erhalten, und die Felder in Tuner-Einstellungen/Transponder werden deaktiviert (statt ausgeblendet), weiterhin sichtbar mit den Werten des zuletzt konkret gewählten Typs (nur der Auto-Erkennungs-Hinweis verschwindet ganz). Wird ein Off-Tuner übernommen, werden die Signal-Parameter geleert; Programme zeigt stattdessen weiter den letzten Scan, gedimmt und als nicht mehr live markiert.</p>
 
 <h3>Tuner-Einstellungen</h3>
-<p>Die Felder liegen in einem Raster, das von 1 Spalte (&lt;&nbsp;768&nbsp;px) auf 2 (&ge;&nbsp;768) und 3 Spalten (&ge;&nbsp;1024&nbsp;px) umbricht, in dieser Reihenfolge: Frequenz, Polarisation, LOF Tief/Hoch, LNB-Spannung, ISI, PLS-Modus/-Code, PLP-ID, Switch-Typ, SAT-System, User-Band/Frequenz, dann die SAT-DB-Suche als letzte, volle Zeile. Felder erscheinen oder verschwinden je Eingangssignal &mdash; Ausblenden statt Ausgrauen ist die Regel:</p>
+<p>Die Felder liegen in einem Raster, das der Breite der Detailkarte statt dem Fenster folgt: 1 Spalte, ab 30&nbsp;rem Kartenbreite 2 Spalten (nie 3), in dieser Reihenfolge: Frequenz, Polarisation, LOF Tief/Hoch, LNB-Spannung, ISI, PLS-Modus/-Code, PLP-ID, Switch-Typ, SAT-System, User-Band/Frequenz, dann die SAT-DB-Suche als letzte, volle Zeile. Felder erscheinen oder verschwinden je Eingangssignal &mdash; Ausblenden statt Ausgrauen ist die Regel:</p>
 <ul>
   <li><strong>Frequenz</strong> &mdash; sichtbar sobald ein Signaltyp gewählt ist (nur bei Off ausgeblendet). Bei Kabel/Terrestrisch ist sie das einzige Feld neben <strong>PLP-ID</strong> (nur DVB-T/T2); ein Hinweis erklärt, dass die übrigen Parameter beim Scan automatisch ermittelt werden.</li>
   <li><strong>Polarisation, LOF Tief/Hoch, LNB-Spannung, ISI, PLS-Modus/-Code, SAT-System, User-Band/Frequenz</strong> (nur Satellit) &mdash; LOF Tief/Hoch sind die Oszillatorfrequenzen des LNB als zusammengefasstes Feldpaar, immer editierbar (Default 9750/10600). ISI erscheint immer bei DVB-S/S2/S2X, unabhängig vom PLS-Modus; der PLS-Code bleibt deaktiviert solange Modus = None.</li>
@@ -176,7 +176,7 @@ code {
 <h3>Signal-Parameter &amp; Programme</h3>
 <p>Unter den Parametern stapeln sich <em>Signal-Parameter</em> und <em>Programme</em> immer mit einem Divider dazwischen:</p>
 <ul>
-  <li><strong>Signal-Parameter</strong> &mdash; Zwei Tabellen: Pegel/MER/BER mit Balken, dazu eine zweite Tabelle mit den übrigen Zeilen (Freq, SR, Modulation, TSID, ONID, TS-Rate). Sie stapeln sich standardmäßig und stehen ab 1024&nbsp;px nebeneinander (3&nbsp;fr&nbsp;/&nbsp;2&nbsp;fr).</li>
+  <li><strong>Signal-Parameter</strong> &mdash; Zwei Tabellen: Pegel/MER/BER mit Balken, dazu eine zweite Tabelle mit den übrigen Zeilen (Freq, SR, Modulation, TSID, ONID, TS-Rate). Sie stapeln sich standardmäßig und stehen nebeneinander (3&nbsp;fr&nbsp;/&nbsp;2&nbsp;fr), sobald die Detailkarte mindestens 36&nbsp;rem breit ist.</li>
   <li><strong>Programme (n)</strong> &mdash; Eine Tabelle aller empfangenen Programme: Programmname, Typ, CA, SID, mit farbcodierter <em>Typ</em>-Spalte (TV / Radio / Daten) und einer <em>CA</em>-Spalte, die für verschlüsselte Programme ein gefülltes Schloss-Symbol zeigt (leer bei FTA), wie in der Verarbeitung-Tabelle.</li>
 </ul>
 <p>Während eines Scans erscheint darunter ein Fortschritts-Streifen mit dem aktuellen Schritt. Die sticky <strong>Verwerfen</strong>&nbsp;/&nbsp;<strong>Speichern und scannen</strong>-Aktionsleiste bleibt am unteren Seitenrand.</p>

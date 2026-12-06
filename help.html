@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.328">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.336">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -153,17 +153,17 @@ code {
 
 <!-- ============================================ -->
 <h2 id="input">3. Input</h2>
-<p>Configure the 16 independent tuner inputs. Each tuner can receive a different transponder from any supported standard. The page is a <strong>master-detail layout</strong> of two separate cards: a sticky tuner rail (master) on the left and the selected tuner's detail on the right.</p>
+<p>Configure the 16 independent tuner inputs. Each tuner can receive a different transponder from any supported standard. The page is a <strong>master-detail layout</strong> of two separate cards: a sticky tuner rail (master) on the left and the selected tuner's detail on the right. Below 1024&nbsp;px the rail spans the full width on top and the detail follows underneath.</p>
 
 <h3>Tuner Rail</h3>
-<p>Click T1&ndash;T16 in the rail to switch tuners. Each row shows a status pip, the tuner id, and the configured frequency (with polarization on satellite). Below&nbsp;576&nbsp;px the rail collapses to a <strong>select</strong> at the top of the detail (option label e.g. <em>T3 &middot; 11347&nbsp;V</em>); from 576&nbsp;px the rail sits as its own sticky 12&nbsp;rem card on the left. Switching tuners discards unsaved changes &mdash; only <strong>Apply and scan</strong> saves.</p>
+<p>Click T1&ndash;T16 in the rail to switch tuners. The rail is a table with the columns <em>Device</em> (device name and IP), <em>Tuner</em>, <em>Freq. (MHz)</em>, <em>Pol.</em> (satellite only) and <em>Status</em> (pip: green = locked, amber = weak signal, red = no lock, grey = off); off tuners are dimmed and the selected row is highlighted. From 1024&nbsp;px the rail is a sticky card about 30&nbsp;rem wide on the left; below that it spans the full width above the detail. Switching tuners discards unsaved changes &mdash; only <strong>Apply and scan</strong> saves.</p>
 
 <h3>Detail Header</h3>
-<p>The detail opens with a header row showing just the tuner name, with the <strong>Input signal</strong> select on a second row directly beneath it &mdash; status and frequency/polarization are already shown in the rail/select and aren't duplicated here. Below it the detail is split by dividers into <em>Tuner settings</em> (which includes the transponder / channel parameters) and a <em>Signal parameters&nbsp;/&nbsp;Programs</em> section.</p>
-<p><strong>Input signal</strong>: Off, DVB-S/S2/S2X, DVB-T/T2, or DVB-C. Off is a signal value, not a separate flag &mdash; picking it disables (rather than hides) the Tuner settings / Transponder fields, still showing them with the last concrete type's values (only the auto-detect hint disappears outright). Applying an off tuner clears its signal parameters; Programs instead keeps showing the last scan, dimmed and marked as no longer live.</p>
+<p>The detail opens with a header row showing just the tuner name, with the <strong>Tuner</strong> <em>Off</em>/<em>On</em> button pair and the <strong>Input signal</strong> select on a second row beneath it &mdash; status and frequency/polarization are already shown in the rail and aren't duplicated here. Below it the detail is split by dividers into <em>Tuner settings</em> (which includes the transponder / channel parameters) and a <em>Signal parameters&nbsp;/&nbsp;Programs</em> section.</p>
+<p><strong>Input signal</strong>: DVB-S/S2/S2X, DVB-T/T2, or DVB-C (selectable only while the tuner is <em>On</em>). Switching the tuner <em>Off</em> keeps the chosen type, disables (rather than hides) the Tuner settings / Transponder fields, still showing them with the last concrete type's values (only the auto-detect hint disappears outright). Applying an off tuner clears its signal parameters; Programs instead keeps showing the last scan, dimmed and marked as no longer live.</p>
 
 <h3>Tuner settings</h3>
-<p>Fields lay out in a grid that reflows from 1 column (&lt;&nbsp;768&nbsp;px) to 2 (&ge;&nbsp;768) and 3 columns (&ge;&nbsp;1024&nbsp;px), in this order: Frequency, Polarization, LOF Low/High, LNB voltage, ISI, PLS mode/code, PLP&nbsp;ID, Switch type, SAT system, User band/frequency, then SAT-DB lookup on its own trailing row (full width). Fields appear or hide by input signal &mdash; hiding rather than greying is the rule:</p>
+<p>Fields lay out in a grid that follows the width of the detail card rather than the window: 1 column, and 2 columns once the card is at least 30&nbsp;rem wide (never 3), in this order: Frequency, Polarization, LOF Low/High, LNB voltage, ISI, PLS mode/code, PLP&nbsp;ID, Switch type, SAT system, User band/frequency, then SAT-DB lookup on its own trailing row (full width). Fields appear or hide by input signal &mdash; hiding rather than greying is the rule:</p>
 <ul>
   <li><strong>Frequency</strong> &mdash; shown once a signal type is picked (hidden only when Off). On cable/terrestrial inputs it's the only field alongside <strong>PLP&nbsp;ID</strong> (DVB-T/T2 only); a note explains the remaining parameters are detected automatically during the scan.</li>
   <li><strong>Polarization, LOF Low/High, LNB voltage, ISI, PLS mode/code, SAT system, User band/frequency</strong> (satellite only) &mdash; LOF Low/High are the LNB's local oscillator frequencies as a joined field pair, always editable (default 9750/10600). ISI shows whenever the input signal is DVB-S/S2/S2X, independent of PLS mode; the PLS code stays disabled while PLS mode = None.</li>
@@ -176,7 +176,7 @@ code {
 <h3>Signal parameters &amp; Programs</h3>
 <p>Below the parameters, <em>Signal parameters</em> and <em>Programs</em> always stack in rows with a divider between them:</p>
 <ul>
-  <li><strong>Signal parameters</strong> &mdash; Two tables: Level/MER/BER with bars, and a second table with the remaining rows (Freq, SR, Modulation, TSID, ONID, TS rate). They stack by default and sit side by side (3&nbsp;fr&nbsp;/&nbsp;2&nbsp;fr) from 1024&nbsp;px.</li>
+  <li><strong>Signal parameters</strong> &mdash; Two tables: Level/MER/BER with bars, and a second table with the remaining rows (Freq, SR, Modulation, TSID, ONID, TS rate). They stack by default and sit side by side (3&nbsp;fr&nbsp;/&nbsp;2&nbsp;fr) once the detail card is at least 36&nbsp;rem wide.</li>
   <li><strong>Programs (n)</strong> &mdash; A table of all received programs: Program name, Type, CA, SID, with a colour-coded <em>Type</em> column (TV / Radio / Data) and a <em>CA</em> column showing a filled lock icon for encrypted programs (blank for FTA), mirroring the Processing table.</li>
 </ul>
 <p>During a scan a progress strip with the current step appears below. The sticky <strong>Discard</strong> / <strong>Apply and scan</strong> action bar stays at the bottom of the page.</p>

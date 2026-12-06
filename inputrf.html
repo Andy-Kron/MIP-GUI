@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.328">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.336">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -42,49 +42,56 @@
       <div data-tabs-host></div>
     </div>
 
-    <!-- <36rem fallback: tuner select instead of the rail. Lives outside the
-         .rail-detail-md flex row on purpose — that row is display:flex regardless
-         of viewport (only .rail-detail-rail itself hides <36rem via a media query),
-         so a select inside it would sit beside the detail card instead of
-         above it. As a sibling here it just stacks above the (rail-less)
-         card at these widths and is display:none itself ≥36rem. -->
-    <select id="tuner-select" class="select w-full rail-detail-select mb-4 max-w-screen-xl mx-auto"
-            data-i18n-aria-label="Tuner selector" aria-label="Tuner selector"></select>
-
     <!-- Master-detail: two separate cards — a sticky tuner rail (master) on
-         the left and the selected tuner's detail on the right. Responsive
-         shuffles are viewport media queries in .rail-detail-md* (input.css): below
-         36rem the rail collapses (the select above takes over).
+         the left and the selected tuner's detail on the right. From 64rem
+         side by side, below it the rail is full width with the detail card
+         underneath (viewport media queries in input.css).
          Capped at 80rem, centered like the other configuration pages. -->
     <div class="rail-detail-md mb-4 max-w-screen-xl mx-auto">
 
-      <!-- Rail (master) card — tuner list, ≥36rem, sticky below the header.
-           JS fills #tuner-list. -->
+      <!-- Rail (master) card — tuner table, sticky below the header from 64rem.
+           JS fills #tuner-list (tbody). -->
       <aside class="rail-detail-rail overflow-hidden rounded-box border border-divider bg-base-100" data-i18n-aria-label="Tuner selector" aria-label="Tuner selector">
         <div class="rail-detail-head">
-          <h3 class="text-lg font-semibold text-base-content" data-i18n="Tuner inputs">Tuner inputs</h3>
+          <h3 class="text-xl font-semibold text-base-content" data-i18n="Tuner inputs">Tuner inputs</h3>
         </div>
         <div class="rail-detail-body">
-          <ul id="tuner-list" class="menu w-full"></ul>
+          <table class="table table-narrow table-flat w-full" id="tuner-table">
+            <thead>
+              <tr>
+                <th data-i18n="Device">Device</th>
+                <th class="text-center" data-i18n="Tuner">Tuner</th>
+                <th class="text-end">Freq. (MHz)</th>
+                <th class="text-center">Pol.</th>
+                <th class="text-center" data-i18n="Status">Status</th>
+              </tr>
+            </thead>
+            <tbody id="tuner-list"></tbody>
+          </table>
         </div>
       </aside>
 
       <!-- Detail card (base-100). flex-col; major sections split by .rail-detail-hr. -->
       <div class="rail-detail-panel overflow-clip rounded-box border border-divider">
 
-        <!-- 1. Header: row 1 = name; row 2 = the input-signal select directly
-             under the name (was an enable checkbox — Off is now a fourth
-             signal value instead of a separate enabled flag). Status +
-             freq/pol already shown in the rail/select, so not duplicated here. -->
+        <!-- 1. Header: row 1 = name; row 2 = enable checkbox + signal-type
+             select (three types, no "Off" — Off = checkbox cleared). Status +
+             freq/pol already shown in the rail, so not duplicated here. -->
         <div class="flex flex-col gap-3">
           <div class="flex items-center gap-3 flex-wrap">
             <h3 id="detail-name" class="text-xl font-semibold">Tuner 1</h3>
           </div>
           <div class="rail-detail-field-grid">
             <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Tuner">Tuner</legend>
+              <div class="join" role="radiogroup" data-i18n-aria-label="Tuner" aria-label="Tuner">
+                <input id="tuner-off" type="radio" name="tuner-power" class="join-item btn w-20" aria-label="Off" data-i18n-aria-label="Off">
+                <input id="tuner-on" type="radio" name="tuner-power" class="join-item btn w-20 checked:btn-primary" aria-label="On" data-i18n-aria-label="On">
+              </div>
+            </fieldset>
+            <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Input signal">Input signal</legend>
               <select id="input-signal" class="select w-full">
-                <option value="off" data-i18n="Off">Off</option>
                 <option value="DVB-S/S2/S2X" data-i18n="DVB-S/S2/S2X">DVB-S/S2/S2X</option>
                 <option value="DVB-T/T2" data-i18n="DVB-T/T2">DVB-T/T2</option>
                 <option value="DVB-C" data-i18n="DVB-C">DVB-C</option>
@@ -258,6 +265,6 @@
   <script src="./js/mip.shell.js?v=5.0.235" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.96" defer></script>
-  <script src="./js/mip.input.js?v=3.0.126" defer></script>
+  <script src="./js/mip.input.js?v=3.0.130" defer></script>
 </body>
 </html>
