@@ -16,3 +16,5 @@ skills-lock.json
 
 # Deploy package built by `npm run deploy:pack` (tools/make-deploy.mjs)
 dist/
+
+.claude/launch.json
