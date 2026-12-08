@@ -776,7 +776,7 @@
         .catch((err) => {
           const hint = t("SAT-DB download failed:") + " " + err.message + " " +
             t("(The AXING server may be blocking cross-origin requests from this domain — download the file manually and place it in the satdb/ folder instead.)");
-          if (window.showToast) window.showToast(hint, { variant: "error", duration: 8000 });
+          if (window.showToast) window.showToast(hint, { variant: "error", duration: 0 });
           if (window.addLog)    window.addLog("err", "SAT-DB web update failed — " + err.message + " (possible CORS block)");
         })
         .finally(() => {

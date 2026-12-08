@@ -2948,7 +2948,7 @@
     if (errors.length) {
       if (typeof window.showToast === "function") {
         window.showToast(t("Missing or invalid") + ": " + errors.join(", "),
-          { variant: "warning", duration: 4500 });
+          { variant: "warning", duration: 4000 });
       }
       return;
     }
@@ -2959,7 +2959,7 @@
       lcnInp.classList.add("input-error");
       if (typeof window.showToast === "function") {
         window.showToast(t("LCN") + " " + lcn + " " + t("is already in use."),
-          { variant: "warning", duration: 4500 });
+          { variant: "warning", duration: 4000 });
       }
       return;
     }

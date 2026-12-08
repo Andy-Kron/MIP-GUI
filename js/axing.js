@@ -134,13 +134,17 @@ function showToast(message, { variant = "info", duration = 4000 } = {}) {
   toast.innerHTML = `
     <span class="ico ico-${TOAST_ICON[variant]} ico-20"></span>
     <span></span>
-    <button class="btn btn-ghost btn-sm btn-square" data-i18n-aria-label="Close" aria-label="Close">
-      <span class="ico ico-close ico-16"></span>
-    </button>
   `;
   // textContent on the message slot — avoid HTML injection from message string
   toast.children[1].textContent = message;
-  toast.querySelector("button").addEventListener("click", () => dismissToast(toast));
+  // Only a toast that stays (duration 0) needs a close button.
+  if (duration <= 0) {
+    toast.insertAdjacentHTML("beforeend", `
+      <button class="btn btn-ghost btn-sm btn-square" data-i18n-aria-label="Close" aria-label="Close">
+        <span class="ico ico-close ico-16"></span>
+      </button>`);
+    toast.querySelector("button").addEventListener("click", () => dismissToast(toast));
+  }
   host.appendChild(toast);
   // Toast markup is created dynamically — translatePage() only ran once on
   // page load and won't see this subtree, so resolve [data-i18n-*] now.
