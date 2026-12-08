@@ -220,8 +220,8 @@
   }
 
   // === Master (rail table) =======================================================
-  // One table row per tuner: Device chip · Tuner · Freq. · Pol. · Status pip.
-  // Pol. only exists for DVB-S/S2/S2X; Off tuners are dimmed and show dashes.
+  // One table row per tuner: Device chip · Tuner · Freq. · Pol. · Status badge.
+  // Pol. only exists for DVB-S/S2/S2X; Off tuners show dashes.
   function deviceChip() {
     const name = (_mipCfg.device && _mipCfg.device.name) || "MIP 16-06";
     const ip = (_mipCfg.network && _mipCfg.network.eth1 && _mipCfg.network.eth1.ip) || "";
@@ -241,7 +241,7 @@
             <td class="text-center font-semibold">${i}</td>
             <td class="text-end font-mono" data-tuner-freq>—</td>
             <td class="text-center font-mono" data-tuner-pol>—</td>
-            <td class="text-center"><span class="pip" data-tuner-pip role="img"></span></td>
+            <td class="text-center"><span class="badge badge-soft whitespace-nowrap" data-tuner-status></span></td>
           </tr>
         `;
       }
@@ -265,32 +265,30 @@
     if (!cfg) return;
     const freqEl = row.querySelector("[data-tuner-freq]");
     const polEl = row.querySelector("[data-tuner-pol]");
-    const pip = row.querySelector("[data-tuner-pip]");
+    const badge = row.querySelector("[data-tuner-status]");
     const isOff = cfg.inputSignal === "off";
 
     freqEl.textContent = !isOff && cfg.freq ? cfg.freq : "—";
     polEl.textContent = !isOff && cfg.freq && cfg.inputSignal === "DVB-S/S2/S2X" ? cfg.pol : "—";
 
-    // Pip color: disabled = neutral, scanned-Locked = success, Weak = warning,
+    // Badge color: disabled = neutral, scanned-Locked = success, Weak = warning,
     // anything else = error (enabled tuner without a lock is an error state).
-    pip.classList.remove("pip-success", "pip-warning", "pip-error");
+    badge.classList.remove("badge-success", "badge-warning", "badge-error");
     let label = t("Off");
     if (!isOff) {
-      let cls = "pip-error";
+      let cls = "badge-error";
       label = "No lock";
       const scanRaw = localStorage.getItem("mip-tuner-" + tunerNum);
       if (scanRaw) {
         try {
           const scan = JSON.parse(scanRaw);
-          if (scan.signal?.status === "Locked")      { cls = "pip-success"; label = "Locked"; }
-          else if (scan.signal?.status === "Weak signal") { cls = "pip-warning"; label = "Weak signal"; }
+          if (scan.signal?.status === "Locked")      { cls = "badge-success"; label = "Locked"; }
+          else if (scan.signal?.status === "Weak signal") { cls = "badge-warning"; label = "Weak signal"; }
         } catch (e) { /* fall through to error */ }
       }
-      pip.classList.add(cls);
+      badge.classList.add(cls);
     }
-    label = t(label);
-    pip.setAttribute("aria-label", label);
-    pip.title = label;
+    badge.textContent = t(label);
   }
 
   // === Detail header (name only — status + freq/pol live in the rail/select) =====

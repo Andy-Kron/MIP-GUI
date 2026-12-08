@@ -827,7 +827,7 @@ body {
 }
 
 /* Input page: the rail is a 16-row tuner table. ≥64rem it sits left of the
-   detail card (30rem, sticky); below that it is full width on top and the
+   detail card (36rem, sticky); below that it is full width on top and the
    detail card follows underneath (column layout, no sticky). The active row
    is marked via aria-current (same hook the Output rail menu uses). */
 [data-page="input"] .rail-detail-md { flex-direction: column; align-items: stretch; }
@@ -839,12 +839,12 @@ body {
 @media (min-width: 64rem) {
   [data-page="input"] .rail-detail-md { flex-direction: row; align-items: flex-start; }
   [data-page="input"] .rail-detail-rail {
-    width: 30rem; flex: 0 0 30rem;
+    width: 36rem; flex: 0 0 36rem;
     position: sticky; top: 1rem;
     max-height: calc(100vh - 6rem);
   }
 }
-/* Input detail card is narrower next to the 30rem rail, so its field grid
+/* Input detail card is narrower next to the 36rem rail, so its field grid
    follows the card's own width (container query on .rail-detail-panel), not the
    viewport: 1 column, 2 columns from 30rem of card content — never 3. */
 [data-page="input"] .rail-detail-panel { container-type: inline-size; }
