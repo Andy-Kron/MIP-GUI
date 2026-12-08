@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.336">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.337">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -55,11 +55,11 @@
           <span data-i18n="Tuner inputs">Tuner inputs</span>
           <span class="text-base-content/70 font-normal">(<span id="overview-tuner-count">0 / 8</span>)</span>
         </h2>
-        <!-- Column filters: toggle buttons in a join (vertical below sm), aria-pressed = filter state -->
-        <div class="join join-vertical sm:join-horizontal mb-4">
-          <button type="button" class="btn btn-sm join-item" data-col-filter="switch" aria-pressed="false" data-i18n="Switch details">Switch details</button>
-          <button type="button" class="btn btn-sm join-item" data-col-filter="unicable" aria-pressed="false" data-i18n="Unicable details">Unicable details</button>
-          <button type="button" class="btn btn-sm join-item" data-col-filter="modulation" aria-pressed="false" data-i18n="Modulation details">Modulation details</button>
+        <!-- Column filters: ghost toggle buttons (wrap on narrow screens), aria-pressed = filter state -->
+        <div class="flex flex-wrap gap-2 mb-4">
+          <button type="button" class="btn btn-sm btn-ghost" data-col-filter="switch" aria-pressed="false" data-i18n="Switch details">Switch details</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-col-filter="unicable" aria-pressed="false" data-i18n="Unicable details">Unicable details</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-col-filter="modulation" aria-pressed="false" data-i18n="Modulation details">Modulation details</button>
         </div>
         <div class="overflow-x-auto">
           <table id="overview-tuner-table" class="table el-compact">

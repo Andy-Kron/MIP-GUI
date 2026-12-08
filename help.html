@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.336">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.337">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -156,7 +156,7 @@ code {
 <p>Configure the 16 independent tuner inputs. Each tuner can receive a different transponder from any supported standard. The page is a <strong>master-detail layout</strong> of two separate cards: a sticky tuner rail (master) on the left and the selected tuner's detail on the right. Below 1024&nbsp;px the rail spans the full width on top and the detail follows underneath.</p>
 
 <h3>Tuner Rail</h3>
-<p>Click T1&ndash;T16 in the rail to switch tuners. The rail is a table with the columns <em>Device</em> (device name and IP), <em>Tuner</em>, <em>Freq. (MHz)</em>, <em>Pol.</em> (satellite only) and <em>Status</em> (pip: green = locked, amber = weak signal, red = no lock, grey = off); off tuners are dimmed and the selected row is highlighted. From 1024&nbsp;px the rail is a sticky card about 30&nbsp;rem wide on the left; below that it spans the full width above the detail. Switching tuners discards unsaved changes &mdash; only <strong>Apply and scan</strong> saves.</p>
+<p>Click T1&ndash;T16 in the rail to switch tuners. The rail is a table with the columns <em>Device</em> (device name and IP), <em>Tuner</em>, <em>Freq. (MHz)</em>, <em>Pol.</em> (satellite only) and <em>Status</em> (pip: green = locked, amber = weak signal, red = no lock, grey = off); the selected row is highlighted. From 1024&nbsp;px the rail is a sticky card about 30&nbsp;rem wide on the left; below that it spans the full width above the detail. Switching tuners discards unsaved changes &mdash; only <strong>Apply and scan</strong> saves.</p>
 
 <h3>Detail Header</h3>
 <p>The detail opens with a header row showing just the tuner name, with the <strong>Tuner</strong> <em>Off</em>/<em>On</em> button pair and the <strong>Input signal</strong> select on a second row beneath it &mdash; status and frequency/polarization are already shown in the rail and aren't duplicated here. Below it the detail is split by dividers into <em>Tuner settings</em> (which includes the transponder / channel parameters) and a <em>Signal parameters&nbsp;/&nbsp;Programs</em> section.</p>

@@ -274,7 +274,6 @@
     // Pip color: disabled = neutral, scanned-Locked = success, Weak = warning,
     // anything else = error (enabled tuner without a lock is an error state).
     pip.classList.remove("pip-success", "pip-warning", "pip-error");
-    row.classList.toggle("opacity-60", isOff);
     let label = t("Off");
     if (!isOff) {
       let cls = "pip-error";
