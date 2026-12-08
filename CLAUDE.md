@@ -115,11 +115,11 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ HEADER (5rem, im Fluss) — Burger(<lg) · Logo · Inline-Nav │
-│                        · Status-Pip · User · Settings     │
+│ HEADER (5rem, im Fluss) — Burger · Logo · Status-Pip      │
+│                        · User · Settings                  │
 ├──────────┬───────────────────────────────────────────────┤
 │ SIDEBAR  │ MAIN                                          │
-│ (nur     │  h1 + Tab-Bar                                 │
+│ (nur     │  Hauptnav (ab sm) · Tab-Bar · h1              │
 │  <1024px,│  Sections …                                   │
 │  Drawer) │  .action-bar (sticky bottom)                  │
 ├──────────┴───────────────────────────────────────────────┤
@@ -131,10 +131,12 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   Flex-Column-Body und scrollt auf jeder Viewport-Breite mit der Seite weg
   (kein `fixed`/`sticky`, kein Breakpoint-Split). `<main>` braucht dadurch
   keine Fixed-Header-Clearance mehr. Fläche `base-100`, untere Linie `divider` als
-  Inset-Schatten (Kit-Muster, keine Teal-Tönung). Ab `lg` sitzt
-  die zentrale Inline-Nav im Header: Overview · Configuration · Maintenance,
-  die letzten beiden als Split-Pair (Text navigiert, Chevron öffnet Popover).
-- **Popover-Dropdowns** (User, Settings, Header-Nav) — Popover API + `anchor-name`/
+  Inset-Schatten (Kit-Muster, keine Teal-Tönung). Keine Navigation im
+  Header außer dem Burger.
+- **Hauptnavigation** — oberste Zeile in `<main>` (`injectMainNav`), ab `sm` zentriert:
+  Overview · Configuration · Maintenance als `join`, je ein Link auf die erste Seite der Gruppe.
+  Die Navigation (samt Config-Phasen) liegt auf einem `base-100`-Band von Rand zu Rand mit `divider`-Linie unten (`.mip-nav-band`).
+- **Popover-Dropdowns** (User, Settings) — Popover API + `anchor-name`/
   `position-anchor`, Trigger und Popover sind **Siblings**. Positionierung läuft
   nativ über CSS Anchor Positioning, kein JS-Fallback mehr (siehe S33).
 - **Sidebar** — `#sidebar` liegt im `.shell-row`-Wrapper (umschließt Sidebar +
@@ -166,7 +168,7 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 - **Footer** — `h-16`, `base-300` mit Linie oben (`border-divider`); Gerätekennung links,
   „© AXING AG“ rechts. Bewusst ohne Kit-Rechtslinks und App-Titel (Geräte-LAN, oft offline).
 - **Breakpoints** — nur Tailwind-Standard (Kit-Regel); der Processing-Content nutzt `sm`/`xl`
-  (640 / 1280 px) und teilt sich `lg` (1024 px) mit der App-Shell (u. a. Header-Nav/Burger-Umschaltpunkt,
+  (640 / 1280 px) und teilt sich `lg` (1024 px) mit der App-Shell (u. a.
   MPTS-Inline-Aside). Die Config-Phasen stapeln sich bei schmalem Container (Kit „Steps / Phases“).
   App-Content-Cap `max-w-screen-xl` (80 rem);
   Main-, Header- und Footer-Innenabstand bei jeder Breite `px-4` (bewusste Abweichung vom Kit: dichte Geräte-UI).

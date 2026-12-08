@@ -1037,6 +1037,21 @@ body {
   [data-tabs-host] { min-height: 5.5rem; }
 }
 
+/* Navigation band: base-100 from the header down to a divider, bleeding to the
+ * window edges. Negative margins eat main's py-8 / px-4; the border-image outset
+ * paints beyond the box without causing horizontal scroll. */
+.mip-nav-band {
+  margin: -2rem -1rem 2rem;
+  padding: 2rem 1rem;
+  border-image: linear-gradient(to top, var(--color-divider) var(--border), var(--color-base-100) var(--border)) fill 0 // 0 100vmax;
+}
+/* Open push sidebar: stop at the content column instead of painting across it. */
+@media (min-width: 80rem) {
+  .shell-row:has(> #sidebar:not([data-state="collapsed"])) .mip-nav-band {
+    border-image-outset: 0 100vmax 0 0;
+  }
+}
+
 /* App-wide 80rem cap + horizontal centering. The .shell-row wraps #sidebar
  * and #main-content so that in push mode the nav-aside and main content share
  * this one cap. Above 80rem viewports the column is centered with equal

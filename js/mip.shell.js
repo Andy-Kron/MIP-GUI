@@ -342,20 +342,12 @@
   // user badge with logout timer, and gear-dropdown (Help/Language/Theme).
   // Icon mapping note: settings glyph is ico-gear (no ico-settings exists);
   // language glyph is ico-globe (no ico-language exists).
-  // Build a horizontal menu for the header center, mirroring the sidebar NAV
-  // groups: Overview (plain link) · Configuration · Maintenance. Configuration
-  // and Maintenance render as DaisyUI's collapsible-with-submenu pattern
-  // (<details><summary>…</summary><ul>…</ul></details>) so the sub-pages stay
-  // one click away. Hidden below lg — the sidebar's burger menu carries nav
-  // duty on smaller viewports, so duplicating it in the header would be
-  // visual noise.
-  function renderHeaderNav() {
+  // Main navigation, mirroring the sidebar NAV groups: Overview · Configuration ·
+  // Maintenance, each a single link to the group's first page. It sits on the
+  // page (injectMainNav), not in the header, so it fits from sm.
+  function renderMainNav() {
     const activePage = currentPage();
     const baseBtn = "btn btn-lg join-item btn-primary";
-    // Each NAV group renders into the top-level .join as a single link to the
-    // group's first page (Overview is its own single button). Sub-pages are
-    // reached via the page's own tab-bar, so the header nav stays flat — no
-    // split-button chevrons or dropdown popovers.
     const buttons = [];
     VISIBLE_NAV.filter((g) => g.items?.length).forEach((g, gIdx) => {
       if (g.noHeader) {
@@ -374,12 +366,33 @@
            class="${baseBtn}${variant} w-40"
            data-i18n="${g.group}">${g.group}</a>`);
     });
-    // Hidden below lg (1024 px) — the always-visible header burger opens the
-    // sidebar drawer which carries the same nav. From lg the inline header
-    // nav is absolute-positioned and translated -50 % so it sits at the
-    // actual viewport center regardless of the right-cluster's width.
-    return `
-      <div class="join hidden lg:inline-flex lg:absolute lg:left-1/2 lg:-translate-x-1/2">${buttons.join("")}</div>`;
+    return `<div class="join">${buttons.join("")}</div>`;
+  }
+
+  // Navigation band at the top of <main> (base-100 up to the header, divider
+  // below): main nav, plus the phase cards on Config pages. The main nav hides
+  // below sm, where the burger drawer carries it.
+  function injectMainNav() {
+    const main = document.getElementById("main-content");
+    if (!main) return;
+    const nav = document.createElement("nav");
+    nav.className = "hidden sm:flex justify-center";
+    nav.setAttribute("data-i18n-aria-label", "Navigation");
+    nav.setAttribute("aria-label", "Navigation");
+    nav.innerHTML = renderMainNav();
+
+    const band = document.createElement("div");
+    band.className = "mip-nav-band";
+    band.appendChild(nav);
+    const phases = main.querySelector("[data-tabs-host]")?.parentElement;
+    if (phases) {
+      phases.classList.remove("mb-8");
+      nav.classList.add("mb-8");
+      band.appendChild(phases);
+    } else {
+      band.classList.add("hidden", "sm:block");
+    }
+    main.prepend(band);
   }
 
   // The header's right-cluster popovers (user menu, settings menu) position
@@ -455,10 +468,6 @@
           <img src="./logos/axing-logo-i-white.svg" alt="AXING" width="276" height="68" class="axing-logo-on-dark h-8 w-auto">
         </span>
       </span>
-
-      <div class="flex-1"></div>
-
-      ${renderHeaderNav()}
 
       <div class="flex-1"></div>
 
@@ -2138,6 +2147,8 @@
       main.insertBefore(wrap, main.firstChild);
     }
   })();
+  // After injectPageH1, so the nav stays above whatever that put first.
+  injectMainNav();
   // translatePage runs AFTER inject* so injected [data-i18n] markup is
   // covered alongside whatever the page wrote into <main>.
   window.translatePage();
