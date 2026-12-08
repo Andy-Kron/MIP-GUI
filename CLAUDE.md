@@ -115,7 +115,7 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ HEADER (5rem, im Fluss) — Burger · Logo · Status-Pip      │
+│ HEADER (4rem, im Fluss) — Burger · Logo · Status-Pip      │
 │                        · User · Settings                  │
 ├──────────┬───────────────────────────────────────────────┤
 │ SIDEBAR  │ MAIN                                          │
@@ -127,7 +127,7 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 └──────────────────────────────────────────────────────────┘
 ```
 
-- **Header** — Höhe 5 rem (`h-20`), sitzt als erstes Flow-Item im
+- **Header** — Höhe 4 rem (`h-16`), sitzt als erstes Flow-Item im
   Flex-Column-Body und scrollt auf jeder Viewport-Breite mit der Seite weg
   (kein `fixed`/`sticky`, kein Breakpoint-Split). `<main>` braucht dadurch
   keine Fixed-Header-Clearance mehr. Fläche `base-100`, untere Linie `divider` als
