@@ -115,15 +115,15 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ HEADER (4rem, im Fluss) — Burger · Logo · Status-Pip      │
-│                        · User · Settings                  │
+│ HEADER (4rem, im Fluss) — Burger · Logo · Produkt-Typ     │
+│                        · Status-Pip · User · Settings     │
 ├──────────┬───────────────────────────────────────────────┤
 │ SIDEBAR  │ MAIN                                          │
-│ (nur     │  Hauptnav · Tab-Bar · h1              │
-│  <1024px,│  Sections …                                   │
-│  Drawer) │  .action-bar (sticky bottom)                  │
+│ (default │  Nav-Band (Hauptnav, Config-Phasen) · h1      │
+│  zu)     │  Sections …                                   │
+│          │  .action-bar (sticky bottom)                  │
 ├──────────┴───────────────────────────────────────────────┤
-│ FOOTER (h-8, im Flow)                                     │
+│ FOOTER (h-16, im Flow)                                    │
 └──────────────────────────────────────────────────────────┘
 ```
 
@@ -268,6 +268,7 @@ DaisyUI 5 und wird hier nicht dokumentiert.**
 | `.sticky-thead-card-md` / `-lg` | Sticky-`<th>` ab 48 rem bzw. 64 rem (S16a) |
 | `.action-bar` | Sticky Apply/Discard-Leiste inkl. `--shadow-around` |
 | `.drawer-right` | Single-Instance-Overlay von rechts |
+| `.mip-nav-band` | Randlose `base-100`-Fläche hinter Hauptnav + Config-Phasen (`border-image`-Outset, kein horizontales Scrollen); bei offener Push-Sidebar endet sie an der Seitenleiste |
 | `.shell-row` | Wrapper um `#sidebar` + `#main-content`; trägt den 80rem-Content-Cap + vertikalen Flex-Grow. Ab 80 rem `display:flex` (Sidebar-Push-Spalte, ohne Gap), darunter Block (Sidebar fällt auf `fixed`-Overlay zurück) — §4 |
 | `.pip` / `.pip-pulse` | Status-Punkt, projektweit 0.5 rem (`.pip-lg` = 1 rem, für die CAM-Status-Pips in Programs/LCN); bewusst kein DaisyUI `status` — dezenter Idle-Ton (`--color-divider` statt `status-neutral`s dunklem `--color-neutral`), `.pip-muted` (currentColor-relativ) und die Pulse-Glow-Animation haben dort kein Äquivalent |
 | `.kv` | Label-Wert-Paare (`.kv-fixed` = fixe Label-Spalte). Regel: bis 6 Paare `dl.kv-fixed`, längere Listen als `table.table-kv` mit Zeilenlinien, deren Wert-Spalte ab `sm` bündig mit `.kv-fixed` beginnt |

@@ -8,6 +8,11 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-08** Navigation (`mip.shell.js`, `input.css`): Header 4 rem mit Gerätetyp, Hauptnav als Zeile auf der Seite (schmal gestapelt), Config-Phasen nach Kit,
+  Seitenleiste nie automatisch offen, Seiten-Padding 1 rem. Input/Output: Rail als 36-rem-Tabelle mit Gerät + Control-IP, Status als Badge.
+  Theme: Light stärker abgestuft, Dark-Felder dezenter; Toasts mit Schließen nur, wenn sie bleiben; Overview-Filter als Ghost-Buttons.
+  Warum: Platz und Übersicht auf der dichten Geräte-UI, Vorbereitung auf Multi-device management.
+
 - **12-06** Deploy-Paket (`tools/make-deploy.mjs`, `tools/deploy-manifest.txt`, `package.json`): `npm run deploy:pack` baut das CSS und legt
   nur die Server-Dateien (34, ca. 2,2 MB) nach `dist/`, mit Referenz- und `?v=`-Prüfung. Warum: Webroot ohne `.git`, `node_modules`, Doku und Tools.
 
