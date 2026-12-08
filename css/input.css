@@ -1077,9 +1077,9 @@ body {
     z-index: auto;
     flex: none;
     /* Align the menu text with the header's hamburger icon: header inner
-     * padding lg:px-12 (3rem) + icon inset in its btn-square (0.625rem),
+     * padding px-4 (1rem) + icon inset in its btn-square (0.625rem),
      * minus the menu's own p-2 + item padding (1.25rem). */
-    margin-inline-start: calc(3rem + 0.625rem - 1.25rem);
+    margin-inline-start: calc(1rem + 0.625rem - 1.25rem);
   }
   /* The nav's sticky-top behaviour now lives on the injected inner wrapper
    * (Tailwind `sticky top-0` in injectSidebar) — it stays visible while a long

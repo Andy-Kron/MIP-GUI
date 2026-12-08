@@ -432,7 +432,7 @@
            horizontally on viewports > 80rem. The outer <header> keeps its
            edge-to-edge tinted surface + bottom border (CLAUDE.md §4.1) so
            the divider line reaches both viewport edges. -->
-      <div class="w-full max-w-screen-xl mx-auto h-full flex items-center gap-3 px-4 sm:px-8 lg:px-12">
+      <div class="w-full max-w-screen-xl mx-auto h-full flex items-center gap-3 px-4">
       <!-- Burger always visible. Re-keeps the id "sidebar-toggle" so
            axing.js' sidebar-toggle wiring (overlay drawer + backdrop)
            re-engages — the original sidebar behaviour now serves as the
@@ -683,7 +683,7 @@
     // device name; the skeleton text is just a visible fallback if MipConfig
     // isn't loaded for some reason.
     footer.innerHTML = `
-      <div class="w-full max-w-screen-xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-8 lg:px-12">
+      <div class="w-full max-w-screen-xl mx-auto flex items-center justify-between gap-3 px-4">
         <span data-device-info>MIP 16-06 <span class="opacity-60">·</span> <span data-firmware>v4.05</span></span>
         <a href="https://axing.com/" target="_blank" rel="noopener"
            class="hover:text-primary inline-flex items-center gap-1">

@@ -170,7 +170,7 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   (640 / 1280 px) und teilt sich `lg` (1024 px) mit der App-Shell (u. a. Header-Nav/Burger-Umschaltpunkt,
   MPTS-Inline-Aside). `.mip-quicknav` erscheint bereits ab `md` (768 px, top-aligned
   Content), zentriert sich aber erst ab `lg` (1024 px). App-Content-Cap `max-w-screen-xl` (80 rem);
-  Main-, Header- und Footer-Innenabstand wie die Kit-Inhaltsspalte `px-4 sm:px-8 lg:px-12`.
+  Main-, Header- und Footer-Innenabstand bei jeder Breite `px-4` (bewusste Abweichung vom Kit: dichte Geräte-UI).
 
 ---
 
