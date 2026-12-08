@@ -35,6 +35,16 @@
   --color-base-300: oklch(94.85% 0.01 251.702);
 }
 
+/* Dark only: enabled fields are slightly recessed (base-200); disabled ones sit flat, slightly
+ * lighter than the card, without a border, so they don't look like they take input. */
+[data-theme="axing-dark"] :is(.input, .select, .textarea, .file-input) {
+  background-color: var(--color-base-200);
+}
+[data-theme="axing-dark"] :is(.input, .select, .textarea, .file-input):is(:disabled, [disabled], fieldset:disabled *, :has(> input:disabled)) {
+  background-color: color-mix(in oklab, var(--color-base-content) 6%, var(--color-base-100));
+  border-color: transparent;
+}
+
 /* Service-type accents for the Processing sub-line (radio = steel blue, data = purple), per theme */
 :root,
 [data-theme="axing-light"] {
