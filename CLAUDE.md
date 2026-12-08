@@ -186,7 +186,8 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   (Theme-Gruppe im Settings-Popover, `aria-pressed` + Häkchen).
 - `js/mip.init.js` (setzt `<html lang>`) und
   Kit-`js/theme-init.js` laufen **synchron vor allen CSS-Links** im `<head>`; die Hilfe-Seiten laden nur `theme-init.js`.
-- MIP-eigene Farben: nur `--color-svc-radio`/`--color-svc-data` (je Theme in `input.css`).
+- MIP-eigene Farben: `--color-svc-radio`/`--color-svc-data` (je Theme) und ein Light-Override des Kits für
+  `base-200`/`base-300` (stärkere Abstufung, „slate-75“/„slate-150“) in `input.css`.
 
 ---
 

@@ -29,6 +29,12 @@
   --tint-primary-faint: color-mix(in oklab, var(--color-primary) 5%, var(--color-base-100));
 }
 
+/* Light only: stronger surface steps than the kit (midpoints "slate-75" / "slate-150") */
+[data-theme="axing-light"] {
+  --color-base-200: oklch(97.6% 0.005 247.877);
+  --color-base-300: oklch(94.85% 0.01 251.702);
+}
+
 /* Service-type accents for the Processing sub-line (radio = steel blue, data = purple), per theme */
 :root,
 [data-theme="axing-light"] {
