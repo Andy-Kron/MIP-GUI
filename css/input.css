@@ -1077,12 +1077,12 @@ body {
   .shell-row {
     display: flex;
     align-items: stretch; /* let the sidebar column reach down to the footer */
-    gap: 0.5rem; /* gutter between the nav-aside and main */
   }
   /* Full-height in-flow column — stretched by the row, so it spans from the
    * header down to the footer. overflow:visible keeps it from becoming a
    * scroll container that would trap the sticky menu below. */
   .shell-row > #sidebar {
+    background-color: var(--color-base-200); /* in-flow; the overlay drawer is base-100 */
     position: static;
     top: auto;
     left: auto;

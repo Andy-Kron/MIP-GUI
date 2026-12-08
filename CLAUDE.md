@@ -119,7 +119,7 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 │                        · User · Settings                  │
 ├──────────┬───────────────────────────────────────────────┤
 │ SIDEBAR  │ MAIN                                          │
-│ (nur     │  Hauptnav (ab sm) · Tab-Bar · h1              │
+│ (nur     │  Hauptnav · Tab-Bar · h1              │
 │  <1024px,│  Sections …                                   │
 │  Drawer) │  .action-bar (sticky bottom)                  │
 ├──────────┴───────────────────────────────────────────────┤
@@ -131,15 +131,15 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   Flex-Column-Body und scrollt auf jeder Viewport-Breite mit der Seite weg
   (kein `fixed`/`sticky`, kein Breakpoint-Split). `<main>` braucht dadurch
   keine Fixed-Header-Clearance mehr. Fläche `base-100`, untere Linie `divider` als
-  Inset-Schatten (Kit-Muster, keine Teal-Tönung). Keine Navigation im
+  Inset-Schatten (Kit-Muster, keine Teal-Tönung). Ab `sm` steht rechts vom Logo der Produkt-Typ. Keine Navigation im
   Header außer dem Burger.
-- **Hauptnavigation** — oberste Zeile in `<main>` (`injectMainNav`), ab `sm` zentriert:
+- **Hauptnavigation** — oberste Zeile in `<main>` (`injectMainNav`), zentriert, unter 34 rem Containerbreite (Container Query, nicht `sm`) vertikal gestapelt:
   Overview · Configuration · Maintenance als `join`, je ein Link auf die erste Seite der Gruppe.
   Die Navigation (samt Config-Phasen) liegt auf einem `base-100`-Band von Rand zu Rand mit `divider`-Linie unten (`.mip-nav-band`).
 - **Popover-Dropdowns** (User, Settings) — Popover API + `anchor-name`/
   `position-anchor`, Trigger und Popover sind **Siblings**. Positionierung läuft
   nativ über CSS Anchor Positioning, kein JS-Fallback mehr (siehe S33).
-- **Sidebar** — `#sidebar` liegt im `.shell-row`-Wrapper (umschließt Sidebar +
+- **Sidebar** — Fläche als Overlay `base-100`, eingebettet `base-200`; `#sidebar` liegt im `.shell-row`-Wrapper (umschließt Sidebar +
   Main, trägt den 80rem-Cap; §7). Zwei-Schwellen-Verhalten, gesteuert in
   `axing.js`: **< 80 rem** Overlay-Drawer mit Backdrop (`position: fixed`,
   default zu, schließt bei Nav-Klick/Escape/Backdrop); **≥ 80 rem** In-Flow-
@@ -268,7 +268,7 @@ DaisyUI 5 und wird hier nicht dokumentiert.**
 | `.sticky-thead-card-md` / `-lg` | Sticky-`<th>` ab 48 rem bzw. 64 rem (S16a) |
 | `.action-bar` | Sticky Apply/Discard-Leiste inkl. `--shadow-around` |
 | `.drawer-right` | Single-Instance-Overlay von rechts |
-| `.shell-row` | Wrapper um `#sidebar` + `#main-content`; trägt den 80rem-Content-Cap + vertikalen Flex-Grow. Ab 80 rem `display:flex` (Sidebar-Push-Spalte, 0.5 rem Gap), darunter Block (Sidebar fällt auf `fixed`-Overlay zurück) — §4 |
+| `.shell-row` | Wrapper um `#sidebar` + `#main-content`; trägt den 80rem-Content-Cap + vertikalen Flex-Grow. Ab 80 rem `display:flex` (Sidebar-Push-Spalte, ohne Gap), darunter Block (Sidebar fällt auf `fixed`-Overlay zurück) — §4 |
 | `.pip` / `.pip-pulse` | Status-Punkt, projektweit 0.5 rem (`.pip-lg` = 1 rem, für die CAM-Status-Pips in Programs/LCN); bewusst kein DaisyUI `status` — dezenter Idle-Ton (`--color-divider` statt `status-neutral`s dunklem `--color-neutral`), `.pip-muted` (currentColor-relativ) und die Pulse-Glow-Animation haben dort kein Äquivalent |
 | `.kv` | Label-Wert-Paare (`.kv-fixed` = fixe Label-Spalte). Regel: bis 6 Paare `dl.kv-fixed`, längere Listen als `table.table-kv` mit Zeilenlinien, deren Wert-Spalte ab `sm` bündig mit `.kv-fixed` beginnt |
 | `.table-kv` | Lange Label-Wert-Liste als Tabelle: unter `sm` Label über Wert (wie `.kv-fixed`), ab `sm` zweispaltig; zusammen mit `.table-flat` |

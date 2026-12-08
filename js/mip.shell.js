@@ -344,7 +344,7 @@
   // language glyph is ico-globe (no ico-language exists).
   // Main navigation, mirroring the sidebar NAV groups: Overview · Configuration ·
   // Maintenance, each a single link to the group's first page. It sits on the
-  // page (injectMainNav), not in the header, so it fits from sm.
+  // page (injectMainNav), not in the header.
   function renderMainNav() {
     const activePage = currentPage();
     const baseBtn = "btn btn-lg join-item btn-primary";
@@ -353,7 +353,7 @@
       if (g.noHeader) {
         g.items.forEach((it) => {
           const isActive = it.href.split("?")[0] === activePage;
-          const cls = `${baseBtn}${isActive ? "" : " btn-outline"} w-40`;
+          const cls = `${baseBtn}${isActive ? "" : " btn-outline"} w-full @min-[34rem]:w-40`;
           buttons.push(`<a href="${it.href}" class="${cls}" data-i18n="${it.label}">${it.label}</a>`);
         });
         return;
@@ -363,20 +363,20 @@
       const firstHref = g.items[0].href;
       buttons.push(`
         <a href="${firstHref}"
-           class="${baseBtn}${variant} w-40"
+           class="${baseBtn}${variant} w-full @min-[34rem]:w-40"
            data-i18n="${g.group}">${g.group}</a>`);
     });
-    return `<div class="join">${buttons.join("")}</div>`;
+    return `<div class="join join-vertical w-full @min-[34rem]:join-horizontal @min-[34rem]:w-auto">${buttons.join("")}</div>`;
   }
 
   // Navigation band at the top of <main> (base-100 up to the header, divider
-  // below): main nav, plus the phase cards on Config pages. The main nav hides
-  // below sm, where the burger drawer carries it.
+  // below): main nav, plus the phase cards on Config pages. The main nav stacks
+  // vertically when its container is narrower than 34rem.
   function injectMainNav() {
     const main = document.getElementById("main-content");
     if (!main) return;
     const nav = document.createElement("nav");
-    nav.className = "hidden sm:flex justify-center";
+    nav.className = "flex justify-center";
     nav.setAttribute("data-i18n-aria-label", "Navigation");
     nav.setAttribute("aria-label", "Navigation");
     nav.innerHTML = renderMainNav();
@@ -389,10 +389,12 @@
       phases.classList.remove("mb-8");
       nav.classList.add("mb-8");
       band.appendChild(phases);
-    } else {
-      band.classList.add("hidden", "sm:block");
     }
-    main.prepend(band);
+    // The parent container whose width (not the viewport) decides the breakpoint.
+    const host = document.createElement("div");
+    host.className = "@container";
+    host.appendChild(band);
+    main.prepend(host);
   }
 
   // The header's right-cluster popovers (user menu, settings menu) position
@@ -468,6 +470,9 @@
           <img src="./logos/axing-logo-i-white.svg" alt="AXING" width="276" height="68" class="axing-logo-on-dark h-8 w-auto">
         </span>
       </span>
+
+      <!-- Product type, from sm (the custom device name lives in the footer) -->
+      <span class="hidden sm:inline text-lg font-semibold whitespace-nowrap">MIP 16-06</span>
 
       <div class="flex-1"></div>
 
