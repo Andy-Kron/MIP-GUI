@@ -130,7 +130,7 @@
   // (TS Processing, Output) — { desc, descSpts } mirroring CONFIG_TABS'
   // own mode-swap above; injectPageH1 resolves it the same way.
   const PAGE_DESCRIPTIONS = {
-    "inputrf.html": "Select a tuner to configure its settings and scan its programs. Satellite inputs can use the integrated database instead of manual entry.",
+    "inputrf.html": "Select a tuner to configure its settings and scan its programs.",
     "tsprocessing.html": {
       desc: "Select programs and assign them to an MPTS to include them in its output. Reorder channel numbers in LCN.",
       descSpts: "Select the programs you want to output; their destination IP and port are set on the Output page. Reorder channel numbers in LCN by dragging rows or typing them directly.",

@@ -117,7 +117,7 @@
   "Configure programs, SI/PSI & LCN": "Programme, SI/PSI & LCN konfigurieren",
   "Set modulator destinations": "Modulator-Ziele festlegen",
   "Set stream destinations": "Stream-Ziele festlegen",
-  "Select a tuner to configure its settings and scan its programs. Satellite inputs can use the integrated database instead of manual entry.": "Wähle einen Tuner, um seine Einstellungen zu konfigurieren und Programme zu scannen. Satelliten-Eingänge nutzen dafür die integrierte Datenbank.",
+  "Select a tuner to configure its settings and scan its programs.": "Wähle einen Tuner, um seine Einstellungen zu konfigurieren und Programme zu scannen.",
   "Select programs and assign them to an MPTS to include them in its output. Reorder channel numbers in LCN.": "Wähle Programme aus und weise sie einem MPTS zu, um sie in dessen Ausgang aufzunehmen. Ändere die Kanalnummern in LCN.",
   "Select the programs you want to output; their destination IP and port are set on the Output page. Reorder channel numbers in LCN by dragging rows or typing them directly.": "Wähle die Programme aus, die am Ausgang ankommen sollen; Ziel-IP und -Port dafür legst du auf der Seite Output fest. Bei LCN sortierst du Kanalnummern durch Ziehen von Zeilen um oder trägst sie direkt ein.",
   "Select a modulator to edit its settings. Program assignment happens on the Processing page.": "Wähle einen Modulator, um seine Einstellungen zu bearbeiten. Die Zuordnung erfolgt in Verarbeitung.",

@@ -143,9 +143,8 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   default zu, schließt bei Nav-Klick/Escape/Backdrop); **≥ 80 rem** In-Flow-
   Push-Spalte neben Main (voll­höhe bis zum Footer, Nav sticky, kein Backdrop,
   bleibt bei Nav-Klick offen; links eingerückt, damit der Menütext
-  bündig mit dem Hamburger-Icon im Header steht), **ab 100 rem** default offen (80–100 rem default
-  zu). Ein expliziter Toggle wird in `mip-nav-aside` persistiert und schlägt
-  die Defaults. Header-Hamburger immer sichtbar (kein Icon-Swap, keine
+  bündig mit dem Hamburger-Icon im Header steht), auf jeder Breite default zu.
+  Ein expliziter Toggle im Push-Modus wird in `mip-nav-aside` persistiert. Header-Hamburger immer sichtbar (kein Icon-Swap, keine
   `btn-active`-Markierung — offen/zu nur via `aria-expanded`), Sidebar-intern
   oben ein „Hide"-Button. Nav (`renderSidebarNav`, daisyUI „Menu with title“): Overview,
   Configuration, Maintenance als einklappbares `<details>` (offen nur auf `maintenance.html`)

@@ -1054,7 +1054,7 @@ body {
 
 /* Push layout — from 80rem the sidebar leaves its fixed overlay and becomes
  * an in-flow, sticky column beside main (collapsible; see axing.js for the
- * matching state model and the separate 100rem auto-open threshold). Custom
+ * matching state model). Custom
  * component, so the responsive switch lives here as an @media rule, not a
  * Tailwind variant (§18). */
 @media (min-width: 80rem) {

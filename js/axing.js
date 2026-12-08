@@ -8,15 +8,12 @@
 //               closes on nav-click / Escape.
 //   >= 80rem  → push:    in-flow sticky column, collapsible (no backdrop, no
 //               scroll-lock), stays open on nav-click.
-//   >= 100rem → additionally open by default; from 80–100rem the push aside
-//               starts collapsed. Either way the operator's explicit toggle is
-//               persisted and wins over the default afterwards.
+//   It never opens by itself; the operator's explicit toggle is persisted.
 const sidebar = document.getElementById("sidebar");
 const backdrop = document.getElementById("sidebar-backdrop");
 const toggleBtn = document.getElementById("sidebar-toggle");
 const NAV_ASIDE_KEY = "mip-nav-aside";
 const pushMql = window.matchMedia("(min-width: 80rem)");
-const autoOpenMql = window.matchMedia("(min-width: 100rem)");
 // Push mode is opt-in per page via the .shell-row wrapper — this keeps every
 // non-wrapped page on the exact legacy overlay behaviour.
 const pushCapable = !!(sidebar && sidebar.closest(".shell-row"));
@@ -63,13 +60,12 @@ function resolveInitialState() {
     let saved = null;
     try { saved = localStorage.getItem(NAV_ASIDE_KEY); } catch (_) {}
     if (saved === "open" || saved === "collapsed") return saved;
-    return autoOpenMql.matches ? "open" : "collapsed";
+    return "collapsed";
   }
   return "collapsed";
 }
 setSidebarState(resolveInitialState());
 pushMql.addEventListener("change", () => setSidebarState(resolveInitialState()));
-autoOpenMql.addEventListener("change", () => setSidebarState(resolveInitialState()));
 
 // The toggle is now a DaisyUI .swap label wrapping a hidden checkbox. The
 // label-click auto-toggles the checkbox and ALSO bubbles its own click
