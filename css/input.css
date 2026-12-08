@@ -976,6 +976,11 @@ body {
   .rail-detail-hr { margin-inline: -1.5rem; }
 }
 
+/* Divider inside the field grid (above SAT-DB lookup): the grid gap already spaces
+ * it; it disappears together with the field it introduces. */
+.rail-detail-field-grid > .rail-detail-hr { margin-block: 0.5rem -0.5rem; }
+.rail-detail-field-grid > .rail-detail-hr:has(+ [hidden]) { display: none; }
+
 /* Field grid — label above control (fieldset/legend). 1 col (<48rem) →
    2 (≥48rem) → 3 (≥64rem). */
 .rail-detail-field-grid {
