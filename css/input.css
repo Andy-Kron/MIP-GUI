@@ -1024,16 +1024,11 @@ body {
  * own area rail is sticky via .rail-detail-rail (S35) instead of a page-wide
  * sticky-tabs wrapper. */
 
-/* Reserve height on the JS-filled Config-page tab host so injecting the
- * cards after first paint doesn't shift the content below (FOUC). The
- * Config-page tabs-box (.mip-quicknav, renderConfigTabs variant "box") is
- * hidden below 48rem (768px, see .mip-quicknav below) so there's nothing to
- * reserve for there; from 768px its 7rem-min-height tabs + 0.25rem box
- * padding top/bottom need ~7.5rem. */
-@media (min-width: 48rem) {
-  [data-tabs-host] {
-    min-height: 7.5rem;
-  }
+/* Reserve height on the JS-filled Config-page phases host (stacked cards, side by side
+ * once the container reaches 36rem = viewport 38rem) so injecting it after first paint doesn't shift content. */
+[data-tabs-host] { min-height: 15.75rem; }
+@media (min-width: 38rem) {
+  [data-tabs-host] { min-height: 5.5rem; }
 }
 
 /* App-wide 80rem cap + horizontal centering. The .shell-row wraps #sidebar
@@ -1442,52 +1437,6 @@ header .join .btn:active {
   background-color: var(--color-base-100);
   color: var(--color-base-content);
   border-radius: var(--radius-field);
-}
-
-/* TS-Processing bottom quick-nav (renderConfigTabs variant "box", mip.shell.js).
- * Plain DaisyUI tabs-box otherwise — active pill + box padding stay default.
- * Overrides:
- * - Mobile-first: below 48rem (768px) there isn't enough room for 3 columns
- *   of badge + title + description, so the strip is hidden entirely rather
- *   than cramping it.
- * - 48rem–64rem: content top-aligns instead of centering, since the taller
- *   tabs still leave slack space at these narrower widths; centers from
- *   64rem (1024px, lg) once there's enough width to look intentional.
- * - DaisyUI's tabs-box .tab is a single-line pill (--tab-height ~2.5-3rem);
- *   switch to auto height + a tall flex-column cell so the badge/title/
- *   description stack fits, evenly split across the 3 tabs.
- * - DaisyUI dims inactive, non-hovered .tab text to color-mix(...50%,
- *   transparent) — too little contrast against the card background for the
- *   title/description stack here. Raised to 70%; unlayered so it wins over
- *   DaisyUI's layered rule regardless of selector specificity. */
-.mip-quicknav {
-  display: none;
-}
-.mip-quicknav.tabs-box > .tab {
-  flex: 1 1 0;
-  height: auto;
-  min-height: 6rem;
-  padding-block: 0.5rem;
-  padding-inline: 0.5rem;
-  justify-content: flex-start;
-}
-@media (min-width: 48rem) {
-  .mip-quicknav {
-    display: flex;
-  }
-}
-@media (min-width: 64rem) {
-  .mip-quicknav.tabs-box > .tab {
-    justify-content: center;
-  }
-}
-/* Number badge as a circle — DaisyUI's .badge radius (--radius-selector) is
- * a rounded rectangle, not round, for single-digit content. */
-.mip-quicknav .badge {
-  border-radius: 999px;
-}
-.mip-quicknav.tabs-box > .tab:not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
-  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
 
 /* LCN-tab drag-and-drop reorder visuals. SortableJS attaches the ghost /

@@ -1148,37 +1148,28 @@
       window.history.replaceState({ sec: active.sec }, "", url);
     }
 
+    // AXING UI-Kit "Steps / Phases": button cards joined by a line with arrowheads;
+    // the current phase is solid primary. Stacked below @xl (container width).
     const wrap = document.createElement("div");
-    // wrap IS the tabs-box strip itself (full-width pill, see .mip-quicknav in
-    // input.css). bg-base-300: DaisyUI's tabs-box defaults to a base-200
-    // background, identical to this page's <body> — without the override the box
-    // is invisible. Same fix the Maintenance tabs-box (.mip-main-tabs) uses.
-    wrap.className = "tabs tabs-box mip-quicknav bg-base-300 w-full";
-    wrap.setAttribute("role", "tablist");
+    wrap.className = "@container relative";
+    const line = "absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-primary @xl:inset-x-0 @xl:top-1/2 @xl:bottom-auto @xl:h-0.5 @xl:w-auto @xl:translate-x-0 @xl:-translate-y-1/2";
+    const list = "relative flex flex-col gap-4 @xl:flex-row @xl:justify-between [&>li+li]:before:absolute [&>li+li]:before:bottom-full [&>li+li]:before:left-1/2 [&>li+li]:before:size-2.5 [&>li+li]:before:-translate-x-1/2 [&>li+li]:before:bg-primary [&>li+li]:before:[clip-path:polygon(0_0,100%_0,50%_100%)] @xl:[&>li+li]:before:top-1/2 @xl:[&>li+li]:before:right-full @xl:[&>li+li]:before:bottom-auto @xl:[&>li+li]:before:left-auto @xl:[&>li+li]:before:translate-x-0 @xl:[&>li+li]:before:-translate-y-1/2 @xl:[&>li+li]:before:[clip-path:polygon(0_0,100%_50%,0_100%)]";
 
     function render() {
-      const steps = tabs.map((t, i) => {
+      const cards = tabs.map((t, i) => {
         // Canonical cross-page href: default tab = path-only, others carry ?sec.
         const href = t.def || !t.sec ? t.page : t.page + "?sec=" + t.sec;
         const on = active && t.id === active.id;
-        // Plain DaisyUI tabs-box tab — active pill + inactive dim stay default
-        // (see .mip-quicknav in input.css, which only overrides the height so a
-        // badge/title/description stack fits). The badge number itself is a plain
-        // DaisyUI badge, outlined when inactive.
-        const badgeCls = on ? "badge-primary" : "badge-outline badge-primary";
-        // Description dims relative to the (already-bold, full-color) title only
-        // when the tab is active — inactive tabs already get DaisyUI's own 50%
-        // .tab dim inherited from the ancestor, so stacking opacity-70 on top of
-        // that left barely any contrast against the background (~35% effective).
-        const descCls = on ? " opacity-80" : "";
-        return `<a class="tab group flex-col gap-1 text-center"
-             data-config-tab="${t.id}" href="${href}" role="tab" aria-selected="${on}">
-            <span class="badge lg:badge-lg ${badgeCls}">${i + 1}</span>
-            <h3 class="text-sm lg:text-lg font-bold transition-colors group-hover:text-primary" data-i18n="${t.label}">${t.label}</h3>
-            <span class="text-sm lg:text-base ${descCls} transition group-hover:opacity-100 group-hover:text-primary/80" data-i18n="${t.desc}">${t.desc}</span>
-          </a>`;
+        const cls = on ? "btn btn-primary" : "group btn btn-primary btn-outline";
+        const descCls = on ? "" : " text-base-content group-hover:text-inherit group-focus-visible:text-inherit group-active:text-inherit";
+        return `<li class="relative rounded-field bg-base-100 @xl:w-[28%]">
+            <a class="${cls} h-full w-full flex-col justify-start gap-2 p-3 @2xl:p-4" data-config-tab="${t.id}" href="${href}"${on ? ' aria-current="step"' : ""}>
+              <span class="text-sm font-bold uppercase">${i + 1} · <span data-i18n="${t.label}">${t.label}</span></span>
+              <span class="text-sm font-normal${descCls}" data-i18n="${t.desc}">${t.desc}</span>
+            </a>
+          </li>`;
       }).join("");
-      wrap.innerHTML = steps;
+      wrap.innerHTML = `<span class="${line}" aria-hidden="true"></span><ol class="${list}">${cards}</ol>`;
       if (window.translatePage) window.translatePage(wrap);
     }
     render();
@@ -1229,8 +1220,8 @@
   // guides the user through the configuration flow instead of leaving
   // "what's next" to the top quicknav alone. Plain DaisyUI .btn.btn-outline,
   // not a menu — these aren't a selectable set with one active item,
-  // just point-in-time navigation actions. Hidden below md (768px, same
-  // crossover as .mip-quicknav/[data-tabs-host]) — no room for a second nav
+  // just point-in-time navigation actions. Hidden below md (768px)
+  // — no room for a second nav
   // row at narrower viewports, and in-page ?sec= links are still one click
   // away via the sub-nav tabs regardless.
   window.renderStepNav = function ({ container, back, forward } = {}) {
@@ -1394,7 +1385,7 @@
     // below is kept.
     // bg-base-300: DaisyUI's tabs-box defaults to a base-200 background,
     // identical to <body>'s — without the override the box is invisible
-    // (same fix .mip-quicknav uses above). w-full + each .tab's flex-1
+    // (the box would otherwise be invisible on the body). w-full + each .tab's flex-1
     // below stretch the tabs evenly across the available width.
     const boxBg = variant === "tabs-box" ? " bg-base-300 w-full" : "";
     wrap.className = "tabs " + (variant || "tabs-border") + (size ? " " + size : " mip-main-tabs") + boxBg + " mt-2";

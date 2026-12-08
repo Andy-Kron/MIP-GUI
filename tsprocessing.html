@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.345">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.349">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -34,10 +34,8 @@
   <main id="main-content" data-page="processing"
         class="min-w-0 px-4 py-8 flex-1">
 
-    <!-- Hidden entirely below 768px (not just its inner .mip-quicknav) — the
-         wrapper's own mb-8 margin would otherwise still reserve empty space
-         even though nothing renders inside it below that width. -->
-    <div class="hidden md:block mb-8 max-w-screen-xl mx-auto">
+    <!-- Config phases (renderConfigTabs): stacked when narrow. -->
+    <div class="mb-8 max-w-screen-xl mx-auto">
       <!-- Shared configuration tab strip (renderConfigTabs). -->
       <div data-tabs-host></div>
     </div>
@@ -632,7 +630,7 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.99" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.236" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.239" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.97" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->

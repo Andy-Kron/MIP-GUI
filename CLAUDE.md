@@ -168,8 +168,8 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   „© AXING AG“ rechts. Bewusst ohne Kit-Rechtslinks und App-Titel (Geräte-LAN, oft offline).
 - **Breakpoints** — nur Tailwind-Standard (Kit-Regel); der Processing-Content nutzt `sm`/`xl`
   (640 / 1280 px) und teilt sich `lg` (1024 px) mit der App-Shell (u. a. Header-Nav/Burger-Umschaltpunkt,
-  MPTS-Inline-Aside). `.mip-quicknav` erscheint bereits ab `md` (768 px, top-aligned
-  Content), zentriert sich aber erst ab `lg` (1024 px). App-Content-Cap `max-w-screen-xl` (80 rem);
+  MPTS-Inline-Aside). Die Config-Phasen stapeln sich bei schmalem Container (Kit „Steps / Phases“).
+  App-Content-Cap `max-w-screen-xl` (80 rem);
   Main-, Header- und Footer-Innenabstand bei jeder Breite `px-4` (bewusste Abweichung vom Kit: dichte Geräte-UI).
 
 ---
@@ -264,7 +264,6 @@ DaisyUI 5 und wird hier nicht dokumentiert.**
 | `.table-narrow` | trimmt **horizontales** Cell-Padding auf 0.25 rem |
 | `.table-flat` | trimmt **vertikales** Cell-Padding auf 0.25 rem (kombinierbar mit `.table-narrow`) |
 | `.mip-main-tabs` | Haupt-Tab-Leiste (`tabs-border` + Primary-Underline) |
-| `.mip-quicknav` | Config-Navigation als taller-than-default `tabs-box` (Nummer-Badge + Titel + Kurzbeschreibung je Tab statt DaisyUIs Einzeiler); unter `md`/768 px ausgeblendet, Content top-aligned bis `lg`/1024 px, danach zentriert |
 | `.sticky-thead-card-md` / `-lg` | Sticky-`<th>` ab 48 rem bzw. 64 rem (S16a) |
 | `.action-bar` | Sticky Apply/Discard-Leiste inkl. `--shadow-around` |
 | `.drawer-right` | Single-Instance-Overlay von rechts |
@@ -292,11 +291,11 @@ DaisyUI 5 und wird hier nicht dokumentiert.**
 Funktional identisch zur v2-Spec; hier nur die aktuelle Struktur.
 
 **Configuration-Navigation:** Die drei Config-Pages (Input, Processing, Output) teilen sich
-**eine** mode-abhängige `.mip-quicknav`-Leiste (`renderConfigTabs` / `CONFIG_TABS` in
-`mip.shell.js`), unter `md`/768 px ausgeblendet, Klick navigiert seitenübergreifend via `?sec=`.
+**eine** mode-abhängige Phasen-Navigation nach Kit „Steps / Phases“ (Karte „N · Titel + Beschreibung“, aktuelle Phase gefüllt `btn-primary`) (`renderConfigTabs` / `CONFIG_TABS` in
+`mip.shell.js`), auf jeder Breite sichtbar, Klick navigiert seitenübergreifend via `?sec=`.
 Sie sitzt oben auf allen drei Seiten, kein zweites Vorkommen unterhalb der Action-Bar mehr.
 Output und Processing tauschen im SPTS-Modus ihren Beschreibungstext. Stattdessen sitzt dort
-(gleicher `md`/768-px-Umschaltpunkt) `renderStepNav()` (`mip.shell.js`): 1–3 schlanke
+(erst ab `md`/768 px) `renderStepNav()` (`mip.shell.js`): 1–3 schlanke
 Prev/Next-Kacheln (`.btn.btn-outline`, back linksbündig, forward rechtsbündig), die durch den
 Config-Flow leiten — Input→Programs, Processing↔Input/LCN/Output je nach aktivem Sub-Tab,
 Output→Processing. Kein `menu` (keine „aktive Auswahl", nur Punkt-zu-Punkt-Navigation).
