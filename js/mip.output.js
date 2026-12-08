@@ -787,6 +787,15 @@
     return out;
   }
 
+  // Headend type + control IP — identifies the device once one UI serves several.
+  function deviceChip() {
+    const cfg = window.MipConfig.load();
+    const name = (cfg.device && cfg.device.name) || "MIP 16-06";
+    const ip = (cfg.network && cfg.network.eth1 && cfg.network.eth1.ip) || "";
+    return `<span class="inline-flex flex-col rounded-field border border-divider bg-base-200 px-2 py-0.5 font-mono text-xs leading-tight">
+      <span>${window.escapeHtml(name)}</span><span>${window.escapeHtml(ip)}</span></span>`;
+  }
+
   function renderMpts() {
     // Master-detail, two separate cards (mirrors the Input page's tuner rail
     // 1:1): the rail (all 16 modulators) fills #ov-mrail-host, the selected
@@ -799,50 +808,29 @@
     // Keep the selection valid.
     if (!MPTS.some((m) => m.id === mptsSelected)) mptsSelected = MPTS[0] ? MPTS[0].id : 1;
 
-    // Rail (master) — same markup as the Tuner rail: pip + "Output {id}"
-    // (translated label, unlike the hardcoded "Tuner {id}"), no
-    // alias/protocol/dest (the pip color carries the status). Status pip:
-    // success = active & valid, warning = active but invalid/duplicate dest
-    // (duplicate is informational only — it doesn't block Apply), muted =
-    // deactivated. Selection = aria-current, styled natively by the daisyUI menu.
-    const outputLabel = t("Output");
-    let rail = "";
-    MPTS.forEach((m) => {
-      const selected = m.id === mptsSelected;
+    // Rail (master) — table like the Tuner rail: Device · Output · destination ·
+    // port · output mode. The mode badge carries the status: success = active &
+    // valid, warning = active but invalid/duplicate destination (a duplicate is
+    // informational only — it doesn't block Apply), neutral = off.
+    const chip = deviceChip();
+    document.getElementById("ov-mrail-host").innerHTML = MPTS.map((m) => {
       const warn = errors.has(m.id) || dupes.has(m.id);
       const off = m.active === false;
-      const pipCls = off ? "pip-muted" : (warn ? "pip-warning" : "pip-success");
-      const cur = selected ? ' aria-current="true"' : ' aria-current="false"';
-      rail += `<li>`
-        + `<button type="button" data-mpts="${m.id}" ${off ? ' class="opacity-60"' : ""}${cur}>`
-        +   `<span class="pip ${pipCls}"></span>`
-        +   `<span>${outputLabel} ${m.id}</span>`
-        + `</button>`
-        + `</li>`;
-    });
-    document.getElementById("ov-mrail-host").innerHTML = rail;
-    syncMptsSelect();
+      const badgeCls = off ? "" : (warn ? " badge-warning" : " badge-success");
+      const mode = off ? t("Off") : String(m.proto || "udp").toUpperCase();
+      const hint = !off && warn ? ` title="${window.escapeHtml(t("Check destination"))}"` : "";
+      return `<tr data-mpts="${m.id}" class="cursor-pointer" aria-current="${m.id === mptsSelected}">
+          <td>${chip}</td>
+          <td class="text-center"><button type="button" class="font-semibold cursor-pointer px-2">${m.id}</button></td>
+          <td class="font-mono whitespace-nowrap">${window.escapeHtml(String(m.ip || "—"))}</td>
+          <td class="text-end font-mono">${window.escapeHtml(String(m.port || "—"))}</td>
+          <td class="text-center"><span class="badge badge-soft whitespace-nowrap${badgeCls}"${hint}>${mode}</span></td>
+        </tr>`;
+    }).join("");
 
     const cur = MPTS.find((m) => m.id === mptsSelected);
     document.getElementById("ov-mdetail-host").innerHTML = cur ? renderMptsDetail(cur, dupIps) : "";
     checkDestDuplicates();
-  }
-
-  // <36rem select fallback — same selection as the rail, kept in sync on
-  // every renderMpts() (mirrors updateSelectOption/markActiveTuner in
-  // mip.input.js). Options are rebuilt only once per full modulator count
-  // change (never in practice — MPTS_COUNT is fixed), so just diff-refresh.
-  function syncMptsSelect() {
-    const sel = document.getElementById("ov-mpts-select");
-    if (!sel) return;
-    if (sel.options.length !== MPTS.length) {
-      sel.innerHTML = MPTS.map((m) => `<option value="${m.id}"></option>`).join("");
-    }
-    MPTS.forEach((m) => {
-      const opt = sel.querySelector(`option[value="${m.id}"]`);
-      if (opt) opt.textContent = t("Output") + " " + m.id;
-    });
-    sel.value = String(mptsSelected);
   }
 
   // Detail for the selected modulator: a linear stack of sections mirroring
@@ -1500,15 +1488,11 @@
     window.pickSptsRow(+row.dataset.tn, +row.dataset.sid, e);
   });
 
-  // MPTS rail switch — event delegation (list is rebuilt by renderMpts), plus
-  // the <36rem select fallback. Both one-shot at init, mirrors wireEvents()'s
-  // tuner-list/tuner-select wiring in mip.input.js.
+  // MPTS rail switch — event delegation (rows are rebuilt by renderMpts),
+  // one-shot at init, mirrors the tuner-list wiring in mip.input.js.
   document.getElementById("ov-mrail-host")?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-mpts]");
-    if (btn) window.selectMptsMod(parseInt(btn.dataset.mpts, 10));
-  });
-  document.getElementById("ov-mpts-select")?.addEventListener("change", (e) => {
-    window.selectMptsMod(parseInt(e.target.value, 10));
+    const row = e.target.closest("[data-mpts]");
+    if (row) window.selectMptsMod(parseInt(row.dataset.mpts, 10));
   });
 
   // === Sub-section switching ========================================================

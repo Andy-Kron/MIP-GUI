@@ -823,22 +823,21 @@ body {
     position: sticky; top: 1rem;
     max-height: calc(100vh - 6rem);
   }
-  .rail-detail-select { display: none; }
 }
 
-/* Input page: the rail is a 16-row tuner table. ≥64rem it sits left of the
+/* Input + Output (MPTS): the rail is a 16-row table. ≥64rem it sits left of the
    detail card (36rem, sticky); below that it is full width on top and the
    detail card follows underneath (column layout, no sticky). The active row
    is marked via aria-current (same hook the Output rail menu uses). */
-[data-page="input"] .rail-detail-md { flex-direction: column; align-items: stretch; }
-[data-page="input"] .rail-detail-rail {
+:is([data-page="input"], [data-page="output"]) .rail-detail-md { flex-direction: column; align-items: stretch; }
+:is([data-page="input"], [data-page="output"]) .rail-detail-rail {
   display: flex; flex-direction: column;
   width: 100%; flex: 0 0 auto;
   position: static; max-height: none;
 }
 @media (min-width: 64rem) {
-  [data-page="input"] .rail-detail-md { flex-direction: row; align-items: flex-start; }
-  [data-page="input"] .rail-detail-rail {
+  :is([data-page="input"], [data-page="output"]) .rail-detail-md { flex-direction: row; align-items: flex-start; }
+  :is([data-page="input"], [data-page="output"]) .rail-detail-rail {
     width: 36rem; flex: 0 0 36rem;
     position: sticky; top: 1rem;
     max-height: calc(100vh - 6rem);
@@ -847,28 +846,30 @@ body {
 /* Input detail card is narrower next to the 36rem rail, so its field grid
    follows the card's own width (container query on .rail-detail-panel), not the
    viewport: 1 column, 2 columns from 30rem of card content — never 3. */
-[data-page="input"] .rail-detail-panel { container-type: inline-size; }
-[data-page="input"] .rail-detail-field-grid { grid-template-columns: minmax(0, 1fr); }
+:is([data-page="input"], [data-page="output"]) .rail-detail-panel { container-type: inline-size; }
+:is([data-page="input"], [data-page="output"]) .rail-detail-field-grid { grid-template-columns: minmax(0, 1fr); }
 @container (min-width: 30rem) {
-  [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is([data-page="input"], [data-page="output"]) .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Signal parameters: the two tables sit side by side (3fr/2fr) only when the
    card itself has 36rem of content width; otherwise stacked. Programs is
    always a single stacked section (no breakpoint). */
-[data-page="input"] .signal-params-grid { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+:is([data-page="input"], [data-page="output"]) .signal-params-grid { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 @container (min-width: 36rem) {
-  [data-page="input"] .signal-params-grid { grid-template-columns: 3fr 2fr; gap: 1.5rem; }
+  :is([data-page="input"], [data-page="output"]) .signal-params-grid { grid-template-columns: 3fr 2fr; gap: 1.5rem; }
 }
 /* Rail padding matches the detail card (1rem, 1.5rem from 64rem) so both
    titles and the table edge line up. */
-[data-page="input"] .rail-detail-head { padding: 1rem 1rem 0.5rem; border-bottom: 0; }
-[data-page="input"] .rail-detail-body { padding: 0 1rem 1rem; }
+:is([data-page="input"], [data-page="output"]) .rail-detail-head { padding: 1rem 1rem 0.5rem; border-bottom: 0; }
+:is([data-page="input"], [data-page="output"]) .rail-detail-body { padding: 0 1rem 1rem; }
 @media (min-width: 64rem) {
-  [data-page="input"] .rail-detail-head { padding: 1.5rem 1.5rem 0.5rem; }
-  [data-page="input"] .rail-detail-body { padding: 0 1.5rem 1.5rem; }
+  :is([data-page="input"], [data-page="output"]) .rail-detail-head { padding: 1.5rem 1.5rem 0.5rem; }
+  :is([data-page="input"], [data-page="output"]) .rail-detail-body { padding: 0 1.5rem 1.5rem; }
 }
 #tuner-list > tr:hover,
-#tuner-list > tr[aria-current="true"] { background-color: var(--color-base-200); }
+#tuner-list > tr[aria-current="true"],
+#ov-mrail-host > tr:hover,
+#ov-mrail-host > tr[aria-current="true"] { background-color: var(--color-base-200); }
 
 /* Maintenance defers the rail switch to 64rem/1024px instead of the shared
    36rem threshold above — below that the 13rem rail would squeeze the

@@ -357,6 +357,7 @@
   "Enabled": "Aktiviert",
   "Disabled": "Deaktiviert",
   "Output mode": "Ausgabemodus",
+  "Check destination": "Ziel prüfen",
   "Output type": "Ausgangstyp",
   "Output signal": "Ausgangssignal",
   "Output streams": "Ausgangs-Streams",

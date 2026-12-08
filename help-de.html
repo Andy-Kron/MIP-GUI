@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.352">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.353">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -288,9 +288,9 @@ code {
 
 <h3>Ausgang (MPTS)</h3>
 <p>Dieser Tab ist die einzige Stelle zur Konfiguration der Modulator-Ausgabe und zum An-/Ausschalten der Modulatoren; <em>Verarbeitung</em> &rsaquo; Programme weist nur Programme den Modulatoren zu. Alle 16 Modulatoren werden aufgelistet und sind einzeln aktivierbar &mdash; auch solche ohne zugewiesene Programme: ein aktiver Modulator ohne Programme zählt weiterhin als gültiger aktiver Ausgang (er sendet dann einen leeren Transportstrom).</p>
-<p>Die Ansicht ist ein <strong>Master-Detail-Layout aus zwei Karten</strong> &mdash; wie bei den Tuner-Eingängen: links eine eigene <strong>Rail</strong>-Karte mit allen sechzehn Modulatoren, rechts die <strong>Detail</strong>-Karte des gewählten Modulators. Klick auf einen Modulator in der Rail wählt ihn aus &mdash; das Item wird hervorgehoben und sein Detail erscheint rechts. Ab 36&nbsp;rem ist die Rail sticky unter dem Header und 12&nbsp;rem breit; darunter ersetzt ein Auswahlfeld die Rail.</p>
+<p>Die Ansicht ist ein <strong>Master-Detail-Layout aus zwei Karten</strong> &mdash; wie bei den Tuner-Eingängen: links eine eigene <strong>Rail</strong>-Karte mit allen sechzehn Modulatoren, rechts die <strong>Detail</strong>-Karte des gewählten Modulators. Klick auf einen Modulator in der Rail wählt ihn aus &mdash; das Item wird hervorgehoben und sein Detail erscheint rechts. Ab 1024&nbsp;px ist die Rail eine sticky Karte von etwa 36&nbsp;rem Breite links; darunter nimmt sie die volle Breite über dem Detail ein.</p>
 <ul>
-  <li><strong>Rail-Item</strong> &mdash; Ein <strong>Status-Pip</strong> neben <strong>Output&nbsp;{id}</strong>: grün wenn der Modulator aktiv und gültig ist, amber wenn aktiv, aber die Zieladresse außerhalb des gültigen Bereichs oder doppelt vergeben ist, grau wenn aus.</li>
+  <li><strong>Rail-Zeile</strong> &mdash; <em>Gerät</em> (Name und Control-IP), <em>Ausgang</em>, <em>Zieladresse</em>, <em>Zielport</em> und <em>Ausgabemodus</em> als Badge: grün = aktiv und gültig, gelb = aktiv, aber Ziel außerhalb des Bereichs oder doppelt, grau = aus. Die Tabelle ist scrollbar.</li>
   <li><strong>Detail-Kopf</strong> &mdash; Der Titel <em>Output&nbsp;{id}</em>. Kein Tab mehr &mdash; darunter folgt nach einem Divider die Überschrift <strong>Einstellungen</strong>, unter der alle Bereiche linear untereinanderstehen.</li>
   <li><strong>Alias</strong> &mdash; Randloses Eingabefeld direkt unter dem Titel, gestaltet als dezenter Untertitel statt als Formularfeld (max. 20 Zeichen) &mdash; die editierbare Unterstreichung erscheint erst bei Fokus/Klick.</li>
   <li><strong>Ausgabefelder</strong> &mdash; Die sechs editierbaren Felder: <strong>Ausgabemodus</strong> (Aus&nbsp;/&nbsp;UDP&nbsp;/&nbsp;RTP &mdash; ein Select vereint Protokoll und An/Aus, wie beim SPTS-Ausgang; Wechsel auf Aus schaltet nur den Stream ab, das zuletzt genutzte Protokoll bleibt gemerkt), <strong>Zieladresse</strong> (Unicast oder Multicast), <strong>Zielport</strong>, <strong>Quellport</strong> (1000&ndash;65535, Default 1000), <strong>Rate</strong> (VBR / CBR&nbsp;auto / CBR) und <strong>Mbps</strong> (deaktiviert, außer bei Rate&nbsp;=&nbsp;CBR).</li>

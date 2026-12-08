@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.352">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.353">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -288,9 +288,9 @@ code {
 
 <h3>Output (MPTS)</h3>
 <p>This tab is the sole place to configure per-modulator output and turn modulators on or off; Processing &rsaquo; Programs only assigns programs to modulators. All 16 modulators are listed and individually activatable, including ones with no assigned programs &mdash; an active modulator with no programs still counts as a valid active output (it just carries an empty transport stream).</p>
-<p>The view is a <strong>master-detail layout of two cards</strong> &mdash; same as the tuner inputs: a separate <strong>rail</strong> card with all sixteen modulators on the left, the selected modulator's <strong>detail</strong> card on the right. Click a modulator in the rail to select it &mdash; the item is highlighted and its detail appears on the right. From 36&nbsp;rem the rail is sticky below the header and 12&nbsp;rem wide; below that a select replaces the rail.</p>
+<p>The view is a <strong>master-detail layout of two cards</strong> &mdash; same as the tuner inputs: a separate <strong>rail</strong> card with all sixteen modulators on the left, the selected modulator's <strong>detail</strong> card on the right. Click a modulator in the rail to select it &mdash; the item is highlighted and its detail appears on the right. From 1024&nbsp;px the rail is a sticky card about 36&nbsp;rem wide on the left; below that it spans the full width above the detail.</p>
 <ul>
-  <li><strong>Rail item</strong> &mdash; A <strong>status pip</strong> next to <strong>Output&nbsp;{id}</strong>: green when the modulator is active and valid, amber when active but its destination IP is out of range or duplicated, grey when off.</li>
+  <li><strong>Rail row</strong> &mdash; <em>Device</em> (device name and control IP), <em>Output</em>, <em>Destination IP</em>, <em>Dest. Port</em> and <em>Output mode</em> as a badge: green when active and valid, amber when active but its destination is out of range or duplicated, grey when off. The table scrolls.</li>
   <li><strong>Detail header</strong> &mdash; The title <em>Output&nbsp;{id}</em>. No tabs anymore &mdash; after a divider the <strong>Settings</strong> heading follows, under which every section stacks linearly.</li>
   <li><strong>Alias</strong> &mdash; A borderless input directly below the title, styled as a subdued subtitle rather than a form field (max 20 characters) &mdash; it only reveals its editable underline on focus/click.</li>
   <li><strong>Output fields</strong> &mdash; The six editable fields: <strong>Output mode</strong> (Off&nbsp;/&nbsp;UDP&nbsp;/&nbsp;RTP &mdash; one select combining protocol and on/off, same as on SPTS Output; switching to Off only turns the stream off, the last-used protocol is remembered), <strong>Destination IP</strong> (unicast or multicast), <strong>Dest. Port</strong>, <strong>Source Port</strong> (1000&ndash;65535, default 1000), <strong>Rate</strong> (VBR / CBR&nbsp;auto / CBR), and <strong>Mbps</strong> (disabled unless Rate is CBR).</li>

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.352">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.353">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -175,23 +175,27 @@
            fields. -->
       <div id="ov-mgrid-wrap" class="hidden">
 
-        <!-- <36rem fallback: modulator select instead of the rail. Sibling of
-             #ov-mgrid on purpose (#ov-mgrid is display:flex regardless of viewport,
-             so a select inside it would sit beside the detail card instead of
-             above it). -->
-        <select id="ov-mpts-select" class="select w-full rail-detail-select mb-4 max-w-screen-xl mx-auto"
-                data-i18n-aria-label="Output selector" aria-label="Output selector"></select>
-
         <div id="ov-mgrid" class="rail-detail-md mb-4">
 
-          <!-- Rail (master) card — modulator list, ≥36rem, sticky below the
-               header. renderMpts() fills #ov-mrail-host. -->
+          <!-- Rail (master) card — one table row per output, same pattern as the
+               Input tuner rail. renderMpts() fills #ov-mrail-host. -->
           <aside class="rail-detail-rail overflow-hidden rounded-box border border-divider bg-base-100" data-i18n-aria-label="Output selector" aria-label="Output selector">
             <div class="rail-detail-head">
-              <h3 class="text-lg font-semibold text-base-content" data-i18n="Outputs">Outputs</h3>
+              <h3 class="text-xl font-semibold text-base-content" data-i18n="Outputs">Outputs</h3>
             </div>
-            <div class="rail-detail-body">
-              <ul id="ov-mrail-host" class="menu w-full"></ul>
+            <div class="rail-detail-body overflow-x-auto">
+              <table class="table table-narrow table-flat w-full">
+                <thead>
+                  <tr>
+                    <th data-i18n="Device">Device</th>
+                    <th class="text-center" data-i18n="Output">Output</th>
+                    <th data-i18n="Destination IP">Destination IP</th>
+                    <th class="text-end" data-i18n="Dest. Port">Dest. Port</th>
+                    <th class="text-center" data-i18n="Output mode">Output mode</th>
+                  </tr>
+                </thead>
+                <tbody id="ov-mrail-host"></tbody>
+              </table>
             </div>
           </aside>
 
@@ -224,6 +228,6 @@
   <script src="./js/mip.shell.js?v=5.0.240" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
-  <script src="./js/mip.output.js?v=3.0.157" defer></script>
+  <script src="./js/mip.output.js?v=3.0.158" defer></script>
 </body>
 </html>
