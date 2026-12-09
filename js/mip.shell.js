@@ -344,10 +344,10 @@
   // language glyph is ico-globe (no ico-language exists).
   // Main navigation, mirroring the sidebar NAV groups: Overview · Configuration ·
   // Maintenance, each a single link to the group's first page. It sits in the
-  // header from sm up; below sm the sidebar (hamburger) is the navigation.
+  // header: second row below lg (stacked vertically below sm), top row from lg.
   function renderMainNav() {
     const activePage = currentPage();
-    const baseBtn = "btn btn-sm md:btn-md lg:btn-lg join-item w-28 md:w-36 lg:w-44 btn-primary";
+    const baseBtn = "btn mip-nav-btn join-item flex-1 min-w-0 md:flex-none md:w-44 btn-primary";
     const buttons = [];
     VISIBLE_NAV.filter((g) => g.items?.length).forEach((g) => {
       if (g.noHeader) {
@@ -362,21 +362,7 @@
       const variant = groupActive ? "" : " btn-outline";
       buttons.push(`<a href="${g.items[0].href}" class="${baseBtn}${variant}" data-i18n="${g.group}">${g.group}</a>`);
     });
-    return `<nav class="hidden sm:block" data-i18n-aria-label="Navigation" aria-label="Navigation"><div class="join">${buttons.join("")}</div></nav>`;
-  }
-
-  // Band at the top of <main> (base-100 up to the header, divider below) that
-  // carries the phase cards on Config pages. Pages without phases get no band.
-  function injectMainNav() {
-    const main = document.getElementById("main-content");
-    if (!main) return;
-    const phases = main.querySelector("[data-tabs-host]")?.parentElement;
-    if (!phases) return;
-    phases.classList.remove("mb-8");
-    const band = document.createElement("div");
-    band.className = "mip-nav-band";
-    band.appendChild(phases);
-    main.prepend(band);
+    return `<nav class="order-last basis-full md:flex md:justify-center lg:order-none lg:basis-auto lg:block" data-i18n-aria-label="Navigation" aria-label="Navigation"><div class="join w-full md:w-auto">${buttons.join("")}</div></nav>`;
   }
 
   // The header's right-cluster popovers (user menu, settings menu) position
@@ -429,7 +415,7 @@
            horizontally on viewports > 80rem. The outer <header> keeps its
            edge-to-edge tinted surface + bottom border (CLAUDE.md §4.1) so
            the divider line reaches both viewport edges. -->
-      <div class="w-full max-w-screen-xl mx-auto h-full flex items-center gap-3 px-4">
+      <div class="w-full max-w-screen-xl mx-auto self-stretch flex flex-wrap lg:flex-nowrap items-center content-center gap-x-3 gap-y-6 py-3 lg:py-0 px-4">
       <!-- Burger always visible. Re-keeps the id "sidebar-toggle" so
            axing.js' sidebar-toggle wiring (overlay drawer + backdrop)
            re-engages — the original sidebar behaviour now serves as the
@@ -453,6 +439,7 @@
         </span>
       </span>
 
+      <div class="hidden lg:block flex-1"></div>
       ${renderMainNav()}
 
       <div class="flex-1"></div>
@@ -2134,7 +2121,6 @@
     }
   })();
   // After injectPageH1, so the nav stays above whatever that put first.
-  injectMainNav();
   // translatePage runs AFTER inject* so injected [data-i18n] markup is
   // covered alongside whatever the page wrote into <main>.
   window.translatePage();

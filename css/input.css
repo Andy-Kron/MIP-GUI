@@ -1037,18 +1037,14 @@ body {
   [data-tabs-host] { min-height: 5.5rem; }
 }
 
-/* Navigation band: base-100 from the header down to a divider, bleeding to the
- * window edges. Negative margins eat main's py-8 / px-4; the border-image outset
- * paints beyond the box without causing horizontal scroll. */
-.mip-nav-band {
-  margin: -2rem -1rem 2rem;
-  padding: 2rem 1rem;
-  border-image: linear-gradient(to top, var(--color-divider) var(--border), var(--color-base-100) var(--border)) fill 0 // 0 100vmax;
-}
-/* Open push sidebar: stop at the content column instead of painting across it. */
-@media (min-width: 80rem) {
-  .shell-row:has(> #sidebar:not([data-state="collapsed"])) .mip-nav-band {
-    border-image-outset: 0 100vmax 0 0;
+/* Header main-nav buttons: default size, btn-lg from lg. daisyUI 5 has no .btn-md
+ * rule (default size = bare .btn); a lg:btn-lg variant would be fine, but the
+ * size variables are set here to keep the nav sizing in one place. */
+@media (min-width: 64rem) {
+  .mip-nav-btn {
+    --size: calc(var(--size-field, 0.25rem) * 12);
+    --btn-p: 1.25rem;
+    --fontsize: 1.125rem;
   }
 }
 
