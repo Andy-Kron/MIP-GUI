@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-09** Header (`mip.shell.js`, 5 App-HTMLs): Hauptnav (Overview · Configuration · Maintenance) vom Seitenkopf in den Header, ab `sm`, `btn-sm md:btn-md lg:btn-lg`;
+  Gerätetyp aus dem Header; Header ab `lg` 5 rem. Unter `sm` nur Burger-Navigation.
 - **12-08** Navigation (`mip.shell.js`, `input.css`): Header 4 rem mit Gerätetyp, Hauptnav als Zeile auf der Seite (schmal gestapelt), Config-Phasen nach Kit,
   Seitenleiste nie automatisch offen, Seiten-Padding 1 rem. Input/Output: Rail als 36-rem-Tabelle mit Gerät + Control-IP, Status als Badge.
   Theme: Light stärker abgestuft, Dark-Felder dezenter; Toasts mit Schließen nur, wenn sie bleiben; Overview-Filter als Ghost-Buttons.

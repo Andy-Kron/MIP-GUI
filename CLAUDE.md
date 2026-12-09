@@ -115,11 +115,11 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ HEADER (4rem, im Fluss) — Burger · Logo · Produkt-Typ     │
+│ HEADER (4rem, ab lg 5rem) — Burger · Logo · Hauptnav      │
 │                        · Status-Pip · User · Settings     │
 ├──────────┬───────────────────────────────────────────────┤
 │ SIDEBAR  │ MAIN                                          │
-│ (default │  Nav-Band (Hauptnav, Config-Phasen) · h1      │
+│ (default │  Config-Phasen-Band · h1      │
 │  zu)     │  Sections …                                   │
 │          │  .action-bar (sticky bottom)                  │
 ├──────────┴───────────────────────────────────────────────┤
@@ -127,15 +127,15 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 └──────────────────────────────────────────────────────────┘
 ```
 
-- **Header** — Höhe 4 rem (`h-16`), sitzt als erstes Flow-Item im
+- **Header** — Höhe 4 rem (`h-16`), ab `lg` 5 rem (`lg:h-20`), sitzt als erstes Flow-Item im
   Flex-Column-Body und scrollt auf jeder Viewport-Breite mit der Seite weg
-  (kein `fixed`/`sticky`, kein Breakpoint-Split). `<main>` braucht dadurch
-  keine Fixed-Header-Clearance mehr. Fläche `base-100`, untere Linie `divider` als
-  Inset-Schatten (Kit-Muster, keine Teal-Tönung). Ab `sm` steht rechts vom Logo der Produkt-Typ. Keine Navigation im
-  Header außer dem Burger.
-- **Hauptnavigation** — oberste Zeile in `<main>` (`injectMainNav`), zentriert, unter 34 rem Containerbreite (Container Query, nicht `sm`) vertikal gestapelt:
-  Overview · Configuration · Maintenance als `join`, je ein Link auf die erste Seite der Gruppe.
-  Die Navigation (samt Config-Phasen) liegt auf einem `base-100`-Band von Rand zu Rand mit `divider`-Linie unten (`.mip-nav-band`).
+  (kein `fixed`/`sticky`). `<main>` braucht dadurch keine Fixed-Header-Clearance.
+  Fläche `base-100`, untere Linie `divider` als Inset-Schatten (Kit-Muster, keine Teal-Tönung).
+  Reihenfolge: Burger · Logo · Hauptnavigation · Status-Pip · User · Settings. Kein Gerätetyp im Header (steht im Footer).
+- **Hauptnavigation** — im Header (`renderMainNav`) ab `sm`, darunter nur über den Burger/die Sidebar:
+  Overview · Configuration · Maintenance als `join`, je ein Link auf die erste Seite der Gruppe;
+  Buttongröße `btn-sm md:btn-md lg:btn-lg`, feste Breite `w-28 md:w-36 lg:w-44` (alle gleich breit, folgt der Buttongröße). Auf Config-Seiten liegen die Phasen (Karten) auf einem
+  `base-100`-Band von Rand zu Rand mit `divider`-Linie unten (`.mip-nav-band`); Seiten ohne Phasen haben kein Band.
 - **Popover-Dropdowns** (User, Settings) — Popover API + `anchor-name`/
   `position-anchor`, Trigger und Popover sind **Siblings**. Positionierung läuft
   nativ über CSS Anchor Positioning, kein JS-Fallback mehr (siehe S33).
@@ -268,7 +268,7 @@ DaisyUI 5 und wird hier nicht dokumentiert.**
 | `.sticky-thead-card-md` / `-lg` | Sticky-`<th>` ab 48 rem bzw. 64 rem (S16a) |
 | `.action-bar` | Sticky Apply/Discard-Leiste inkl. `--shadow-around` |
 | `.drawer-right` | Single-Instance-Overlay von rechts |
-| `.mip-nav-band` | Randlose `base-100`-Fläche hinter Hauptnav + Config-Phasen (`border-image`-Outset, kein horizontales Scrollen); bei offener Push-Sidebar endet sie an der Seitenleiste |
+| `.mip-nav-band` | Randlose `base-100`-Fläche hinter den Config-Phasen (`border-image`-Outset, kein horizontales Scrollen); bei offener Push-Sidebar endet sie an der Seitenleiste |
 | `.shell-row` | Wrapper um `#sidebar` + `#main-content`; trägt den 80rem-Content-Cap + vertikalen Flex-Grow. Ab 80 rem `display:flex` (Sidebar-Push-Spalte, ohne Gap), darunter Block (Sidebar fällt auf `fixed`-Overlay zurück) — §4 |
 | `.pip` / `.pip-pulse` | Status-Punkt, projektweit 0.5 rem (`.pip-lg` = 1 rem, für die CAM-Status-Pips in Programs/LCN); bewusst kein DaisyUI `status` — dezenter Idle-Ton (`--color-divider` statt `status-neutral`s dunklem `--color-neutral`), `.pip-muted` (currentColor-relativ) und die Pulse-Glow-Animation haben dort kein Äquivalent |
 | `.kv` | Label-Wert-Paare (`.kv-fixed` = fixe Label-Spalte). Regel: bis 6 Paare `dl.kv-fixed`, längere Listen als `table.table-kv` mit Zeilenlinien, deren Wert-Spalte ab `sm` bündig mit `.kv-fixed` beginnt |

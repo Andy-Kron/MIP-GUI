@@ -343,58 +343,40 @@
   // Icon mapping note: settings glyph is ico-gear (no ico-settings exists);
   // language glyph is ico-globe (no ico-language exists).
   // Main navigation, mirroring the sidebar NAV groups: Overview · Configuration ·
-  // Maintenance, each a single link to the group's first page. It sits on the
-  // page (injectMainNav), not in the header.
+  // Maintenance, each a single link to the group's first page. It sits in the
+  // header from sm up; below sm the sidebar (hamburger) is the navigation.
   function renderMainNav() {
     const activePage = currentPage();
-    const baseBtn = "btn btn-lg join-item btn-primary";
+    const baseBtn = "btn btn-sm md:btn-md lg:btn-lg join-item w-28 md:w-36 lg:w-44 btn-primary";
     const buttons = [];
-    VISIBLE_NAV.filter((g) => g.items?.length).forEach((g, gIdx) => {
+    VISIBLE_NAV.filter((g) => g.items?.length).forEach((g) => {
       if (g.noHeader) {
         g.items.forEach((it) => {
           const isActive = it.href.split("?")[0] === activePage;
-          const cls = `${baseBtn}${isActive ? "" : " btn-outline"} w-full @min-[34rem]:w-40`;
+          const cls = `${baseBtn}${isActive ? "" : " btn-outline"}`;
           buttons.push(`<a href="${it.href}" class="${cls}" data-i18n="${it.label}">${it.label}</a>`);
         });
         return;
       }
       const groupActive = g.items.some((it) => it.href.split("?")[0] === activePage);
       const variant = groupActive ? "" : " btn-outline";
-      const firstHref = g.items[0].href;
-      buttons.push(`
-        <a href="${firstHref}"
-           class="${baseBtn}${variant} w-full @min-[34rem]:w-40"
-           data-i18n="${g.group}">${g.group}</a>`);
+      buttons.push(`<a href="${g.items[0].href}" class="${baseBtn}${variant}" data-i18n="${g.group}">${g.group}</a>`);
     });
-    return `<div class="join join-vertical w-full @min-[34rem]:join-horizontal @min-[34rem]:w-auto">${buttons.join("")}</div>`;
+    return `<nav class="hidden sm:block" data-i18n-aria-label="Navigation" aria-label="Navigation"><div class="join">${buttons.join("")}</div></nav>`;
   }
 
-  // Navigation band at the top of <main> (base-100 up to the header, divider
-  // below): main nav, plus the phase cards on Config pages. The main nav stacks
-  // vertically when its container is narrower than 34rem.
+  // Band at the top of <main> (base-100 up to the header, divider below) that
+  // carries the phase cards on Config pages. Pages without phases get no band.
   function injectMainNav() {
     const main = document.getElementById("main-content");
     if (!main) return;
-    const nav = document.createElement("nav");
-    nav.className = "flex justify-center";
-    nav.setAttribute("data-i18n-aria-label", "Navigation");
-    nav.setAttribute("aria-label", "Navigation");
-    nav.innerHTML = renderMainNav();
-
+    const phases = main.querySelector("[data-tabs-host]")?.parentElement;
+    if (!phases) return;
+    phases.classList.remove("mb-8");
     const band = document.createElement("div");
     band.className = "mip-nav-band";
-    band.appendChild(nav);
-    const phases = main.querySelector("[data-tabs-host]")?.parentElement;
-    if (phases) {
-      phases.classList.remove("mb-8");
-      nav.classList.add("mb-8");
-      band.appendChild(phases);
-    }
-    // The parent container whose width (not the viewport) decides the breakpoint.
-    const host = document.createElement("div");
-    host.className = "@container";
-    host.appendChild(band);
-    main.prepend(host);
+    band.appendChild(phases);
+    main.prepend(band);
   }
 
   // The header's right-cluster popovers (user menu, settings menu) position
@@ -471,8 +453,7 @@
         </span>
       </span>
 
-      <!-- Product type, from sm (the custom device name lives in the footer) -->
-      <span class="hidden sm:inline text-lg font-semibold whitespace-nowrap">MIP 16-06</span>
+      ${renderMainNav()}
 
       <div class="flex-1"></div>
 
