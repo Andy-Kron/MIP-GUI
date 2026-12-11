@@ -110,7 +110,7 @@
 
   // === Form ↔ in-memory config ==================================================
   // Stored model keeps "off" as an inputSignal value; the form splits it into the
-  // #tuner-on/#tuner-off join buttons + a three-type #input-signal select (type stays put
+  // #tuner-on checkbox + a three-type #input-signal select (type stays put
   // while the tuner is disabled).
   function signalValue() {
     return $("tuner-on").checked ? $("input-signal").value : "off";
@@ -143,8 +143,7 @@
     const cfg = tunerConfigs[tunerNum];
     if (!cfg) return;
 
-    $("tuner-on").checked  = cfg.inputSignal !== "off";
-    $("tuner-off").checked = cfg.inputSignal === "off";
+    $("tuner-on").checked = cfg.inputSignal !== "off";
     $("input-signal").value = cfg.inputSignal !== "off"
       ? cfg.inputSignal : (cfg.lastSignalType || "DVB-S/S2/S2X");
     $("input-signal").disabled = cfg.inputSignal === "off";
@@ -1182,7 +1181,6 @@
     // Conditional handlers
     $("input-signal").addEventListener("change", onInputSignal);
     $("tuner-on").addEventListener("change", onInputSignal);
-    $("tuner-off").addEventListener("change", onInputSignal);
     $("lnb-mode").addEventListener("change", onLnbMode);
     $("jess-ub").addEventListener("change", onJessUb);
     $("pls-mode").addEventListener("change", () => { onPlsMode(); mark(); });

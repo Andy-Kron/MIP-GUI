@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.381">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.382">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -77,15 +77,12 @@
         <div class="flex flex-col gap-3">
           <div class="flex items-center gap-3 flex-wrap">
             <h3 id="detail-name" class="text-xl font-semibold">Tuner 1</h3>
+            <label class="label cursor-pointer gap-3 ms-auto text-base-content">
+              <input id="tuner-on" type="checkbox" class="checkbox checkbox-primary">
+              <span data-i18n="Enabled">Enabled</span>
+            </label>
           </div>
           <div class="rail-detail-field-grid">
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="Tuner">Tuner</legend>
-              <div class="join" role="radiogroup" data-i18n-aria-label="Tuner" aria-label="Tuner">
-                <input id="tuner-off" type="radio" name="tuner-power" class="join-item btn w-20 checked:btn-neutral checked:border-neutral" aria-label="Off" data-i18n-aria-label="Off">
-                <input id="tuner-on" type="radio" name="tuner-power" class="join-item btn w-20 checked:border-primary checked:btn-primary" aria-label="On" data-i18n-aria-label="On">
-              </div>
-            </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Input signal">Input signal</legend>
               <select id="input-signal" class="select w-full">
@@ -264,6 +261,6 @@
   <script src="./js/mip.shell.js?v=5.0.269" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
-  <script src="./js/mip.input.js?v=3.0.132" defer></script>
+  <script src="./js/mip.input.js?v=3.0.133" defer></script>
 </body>
 </html>

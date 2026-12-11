@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.381">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.382">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -159,7 +159,7 @@ code {
 <p>T1&ndash;T16 in der Rail anklicken, um den Tuner zu wechseln. Die Rail ist eine Tabelle mit den Spalten <em>Gerät</em> (Gerätename und IP), <em>Tuner</em>, <em>Freq. (MHz)</em>, <em>Pol.</em> (nur Satellit) und <em>Status</em> (Badge: grün = Lock, gelb = schwaches Signal, rot = kein Lock, grau = aus); die gewählte Zeile ist hervorgehoben. Ab 1024&nbsp;px ist die Rail eine sticky Karte von etwa 36&nbsp;rem Breite links; darunter nimmt sie die volle Breite über dem Detail ein. Beim Tunerwechsel werden ungespeicherte Änderungen verworfen &mdash; nur <strong>Speichern und scannen</strong> persistiert.</p>
 
 <h3>Detail-Kopfzeile</h3>
-<p>Das Detail beginnt mit einer Kopfzeile, die nur den Tunernamen zeigt, mit dem Button-Paar <strong>Tuner</strong> <em>Off</em>/<em>On</em> und dem Select <strong>Eingangssignal</strong> in einer zweiten Zeile darunter &mdash; Status und Frequenz/Polarisation stehen bereits in der Rail und werden hier nicht dupliziert. Darunter ist das Detail durch Trennlinien in <em>Tuner-Einstellungen</em> (die die Transponder-/Kanal-Parameter mit einschließen) und einen Bereich <em>Signal-Parameter&nbsp;/&nbsp;Programme</em> gegliedert.</p>
+<p>Das Detail beginnt mit einer Kopfzeile, die nur den Tunernamen zeigt, mit der Checkbox <strong>Aktiviert</strong> und dem Select <strong>Eingangssignal</strong> in einer zweiten Zeile darunter &mdash; Status und Frequenz/Polarisation stehen bereits in der Rail und werden hier nicht dupliziert. Darunter ist das Detail durch Trennlinien in <em>Tuner-Einstellungen</em> (die die Transponder-/Kanal-Parameter mit einschließen) und einen Bereich <em>Signal-Parameter&nbsp;/&nbsp;Programme</em> gegliedert.</p>
 <p><strong>Eingangssignal</strong>: DVB-S/S2/S2X, DVB-T/T2 oder DVB-C (nur wählbar, solange der Tuner <em>On</em> ist). Schaltet man den Tuner <em>Off</em>, bleibt der gewählte Typ erhalten, und die Felder in Tuner-Einstellungen/Transponder werden deaktiviert (statt ausgeblendet), weiterhin sichtbar mit den Werten des zuletzt konkret gewählten Typs (nur der Auto-Erkennungs-Hinweis verschwindet ganz). Wird ein Off-Tuner übernommen, werden die Signal-Parameter geleert; Programme zeigt stattdessen weiter den letzten Scan, gedimmt und als nicht mehr live markiert.</p>
 
 <h3>Tuner-Einstellungen</h3>

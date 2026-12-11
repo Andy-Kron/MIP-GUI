@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-11** Input (`inputrf.html`, `mip.input.js`): Tuner aktivieren per Checkbox „Enabled“ oben rechts in der Detail-Kopfzeile statt Off/On-Buttonpaar,
+  „Input signal“-Select darunter links. Warum: ein Schalter, weniger Platz.
+  Theme (`input.css`): daisyUI `--depth: 0` in beiden Themes — flache Controls ohne Tiefen-Effekt.
 - **12-09** Header (`mip.shell.js`, 5 App-HTMLs): Hauptnav vom Seitenkopf in den Header (zweite Reihe, ab `lg` obere Reihe),
   gleich breite Buttons je Größe; Gerätetyp aus dem Header; Header 10 rem, ab `lg` 6 rem.
 - **12-08** Navigation (`mip.shell.js`, `input.css`): Header 4 rem mit Gerätetyp, Hauptnav als Zeile auf der Seite (schmal gestapelt), Config-Phasen nach Kit,

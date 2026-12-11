@@ -35,6 +35,12 @@
   --color-base-300: oklch(94.85% 0.01 251.702);
 }
 
+/* Flat controls in both themes: daisyUI's native depth effect (shadow/highlight on btn, checkbox, …) off */
+[data-theme="axing-light"],
+[data-theme="axing-dark"] {
+  --depth: 0;
+}
+
 /* Dark only: enabled fields are slightly recessed (base-200); disabled ones sit flat, slightly
  * lighter than the card, without a border, so they don't look like they take input. */
 [data-theme="axing-dark"] :is(.input, .select, .textarea, .file-input) {
