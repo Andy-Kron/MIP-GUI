@@ -879,9 +879,8 @@ body {
 
 /* Maintenance defers the rail switch to 64rem/1024px instead of the shared
    36rem threshold above — below that the 13rem rail would squeeze the
-   detail cards too much. No select
-   fallback below that: narrow-viewport area navigation goes through the
-   sidebar drawer instead, so the rail just hides. Scoped to
+   detail cards too much. Below that the page shows the
+   area menu grid (#maint-area-grid) above the cards instead, so the rail just hides. Scoped to
    [data-page="maintenance"] so Input/Output keep 36rem; both blocks below
    out-specificity the generic rule above (attribute + class selector), the
    64rem block winning at ≥64rem via source order. */
@@ -913,14 +912,10 @@ body {
   }
 }
 
-/* Maintenance's detail column doesn't reuse .rail-detail-panel at all —
-   that class carries Input/Output's card chrome (bg/border/radius/shadow/
-   padding), all of which Maintenance would just have to un-style again.
-   Dedicated, minimal class instead: just enough flex-item sizing to keep
-   the area's cards from overflowing next to the sticky rail, no padding,
-   nothing to neutralise. Every <article> inside is its own .card,
-   uniformly across all areas (single-article areas like Output mode
-   included). */
+/* Maintenance's detail column doesn't reuse .rail-detail-panel (that class
+   carries Input/Output's card chrome). Dedicated, minimal class: flex-item
+   sizing next to the sticky rail, no padding. Every <article> inside is its own
+   .card. */
 .maint-detail {
   flex: 1 1 auto;
   min-width: 0;

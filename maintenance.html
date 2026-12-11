@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.382">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.387">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -38,25 +38,25 @@
          remaining main column (after sidebar push). -->
     <div class="max-w-screen-xl mx-auto">
 
-    <!-- Master-detail: sticky area rail (master, filled by
-         renderMaintenanceAreaTabs in mip.shell.js) + detail column holding
-         all area sections. Below 1024px the rail simply hides (input.css) —
-         area navigation on narrow viewports goes through the sidebar
-         drawer instead, no inline fallback. -->
+    <!-- Below 1024px: area menu grid above the cards (filled by
+         renderMaintenanceAreaTabs in mip.shell.js), 1-2 columns. From 1024px the
+         sticky rail below takes over and the grid hides. -->
+    <nav class="rounded-box border border-divider bg-base-100 p-2 mb-6 sm:mb-8 lg:hidden" data-i18n-aria-label="Maintenance areas" aria-label="Maintenance areas">
+      <ul id="maint-area-grid" class="menu w-full grid grid-cols-1 sm:grid-cols-2"></ul>
+    </nav>
+
+    <!-- Master-detail: sticky area rail (master) + detail column holding all
+         area sections. The rail shows from 1024px (input.css). -->
     <div class="rail-detail-md mb-4">
 
-      <!-- Rail (master) card — area list, ≥64rem/1024px, sticky below the header. -->
       <aside class="rail-detail-rail overflow-hidden rounded-box border border-divider bg-base-100" data-i18n-aria-label="Maintenance area selector" aria-label="Maintenance area selector">
         <div class="rail-detail-body">
           <ul id="maint-rail-list" class="menu w-full"></ul>
         </div>
       </aside>
 
-      <!-- Detail column — dedicated .maint-detail class, not the shared
-           .rail-detail-panel (input.css): no card chrome to un-style here.
-           Every <article> below is its own .card with an <h3> title +
-           description, uniformly whether the area has one article or
-           several. -->
+      <!-- Detail column: every <article> below is its own .card with an <h3>
+           title + description, uniformly whether the area has one article or several. -->
       <div class="maint-detail" data-maint-detail>
 
     <!-- DEVICE ============================================================ -->
@@ -1040,7 +1040,7 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.99" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.269" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.277" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <script src="./js/mip.maintenance.js?v=1.0.56" defer></script>

@@ -10,6 +10,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 - **12-11** Input (`inputrf.html`, `mip.input.js`): Tuner aktivieren per Checkbox „Enabled“ oben rechts in der Detail-Kopfzeile statt Off/On-Buttonpaar,
   „Input signal“-Select darunter links. Warum: ein Schalter, weniger Platz.
+  Header (`mip.shell.js`): Hauptnav unter `sm` als Select statt gequetschter Buttons.
+  Maintenance (`maintenance.html`, `mip.shell.js`, `input.css`): Area-Menü unter `lg` als Grid (1–2 Spalten) über den Karten, ab `lg` Rail links; Breadcrumb-Code entfernt
+  (überschrieb die Hauptnav bei Area-/Tab-Wechsel). Warum: Area-Wahl auch auf schmalen Breiten sichtbar.
   Theme (`input.css`): daisyUI `--depth: 0` in beiden Themes — flache Controls ohne Tiefen-Effekt.
 - **12-09** Header (`mip.shell.js`, 5 App-HTMLs): Hauptnav vom Seitenkopf in den Header (zweite Reihe, ab `lg` obere Reihe),
   gleich breite Buttons je Größe; Gerätetyp aus dem Header; Header 10 rem, ab `lg` 6 rem.

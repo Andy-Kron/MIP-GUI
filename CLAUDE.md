@@ -134,7 +134,7 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   Obere Reihe: Burger · Logo (unter `sm` nur das „a“) · Status-Pip · User · Settings; unter `lg` steht die Hauptnav darunter
   (zweite Reihe, `flex-wrap`, 1,5 rem Abstand zur oberen Reihe), ab `lg` rückt sie hinter das Logo in die obere Reihe. Kein Gerätetyp im Header (steht im Footer).
 - **Hauptnavigation** — im Header (`renderMainNav`): Overview · Configuration · Maintenance als `join`, je ein Link auf die
-  erste Seite der Gruppe, alle gleich breit. Immer horizontal: Normalgröße, ab `lg` `btn-lg` (`.mip-nav-btn`); unter `md` über die volle Breite gestreckt; ab `md`
+  erste Seite der Gruppe, alle gleich breit. Unter `sm` ein Select über die volle Breite (Primary-Hintergrund, helle Liste); ab `sm` horizontal: Normalgröße, ab `lg` `btn-lg` (`.mip-nav-btn`); unter `md` über die volle Breite gestreckt; ab `md`
   mit `w-44`, in der zweiten Reihe ungestreckt und zentriert, ab `lg` in der oberen Reihe, dort zwischen Logo und rechtem Icon-Cluster zentriert.
 - **Popover-Dropdowns** (User, Settings) — Popover API + `anchor-name`/
   `position-anchor`, Trigger und Popover sind **Siblings**. Positionierung läuft
@@ -235,7 +235,7 @@ Markup: `data-i18n`, `-placeholder`, `-title`, `-aria-label`.
 | `openDrawer` / `closeDrawer` / `getDrawerContext()` | Drawer-API; `getDrawerContext` verhindert Shadow-State (S20) |
 | `flashRow(el, ms)` | Highlight-Puls, u. a. für Deep-Links |
 | `mountActionBar(…)` · `mountSubSections({…})` | Action-Bar bzw. kanonischer Sub-Section-Switcher |
-| `renderTabs(…)` · `renderConfigTabs(…)` · `updateBreadcrumb()` | Tab-Bars inkl. `?sec=`-Routing (siehe §8) |
+| `renderTabs(…)` · `renderConfigTabs(…)` · `syncNav()` | Tab-Bars inkl. `?sec=`-Routing (siehe §8) |
 | `renderSearchInput({…})` · `emptyRow(colspan,msg,opts)` | kanonisches Such- bzw. Empty-Row-Markup |
 | `downloadBlob(content,filename,mime)` | inkl. `revokeObjectURL` (Pflicht) |
 | `bindFilePicker(fileId,btnId)` | File-Input → Button-Enable |
@@ -324,11 +324,9 @@ lizenz-/hardwaregebundene Aufgaben sind ein eigener Menüpunkt; der Rest sind Ka
 Software-Lizenz wie Hardware, *Permanent* / *Not activated*). Area-IDs kurz englisch (`device`,
 `network`, `output`, `data`, `cam`, `cas`, `portal`, `config`, `licenses`, `logs`); keine Umleitungen alter
 IDs, unbekannte `?area=` fällt auf die erste Area.
-`?area=` wählt die Area über ein seitliches Rail (`renderMaintenanceAreaTabs`/`MAINT_AREAS`,
-Rail-Teil aus dem Master-Detail-Layout §7, aktiver Eintrag per `aria-current="page"`). Die Detail-Spalte nutzt `.maint-detail` statt
-`.rail-detail-panel`, weil jedes `<article>` dort selbst eine `.card` ist. **Kein
-Select-Fallback** — unter dem Rail-Umschaltpunkt (64 rem, höher als Input/Output, damit die
-Karten daneben genug Platz haben) läuft die Area-Navigation über das Sidebar-Drawer. In-Page-Switching über
+`?area=` wählt die Area über daisyUI-`menu`s (`renderMaintenanceAreaTabs`/`MAINT_AREAS`, aktiver Eintrag per `aria-current="page"` im nativen Stil):
+unter `lg` ein Grid über den Karten (`#maint-area-grid`, 1 Spalte, ab `sm` 2), ab `lg` ein festes sticky Rail links (`#maint-rail-list`, Rail-Teil aus dem
+Master-Detail-Layout §7). Kein Select, kein Breadcrumb. Die Detail-Spalte nutzt `.maint-detail` statt `.rail-detail-panel`, weil jedes `<article>` dort selbst eine `.card` ist. In-Page-Switching über
 `<section data-area="…">`; nur CAM hat zusätzlich eine eigene `tabs-lift`-Leiste (`?sec=`
 zwischen `<article data-sec="…">`). Jedes `<article>` ist eine eigene `.card` mit `<h3
 class="card-title">` + Description. Kein Area-weites H1 — jede Karte trägt ihre eigene

@@ -275,66 +275,11 @@
     window.location.reload();
   };
 
-  // === Breadcrumb =================================================================
-  // Three-level breadcrumb: Device › Page › Sub-section. Sub-section level
-  // appears only when the current NAV item has subItems; the label is taken
-  // from the URL's ?sec= match (or the first sub-item as the default when ?sec=
-  // is absent — mirrors renderTabs' tabs[0] fallback). Re-renderable via
-  // updateBreadcrumb() so renderTabs can refresh the trail when the user
-  // switches sub-sections without a page reload.
-  function findCurrentNavMatch() {
-    const active = findActiveNavItem();
-    if (!active) {
-      const page = currentPage();
-      return { pageLabel: PAGE_TITLES[page] || "", pageHref: page, subLabel: null };
-    }
-    const item = active.item;
-    const sec = new URLSearchParams(window.location.search).get("sec");
-    let subLabel = null;
-    // Sec-specific items (a NAV entry whose href carries a "?sec=…"
-    // segment) render as a leaf without a sub-trail. Generic page items
-    // show the sub-section trail based on the current ?sec=. mptsOnly
-    // sub-items (e.g. SI/PSI) are dropped in SPTS mode, same as VISIBLE_NAV
-    // does for top-level items.
-    if (active.score === 1 && Array.isArray(item.subItems) && item.subItems.length) {
-      const mpts = configTstype() === "mpts";
-      const visibleSubItems = item.subItems.filter((s) => !s.mptsOnly || mpts);
-      const match = sec ? visibleSubItems.find((s) => s.sec === sec) : null;
-      subLabel = (match || visibleSubItems[0])?.label || null;
-    }
-    return { pageLabel: item.label, pageHref: item.href, subLabel };
-  }
-  function renderBreadcrumbInner() {
-    const { pageLabel, pageHref, subLabel } = findCurrentNavMatch();
-    // The trailing segment of a breadcrumb is the "you are here" marker and
-    // stays a span; deeper segments link to their respective pages. When the
-    // page has a sub-section trail, the page label becomes a link (clicking
-    // it goes to the page root → renderTabs falls back to tabs[0]); when
-    // there's no sub-trail, the page segment is the leaf and stays a span.
-    const pageSeg = subLabel
-      ? `<a href="${pageHref}" class="hover:text-primary" data-page-name data-i18n="${pageLabel}">${pageLabel}</a>`
-      : `<span data-page-name data-i18n="${pageLabel}">${pageLabel}</span>`;
-    const sub = subLabel ? `
-        <span class="ico ico-muted ico-chevron-right ico-16"></span>
-        <span data-i18n="${subLabel}">${subLabel}</span>` : "";
-    return `
-      <a href="index.html" class="hover:text-primary" data-device-name>MIP 16-06</a>
-      <span class="ico ico-muted ico-chevron-right ico-16"></span>
-      ${pageSeg}${sub}`;
-  }
-  window.updateBreadcrumb = function () {
-    // Keep the sidebar highlight in sync with the active ?sec on in-page tab
-    // switches (runs before the breadcrumb refresh below; both fire on every
-    // tab change so the sidebar and breadcrumb stay consistent).
+  // === Nav sync ===================================================================
+  // Keeps the sidebar highlight in sync with the active ?sec / ?area on in-page
+  // tab switches (pushState doesn't fire popstate, so nothing else would refresh it).
+  window.syncNav = function () {
     refreshSidebarActive();
-    const nav = document.querySelector("header[role], header nav[aria-label='Breadcrumb']")
-      || document.querySelector("body > header nav");
-    if (!nav) return;
-    nav.innerHTML = renderBreadcrumbInner();
-    // Re-translate i18n attrs the fresh markup carries. The [data-device-name]
-    // element always shows the static product type "MIP 16-06"; the custom name
-    // lives in the footer, not the header.
-    if (window.translatePage) window.translatePage(nav);
   };
 
   // === Header =====================================================================
@@ -344,25 +289,28 @@
   // language glyph is ico-globe (no ico-language exists).
   // Main navigation, mirroring the sidebar NAV groups: Overview · Configuration ·
   // Maintenance, each a single link to the group's first page. It sits in the
-  // header: second row below lg (stacked vertically below sm), top row from lg.
+  // header: second row below lg (a select below sm, join buttons from sm), top row from lg.
   function renderMainNav() {
     const activePage = currentPage();
     const baseBtn = "btn mip-nav-btn join-item flex-1 min-w-0 md:flex-none md:w-44 btn-primary";
     const buttons = [];
+    const options = [];
     VISIBLE_NAV.filter((g) => g.items?.length).forEach((g) => {
       if (g.noHeader) {
         g.items.forEach((it) => {
           const isActive = it.href.split("?")[0] === activePage;
           const cls = `${baseBtn}${isActive ? "" : " btn-outline"}`;
           buttons.push(`<a href="${it.href}" class="${cls}" data-i18n="${it.label}">${it.label}</a>`);
+          options.push(`<option value="${it.href}"${isActive ? " selected" : ""} data-i18n="${it.label}">${it.label}</option>`);
         });
         return;
       }
       const groupActive = g.items.some((it) => it.href.split("?")[0] === activePage);
       const variant = groupActive ? "" : " btn-outline";
       buttons.push(`<a href="${g.items[0].href}" class="${baseBtn}${variant}" data-i18n="${g.group}">${g.group}</a>`);
+      options.push(`<option value="${g.items[0].href}"${groupActive ? " selected" : ""} data-i18n="${g.group}">${g.group}</option>`);
     });
-    return `<nav class="order-last basis-full md:flex md:justify-center lg:order-none lg:basis-auto lg:block" data-i18n-aria-label="Navigation" aria-label="Navigation"><div class="join w-full md:w-auto">${buttons.join("")}</div></nav>`;
+    return `<nav class="order-last basis-full md:flex md:justify-center lg:order-none lg:basis-auto lg:block" data-i18n-aria-label="Navigation" aria-label="Navigation"><select class="select select-primary bg-primary text-primary-content [&::picker(select)]:bg-base-100 [&::picker(select)]:text-base-content w-full sm:hidden" data-i18n-aria-label="Navigation" aria-label="Navigation" onchange="location.href=this.value">${options.join("")}</select><div class="join hidden sm:flex w-full md:w-auto">${buttons.join("")}</div></nav>`;
   }
 
   // The header's right-cluster popovers (user menu, settings menu) position
@@ -1171,7 +1119,7 @@
       url.searchParams.set("sec", tab.sec);
       window.history.pushState({ sec: tab.sec }, "", url);
       render();
-      if (typeof window.updateBreadcrumb === "function") window.updateBreadcrumb();
+      if (typeof window.syncNav === "function") window.syncNav();
       if (typeof onChange === "function") onChange(tab.sec);
     });
 
@@ -1181,7 +1129,7 @@
       if (!nt || (active && nt.id === active.id)) return;
       active = nt;
       render();
-      if (typeof window.updateBreadcrumb === "function") window.updateBreadcrumb();
+      if (typeof window.syncNav === "function") window.syncNav();
       if (typeof onChange === "function") onChange(nt.sec);
     }
     window.addEventListener("popstate", onPop);
@@ -1233,24 +1181,20 @@
   // In-page area switcher for maintenance.html (single source for the
   // MAINT_AREAS list + order, one place instead of per-page copies). ?area=
   // swaps <section data-area> visibility instead of navigating to a different
-  // file. Rendered as a sticky rail (master) + detail column, the same
-  // Master-Detail-Rail+Detail-Layout Input's tuner list and Output's
-  // modulator list use (.rail-detail-md/.rail-detail-rail/.rail-detail-panel, input.css) —
-  // #maint-rail-list is this page's rail, a daisyUI vertical menu whose active
-  // item carries aria-current="page" (styled natively by the menu); switch point 64rem/1024px, not the
-  // shared 36rem — see input.css); unlike Input/Output there's no select
-  // fallback below that, narrow viewports use the sidebar drawer instead.
+  // file. Rendered as a daisyUI menu in two places that share one state: a grid
+  // above the cards below 1024px (#maint-area-grid, 1-2 columns) and a sticky
+  // rail beside the cards from 1024px (#maint-rail-list); the active entry
+  // carries aria-current="page" (styled natively by the menu).
   // No page/area-level h1 — every <article> carries its own <h3> card-title
-  // + description directly in the markup (maintenance.html), consistent
-  // whether an area has one article or several. .rail-detail-panel itself
-  // is a plain layout shell on this page (input.css), so there's no
-  // card-in-card concern to neutralise either.
+  // + description directly in the markup (maintenance.html).
   // mip.maintenance.js mounts this once and uses onChange to (re)mount the
   // active area's own article-tabs.
   window.renderMaintenanceAreaTabs = function ({ onChange } = {}) {
-    const railList = document.getElementById("maint-rail-list");
+    const grid = document.getElementById("maint-area-grid");
+    const rail = document.getElementById("maint-rail-list");
     const detail = document.querySelector("[data-maint-detail]");
-    if (!railList || !detail) return null;
+    if (!grid || !rail || !detail) return null;
+    const lists = [grid, rail];
 
     const params = new URLSearchParams(window.location.search);
     let active = MAINT_AREAS.find((a) => a.id === params.get("area")) || MAINT_AREAS[0];
@@ -1262,21 +1206,19 @@
     }
 
     function render() {
-      // Flat daisyUI vertical menu, one button per area, no group titles.
-      railList.innerHTML = MAINT_AREAS.map((a) =>
-        "<li>"
-        + '<button type="button" data-area="' + a.id + '" aria-current="false">'
-        +   '<span data-i18n="' + a.label + '">' + a.label + "</span>"
-        + "</button>"
-        + "</li>").join("");
-      if (window.translatePage) window.translatePage(railList);
+      lists.forEach((list) => {
+        list.innerHTML = MAINT_AREAS.map((a) =>
+          '<li><button type="button" data-area="' + a.id + '" aria-current="false"'
+          + ' data-i18n="' + a.label + '">' + a.label + "</button></li>").join("");
+        if (window.translatePage) window.translatePage(list);
+      });
       markActive();
     }
 
     function markActive() {
-      railList.querySelectorAll("[data-area]").forEach((b) => {
+      lists.forEach((list) => list.querySelectorAll("[data-area]").forEach((b) => {
         b.setAttribute("aria-current", b.dataset.area === active.id ? "page" : "false");
-      });
+      }));
     }
 
     function setActive(id) {
@@ -1288,18 +1230,19 @@
       window.history.pushState({ area: active.id }, "", url);
       markActive();
       showSections();
-      if (typeof window.updateBreadcrumb === "function") window.updateBreadcrumb();
+      if (typeof window.syncNav === "function") window.syncNav();
       if (typeof onChange === "function") onChange(active.id);
     }
 
     render();
     showSections();
 
-    railList.addEventListener("click", (e) => {
+    lists.forEach((list) => list.addEventListener("click", (e) => {
       const b = e.target.closest("[data-area]");
       if (!b) return;
       setActive(b.dataset.area);
-    });
+    }));
+
 
     function onPop() {
       const p = new URLSearchParams(window.location.search);
@@ -1308,7 +1251,7 @@
       active = next;
       markActive();
       showSections();
-      if (typeof window.updateBreadcrumb === "function") window.updateBreadcrumb();
+      if (typeof window.syncNav === "function") window.syncNav();
       if (typeof onChange === "function") onChange(active.id);
     }
     window.addEventListener("popstate", onPop);
@@ -1420,10 +1363,8 @@
       url.searchParams.set("sec", newSec);
       window.history.pushState({ sec: newSec }, "", url);
       render();
-      // Sync the header breadcrumb (last segment reflects the active tab).
-      // pushState doesn't fire popstate, so the breadcrumb wouldn't refresh
-      // on its own.
-      if (typeof window.updateBreadcrumb === "function") window.updateBreadcrumb();
+      // pushState doesn't fire popstate, so the sidebar highlight needs a manual sync.
+      if (typeof window.syncNav === "function") window.syncNav();
       if (typeof onChange === "function") onChange(newSec);
     });
 
@@ -1433,7 +1374,7 @@
       if (newSec === active) return;
       active = newSec;
       render();
-      if (typeof window.updateBreadcrumb === "function") window.updateBreadcrumb();
+      if (typeof window.syncNav === "function") window.syncNav();
       if (typeof onChange === "function") onChange(newSec);
     }
     window.addEventListener("popstate", onPopState);
