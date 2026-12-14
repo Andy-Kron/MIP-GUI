@@ -63,6 +63,8 @@
   let mptsSelected = null;   // modulator open in the detail (running id), none on load
   let detail = null;         // the mounted clone of #mpts-detail-template, or null
   let mptsSnap = null;       // saved state of the open modulator (detail Discard)
+  let sptsOpen = null;       // "tunerId_sid" of the program open below 64rem
+  let sptsDetail = null;     // the mounted clone of #spts-detail-template
   const wide = window.matchMedia("(min-width: 64rem)");
   let dirty = false;
   let actionBar = null;
@@ -199,7 +201,10 @@
       // Flat table: every row's dest field is in the DOM. Recompute the
       // ip:port conflict set from live input values (not just the model) so
       // an in-progress edit is reflected immediately, then mark every row.
-      const rows = [...document.querySelectorAll("#ov-streams-tbody tr[data-spts]")];
+      // Table rows (wide) or the open detail (compact); other programs come
+      // from the model.
+      const rows = [...document.querySelectorAll("#ov-streams-tbody [data-spts]")]
+        .filter((el) => el.querySelector("[data-ov-mode]"));
       const seen = new Map();
       rows.forEach((row) => {
         const modeEl = row.querySelector("[data-ov-mode]");
@@ -593,8 +598,17 @@
   function renderSpts() {
     // Rows selected in Processing show up here even without an IP — the user
     // assigns destinations per-row or via Quick settings.
+    // Fixed columns in the compact view, so long names truncate.
+    document.getElementById("ov-streams-table").classList.toggle("table-fixed", !wide.matches);
     const list = sptsRows();
     const dupSvcs = window.findDuplicates(list.map((s) => s.name + "|" + s.sidShown));
+
+    if (!wide.matches) {
+      renderSptsCompact(list, dupSvcs);
+      finishSptsRender(list);
+      return;
+    }
+    closeSptsDetail();
 
     // Header — search lives in the static toolbar above the table now
     // (#ov-ab-search in outputip.html), not embedded in the column head, so
@@ -631,6 +645,10 @@
       html += combinedRow;
     }
     document.getElementById("ov-streams-tbody").innerHTML = html;
+    finishSptsRender(list);
+  }
+
+  function finishSptsRender(list) {
     checkDestDuplicates();
     refreshSptsSelectionBar();
     renderOvFilterBar();
@@ -725,6 +743,152 @@
           </a>
         </td>
       </tr>`;
+  }
+
+  // === SPTS compact view (below 64rem) ==============================
+  // One row per program (selection, name + destination, output mode); the
+  // fields sit in a detail row under the tapped program. Edits go to the model
+  // and are applied by the page's action bar, as in the wide table.
+  function renderSptsCompact(list, dupSvcs) {
+    const thead = document.getElementById("ov-streams-thead");
+    const sort = (col, label) =>
+      `<span class="th-sort inline-flex items-center gap-1" onclick="sortSpts('${col}')">${t(label)}${window.sortIndicator(sptsSort, col)}</span>`;
+    thead.innerHTML = `<tr><th class="w-12"></th><th><span class="flex flex-wrap gap-x-4">${sort("name", "Program name")}${sort("ip", "Destination IP")}</span></th><th class="w-20 text-center">${t("Mode")}</th><th class="w-10"></th></tr>`;
+
+    const counts = {};
+    sptsDestKeys().concat(mptsDestKeys()).forEach((k) => { counts[k] = (counts[k] || 0) + 1; });
+    const html = list.map((s) => renderSptsCompactRow(s, dupSvcs, counts));
+    const tbody = document.getElementById("ov-streams-tbody");
+    const rows = [...tbody.querySelectorAll(":scope > tr[data-compact]")];
+    // Replace the rows one by one where possible: the open detail row then
+    // stays put and keeps its focus.
+    if (rows.length && rows.length === list.length
+        && rows.every((r, i) => r.dataset.spts === list[i].tN + "_" + list[i].sid)) {
+      rows.forEach((r, i) => { r.outerHTML = html[i]; });
+    } else {
+      sptsDetail?.remove();
+      const eit = HEADENDS.filter((h) => inView(h) && modeOfHeadend(h) === "spts")
+        .map(renderCombinedEitCompactRow).join("");
+      tbody.innerHTML = html.join("") + eit || window.emptyRow(4, ovActiveFilterCount() > 0
+        ? t("No programs match") : t("No streams") + " — " + t("select programs in Processing first"));
+    }
+    placeSptsDetail(list);
+  }
+
+  function renderSptsCompactRow(s, dupSvcs, counts) {
+    const key = s.tN + "_" + s.sid;
+    const on = s.streamOn && !!s.ip && !!s.port;
+    const dupDest = s.streamOn && !!s.ip && counts[s.ip + ":" + (+s.port || 1234)] > 1;
+    const picked = isSptsSelected(s.tN, s.sid);
+    const rowClasses = [sptsRowDirty(s.tN, s.sid) ? "ov-row-dirty" : "", picked ? "bg-primary/10" : ""]
+      .filter(Boolean).join(" ");
+    const svcDupBadge = dupSvcs[s.name + "|" + s.sidShown]
+      ? `<span class="ico ico-triangle-warn ico-14 text-warning" title="${t("Duplicate program")}"></span>` : "";
+    const dest = s.ip ? window.escapeHtml(s.ip + ":" + (s.port || "—")) : "—";
+    const warn = dupDest
+      ? `<span class="ico ico-triangle-warn ico-14" role="img" aria-label="${t("Duplicate destination")}" title="${t("Duplicate destination")}"></span>` : "";
+    const badge = !s.streamOn ? "" : (dupDest || !on ? " badge-warning" : " badge-success");
+    return `
+      <tr data-spts="${key}" data-compact data-tn="${s.tN}" data-sid="${s.sid}" aria-current="${key === sptsOpen}"
+          class="cursor-pointer ${rowClasses}">
+        <td><input type="checkbox" class="checkbox checkbox-primary" data-sel${picked ? " checked" : ""}
+                   aria-label="${window.escapeHtml(s.name)}"></td>
+        <td>
+          <div class="flex items-center gap-1">
+            ${headendBadge(hidOf(s.tN))}
+            <span class="truncate${on ? " font-semibold" : " text-base-content/80"}">${window.escapeHtml(s.name)}</span>
+            ${svcDupBadge}
+          </div>
+          <div class="flex items-center gap-1 font-mono text-sm ${dupDest ? "text-warning" : "text-base-content/70"}">
+            <span class="truncate">${dest}</span>${warn}
+          </div>
+        </td>
+        <td class="text-center"><span class="badge badge-soft whitespace-nowrap${badge}">${s.streamOn ? s.proto : t("Off")}</span></td>
+        <td class="text-end"><span class="row-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span></td>
+      </tr>`;
+  }
+
+  function renderCombinedEitCompactRow(h) {
+    const cm = CFGS[h].sipsi && CFGS[h].sipsi.eit && CFGS[h].sipsi.eit.combinedMulticast;
+    if (!cm || !cm.enabled) return "";
+    return `
+      <tr class="bg-base-200/40">
+        <td><span class="badge badge-sm badge-ghost">EIT</span></td>
+        <td>
+          <div class="flex items-center gap-1">${headendBadge(h)}<span class="italic text-base-content/80 truncate">${t("Combined EIT")}</span></div>
+          <div class="font-mono text-sm text-base-content/70">${window.escapeHtml(cm.destIp || "—")}:${cm.destPort || "—"}</div>
+        </td>
+        <td class="text-center"><span class="badge badge-soft">UDP</span></td>
+        <td class="text-end">
+          <a href="tsprocessing.html?he=${h}&sec=services&advanced=eit" class="btn btn-ghost btn-sm btn-square"
+             aria-label="${t("Open in Processing")}" title="${t("Open in Processing")}">
+            <span class="ico ico-muted ico-external-link ico-16"></span>
+          </a>
+        </td>
+      </tr>`;
+  }
+
+  function closeSptsDetail() {
+    sptsDetail?.closest(".inline-detail-row")?.remove();
+    sptsDetail = null;
+    sptsOpen = null;
+  }
+
+  // Row tap: the open program closes, another one opens. A rejected (red)
+  // value is dropped with the detail; the model keeps the last valid one.
+  function toggleSptsOpen(key) {
+    const next = key === sptsOpen ? null : key;
+    closeSptsDetail();
+    sptsOpen = next;
+    render();
+    if (!next) return;
+    const row = document.querySelector(`#ov-streams-tbody tr[data-spts="${next}"]`);
+    const top = row.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight / 2) row.scrollIntoView({ block: "start" });
+  }
+
+  function createSptsDetail(tN, sid) {
+    const node = document.getElementById("spts-detail-template").content.firstElementChild.cloneNode(true);
+    node.dataset.spts = tN + "_" + sid;
+    const f = (name) => node.querySelector(`[data-f="${name}"]`);
+    const field = (name) => (e) => { window.setSvcStream(tN, sid, name, e.target.value); render(); };
+    f("ip").addEventListener("input", (e) => window.ovValidateIp(e.target));
+    f("ip").addEventListener("change", field("ip"));
+    f("port").addEventListener("input", (e) => window.ovValidatePort(e.target));
+    f("port").addEventListener("change", field("port"));
+    f("mode").addEventListener("change", (e) => window.setSvcOutputMode(tN, sid, e.target.value));
+    f("ip").placeholder = t("Destination IP");
+    node.querySelector('[data-slot="link"]').href =
+      "tsprocessing.html?he=" + hidOf(tN) + "&tuner=" + numOf(tN) + "&svc=" + sid;
+    window.translatePage(node);
+    return node;
+  }
+
+  function placeSptsDetail(list) {
+    if (!sptsOpen) return;
+    const s = list.find((x) => x.tN + "_" + x.sid === sptsOpen);
+    if (!s) { closeSptsDetail(); return; }   // filtered away
+    if (!sptsDetail) sptsDetail = createSptsDetail(s.tN, s.sid);
+    const f = (name) => sptsDetail.querySelector(`[data-f="${name}"]`);
+    // Keep what is being typed and what was rejected.
+    const paint = (el, value) => {
+      if (el !== document.activeElement && !el.classList.contains("input-error")) el.value = value;
+    };
+    paint(f("ip"), s.ip);
+    paint(f("port"), s.port || "");
+    f("mode").value = s.streamOn ? s.proto : "off";
+    const ids = { type: t(s.type || ""), sid: s.sidShown, tsid: s.tsId, onid: s.onId };
+    for (const name in ids) sptsDetail.querySelector(`[data-slot="${name}"]`).textContent = ids[name];
+
+    const row = document.querySelector(`#ov-streams-tbody tr[data-spts="${sptsOpen}"]`);
+    if (row.nextElementSibling?.contains(sptsDetail)) return;
+    sptsDetail.closest(".inline-detail-row")?.remove();
+    const detailRow = document.createElement("tr");
+    detailRow.className = "inline-detail-row";
+    const cell = detailRow.insertCell();
+    cell.colSpan = 4;
+    cell.appendChild(sptsDetail);
+    row.after(detailRow);
   }
 
   // === SPTS detail modal ======================================================
@@ -1504,8 +1668,8 @@
         const normalized = parts.map((p) => String(+p)).join(".");
         if (normalized === inp.value) return;
         inp.value = normalized;
-        const tr = inp.closest("tr");
-        if (tr && tr.dataset.spts) {
+        const tr = inp.closest("[data-spts]");
+        if (tr) {
           const [tN, sid] = tr.dataset.spts.split("_").map((n) => +n);
           const s = getService(tN, sid);
           if (s && window.isValidDestIp(normalized)) s.ip = normalized;
@@ -1630,6 +1794,13 @@
   // its innerHTML), mirrors Processing's wireRowPick(). Restricted to the
   // name cell so it doesn't fight the row's editable fields/buttons.
   document.getElementById("ov-streams-tbody")?.addEventListener("click", (e) => {
+    // Compact view: the checkbox selects, the rest of the row opens.
+    const compactRow = e.target.closest("tr[data-compact]");
+    if (compactRow) {
+      if (e.target.closest("[data-sel]")) window.pickSptsRow(+compactRow.dataset.tn, +compactRow.dataset.sid, e);
+      else toggleSptsOpen(compactRow.dataset.spts);
+      return;
+    }
     const cell = e.target.closest("[data-ov-namecell]");
     if (!cell) return;
     const row = cell.closest("tr[data-pick]");
@@ -1643,7 +1814,11 @@
     const row = e.target.closest("[data-mpts]");
     if (row) toggleMptsMod(parseInt(row.dataset.mpts, 10));
   });
-  wide.addEventListener("change", () => { if (detail) { placeMptsDetail(); syncDetailState(); } });
+  wide.addEventListener("change", () => {
+    if (detail) { placeMptsDetail(); syncDetailState(); }
+    closeSptsDetail();
+    if (hasSpts()) renderSpts();
+  });
 
   // === Sub-section switching ========================================================
   // Output now has a single sub-section (streams) — LCN moved to Processing

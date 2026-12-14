@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.408">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.410">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -214,6 +214,43 @@
       </div>
 
 
+      <!-- SPTS detail below 64rem: one clone, placed under the tapped program. -->
+      <template id="spts-detail-template">
+        <div class="rail-detail-panel">
+          <div class="rail-detail-field-grid">
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Destination IP">Destination IP</legend>
+              <input type="text" class="input w-full font-mono" maxlength="15" data-f="ip" data-ov-dest>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Dest. Port">Dest. Port</legend>
+              <input type="text" class="input w-full font-mono" inputmode="numeric" maxlength="5" minlength="4" data-f="port" data-ov-port placeholder="1234">
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Output mode">Output mode</legend>
+              <select class="select w-full" data-f="mode" data-ov-mode>
+                <option value="off" data-i18n="Off">Off</option>
+                <option value="UDP">UDP</option>
+                <option value="RTP">RTP</option>
+              </select>
+            </fieldset>
+          </div>
+
+          <hr class="rail-detail-hr border-divider">
+
+          <dl class="kv">
+            <dt data-i18n="Type">Type</dt><dd data-slot="type"></dd>
+            <dt data-i18n="SID">SID</dt><dd class="font-mono" data-slot="sid"></dd>
+            <dt data-i18n="TSID">TSID</dt><dd class="font-mono" data-slot="tsid"></dd>
+            <dt data-i18n="ONID">ONID</dt><dd class="font-mono" data-slot="onid"></dd>
+          </dl>
+          <a class="btn btn-ghost justify-start mt-2" data-slot="link">
+            <span class="ico ico-muted ico-external-link ico-16"></span>
+            <span data-i18n="Open in Processing">Open in Processing</span>
+          </a>
+        </div>
+      </template>
+
       <!-- Output detail: defined once, one clone is placed per selection. -->
       <template id="mpts-detail-template">
         <div class="rail-detail-panel overflow-clip rounded-box border border-divider">
@@ -314,6 +351,6 @@
   <script src="./js/mip.shell.js?v=5.0.278" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
-  <script src="./js/mip.output.js?v=3.0.163" defer></script>
+  <script src="./js/mip.output.js?v=3.0.165" defer></script>
 </body>
 </html>

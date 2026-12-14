@@ -918,22 +918,23 @@ body {
 /* Tuner and output rows: 0.5rem vertical, 0.25rem horizontal (not the detail row). */
 :is(#tuner-table, #mpts-table) > thead > tr > th,
 :is(#tuner-table, #mpts-table) > tbody > tr > td:not([colspan]) { padding: 0.5rem 0.25rem; }
-:is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+:is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > tr[aria-current="true"] { outline: 2px solid var(--color-primary); outline-offset: -2px; }
 /* Row chevron: down/up where the detail opens under the row, right beside it. */
-:is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] .row-chevron { rotate: 180deg; }
+:is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > tr[aria-current="true"] .row-chevron { rotate: 180deg; }
 @media (min-width: 64rem) {
-  :is(#tuner-list, #ov-mrail-host) > tr .row-chevron,
-  :is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] .row-chevron { rotate: -90deg; }
+  :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > tr .row-chevron,
+  :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > tr[aria-current="true"] .row-chevron { rotate: -90deg; }
 }
 /* Inline detail: the wrapper cell must not inherit table padding or text size. */
-:is(#tuner-list, #ov-mrail-host) > .inline-detail-row > td { padding: 0; font-size: var(--text-base); }
+:is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > .inline-detail-row > td { padding: 0; font-size: var(--text-base); }
 /* Below 64rem row and detail are one block: a single primary bar on the left,
    no card inside the card, no close button. */
 @media not all and (min-width: 64rem) {
-  :is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] { outline: 0; border-bottom: 0; }
+  :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > tr[aria-current="true"] { outline: 0; border-bottom: 0; }
   #tuner-list > tr[aria-current="true"] > td:nth-child(2),
   #ov-mrail-host > tr[aria-current="true"] > td:first-child,
-  :is(#tuner-list, #ov-mrail-host) > .inline-detail-row > td { box-shadow: inset 3px 0 0 var(--color-primary); }
+  #ov-streams-tbody > tr[aria-current="true"] > td:first-child,
+  :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > .inline-detail-row > td { box-shadow: inset 3px 0 0 var(--color-primary); }
   @container tuner-list (min-width: 24rem) {
     .multi-headend > #tuner-list > tr[aria-current="true"] > td:nth-child(2) { box-shadow: none; }
     .multi-headend > #tuner-list > tr[aria-current="true"] > td:first-child { box-shadow: inset 3px 0 0 var(--color-primary); }
@@ -1749,6 +1750,9 @@ header .join .btn:active {
 #ov-streams-table > thead > tr > th {
   height: 2.5rem;
 }
+/* Compact view below 64rem: fixed columns that may shrink below daisyUI's
+   max-content minimum. */
+#ov-streams-table.table-fixed { min-width: 0; }
 
 /* === Maintenance — Network / Ethernet interfaces table =========================
  * el-compact table with tighter rows: 0.25rem vertical
