@@ -635,7 +635,8 @@ input[type="number"]::-webkit-outer-spin-button {
  * border-style state is calmer and doesn't compete with the .action-bar's
  * own primary-tinted shadow-around halo.
  */
-.action-bar.action-bar-dirty {
+.action-bar.action-bar-dirty,
+.detail-actions.is-dirty {
   outline: 2px solid var(--color-warning);
   outline-offset: 0;
 }
@@ -872,7 +873,43 @@ body {
   :is([data-page="input"], [data-page="output"]) .rail-detail-head { padding: 1.5rem 1.5rem 0.5rem; }
   :is([data-page="input"], [data-page="output"]) .rail-detail-body { padding: 0 1.5rem 1.5rem; }
 }
-#tuner-list > tr:hover,
+/* Input: below 64rem the detail opens as a table row, so the rail must not
+   become a scroll container — the detail's sticky actions need the page as
+   their scrollport. */
+[data-page="input"] .rail-detail-body { overflow: visible; }
+/* The Device column (which headend) shows once the list itself is 24rem wide. */
+[data-page="input"] .rail-detail-body { container: tuner-list / inline-size; }
+#tuner-table > thead th:first-child,
+#tuner-list > tr > td:first-child:not([colspan]) { display: none; }
+@container tuner-list (min-width: 24rem) {
+  #tuner-table > thead th:first-child,
+  #tuner-list > tr > td:first-child:not([colspan]) { display: table-cell; }
+}
+/* Side by side from 64rem (shared rules above); no action bar to leave room for.
+   34rem list: leaves the detail at least 25rem at 64rem for the program names. */
+@media (min-width: 64rem) {
+  [data-page="input"] .rail-detail-rail { width: 34rem; flex-basis: 34rem; max-height: calc(100vh - 2rem); }
+  [data-page="input"] .rail-detail-head { padding-inline: 1rem; }
+  [data-page="input"] .rail-detail-body { overflow-y: auto; padding-inline: 1rem; }
+}
+#tuner-list > tr[aria-current="true"] { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+/* Row chevron: down/up where the detail opens under the row, right beside it. */
+#tuner-list > tr[aria-current="true"] .tuner-chevron { rotate: 180deg; }
+@media (min-width: 64rem) {
+  #tuner-list > tr .tuner-chevron,
+  #tuner-list > tr[aria-current="true"] .tuner-chevron { rotate: -90deg; }
+}
+/* Inline detail: the wrapper cell must not inherit table padding or text size. */
+#tuner-list > .inline-detail-row > td { padding: 0.5rem 0; font-size: var(--text-base); }
+.detail-actions {
+  position: sticky; bottom: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem;
+  margin: 1.5rem -1rem -1rem; padding: 0.75rem 1rem;
+  border-top: 1px solid var(--color-divider);
+  background-color: var(--color-base-100);
+}
+@media (min-width: 64rem) { .detail-actions { margin: 1.5rem -1.5rem -1.5rem; padding: 0.75rem 1.5rem; } }
+#tuner-list > tr:not(.inline-detail-row):hover,
 #tuner-list > tr[aria-current="true"],
 #ov-mrail-host > tr:hover,
 #ov-mrail-host > tr[aria-current="true"] { background-color: var(--color-base-200); }

@@ -2,8 +2,8 @@
  * mip.input.js — Input page (per-tuner config + SAT-DB scan).
  *
  * Tuner state, LNB mode logic, SAT-DB lookup, Apply-and-Scan flow. Master-detail layout:
- * a tuner rail (master; <36rem falls back to a <select>) and the selected
- * tuner's detail. Signal parameters + Programs live as lift tabs in the detail.
+ * a tuner rail (master) and one clone of #tuner-detail-template for the selected
+ * tuner, placed beside the rail (>=64rem) or as a row under the tuner (<64rem).
  *
  * Helpers used (all on window): t, $, escapeHtml, svcName, svcSid,
  * MipConfig, levelColor, merColor, showToast, addLog, updateSystemStatus.
@@ -20,8 +20,11 @@
   // === State =====================================================================
   let _mipCfg = window.MipConfig.load();
   const tunerConfigs = {};
-  let activeTuner = 1;
-  let actionBar = null;   // mountActionBar return value, assigned in init()
+  let activeTuner = null;   // no tuner selected on load
+  let detail = null;        // the mounted template clone, or null
+  let dirty = false;
+  const scanSteps = {};     // tunerNum → progress text while a scan runs
+  const wide = window.matchMedia("(min-width: 64rem)");
   // Concrete signal type to show (disabled) while the form's Input-signal
   // select is on "off" — seeded from cfg.lastSignalType on load/tuner-switch,
   // updated live whenever the user picks a real type before Applying. Not
@@ -52,10 +55,14 @@
   }
 
   // === Dirty state ==============================================================
-  // Both forward to mountActionBar's internal state machine (re-entry guarded
-  // so the pulse fires once per false→true edge — keystrokes don't re-trigger).
-  function mark()       { if (actionBar) actionBar.markDirty(); }
-  function clearDirty() { if (actionBar) actionBar.clearDirty(); }
+  // window.MIP_DIRTY feeds the shell's leave-page guard.
+  function setDirty(on) {
+    dirty = on;
+    window.MIP_DIRTY = on;
+    detail?.querySelector(".detail-actions").classList.toggle("is-dirty", on);
+  }
+  function mark()       { setDirty(true); }
+  function clearDirty() { setDirty(false); }
 
   // === LNB mode helpers (semantics from CLAUDE.md §6.1) ============================
   // Sky Italia's Unicable 2 user-band table is a fixed, non-linear frequency
@@ -207,8 +214,6 @@
     if ($("satdb-input")) $("satdb-input").value = "";
     show($("satdb-clear"), false);
     closeSatdbMenu();
-
-    updateDetailHeader(tunerNum);
   }
 
   function saveFormToTuner(tunerNum) {
@@ -241,12 +246,13 @@
             <td class="text-end font-mono" data-tuner-freq>—</td>
             <td class="text-center font-mono" data-tuner-pol>—</td>
             <td class="text-center"><span class="badge badge-soft whitespace-nowrap" data-tuner-status></span></td>
+            <td class="text-end"><span class="tuner-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span></td>
           </tr>
         `;
       }
       tb.innerHTML = h;
     }
-    for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) updateSidebarEntry(i);
+    for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) updateRailRow(i);
     markActiveTuner();
   }
 
@@ -257,7 +263,7 @@
     });
   }
 
-  function updateSidebarEntry(tunerNum) {
+  function updateRailRow(tunerNum) {
     const row = document.querySelector(`#tuner-list [data-tuner="${tunerNum}"]`);
     if (!row) return;
     const cfg = tunerConfigs[tunerNum];
@@ -290,20 +296,74 @@
     badge.textContent = t(label);
   }
 
-  // === Detail header (name only — status + freq/pol live in the rail/select) =====
-  function updateDetailHeader(tunerNum) {
-    const nameEl = $("detail-name");
-    if (nameEl) nameEl.textContent = "Tuner " + tunerNum;
+  // === Detail open / close / placement ===========================================
+  // Puts the clone beside the rail, or into a row under the active tuner.
+  // Moving the same node keeps unsaved input across a tablet rotation.
+  function placeDetail() {
+    const oldRow = document.querySelector("#tuner-list > .inline-detail-row");
+    $("detail-empty").hidden = !!detail;
+    if (detail) {
+      if (wide.matches) {
+        $("desktop-detail-container").appendChild(detail);
+      } else {
+        const row = document.createElement("tr");
+        row.className = "inline-detail-row";
+        const cell = row.insertCell();
+        cell.colSpan = 6;
+        cell.appendChild(detail);
+        document.querySelector(`#tuner-list [data-tuner="${activeTuner}"]`).after(row);
+      }
+    }
+    oldRow?.remove();
   }
 
-  // Switch the active tuner (rail row click). Drops unsaved edits.
-  function switchTuner(num) {
-    if (!(num >= 1 && num <= MipConfig.TUNER_COUNT) || num === activeTuner) return;
-    activeTuner = num;
-    markActiveTuner();
-    loadTunerToForm(num);
+  function closeDetails() {
+    detail?.remove();
+    detail = null;
+    activeTuner = null;
     clearDirty();
+    placeDetail();
+    markActiveTuner();
+  }
+
+  function openDetail(num) {
+    if (detail) closeDetails();
+    activeTuner = num;
+    detail = $("tuner-detail-template").content.firstElementChild.cloneNode(true);
+    placeDetail();          // must be in the document before ids are looked up
+    markActiveTuner();
+    window.translatePage(detail);
+    $("detail-name").textContent = "Tuner " + num;
+    wireDetail();
+    labelSatdb();
+    loadTunerToForm(num);
     paintTuner(num);
+  }
+
+  function confirmDiscard() {
+    if (!dirty) return Promise.resolve(true);
+    return window.confirmDialog({
+      title: t("Unsaved changes"),
+      message: t("Discard unsaved changes to this tuner?"),
+      confirmText: t("Discard"),
+      cancelText: t("Cancel"),
+      variant: "warning",
+    });
+  }
+
+  // Rail row click: the active row closes the detail, another row switches.
+  async function toggleTuner(num) {
+    if (!(num >= 1 && num <= MipConfig.TUNER_COUNT)) return;
+    if (!(await confirmDiscard())) return;
+    if (num === activeTuner) { closeDetails(); return; }
+    openDetail(num);
+    const row = document.querySelector(`#tuner-list [data-tuner="${num}"]`);
+    const top = row.getBoundingClientRect().top;
+    if (!wide.matches && (top < 0 || top > window.innerHeight / 2)) row.scrollIntoView({ block: "start" });
+  }
+
+  async function requestClose() {
+    if (await confirmDiscard()) closeDetails();
   }
 
   // === Frequency validation ======================================================
@@ -385,7 +445,6 @@
       showField($("jess-field"), jessVisible, true);
       if (jessVisible) populateUb(ubCountForMode($("lnb-mode").value));
     }
-    updateDetailHeader(activeTuner);
     mark();
   }
   function onLnbMode() {
@@ -431,12 +490,14 @@
       .then((r) => r.json())
       .then((data) => { satDb = data; return data; });
   }
-  // Initial fetch — populates the label suffix with the DB date.
-  loadSatDb().then((data) => {
-    if (!data || !data.Date) return;
-    const lbl = $("satdb-lookup-label");
-    if (lbl) lbl.textContent = t("SAT-DB lookup") + " (" + t("Date") + ": " + data.Date.replace(/\./g, "-") + ")";
-  }).catch(() => {});
+  // Label suffix with the DB date — set on every mounted detail.
+  function labelSatdb() {
+    loadSatDb().then((data) => {
+      const lbl = $("satdb-lookup-label");
+      if (!lbl || !data || !data.Date) return;
+      lbl.textContent = t("SAT-DB lookup") + " (" + t("Date") + ": " + data.Date.replace(/\./g, "-") + ")";
+    }).catch(() => {});
+  }
 
   function buildSatdbOptions() {
     if (satdbBuilt || !satDb || !satDb.Satellites) return;
@@ -477,6 +538,7 @@
 
   function openSatdbMenu() {
     loadSatDb().then(() => {
+      if (!detail) return;
       buildSatdbOptions();
       renderSatdbMenu();
       show($("satdb-menu"), true);
@@ -829,28 +891,33 @@
     if (el) el.textContent = cnt;
   }
 
-  // Scan-progress strip (below the tabs) — shown only during a scan.
-  function renderScanProgress(on) {
-    show($("scan-progress"), on);
-    if (on) {
-      const el = document.querySelector("#scan-progress [data-scan-step]");
-      if (el) el.textContent = t("Applying configuration…");
-    }
+  // Scan-progress strip and locked actions — shown while this tuner scans.
+  function renderScanProgress(tunerNum) {
+    const step = scanSteps[tunerNum];
+    show($("scan-progress"), !!step);
+    if (step) detail.querySelector("[data-scan-step]").textContent = step;
+    $("detail-apply").disabled = !!step;
+    $("detail-discard").disabled = !!step;
+  }
+  function setScanStep(tunerNum, text) {
+    scanSteps[tunerNum] = text;
+    if (tunerNum === activeTuner) renderScanProgress(tunerNum);
   }
 
   // Central paint: updates the signal + programs panels for the given tuner.
   // Variant resolution: scanning > explicit sig > disabled > stored scan > empty.
   function paintTuner(tunerNum, opts = {}) {
+    // Only the open tuner has panels — a scan may finish after close/switch.
+    if (!detail || tunerNum !== activeTuner) return;
     const cfg = tunerConfigs[tunerNum] || {};
 
-    if (opts.variant === "scanning") {
-      renderScanProgress(true);
+    renderScanProgress(tunerNum);
+    if (scanSteps[tunerNum]) {
       renderSignalPanel(null, "empty");
       renderProgramsPanel(null, "scanning");
       updateProgramsCount(0);
       return;
     }
-    renderScanProgress(false);
 
     // An off tuner blanks the live signal-monitor panel; the Tuner-settings
     // fieldsets stay visible/disabled instead (see onInputSignal/loadTunerToForm).
@@ -955,14 +1022,6 @@
     window.MipConfig.save(_mipCfg);
   }
 
-  function setActionButtons(disabled) {
-    if (!actionBar) return;
-    const apply = actionBar.el.querySelector("[data-action-apply]");
-    const discard = actionBar.el.querySelector("[data-action-discard]");
-    if (apply) apply.disabled = disabled;
-    if (discard) discard.disabled = disabled;
-  }
-
   function applyF() {
     if (signalValue() !== "off") {
       validateFreq(true);
@@ -976,8 +1035,7 @@
     clearSatdbSearch();
 
     if (!saveFormToTuner(activeTuner)) return;   // quota toast already shown
-    updateSidebarEntry(activeTuner);
-    updateDetailHeader(activeTuner);
+    updateRailRow(activeTuner);
 
     if (signalValue() === "off") {
       paintTuner(activeTuner);
@@ -985,16 +1043,16 @@
       if (window.addLog) window.addLog("info", t("Tuner") + " T" + activeTuner + " " + t("disabled by user"));
       return;
     }
-    doScan();
+    doScan(activeTuner);
   }
 
-  function doScan() {
-    const freq = parseInt($("tp-freq").value, 10);
-    const pol = $("tp-pol").value;
-    const tunerNum = activeTuner;
+  // Reads the saved config, not the form: the detail may be closed or show
+  // another tuner by the time the scan finishes.
+  function doScan(tunerNum) {
+    const { freq, pol, inputSignal } = tunerConfigs[tunerNum];
 
-    setActionButtons(true);
-    paintTuner(tunerNum, { variant: "scanning" });
+    setScanStep(tunerNum, t("Applying configuration…"));
+    paintTuner(tunerNum);
     if (typeof window.showToast === "function") {
       window.showToast(t("Scanning…"), { variant: "info" });
     }
@@ -1006,31 +1064,27 @@
       { text: t("Parsing program list…"),     delay: 500 },
     ];
 
-    function setStepText(txt) {
-      document.querySelectorAll("[data-scan-step]").forEach((el) => { el.textContent = txt; });
-    }
     // Returns a Promise that resolves once finishScan has run, so callers
     // (e.g. the post-import auto-scan) can chain off real completion instead
     // of guessing the duration of the chained step setTimeouts.
     return new Promise((resolve) => {
       function runStep(i) {
         if (i < steps.length) {
-          setStepText(steps[i].text);
+          setScanStep(tunerNum, steps[i].text);
           setTimeout(() => runStep(i + 1), steps[i].delay);
           return;
         }
         loadSatDb().then(() => {
-          setStepText(t("Matching transponder…"));
-          setTimeout(() => { finishScan(tunerNum, freq, pol); resolve(); }, 400);
+          setScanStep(tunerNum, t("Matching transponder…"));
+          setTimeout(() => { finishScan(tunerNum, freq, pol, inputSignal); resolve(); }, 400);
         });
       }
       setTimeout(() => runStep(0), 300);
     });
   }
 
-  function finishScan(tunerNum, freq, pol) {
-    setActionButtons(false);
-    const inputSignal = $("input-signal") ? $("input-signal").value : "DVB-S/S2/S2X";
+  function finishScan(tunerNum, freq, pol, inputSignal) {
+    delete scanSteps[tunerNum];
     // SAT-DB only carries DVB-S/S2/S2X transponders — DVB-C/DVB-T/T2 simulate
     // a lock standalone instead of looking one up (simulateCableTerrestrialSignal).
     if (inputSignal !== "DVB-S/S2/S2X") {
@@ -1068,8 +1122,7 @@
 
     paintTuner(tunerNum, { sig, services: normalizedServices });
     storeScanResult(tunerNum, tp, services, sig);
-    updateSidebarEntry(tunerNum);
-    updateDetailHeader(tunerNum);
+    updateRailRow(tunerNum);
     if (window.updateSystemStatus) window.updateSystemStatus();
 
     if (window.showToast) {
@@ -1118,8 +1171,7 @@
 
     paintTuner(tunerNum, { sig, services: [] });
     storeScanResult(tunerNum, tp, [], sig);
-    updateSidebarEntry(tunerNum);
-    updateDetailHeader(tunerNum);
+    updateRailRow(tunerNum);
     if (window.updateSystemStatus) window.updateSystemStatus();
 
     if (window.showToast) {
@@ -1140,8 +1192,7 @@
     localStorage.removeItem("mip-tuner-" + tunerNum);
     // Mark as scanned-with-no-lock so the header reads "No lock" (not "Not scanned").
     window.safeLocalStorageSet("mip-tuner-nolock-" + tunerNum, "1", "tuner " + tunerNum + " no-lock flag");
-    updateSidebarEntry(tunerNum);
-    updateDetailHeader(tunerNum);
+    updateRailRow(tunerNum);
     if (window.updateSystemStatus) window.updateSystemStatus();
     if (window.showToast) {
       window.showToast(t("Tuner") + " " + tunerNum + " — " + t("No signal at") + " " + freq + " MHz", { variant: "error" });
@@ -1151,20 +1202,9 @@
     }
   }
 
-  function resetF() {
-    loadTunerToForm(activeTuner);
-    clearDirty();
-  }
-
   // === Event wiring ==============================================================
-  function wireEvents() {
-    // Rail tuner switch (event delegation — list is rebuilt by renderTunerList).
-    // Drops unsaved edits on switch.
-    $("tuner-list").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-tuner]");
-      if (btn) switchTuner(parseInt(btn.dataset.tuner, 10));
-    });
-
+  // Per clone: the listeners go away with the node.
+  function wireDetail() {
     // Form field change → mark dirty
     ["tp-freq", "lof-low", "lof-high", "jess-freq", "pls-code", "tp-isi", "tp-plp",
      "lnb-voltage", "tp-pol", "diseqc-sat"].forEach((id) => {
@@ -1175,8 +1215,7 @@
     // Live frequency validation — re-check on every keystroke so the
     // input-error border shows up immediately when the user types an
     // out-of-range value.
-    const tpFreq = $("tp-freq");
-    if (tpFreq) tpFreq.addEventListener("input", () => validateFreq(true));
+    $("tp-freq").addEventListener("input", () => validateFreq(true));
 
     // Conditional handlers
     $("input-signal").addEventListener("change", onInputSignal);
@@ -1186,6 +1225,7 @@
     $("pls-mode").addEventListener("change", () => { onPlsMode(); mark(); });
 
     // SAT-DB search field select
+    $("satdb-mode").value = satdbMode;
     $("satdb-mode").addEventListener("change", (e) => setSatdbMode(e.target.value));
 
     // SAT-DB input
@@ -1199,32 +1239,32 @@
       e.preventDefault();
       selectSatdbOption(btn.dataset.satdbPick);
     });
-    // Close on outside click
+
+    $("detail-close").addEventListener("click", requestClose);
+    // Discard is explicit — no confirm.
+    $("detail-discard").addEventListener("click", closeDetails);
+    $("detail-apply").addEventListener("click", applyF);
+  }
+
+  function wireEvents() {
+    // Rail row click (event delegation; the inline detail row has no data-tuner).
+    $("tuner-list").addEventListener("click", (e) => {
+      const row = e.target.closest("[data-tuner]");
+      if (row) toggleTuner(parseInt(row.dataset.tuner, 10));
+    });
+    // Close the SAT-DB menu on outside click
     document.addEventListener("click", (e) => {
       if (!e.target.closest("#satdb-lookup")) closeSatdbMenu();
     });
-    // Action bar is mounted in init() — click handlers come from mountActionBar.
+    wide.addEventListener("change", placeDetail);
   }
 
   // === Init ======================================================================
   (function init() {
-    actionBar = window.mountActionBar({
-      onDiscard: resetF,
-      onApply: applyF,
-      applyLabel: "Apply and scan",
-      applyI18n: "Apply and scan",
-    });
-    // Match the page-wide 80rem cap + centering used by the other config
-    // pages. mx-auto! beats the unlayered .action-bar { margin-inline: 0 }
-    // rule at sm+ (which would otherwise defeat the centering utility).
-    actionBar?.el.classList.add("max-w-screen-xl", "mx-auto!");
-
     // Prev/next step tile — Input is the first Config step, forward-only.
-    if (window.renderStepNav && actionBar) {
-      const stepnavHost = document.createElement("div");
-      actionBar.el.insertAdjacentElement("afterend", stepnavHost);
+    if (window.renderStepNav) {
       window.renderStepNav({
-        container: stepnavHost,
+        container: $("main-content"),
         forward: [{ label: "Select programs", href: "tsprocessing.html" }],
       });
     }
@@ -1243,13 +1283,10 @@
         ? JSON.parse(JSON.stringify(tc))
         : JSON.parse(JSON.stringify(window.MipConfig.TUNER_EMPTY));
     }
-    const urlTuner = parseInt(new URLSearchParams(window.location.search).get("tuner"), 10);
-    if (urlTuner >= 1 && urlTuner <= MipConfig.TUNER_COUNT) activeTuner = urlTuner;
-
     renderTunerList();
-    loadTunerToForm(activeTuner);
     wireEvents();
-    paintTuner(activeTuner);
+    const urlTuner = parseInt(new URLSearchParams(window.location.search).get("tuner"), 10);
+    if (urlTuner >= 1 && urlTuner <= MipConfig.TUNER_COUNT) openDetail(urlTuner);
 
     // Auto-scan all enabled tuners after a config import. The redirect from
     // mip.maintenance.js sets ?autoscan=1; we walk enabled tuners sequentially,
@@ -1276,14 +1313,8 @@
             return;
           }
           const num = enabled[idx++];
-          if (num !== activeTuner) {
-            activeTuner = num;
-            markActiveTuner();
-            loadTunerToForm(num);
-            clearDirty();
-            paintTuner(num);
-          }
-          Promise.resolve(doScan()).then(runNext);
+          openDetail(num);
+          doScan(num).then(runNext);
         };
         setTimeout(runNext, 400);
       } else {

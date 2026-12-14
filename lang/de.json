@@ -524,6 +524,8 @@
   "v1 / v2c": "v1 / v2c",
   "Dark": "Dunkel",
   "Light": "Hell",
+  "Select a tuner from the list to edit it.": "Wähle einen Tuner aus der Liste zum Bearbeiten.",
+  "Discard unsaved changes to this tuner?": "Ungespeicherte Änderungen an diesem Tuner verwerfen?",
   "Unsaved changes": "Ungespeicherte Änderungen",
   "Discard unsaved changes and leave this page?": "Ungespeicherte Änderungen verwerfen und die Seite verlassen?",
   "Leave": "Verlassen",

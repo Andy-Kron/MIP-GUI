@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-14** Input (`inputrf.html`, `mip.input.js`, `input.css`): Detail als `<template>`; ab 1024 px neben der Liste, darunter als Zeile unter dem Tuner.
+  Nichts vorausgewählt, Schließen per Zeile / ✕ / Discard, Rückfrage bei Änderungen, Buttons im Detail-Fuß. Suchlauf unabhängig vom Formular. Warum: Tablet-Bedienung.
+  Liste 34 rem mit Chevron je Zeile (klickbar erkennbar), Spalte „Device“ ab 24 rem Listenbreite; Detail bei 1024 px mind. 400 px für Programmnamen.
 - **12-11** Input (`inputrf.html`, `mip.input.js`): Tuner aktivieren per Checkbox „Enabled“ oben rechts in der Detail-Kopfzeile statt Off/On-Buttonpaar,
   „Input signal“-Select darunter links. Warum: ein Schalter, weniger Platz.
   Header (`mip.shell.js`): Hauptnav unter `sm` als Select statt gequetschter Buttons.

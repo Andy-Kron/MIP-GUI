@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.387">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.394">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -156,10 +156,10 @@ code {
 <p>Configure the 16 independent tuner inputs. Each tuner can receive a different transponder from any supported standard. The page is a <strong>master-detail layout</strong> of two separate cards: a sticky tuner rail (master) on the left and the selected tuner's detail on the right. Below 1024&nbsp;px the rail spans the full width on top and the detail follows underneath.</p>
 
 <h3>Tuner Rail</h3>
-<p>Click T1&ndash;T16 in the rail to switch tuners. The rail is a table with the columns <em>Device</em> (device name and IP), <em>Tuner</em>, <em>Freq. (MHz)</em>, <em>Pol.</em> (satellite only) and <em>Status</em> (badge: green = locked, amber = weak signal, red = no lock, grey = off); the selected row is highlighted. From 1024&nbsp;px the rail is a sticky card about 36&nbsp;rem wide on the left; below that it spans the full width above the detail. Switching tuners discards unsaved changes &mdash; only <strong>Apply and scan</strong> saves.</p>
+<p>No tuner is selected when the page loads. Click a row (marked by a chevron) to open that tuner, click it again to close it. The rail is a table with the columns <em>Device</em> (device name and IP), <em>Tuner</em>, <em>Freq. (MHz)</em>, <em>Pol.</em> (satellite only) and <em>Status</em> (badge: green = locked, amber = weak signal, red = no lock, grey = off); the open row is framed. From 1024&nbsp;px the detail sits to the right of the rail (a narrow list, as on phones, hides <em>Device</em>); on narrower screens it opens directly under the tapped row. Only <strong>Apply and scan</strong> saves; closing or switching with unsaved changes asks first.</p>
 
 <h3>Detail Header</h3>
-<p>The detail opens with a header row showing just the tuner name, with the <strong>Enabled</strong> checkbox and the <strong>Input signal</strong> select on a second row beneath it &mdash; status and frequency/polarization are already shown in the rail and aren't duplicated here. Below it the detail is split by dividers into <em>Tuner settings</em> (which includes the transponder / channel parameters) and a <em>Signal parameters&nbsp;/&nbsp;Programs</em> section.</p>
+<p>The detail opens with a header row showing the tuner name, the <strong>&times;</strong> button to close it, and the <strong>Enabled</strong> checkbox, with the <strong>Input signal</strong> select on a second row beneath &mdash; status and frequency/polarization are already shown in the rail and aren't duplicated here. Below it the detail is split by dividers into <em>Tuner settings</em> (which includes the transponder / channel parameters) and a <em>Signal parameters&nbsp;/&nbsp;Programs</em> section.</p>
 <p><strong>Input signal</strong>: DVB-S/S2/S2X, DVB-T/T2, or DVB-C (selectable only while the tuner is <em>On</em>). Switching the tuner <em>Off</em> keeps the chosen type, disables (rather than hides) the Tuner settings / Transponder fields, still showing them with the last concrete type's values (only the auto-detect hint disappears outright). Applying an off tuner clears its signal parameters; Programs instead keeps showing the last scan, dimmed and marked as no longer live.</p>
 
 <h3>Tuner settings</h3>
@@ -179,7 +179,7 @@ code {
   <li><strong>Signal parameters</strong> &mdash; Two tables: Level/MER/BER with bars, and a second table with the remaining rows (Freq, SR, Modulation, TSID, ONID, TS rate). They stack by default and sit side by side (3&nbsp;fr&nbsp;/&nbsp;2&nbsp;fr) once the detail card is at least 36&nbsp;rem wide.</li>
   <li><strong>Programs (n)</strong> &mdash; A table of all received programs: Program name, Type, CA, SID, with a colour-coded <em>Type</em> column (TV / Radio / Data) and a <em>CA</em> column showing a filled lock icon for encrypted programs (blank for FTA), mirroring the Processing table.</li>
 </ul>
-<p>During a scan a progress strip with the current step appears below. The sticky <strong>Discard</strong> / <strong>Apply and scan</strong> action bar stays at the bottom of the page.</p>
+<p>During a scan a progress strip with the current step appears below. <strong>Discard</strong> (reverts and closes) and <strong>Apply and scan</strong> sit at the foot of the detail and stay in view while you scroll through it. A running scan continues if you close the detail or open another tuner.</p>
 
 <!-- ============================================ -->
 <h2 id="processing">4. Processing</h2>

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.387">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.394">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -39,16 +39,14 @@
       <div data-tabs-host></div>
     </div>
 
-    <!-- Master-detail: two separate cards — a sticky tuner rail (master) on
-         the left and the selected tuner's detail on the right. From 64rem
-         side by side, below it the rail is full width with the detail card
-         underneath (viewport media queries in input.css).
+    <!-- Master-detail: tuner rail (master) and the selected tuner's detail.
+         Side by side from 64rem, below it the detail opens inside the table.
          Capped at 80rem, centered like the other configuration pages. -->
     <div class="rail-detail-md mb-4 max-w-screen-xl mx-auto">
 
       <!-- Rail (master) card — tuner table, sticky below the header from 64rem.
            JS fills #tuner-list (tbody). -->
-      <aside class="rail-detail-rail overflow-hidden rounded-box border border-divider bg-base-100" data-i18n-aria-label="Tuner selector" aria-label="Tuner selector">
+      <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Tuner selector" aria-label="Tuner selector">
         <div class="rail-detail-head">
           <h3 class="text-xl font-semibold text-base-content" data-i18n="Tuner inputs">Tuner inputs</h3>
         </div>
@@ -61,6 +59,7 @@
                 <th class="text-end">Freq. (MHz)</th>
                 <th class="text-center">Pol.</th>
                 <th class="text-center" data-i18n="Status">Status</th>
+                <th aria-hidden="true"></th>
               </tr>
             </thead>
             <tbody id="tuner-list"></tbody>
@@ -68,6 +67,16 @@
         </div>
       </aside>
 
+      <!-- Detail slot beside the rail (from 64rem). Below that the detail is
+           inserted as a row under the tapped tuner (mip.input.js). -->
+      <div id="desktop-detail-container" class="hidden lg:block flex-1 min-w-0">
+        <div id="detail-empty" class="rounded-box border border-dashed border-divider bg-base-100 px-4 py-16 text-center text-base-content/70"
+             data-i18n="Select a tuner from the list to edit it.">Select a tuner from the list to edit it.</div>
+      </div>
+    </div>
+
+    <!-- Tuner detail: defined once, one clone is placed per selection. -->
+    <template id="tuner-detail-template">
       <!-- Detail card (base-100). flex-col; major sections split by .rail-detail-hr. -->
       <div class="rail-detail-panel overflow-clip rounded-box border border-divider">
 
@@ -75,12 +84,16 @@
              select (three types, no "Off" — Off = checkbox cleared). Status +
              freq/pol already shown in the rail, so not duplicated here. -->
         <div class="flex flex-col gap-3">
-          <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
             <h3 id="detail-name" class="text-xl font-semibold">Tuner 1</h3>
-            <label class="label cursor-pointer gap-3 ms-auto text-base-content">
+            <label class="label cursor-pointer gap-2 ms-auto text-base-content">
               <input id="tuner-on" type="checkbox" class="checkbox checkbox-primary">
               <span data-i18n="Enabled">Enabled</span>
             </label>
+            <button id="detail-close" type="button" class="btn btn-ghost btn-square -me-2"
+                    data-i18n-aria-label="Close" aria-label="Close">
+              <span class="ico ico-close ico-20"></span>
+            </button>
           </div>
           <div class="rail-detail-field-grid">
             <fieldset class="fieldset">
@@ -244,10 +257,13 @@
           </div>
         </div>
 
+        <!-- 9. Local actions; sticks to the viewport bottom while the card is longer. -->
+        <div class="detail-actions">
+          <button id="detail-discard" type="button" class="btn btn-ghost" data-i18n="Discard">Discard</button>
+          <button id="detail-apply" type="button" class="btn btn-primary" data-i18n="Apply and scan">Apply and scan</button>
+        </div>
       </div>
-    </div>
-
-    <!-- Sticky action bar — injected by window.mountActionBar (mip.input.js init) -->
+    </template>
 
   </main>
   </div>
@@ -261,6 +277,6 @@
   <script src="./js/mip.shell.js?v=5.0.277" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
-  <script src="./js/mip.input.js?v=3.0.133" defer></script>
+  <script src="./js/mip.input.js?v=3.0.136" defer></script>
 </body>
 </html>
