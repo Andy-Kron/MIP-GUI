@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.412">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.413">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -45,53 +45,6 @@
 
       <!-- Headend filter, filled only with more than one headend. -->
       <div id="he-filter-host" class="mb-4 empty:hidden"></div>
-
-      <!-- SPTS filter toolbar — search + single Filter button (badge = active-
-           filter count), same pattern as TS-Processing's Programs-tab bar
-           (mip.processing.js renderTspFilterBar). render() hides this whole
-           block in MPTS mode alongside #ov-spts-card. The Filter button
-           itself is inserted/removed at runtime by renderOvFilterBar()
-           (tagged data-qfilter) directly after the search label as a real
-           sibling — no wrapper element (a display:contents wrapper here hits
-           a long-standing Chromium/WebKit bug where flex-wrap ignores items
-           whose parent is display:contents; they overflow instead of
-           wrapping). -->
-      <div id="ov-spts-toolbar" class="mb-4 lg:mb-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4">
-        <!-- Static toolbar search (deliberately NOT the renderSearchInput
-             helper): it lives outside the table so it survives every
-             re-render — a thead-embedded search loses focus mid-typing. -->
-        <label class="input w-full sm:flex-1 sm:min-w-[14rem]">
-          <span class="ico ico-search ico-16 text-base-content/60"></span>
-          <input type="text" id="ov-ab-search" placeholder="Search program…"
-                 data-i18n-placeholder="Search program…" oninput="ovSetNameSearch(this.value)">
-          <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
-                  onclick="ovClearNameSearch()" data-i18n-aria-label="Clear" aria-label="Clear"
-                  data-i18n-title="Clear" title="Clear" tabindex="-1">
-            <span class="ico ico-close ico-16 text-base-content/60"></span>
-          </button>
-        </label>
-        <!-- Filter button is inserted here at runtime by renderOvFilterBar(). -->
-
-        <!-- Persistent total-program counter — always visible, independent of
-             any filter (the chip row below covers "{visible} of {total}"
-             once a filter is active). Updated by updateOvFilterCounts().
-             Twin of TS-Processing's LCN tab (#ov-lcn-total). -->
-        <span id="ov-spts-total" class="sm:ms-auto tabular-nums text-sm text-base-content/70 whitespace-nowrap"></span>
-      </div>
-
-      <!-- Chip row: one badge per active filter + "Reset all" + the
-           "{visible} of {total}" counter. Hidden entirely while no filter is
-           active (S21: display utility on the INNER div, never on the
-           element carrying [hidden]). -->
-      <div id="ov-chiprow" class="mb-4 lg:mb-6 -mt-2" hidden>
-        <div class="flex flex-wrap items-center gap-2 p-2 rounded-box bg-warning/10">
-          <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
-          <span id="ov-chiplist" class="flex flex-wrap items-center gap-2"></span>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="resetOvFilters()"
-                  data-i18n="Reset all">Reset all</button>
-          <span id="ov-chip-count" class="ms-auto tabular-nums text-sm text-base-content/70"></span>
-        </div>
-      </div>
 
       <!-- Filter modal (SPTS Output): Tuner select, Type join, Output mode
            join (Off/UDP/RTP — replaces the Encryption block, not shown on
@@ -160,7 +113,42 @@
            stream state. `overflow-clip` keeps rounded corners against the
            table backgrounds without establishing a scroll container. -->
       <section id="ov-spts-card" class="card bg-base-100 overflow-clip">
-        <div class="card-body p-0">
+        <div class="card-body p-0 gap-0">
+          <!-- Toolbar = first row of the SPTS table card: search · Filter button
+               (inserted by renderOvFilterBar()) · total counter. Static markup so
+               typing focus survives table re-renders. -->
+          <div class="flex flex-wrap items-center gap-2 p-2 border-b border-divider">
+            <label class="input input-ghost flex-1 min-w-[10rem]">
+              <span class="ico ico-search ico-16 text-base-content/60"></span>
+              <input type="text" id="ov-ab-search" placeholder="Search program…"
+                     data-i18n-placeholder="Search program…" oninput="ovSetNameSearch(this.value)">
+              <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
+                      onclick="ovClearNameSearch()" data-i18n-aria-label="Clear" aria-label="Clear"
+                      data-i18n-title="Clear" title="Clear" tabindex="-1">
+                <span class="ico ico-close ico-16 text-base-content/60"></span>
+              </button>
+            </label>
+            <!-- Persistent total-program counter — always visible, independent of
+                 any filter (the chip row below covers "{visible} of {total}"
+                 once a filter is active). Updated by updateOvFilterCounts().
+                 Twin of TS-Processing's LCN tab (#ov-lcn-total). -->
+            <span id="ov-spts-total" class="ms-auto px-1 tabular-nums text-sm text-base-content/70 whitespace-nowrap"></span>
+          </div>
+
+          <!-- Chip row: one badge per active filter + "Reset all" + the
+               "{visible} of {total}" counter. Hidden entirely while no filter is
+               active (S21: display utility on the INNER div, never on the
+               element carrying [hidden]). -->
+          <div id="ov-chiprow" hidden>
+            <div class="flex flex-wrap items-center gap-2 px-3 py-1 border-b border-divider bg-warning/10">
+              <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
+              <span id="ov-chiplist" class="flex flex-wrap items-center gap-2"></span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="resetOvFilters()"
+                      data-i18n="Reset all">Reset all</button>
+              <span id="ov-chip-count" class="ms-auto tabular-nums text-sm text-base-content/70"></span>
+            </div>
+          </div>
+
           <div id="ov-streams-table-wrap" class="overflow-x-auto">
             <table id="ov-streams-table" class="table el-compact">
               <thead id="ov-streams-thead" class="bg-base-100"></thead>
@@ -349,9 +337,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.101" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.280" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.281" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
-  <script src="./js/mip.output.js?v=3.0.177" defer></script>
+  <script src="./js/mip.output.js?v=3.0.178" defer></script>
 </body>
 </html>

@@ -1670,7 +1670,7 @@
     searchLabel.insertAdjacentHTML("afterend",
       `<button type="button" data-qfilter class="btn btn-outline btn-primary${activeCount ? " btn-active" : ""}"
           onclick="document.getElementById('${modalId}').showModal()">
-        <span class="ico ico-filter ico-16"></span>
+        <span class="ico ${activeCount ? "ico-filter-solid" : "ico-filter"} ico-16"></span>
         <span data-i18n="Filter">${window.t("Filter")}</span>
         ${activeCount ? `<span class="badge badge-xs badge-primary">${activeCount}</span>` : ""}
       </button>`);

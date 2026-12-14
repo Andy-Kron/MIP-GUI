@@ -347,12 +347,9 @@
   };
   // === Render =======================================================
   function render() {
-    // Toggle SPTS table card + its filter toolbar vs MPTS master-detail cards
-    // by mode. The chip row keeps its own [hidden] toggle (active-filter
-    // count, see renderOvChipRow) — this only accounts for the mode switch.
+    // Toggle SPTS table card (with its toolbar) vs MPTS master-detail cards
+    // by mode.
     const spts = hasSpts(), mpts = hasMpts();
-    document.getElementById("ov-spts-toolbar")?.classList.toggle("hidden", !spts);
-    if (!spts) document.getElementById("ov-chiprow")?.setAttribute("hidden", "");
     document.getElementById("ov-spts-card")?.classList.toggle("hidden", !spts);
     document.getElementById("ov-mgrid-wrap")?.classList.toggle("hidden", !mpts);
     document.getElementById("ov-mgrid-wrap")?.classList.toggle("mt-6", spts && mpts);
@@ -601,7 +598,7 @@
       return;
     }
 
-    // Header — search lives in the static toolbar above the table now
+    // Header — search lives in the static toolbar of the table card
     // (#ov-ab-search in outputip.html), not embedded in the column head, so
     // the thead has no focusable element left and can use plain innerHTML.
     const thead = document.getElementById("ov-streams-thead");
