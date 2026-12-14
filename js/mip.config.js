@@ -303,7 +303,9 @@ var MipConfig = (function() {
 
   /* Complete a stored or imported object to the full config shape. */
   function complete(stored, h) {
-    var cfg = deepMerge(DEFAULTS, stored || {});
+    // Fresh copy: deepMerge hands out base objects by reference, and several
+    // headends are loaded side by side.
+    var cfg = deepMerge(JSON.parse(JSON.stringify(DEFAULTS)), stored || {});
     if (!cfg.mpts || !cfg.mpts.length) cfg.mpts = initMpts(h);
     for (var t = 1; t <= TUNER_COUNT; t++) {
       var k = String(t);
