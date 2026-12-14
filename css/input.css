@@ -247,36 +247,6 @@ input[type="number"]::-webkit-outer-spin-button {
   min-width: 0;
 }
 
-/* MPTS inline aside (Processing/Services) — permanently visible from 64rem
- * (1024px; no toggle button). data-state="open" → expanded (max-width matches the
- * fixed w-[15rem] Tailwind class). No shadow, divider border like the cards.
- * The transition + the (now unused)
- * data-state="closed" collapse are kept for a smooth appear/disappear on
- * viewport crossings; the panel stays open in normal use. */
-#mpts-inline-host {
-  transition:
-    max-width 220ms ease,
-    opacity 180ms ease,
-    transform 220ms ease,
-    margin-left 220ms ease,
-    padding 220ms ease;
-}
-@media (min-width: 64rem) {
-  #mpts-inline-host[data-state="open"] {
-    max-width: 15rem;
-    opacity: 1;
-    transform: none;
-  }
-  #mpts-inline-host[data-state="closed"] {
-    max-width: 0;
-    opacity: 0;
-    transform: translateX(0.5rem);
-    margin-left: -1.5rem;  /* swallow the parent's xl:gap-6 so the layout closes cleanly */
-    border-width: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-}
 
 /* ============================================================
  * Group A — Foundation primitives
@@ -437,9 +407,6 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 /* MPTS drawer (Processing's "MPTS output" overlay) is narrower than the
    19rem default — the SPTS detail drawer (Output) keeps the default. */
-.drawer-right[data-context="mpts"] {
-  width: 15rem;
-}
 .drawer-right[data-state="collapsed"] {
   transform: translateX(100%);
   /* Release hit-testing immediately when collapsed — the transform transition
@@ -622,6 +589,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .select.select-warning { --input-color: var(--color-warning); }
 /* Program-search field: soft warning fill (10% warning over base-100 — the
  * normal soft tint) while it holds a query; kept on focus too. */
+/* The kit's coloured-text rule for outline/soft/dash buttons does not exempt
+ * :disabled, so they would keep the primary text and look enabled. */
+.btn:is(.btn-outline, .btn-soft, .btn-dash):is(:disabled, [disabled], .btn-disabled) { color: color-mix(in oklab, var(--color-base-content) 20%, transparent); }
+
 /* Borderless search in a table card's toolbar (Processing Programs / LCN): the
  * dark-theme field fill above must not apply to it. */
 [data-theme="axing-dark"] .input.input-ghost:not(:focus-within, .tsp-search-warn) { background-color: transparent; }
@@ -824,7 +795,7 @@ body {
    centering and lift the text). Height is intrinsic (own row count), capped by
    the viewport so it never grows taller than necessary just because the detail
    card is short. Cap = viewport - 1rem top - 4rem action-bar - 1rem gap = 6rem
-   (same approximation as #mpts-inline-host — verify visually, not a hard CSS
+   (same approximation as the MPTS panel — verify visually, not a hard CSS
    token); .rail-detail-body scrolls internally only once content exceeds that cap. */
 .rail-detail-rail { display: none; }
 @media (min-width: 36rem) {
@@ -1436,47 +1407,46 @@ header .join .btn:active {
 [data-mpts="15"] { --mpts-c: var(--mpts-indigo-400);  --mpts-fg: var(--mpts-indigo-950); }
 [data-mpts="16"] { --mpts-c: var(--mpts-indigo-500);  --mpts-fg: #000; }
 
-/* MPTS modulator chip (buildMptsBody). The list is a single-column grid that
- * scrolls inside the panel; align-content:start stops the grid stretching the
- * 16 rows and breaking the 4px rhythm. */
+/* Tiles: 4 per row, 8 from 40rem (ID above bitrate), one per row from 64rem (ID
+ * beside bitrate). Below 40rem the list is collapsible. */
 .tsp-chip-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-  padding: 0.75rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
   align-content: start;
 }
-/* The chip is a default .btn re-gridded into four columns: coloured ID block |
- * assigned-program count | dot | bitrate. Buttons don't inherit font-family, so
- * set it explicitly or the ID digits lose the slashed zero; likewise the size
- * (el-compact keeps the full 1rem). Raised at rest via the shared
- * --mpts-shadow-raised token (same treatment as the pill/popover swatches). */
-/* .btn is unlayered inline-flex; this later unlayered rule wins display+box.
- * Inline padding, though, comes from .el-compact.btn at specificity 0-2-0 —
- * out-specify it with the 0-2-0 .tsp-chip.el-compact rule below (no !important)
- * so the four grid cells fill the button edge-to-edge (no white side stripes). */
+.tsp-chip-list.is-collapsed { display: none; }
+/* A default .btn re-gridded into coloured ID block + bitrate. Buttons don't
+ * inherit font-family, so set it explicitly or the ID digits lose the slashed
+ * zero. */
 .tsp-chip {
   display: grid;
-  grid-template-columns: 3rem 3ch 0.5rem minmax(0, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   align-items: stretch;
   overflow: hidden;
   white-space: nowrap;
   font-family: var(--font-sans);
   font-variant-numeric: slashed-zero tabular-nums;
-  font-size: 1rem;
-  font-weight: 500;
-  box-shadow: var(--mpts-shadow-raised);
+  font-size: var(--fs-sm);
 }
-.tsp-chip.el-compact { padding: 0; }
-.tsp-chip > span { display: flex; align-items: center; justify-content: center; }
-.tsp-chip > span:last-child { justify-content: flex-end; padding-inline-end: 0.5rem; }
+/* .el-compact.btn sets padding and height at specificity 0-2-0 — match it so
+ * the cells fill the button edge-to-edge. */
+.tsp-chip.el-compact { padding: 0; height: auto; }
+.tsp-chip > span { display: flex; align-items: center; justify-content: center; line-height: 1.5rem; }
 .tsp-chip-id {
   background: var(--mpts-c);
   color: var(--mpts-fg);
-  border-start-start-radius: calc(var(--radius-field) - 1px);
-  border-end-start-radius: calc(var(--radius-field) - 1px);
   font-weight: 700;
+}
+@media (min-width: 40rem) {
+  .tsp-chip-list, .tsp-chip-list.is-collapsed { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .tsp-chip-list, .tsp-chip-list.is-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .tsp-chip { grid-template-columns: 2.25rem minmax(0, 1fr); }
+  .tsp-chip.el-compact { height: 2rem; }
 }
 /* Active (aria-current) = the Output filter is on this mux: pressed shadow on
  * the button AND the ID block (the opaque block would otherwise mask the inset
@@ -1601,16 +1571,6 @@ header .join .btn:active {
   padding-block: 0.25rem;
 }
 
-/* .tsp-grid — MPTS grid wrapper only now (#tsp-mgrid-wrap); SPTS's
-   #tsp-grid-wrap is a plain .overflow-x-auto div around a real <table>, see
-   below. display:flex here is unlayered, so it beats Tailwind's .hidden (in
-   @layer utilities) — without this the "hidden" grid wrapper stays an empty
-   flex child of .card-body and its 0.5rem gap pushes the visible grid down
-   (0.5rem above the top tuner row). Re-assert display:none for the hidden
-   state — (0,2,0) unlayered wins over both .tsp-grid and .hidden. */
-.tsp-grid { display: flex; flex-direction: column; }
-.tsp-grid.hidden { display: none; }
-
 /* === Processing SPTS programs table ===============================================
    Real <table> in SPTS mode (routing-only — destination IP/Port/Protocol +
    stream state live on the Output tab). #tsp-grid-wrap is a plain
@@ -1619,8 +1579,8 @@ header .join .btn:active {
    ".overflow-x-auto > .table { min-width: max-content }" rule (input.css
    ~1329) — head, tuner-group rows and program rows scroll together since
    they're all part of the same table. Tuner groups are collapsible
-   .tsp-grid-group-row rows (colspan across every column), not a separate
-   div — .tsp-grid-group itself stays MPTS-only (see below). */
+   .tsp-grid-group-row rows (colspan across every column). The MPTS table
+   (#tsp-mgrid-wrap) is flat and shares the row metrics below. */
 /* Programs + LCN tables: tighter row padding (0.25rem vertical, matching
  * .table-flat's recipe) but the header stays a fixed 2.5rem regardless.
  * Not done via the .table-flat class itself — .el-compact.table's own
@@ -1631,14 +1591,20 @@ header .join .btn:active {
  * border-box (Tailwind preflight) keeps el-compact's own 0.5rem padding
  * inside the fixed 2.5rem header height. */
 #tsp-grid-wrap table > tbody > tr > td,
+#tsp-mgrid-wrap table > tbody > tr > td,
 #ov-lcn-table > tbody > tr > td {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
 }
 #tsp-grid-wrap table > thead > tr > th,
+#tsp-mgrid-wrap table > thead > tr > th,
 #ov-lcn-table > thead > tr > th {
   height: 2.5rem;
 }
+
+#tsp-mgrid-wrap > .table { min-width: 0; }
+#tsp-mgrid-wrap table > * > tr > * { padding-inline: 0.375rem; }
+#tsp-mgrid-wrap td.tsp-c-name { width: 100%; max-width: 0; }
 
 .tsp-c-decrypt { display: flex; align-items: center; gap: 0.5rem; }
 /* CI select pinned (like the MPTS decrypt cell) so it + the lock icon don't
@@ -1661,87 +1627,7 @@ header .join .btn:active {
    which carries its own border-bottom (avoids a double line there). */
 .tsp-grid-group-row:first-child > td { border-top: 0; }
 
-.tsp-grid-group {
-  padding: 0.375rem 1rem;
-  padding-right: 0.25rem;    /* pr-1 — slightly tighter on the right */
-  /* Lighter than base-300, theme-aware: 40% base-300 + 60% base-100
-     (~98% L light / ~23% L dark). base-200 is unusable here — in the light
-     theme it sits at 99% (near white). The border-top is what actually
-     separates consecutive collapsed tuner groups (a lighter fill alone leaves
-     same-coloured blocks flush); mirrors the row divider. */
-  background-color: color-mix(in oklab, var(--color-base-300) 40%, var(--color-base-100));
-  font-weight: 600;
-  border-top: 1px solid var(--color-divider);
-}
-/* The topmost group needs no separator — it's the first child. */
-.tsp-grid-group:first-child,
-.tsp-mgrid-head + .tsp-grid-group { border-top: 0; }
-
-/* === Processing MPTS grid card list ==============================================
-   Replaces the <table> in MPTS mode. ONE row per program: MPTS · name(flex) ·
-   [Type · Encryption from 48rem/768px] · CAM+lock · edit. The row's own
-   padding + the column gap do the spacing, so the cells carry no padding. The
-   name column flexes (minmax 10rem 1fr) so the row fits the services card without
-   a reflow; below ~44rem each tuner's service rows scroll horizontally inside
-   their own wrap (.tsp-mg-svcwrap) while the group header stays put. No sort
-   header. Reuses .tsp-grid (flex column) as the wrapper and .tsp-grid-group for
-   group rows.
-   Row padding is 0.25rem vertical — the .table-flat recipe (S-* pattern used
-   by the real <table>-based grids), applied directly here since this is a
-   CSS-grid of <div>s, not an actual <table>, so the .table-flat class itself
-   has nothing to attach to (its selectors are table/thead/tbody-scoped). */
-.tsp-mgrid-row {
-  display: grid;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.25rem 0.25rem 0.25rem 1rem;   /* top/bottom 0.25 (table-flat), right 0.25 (pr-1), left 1rem */
-  border-top: 1px solid var(--color-divider);
-  /* MPTS · name(flex) · CAM+lock · edit below 48rem/768px; Type + Encryption
-     insert as their own tracks from 48rem up (see the media query below).
-     Auto-placement fills these in DOM order (no grid-areas). The CAM+lock
-     track is 7rem (= SPTS CAM 5rem + lock 2rem; CI select stays pinned at
-     5rem below). */
-  grid-template-columns: 3rem minmax(10rem, 1fr) 7rem 3rem;
-}
-/* MPTS grid column head — MPTS · Program name · [Type · Encryption from
-   48rem] · CAM · Edit. Same track template + horizontal padding as
-   .tsp-mgrid-row so the labels line up over the row cells (keep in sync). */
-.tsp-mgrid-head {
-  display: grid;
-  align-items: center;
-  gap: 1rem;
-  height: 2.5rem;
-  padding: 0.25rem 0.25rem 0.25rem 1rem;
-  grid-template-columns: 3rem minmax(10rem, 1fr) 7rem 3rem;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
-  border-bottom: 1px solid var(--color-divider);
-}
-.tsp-mg-type, .tsp-mg-scrambled { display: none; }
-@media (min-width: 48rem) {
-  .tsp-mgrid-row, .tsp-mgrid-head {
-    grid-template-columns: 3rem minmax(10rem, 1fr) 4rem 2rem 7rem 3rem;
-  }
-  .tsp-mg-type, .tsp-mg-scrambled { display: block; }
-}
-.tsp-mgrid-row .tsp-mg-name { min-width: 0; }
-/* Program name at weight 500 in both TS-routing grids — targets the name span only,
-   not the type·crypt sub-line. .tsp-c-name (SPTS) wraps the name in an extra
-   flex div (see renderGridRow), so it needs a descendant selector; .tsp-mg-name
-   (MPTS) holds the span directly. Scoped here rather than in the shared
-   renderSvcNameCell so other pages (Input/Output/CAM) are unaffected. */
-.tsp-c-name .truncate,
-.tsp-mg-name > .truncate { font-weight: 500; }
-/* CI select would balloon to DaisyUI's 20rem clamp in the flex decryption cell —
-   pin it so "CI 6" / "—" fit beside the lock icon. */
-.tsp-mgrid-row .tsp-mg-decrypt .select { width: 5rem; }
-/* Per-tuner service rows scroll horizontally inside their own wrap when the fixed
-   6-column row (~44rem) is wider than the card, so the full-width group header
-   (tuner band) stays put instead of the whole grid scrolling and leaving the
-   header behind. The wrapper itself does not scroll — its group headers wrap
-   (flex-wrap) and shrink freely. */
-.tsp-mg-svcwrap { overflow-x: auto; }
+.tsp-c-name .truncate { font-weight: 500; }
 
 /* Changed (pending) row — a left 3px warning accent on the row's left edge (full
    height, before the row padding — the first cell starts 1rem in, so accenting it
@@ -1750,7 +1636,6 @@ header .join .btn:active {
    .ov-row-dirty is the Output-page twin (SPTS streams table, mip.output.js) —
    same rule, kept as a separate class per the tsp-/ov- namespace split. */
 .tsp-row-dirty,
-.tsp-mgrid-row.tsp-row-dirty,
 .ov-row-dirty { box-shadow: inset 3px 0 0 var(--color-warning); }
 
 /* === Output SPTS streams table ==================================================

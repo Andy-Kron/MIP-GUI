@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.413">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.420">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -70,6 +70,12 @@
         <div class="modal-box max-w-sm">
           <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
           <div class="flex flex-col gap-4">
+            <div id="tsp-fm-he-wrap" class="hidden">
+              <label class="select el-compact w-full">
+                <span class="label" data-i18n="HE">HE</span>
+                <select id="tsp-fm-he" onchange="filterHeadend(this.value)"></select>
+              </label>
+            </div>
             <label class="select el-compact w-full">
               <span class="label" data-i18n="Tuner">Tuner</span>
               <select id="tsp-fm-tuner" onchange="filterTuner(this.value)"></select>
@@ -126,7 +132,7 @@
       <!-- gap-4 base, lg:gap-6 (wider than the maintenance-stack lg:gap-5 norm):
            the services grid + MPTS aside sit side-by-side at lg and need the
            extra breathing room between the two columns. -->
-      <div class="flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-6">
+      <div class="flex flex-col lg:flex-row lg:items-start gap-4">
 
         <!-- Services card. `overflow-clip` enforces the card's rounded corners
              on every child paint (sticky <th> backgrounds would otherwise paint
@@ -173,38 +179,73 @@
               </div>
             </div>
 
+            <!-- MPTS only: (de)select all visible rows + assign each selected
+                 program to the modulator with its tuner's number. -->
+            <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-3 py-1 border-b border-divider">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-sm checkbox-primary"
+                       onchange="tspSelectAllVisible(this.checked)">
+                <span data-i18n="Select all visible">Select all visible</span>
+              </label>
+              <span id="tsp-sel-count" class="text-sm text-base-content/70"></span>
+              <button type="button" id="tsp-own-mux" class="btn btn-sm btn-outline btn-primary ms-auto"
+                      onclick="assignOwnMux()" data-i18n="Assign to own M">Assign to own M</button>
+            </div>
+
             <!-- SPTS: real <table> (filled by renderGrid()), routing-only —
                  destination fields live on the Output tab now. Hidden in MPTS
                  mode. overflow-x-auto + .table's min-width:max-content (S16)
                  scrolls head+group-bands+rows together on narrow viewports. -->
             <div id="tsp-grid-wrap" class="overflow-x-auto"></div>
 
-            <!-- MPTS: CSS-grid card list (filled by renderMgrid()). Hidden in
-                 SPTS mode. Name / 16-button strip / cam·lock·edit, two-tier
-                 reflow via .tsp-mgrid-row. -->
-            <div id="tsp-mgrid-wrap" class="tsp-grid"></div>
+            <!-- MPTS: one flat <table> over all headends (renderMgrid()).
+                 Hidden in SPTS mode. -->
+            <div id="tsp-mgrid-wrap" class="overflow-x-auto"></div>
 
           </div>
         </section>
 
-        <!-- Inline MPTS modulators panel — filled by renderMptsInline() at lg+
-             in MPTS mode. Sticky so it stays in view while the services table
-             scrolls. Hidden via JS in non-MPTS mode (Tailwind responsive
-             `lg:block` alone can't be overridden by `[hidden]`, see S21). -->
-        <!-- Sticky full-column panel: header pinned at top via flex layout
-             (shrink-0), body fills remaining height (flex-1) and scrolls
-             internally. The main header scrolls away at >=1024px (lg is well
-             above that) and, since the step-card redesign, so does the
-             Config-page tab row — nothing pins at the viewport top anymore,
-             so the aside only needs a small breathing-room offset (matches
-             .rail-detail-rail's top-1rem override, input.css). Height =
-             viewport - 1rem top - 4rem action-bar - 1rem gap = 6rem. -->
-        <aside id="mpts-inline-host"
-               class="hidden lg:flex lg:flex-col w-[15rem] shrink-0
-                      lg:sticky lg:top-[1rem] lg:h-[calc(100vh-6rem)]
+        <!-- MPTS modulators panel, filled by renderMpts(): an 8rem sticky column
+             from 64rem, a tile grid above the table below that. Hidden via
+             style.display outside MPTS mode. -->
+        <aside id="mpts-inline-host" aria-label="Modulators" data-i18n-aria-label="Modulators"
+               class="flex flex-col order-first lg:order-none w-full lg:w-32 shrink-0
+                      lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)]
                       bg-base-100 border border-divider rounded-box overflow-hidden"></aside>
 
       </div>
+
+      <!-- MPTS table: detail row under an open program, cloned by buildDetailRow().
+           Lines hide at the width from which their value is a table column. -->
+      <template id="program-detail-template">
+        <tr class="tsp-detail-row">
+          <td>
+            <div class="flex flex-col items-start gap-2 py-2 px-2 text-sm">
+              <div class="flex sm:hidden flex-wrap items-center gap-x-6 gap-y-1">
+                <span class="w-12 shrink-0 text-base-content/60" data-i18n="MPTS">MPTS</span>
+                <div class="w-24" data-f="mpts"></div>
+              </div>
+              <div class="flex sm:hidden flex-wrap items-center gap-x-6 gap-y-1">
+                <span class="w-12 shrink-0 text-base-content/60" data-i18n="CAM">CAM</span>
+                <div class="w-24" data-f="cam"></div>
+                <span class="contents" data-f="camstate"></span>
+              </div>
+              <div class="flex md:hidden flex-wrap items-center gap-x-6 gap-y-1">
+                <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="HE">HE</span><span data-f="he"></span></span>
+                <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="Tuner">Tuner</span><span data-f="tuner"></span></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+                <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="Bitrate">Bitrate</span><span data-f="bitrate"></span></span>
+                <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="SID">SID</span><span data-f="sid"></span></span>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline btn-primary md:hidden" data-f="edit">
+                <span class="ico ico-edit ico-16"></span>
+                <span data-i18n="Edit">Edit</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </template>
 
       <!-- Advanced settings — SI/PSI config (EIT / SDT) rendered by
            mip.processing.js into [data-sipsi-body] inside the modal below.
@@ -614,11 +655,11 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.101" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.281" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.282" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.325" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.331" defer></script>
 </body>
 </html>

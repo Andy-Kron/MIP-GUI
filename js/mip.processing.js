@@ -27,7 +27,6 @@
 
   let TSTYPE = CFG.output.tstype;
   const TUNERS = MipConfig.loadTuners(HID);
-  const SVC = CFG.services;
   const MPTS = CFG.mpts;
 
   // All 16 tuner slots for the grouped TS-routing view. loadTuners() only yields
@@ -60,8 +59,9 @@
   }
 
   // === All headends (LCN tab) ========================================================
-  // Programs works on one headend (HID); the LCN list spans all of them. LCN
-  // code addresses tuners by a running id: (headend - 1) * 16 + tuner number.
+  // LCN and the MPTS program table span all headends and address tuners by a
+  // running id: (headend - 1) * 16 + tuner number. The SPTS table stays on one
+  // headend (HID) with local tuner numbers.
   const TC = MipConfig.TUNER_COUNT;
   const HEADENDS = MipConfig.headends();
   const MULTI = HEADENDS.length > 1;
@@ -78,6 +78,22 @@
   const lcnService = (id, sid) => lcnSvcs(id).find((s) => s.id === +sid);
   const modeOf = (id) => lcnCfg(id).output.tstype;
   const tunerTag = (id) => (MULTI ? "HE-" + hidOf(id) + " · " : "") + "T" + numOf(id);
+  const PROG_ALL = TSTYPE === "mpts";
+  const MPTS_HES = HEADENDS.filter((h) => CFGS[h].output.tstype === "mpts");
+  // Program rows by tuner id; the arrays are the headends' own service lists.
+  const SVC = PROG_ALL ? {} : CFG.services;
+  if (PROG_ALL) MPTS_HES.forEach((h) => {
+    for (const tk in CFGS[h].services) SVC[(h - 1) * TC + +tk] = CFGS[h].services[tk];
+  });
+  const progHid = (id) => PROG_ALL ? hidOf(id) : HID;
+  const progNum = (id) => PROG_ALL ? numOf(id) : id;
+  const ownId = (n) => PROG_ALL ? (HID - 1) * TC + n : n;   // tuner n of HID
+  const tunerOn = (id) => {
+    const tc = CFGS[progHid(id)].tuners[String(progNum(id))];
+    return !!tc && tc.inputSignal !== "off";
+  };
+  const svcChanged = (h) => Object.keys(SVC).some((id) =>
+    progHid(+id) === h && (SVC[id] || []).some((s) => rowFieldDirty(+id, s.id, false)));
   // "H<h>_T<n>_<sid>" → lcn, for every headend but the current one.
   function remoteLcns() {
     const out = {};
@@ -94,9 +110,9 @@
     return Object.keys(now).filter((k) => (!h || k.indexOf("H" + h + "_") === 0) && now[k] !== _snapLcnRemote[k]).length;
   }
 
-  // Apply: the current headend, other headends whose LCNs changed, site data.
+  // Apply: the current headend, other headends with changes, site data.
   function saveConfig() {
-    const others = HEADENDS.filter((h) => h !== HID && remoteLcnChanges(h) > 0);
+    const others = HEADENDS.filter((h) => h !== HID && (remoteLcnChanges(h) > 0 || svcChanged(h)));
     return MipConfig.save(CFG) && others.every((h) => MipConfig.save(CFGS[h])) && MipConfig.saveSite(SITE);
   }
 
@@ -142,7 +158,8 @@
   };
 
   // === State =========================================================================
-  let currentFilter = 0;
+  let currentFilter = 0;   // tuner number, 0 = all
+  let heFilter = 0;        // MPTS table: headend, 0 = all
   let svcSort = { col: null, dir: null };
   let nameSearch = "";
   let rowFilter = "all"; // SPTS selection filter: 'all' | 'active' (selected) | 'inactive' (not selected)
@@ -183,10 +200,10 @@
   // Active sub-section (mirrors ?sec=). Initialised from URL in init().
   let currentSec = "services";
 
-  // User-toggle for the inline aside at lg+ (default open). Independent from
-  // the breakpoint gate: at lg+ this controls visibility of the inline panel;
-  // at <lg the overlay-drawer is the surface and this flag is unused.
-  let mptsInlineOpen = true;
+  // Below 40rem the modulator tiles are folded away until opened or needed.
+  let modBarOpen = false;
+  // Programs whose detail row is open (selKey).
+  const openRows = new Set();
 
   // === Helpers (shared with shell) ===================================================
   function getService(t, sid) {
@@ -197,7 +214,7 @@
     const br = {};
     MPTS.forEach((m) => { br[m.id] = 0; });
     TUNERS.forEach((t) => {
-      (SVC[t.n] || []).forEach((s) => {
+      (CFG.services[t.n] || []).forEach((s) => {
         if (s.select && s.mpts) br[s.mpts] = (br[s.mpts] || 0) + (s.br || 0);
       });
     });
@@ -322,7 +339,7 @@
   // === MPTS assign popover (per-row, opened from the M-cell button) ================
   // Singleton <div popover="auto">, created once and appended to <body> so it
   // survives every tbody re-render and renders in the top layer (escapes
-  // .tsp-mg-svcwrap's overflow-x clip). CSS anchor positioning (position-anchor
+  // the table wrapper's overflow-x clip). CSS anchor positioning (position-anchor
   // here, DaisyUI's own .dropdown position-area rule does the rest — see
   // node_modules/daisyui/components/dropdown.css) replaces the old JS-computed
   // position: fixed coordinates, so the popover now tracks the trigger on
@@ -395,11 +412,11 @@
     // same tone as the panel's muxAssignable dimming) — still clickable so
     // pickMptsAssign can explain via the Cross Multiplex modal instead of a
     // dead button.
-    const locked = !crossMultiplexActive();
+    const locked = !crossMultiplexFor(progHid(tN));
     let grid = '<div class="grid grid-cols-4 gap-2 w-44">';
     for (let m = 1; m <= MipConfig.MPTS_COUNT; m++) {
       const active = m === current;
-      const dimmed = locked && !active && m !== tN;
+      const dimmed = locked && !active && m !== progNum(tN);
       const cls = "btn btn-sm border-none transition-opacity tsp-mpts-swatch" +
         (active ? " tsp-mpts-pressed tsp-mpts-remove"
           : " tsp-mpts-raised" + (dimmed ? " opacity-40" : " opacity-60 hover:opacity-100"));
@@ -442,9 +459,9 @@
     // Remux mode: only the row's own tuner (or clearing the assignment) is
     // allowed — a mismatched pick is refused and explained, not silently
     // rerouted.
-    if (next && next !== tN && !crossMultiplexActive()) {
+    if (next && next !== progNum(tN) && !crossMultiplexFor(progHid(tN))) {
       document.getElementById("tsp-mpts-assign-pop")?.hidePopover();
-      showCrossMultiplexModal(tN);
+      showCrossMultiplexModal(progNum(tN));
       return;
     }
     window.setMpts(tN, sid, next);
@@ -453,36 +470,11 @@
     // now detached, so position-anchor can't resolve during the ~200ms
     // close-fade and the popover jumps to the viewport origin. Re-anchor to
     // this row's fresh node before closing.
-    const fresh = document.querySelector('[data-mpts-trig][data-tn="' + tN + '"][data-sid="' + sid + '"]');
+    const fresh = [...document.querySelectorAll('[data-mpts-trig][data-tn="' + tN + '"][data-sid="' + sid + '"]')]
+      .find((el) => el.offsetParent);
     if (fresh) { currentMptsTrig = fresh; setMptsAnchor(fresh); }
     document.getElementById("tsp-mpts-assign-pop")?.hidePopover();
   };
-
-  // Aggregate MPTS routing for a tuner's services → the group-header routing badge.
-  function routeState(tN) {
-    const all = SVC[tN] || [];
-    const assigned = all.filter((s) => +s.mpts > 0);
-    if (!assigned.length) return { kind: "none", total: all.length };
-    const muxes = new Set(assigned.map((s) => +s.mpts));
-    if (muxes.size === 1) {
-      const mux = [...muxes][0];
-      return { kind: assigned.length === all.length ? "all" : "partial", mux, k: assigned.length, total: all.length };
-    }
-    return { kind: "mixed", k: assigned.length, total: all.length };
-  }
-
-  // Routing badge for the MPTS group header: Unassigned / M{n} / M{n} · k/total /
-  // Mixed · k/total (dashed outline).
-  function renderRouteBadge(tN) {
-    const rs = routeState(tN);
-    if (rs.kind === "none")
-      return '<span class="badge badge-ghost opacity-60" title="' + t("No service assigned") + '">' + t("Unassigned") + "</span>";
-    if (rs.kind === "all")
-      return '<span class="badge badge-sm badge-info badge-soft" title="M' + rs.mux + '">M' + rs.mux + "</span>";
-    if (rs.kind === "partial")
-      return '<span class="badge badge-sm badge-info badge-soft" title="M' + rs.mux + " · " + rs.k + "/" + rs.total + '">M' + rs.mux + " · " + rs.k + "/" + rs.total + "</span>";
-    return '<span class="badge badge-sm badge-info badge-soft tsp-badge-dashed" title="' + t("Mixed routing") + '">' + t("Mixed") + " · " + rs.k + "/" + rs.total + "</span>";
-  }
 
   // Inner content of the program-name cell — name truncate + type/crypt sub-line.
   // Shared by the MPTS table (<td>) and the SPTS grid (<div>). Thin wrapper over
@@ -541,22 +533,6 @@
       ? `<span class="text-base-content/70 font-normal text-sm font-mono w-20 shrink-0">· ${escapeHtml(freqLabel)}</span>`
       : "";
     return { chevron, info };
-  }
-
-  // Disabled tuner: same tinted group header (and, in MPTS, the bulk-assign
-  // select) as an active group, but no service rows and no frequency info
-  // (mirrors the blank signal panel on the Input page for a disabled tuner).
-  // Not clickable (no chevron/toggle — nothing to expand). Keeps every tuner
-  // slot visible (both SPTS and MPTS).
-  function renderDisabledGroup(tuner) {
-    const tunerLabel =
-      '<span class="font-semibold w-17 shrink-0">' + t("Tuner") + " " + tuner.n + "</span>";
-    const ctrl = TSTYPE === "mpts" ? renderRouteBadge(tuner.n) : "";
-    return '<div class="tsp-grid-group flex items-center gap-2">' +
-      '<div class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">' +
-        tunerLabel + ctrl +
-      "</div>" +
-      "</div>";
   }
 
   // Row-level filters shared by the MPTS table and the SPTS grid: selection,
@@ -702,7 +678,7 @@
   // output/filter) and re-render.
   window.resetTsFilters = function () {
     nameSearch = ""; rowFilter = "all"; typeFilter = "all"; cryptFilter = "all";
-    outputFilter = "all"; currentFilter = 0;
+    outputFilter = "all"; currentFilter = 0; heFilter = 0;
     const box = document.getElementById("tsp-ab-search");
     if (box) { box.value = ""; box.closest(".input")?.classList.remove("tsp-search-warn"); }
     renderTable();
@@ -713,7 +689,7 @@
   // "{total}" half of the Filter modal's/chip row's "{visible} of {total}".
   function tspTotalCount() {
     let n = 0;
-    ALL_TUNERS.forEach((tuner) => { if (tuner.enabled) n += (SVC[tuner.n] || []).length; });
+    Object.keys(SVC).forEach((id) => { if (tunerOn(+id)) n += (SVC[id] || []).length; });
     return n;
   }
 
@@ -766,112 +742,148 @@
   // the Output tab (mip.output.js) — Processing only owns program selection.
 
   // === Render table ==================================================================
-  // === MPTS grid (card list) =========================================================
-  // Replaces the <table> in MPTS mode. One fixed 6-column row per program:
-  // chips(2×8) · name(tuner link, flexible) · type · crypt · decryption (CI
-  // select + lock icon) · edit. Column widths live in CSS (.tsp-mgrid-row).
-  // Sorting is not offered — always the grouped-by-tuner view. There is no sel
-  // checkbox (MPTS assignment IS the selection). No destination fields, so no
-  // duplicate check.
+  // === MPTS table ====================================================================
+  // One flat table over all MPTS headends, ordered by headend and tuner. Its
+  // checkbox column is the transient selection; assignment happens per row
+  // (M cell), with "Assign to own M" or in the modulator panel.
+
+  // Filtered rows in table order.
+  function mptsRows() {
+    const flat = [];
+    Object.keys(SVC).map(Number).sort((a, b) => a - b).forEach((id) => {
+      if (heFilter && progHid(id) !== heFilter) return;
+      if (currentFilter && progNum(id) !== currentFilter) return;
+      if (!tunerOn(id)) return;
+      (SVC[id] || []).forEach((svc) => flat.push({ t: id, svc }));
+    });
+    return applyRowFilters(flat, (x) => x.svc);
+  }
+
+  // Column visibility: below 40rem only checkbox, name and details; MPTS + CAM
+  // from 40rem; everything from 48rem. What is hidden shows in the detail row.
+  const COL_SM = "hidden sm:table-cell";
+  const COL_MD = "hidden md:table-cell";
+  const colCount = () => window.matchMedia("(min-width: 48rem)").matches ? 10
+    : window.matchMedia("(min-width: 40rem)").matches ? 5 : 3;
+
+  // Detail row: one clone of #program-detail-template, placed under its program.
+  // MPTS button and CAM select come from the same builders as the table cells.
+  function buildDetailRow(tN, svc) {
+    const row = document.getElementById("program-detail-template").content.firstElementChild.cloneNode(true);
+    const f = (key) => row.querySelector('[data-f="' + key + '"]');
+    row.cells[0].colSpan = colCount();
+    f("mpts").innerHTML = mgridMptsCell(tN, svc);
+    f("cam").innerHTML = renderCamSelect(tN, svc);
+    f("camstate").innerHTML = renderLockIcon(svc, camSlotsOf(progHid(tN)));
+    f("he").textContent = progHid(tN);
+    f("tuner").textContent = progNum(tN);
+    f("bitrate").textContent = (svc.br || 0).toFixed(1) + " " + t("Mbps");
+    f("sid").textContent = svc.sidOv || svc.id;
+    f("edit").addEventListener("click", () => window.openServiceDetail(tN, svc.id));
+    window.translatePage(row);
+    return row;
+  }
 
   function renderMgridRow(tN, svc) {
     const key = "T" + tN + "_" + svc.id;
     const sel = isSelected(tN, svc.id);
-    const dc = rowDirty(tN, svc.id) ? " tsp-row-dirty" : "";
+    const open = openRows.has(key);
+    const cls = (sel ? "bg-primary/10" : "") + (rowDirty(tN, svc.id) ? " tsp-row-dirty" : "");
     const tm = window.svcTypeMeta(svc);
-    // Column order: MPTS · name · Type · Encryption · CAM+lock · edit — Type/
-    // Encryption stand as their own columns now (nameCellInner's sub-line is
-    // suppressed via showTypeCrypt:false, same as the SPTS table).
-    return `<div class="tsp-mgrid-row${sel ? " bg-primary/10" : ""}${dc}" data-key="${key}" data-pick data-tn="${tN}" data-sid="${svc.id}">
-      <div class="tsp-mg-mpts">${mgridMptsCell(tN, svc)}</div>
-      <div class="tsp-mg-name flex flex-col justify-center self-stretch min-w-0">${nameCellInner(svc, false)}</div>
-      <div class="tsp-mg-type ${tm.cls}">${tm.label}</div>
-      <div class="tsp-mg-scrambled">${window.svcCryptCell(svc)}</div>
-      <div class="tsp-mg-decrypt flex items-center gap-2">${renderCamSelect(tN, svc)}${renderLockIcon(svc)}</div>
-      <div class="tsp-mg-edit">${editControlHtml(tN, svc, "btn-sm")}</div>
-    </div>`;
+    const crypt = window.svcCryptMeta(svc).label;
+    return `<tr class="${cls}" data-key="${key}" data-pick data-tn="${tN}" data-sid="${svc.id}">
+      <td><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${sel ? " checked" : ""}
+        aria-label="${escapeHtml(t("Select") + " " + svcName(svc))}"
+        onclick="event.stopPropagation();pickRow(${tN},${svc.id},event)"></td>
+      <td class="${COL_MD}">${progHid(tN)}</td>
+      <td class="${COL_MD}">${progNum(tN)}</td>
+      <td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>
+      <td class="tsp-c-name cursor-pointer">${nameCellInner(svc, false)}
+        <div class="md:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
+      <td class="${COL_MD} ${tm.cls}">${tm.label}</td>
+      <td class="${COL_MD}">${crypt}</td>
+      <td class="${COL_SM}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(progHid(tN)))}</div></td>
+      <td class="${COL_MD}">${editControlHtml(tN, svc, "btn-sm")}</td>
+      <td><button type="button" class="btn btn-ghost btn-sm btn-square" title="${t("Details")}" aria-label="${t("Details")}"
+        aria-expanded="${open}" onclick="toggleProgDetails(${tN},${svc.id})">
+        <span class="ico ico-chevron-right ico-16 expand-chevron${open ? " rotate-90" : ""}"></span></button></td>
+    </tr>`;
   }
 
-  function renderMgridGroup(tuner, expanded) {
-    if (tuner.enabled === false) return renderDisabledGroup(tuner);
-    // Minimal header: tuner label + select-all checkbox, then the chevron on the
-    // right — no freq/pol or routing info (redundant/noisy here, kept out per
-    // the same minimalism as the Input tuner-detail header).
-    const tunerLabel =
-      '<span class="font-semibold w-17 shrink-0">' + t("Tuner") + " " + tuner.n + "</span>";
-    const { chevron } = groupHeadMeta(tuner, expanded);
-    // Remux mode: the badge reflects the real M{n} assignment (the button
-    // performs it directly); Cross Multiplex mode: it reflects the transient
-    // selection (the button only stages a pick for the panel).
-    let allSel;
-    if (!crossMultiplexActive()) {
-      const svcs = SVC[tuner.n] || [];
-      allSel = svcs.length > 0 && svcs.every((s) => +s.mpts === tuner.n);
-    } else {
-      const keys = tunerRowKeys(tuner.n);
-      allSel = keys.length > 0 && keys.every((k) => selection.has(k));
-    }
-    const selectAll = `
-      <button type="button" class="badge badge-primary ${allSel ? "" : "badge-dash"}"
-              onclick="event.stopPropagation(); selectGroup(${tuner.n})">${t("Select all programs")}</button>`;
-    // Chevron sits as a full-height column on the LEFT (group is flex
-    // items-center) → vertically centered against the single head line.
-    // The select stays visible when collapsed; only the service rows toggle.
-    // Only the chevron button toggles the group — the header itself is inert
-    // (no onclick/cursor). Tuner is plain text (no link).
-    return '<div class="tsp-grid-group flex items-center gap-2">' +
-      chevron +
-      '<div class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">' +
-        tunerLabel + selectAll +
-      "</div>" +
-      "</div>";
-  }
+  window.toggleProgDetails = function (tN, sid) {
+    const key = selKey(tN, sid);
+    if (!openRows.delete(key)) openRows.add(key);
+    renderTable();
+  };
 
-  // MPTS grid column head: MPTS · Program name · Type · Encryption · CAM ·
-  // Edit. Same track template as .tsp-mgrid-row so labels line up.
   function renderMgridHead() {
-    return `<div class="tsp-mgrid-head">
-      <span>${t("MPTS")}</span>
-      <span>${t("Program name")}</span>
-      <span class="tsp-mg-type">${t("Type")}</span>
-      <span class="tsp-mg-scrambled"><span class="ico ico-lock-filled" title="${t("Encryption")}" aria-label="${t("Encryption")}"></span></span>
-      <span>${t("CAM")}</span>
-      <span></span>
-    </div>`;
+    return `<tr>
+      <th></th>
+      <th class="${COL_MD}">${t("HE")}</th>
+      <th class="${COL_MD}">${t("Tuner")}</th>
+      <th class="${COL_SM}">${t("MPTS")}</th>
+      <th>${t("Program name")}</th>
+      <th class="${COL_MD}">${t("Type")}</th>
+      <th class="${COL_MD}">${t("Encrypt")}</th>
+      <th class="${COL_SM}">${t("CAM")}</th>
+      <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
+      <th><span class="sr-only">${t("Details")}</span></th>
+    </tr>`;
   }
 
   function renderMgrid() {
-    const show = currentFilter === 0 ? ALL_TUNERS : ALL_TUNERS.filter((tn) => tn.n === currentFilter);
-    const filterActive = autoExpandActive();
-    let rows = 0;
-    let body = "";
-    show.forEach((tuner) => {
-      const svcs = tuner.enabled ? applyRowFilters(SVC[tuner.n] || [], (s) => s) : [];
-      // Under an active row filter/search, hide groups with no matching services
-      // (disabled tuners and enabled tuners filtered to zero). The unfiltered
-      // overview keeps every tuner slot visible.
-      if (svcs.length === 0 && filterActive) return;
-      if (!tuner.enabled) { body += renderMgridGroup(tuner, false); return; }
-      const expanded = filterActive || expandedTuners.has(tuner.n);
-      body += renderMgridGroup(tuner, expanded);
-      // Service rows go in their own per-tuner wrap so they scroll horizontally
-      // under the full-width group header (rather than the whole grid scrolling
-      // and leaving the header behind) once the fixed row is wider than the card.
-      // rows counts every filter-matching service regardless of collapse
-      // state — the "{visible} of {total}" readout must reflect the filter,
-      // not which groups happen to be expanded in the DOM right now.
-      if (expanded && svcs.length) {
-        body += '<div class="tsp-mg-svcwrap">';
-        svcs.forEach((svc) => { body += renderMgridRow(tuner.n, svc); });
-        body += "</div>";
-      }
-      rows += svcs.length;
-    });
-    // An active filter/search with no matches → empty-state (no column head).
+    const rows = mptsRows();
+    const total = tspTotalCount();
     const wrap = document.getElementById("tsp-mgrid-wrap");
-    wrap.innerHTML = (filterActive && rows === 0) ? emptyStateHtml() : (renderMgridHead() + body);
-    updateTspFilterCounts(rows, tspTotalCount());
+    if (!rows.length) {
+      wrap.innerHTML = total ? emptyStateHtml()
+        : '<div class="py-10 text-center text-base-content/70">' + t("No programs — scan tuners in Input first") + "</div>";
+    } else {
+      wrap.innerHTML = '<table class="table el-compact table-narrow table-hover"><thead>' + renderMgridHead() +
+        "</thead><tbody>" + rows.map((x) => renderMgridRow(x.t, x.svc)).join("") + "</tbody></table>";
+      rows.forEach((x) => {
+        const key = selKey(x.t, x.svc.id);
+        if (openRows.has(key)) wrap.querySelector('tr[data-key="' + key + '"]').after(buildDetailRow(x.t, x.svc));
+      });
+    }
+    updateTspFilterCounts(rows.length, total);
   }
+
+  // Row above the table: (de)select all visible rows + "Assign to own M".
+  function syncSelBar() {
+    const bar = document.getElementById("tsp-selbar");
+    if (!bar) return;
+    bar.classList.toggle("hidden", !PROG_ALL);
+    bar.classList.toggle("flex", PROG_ALL);
+    if (!PROG_ALL) return;
+    const rows = mptsRows();
+    const picked = rows.filter((x) => isSelected(x.t, x.svc.id)).length;
+    const all = document.getElementById("tsp-sel-all");
+    all.checked = rows.length > 0 && picked === rows.length;
+    all.indeterminate = picked > 0 && picked < rows.length;
+    all.disabled = !rows.length;
+    document.getElementById("tsp-sel-count").textContent = picked ? picked + " " + t("selected") : "";
+    document.getElementById("tsp-own-mux").disabled = !picked;
+  }
+
+  window.tspSelectAllVisible = function (on) {
+    mptsRows().forEach((x) => selection[on ? "add" : "delete"](selKey(x.t, x.svc.id)));
+    renderTable();
+  };
+
+  // Every selected program onto the modulator with its tuner's number; if all of
+  // them are there already, take them off again.
+  window.assignOwnMux = function () {
+    const picked = mptsRows().filter((x) => isSelected(x.t, x.svc.id));
+    if (!picked.length) return;
+    const off = picked.every((x) => +x.svc.mpts === progNum(x.t));
+    picked.forEach((x) => {
+      x.svc.mpts = off ? 0 : progNum(x.t);
+      x.svc.select = off ? 0 : 1;
+    });
+    mark();
+    renderTable();
+  };
 
   // Network-ID-driven routing mode. Remux mode (Network ID: Auto) restricts
   // every tuner to its own M{n}; Cross Multiplex mode (Network ID: Manual,
@@ -883,6 +895,12 @@
     const cb = document.getElementById("netid-manual");
     return !!(cb && cb.checked);
   }
+  // Same for any headend: the current one reads the form, others their config.
+  function crossMultiplexFor(h) {
+    if (h === HID) return crossMultiplexActive();
+    const nit = CFGS[h].sipsi && CFGS[h].sipsi.nit;
+    return !!nit && nit.mode === "manual" && +nit.netid >= 1 && +nit.netid <= 65535;
+  }
   function crossMultiplexActive() {
     if (!netIdManualMode()) return false;
     const val = document.getElementById("netid-val");
@@ -891,8 +909,7 @@
   }
 
   function renderTable() {
-    // Both modes render a CSS-grid card list into their own wrapper. Toggle
-    // which grid is visible.
+    // Each mode renders its table into its own wrapper. Toggle which is visible.
     const gridWrap = document.getElementById("tsp-grid-wrap");
     const mgridWrap = document.getElementById("tsp-mgrid-wrap");
     if (gridWrap) gridWrap.classList.toggle("hidden", TSTYPE !== "spts");
@@ -901,6 +918,7 @@
     renderTspFilterBar();
     if (TSTYPE === "spts") renderGrid();
     else renderMgrid();
+    syncSelBar();
 
     // Refresh the MPTS panel (inline at lg+, drawer if open). Self-guards
     // visibility so this is cheap to call on every render.
@@ -936,6 +954,7 @@
     let n = 0;
     if (nameSearch) n++;
     if (currentFilter !== 0) n++;
+    if (heFilter !== 0) n++;
     if (typeFilter !== "all") n++;
     if (cryptFilter !== "all") n++;
     if (TSTYPE === "mpts" ? outputFilter !== "all" : rowFilter !== "all") n++;
@@ -947,6 +966,14 @@
   // modal has no Apply/Cancel — it's pure reflection of the same state the
   // filter bar/chip row read, refreshed on every render.
   function syncTspFilterModal() {
+    const heWrap = document.getElementById("tsp-fm-he-wrap");
+    if (heWrap) {
+      heWrap.classList.toggle("hidden", !(PROG_ALL && MPTS_HES.length > 1));
+      const heSel = document.getElementById("tsp-fm-he");
+      heSel.innerHTML = `<option value="0">${t("All headends")}</option>` +
+        MPTS_HES.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}</option>`).join("");
+      heSel.value = String(heFilter);
+    }
     const tunerSel = document.getElementById("tsp-fm-tuner");
     if (tunerSel) {
       const tunerCfg = MipConfig.load(HID).tuners;
@@ -957,7 +984,7 @@
       const TC = MipConfig.TUNER_COUNT;
       let opts = `<option value="0">${t("All tuners")}</option>`;
       for (let i = 1; i <= TC; i++) {
-        opts += `<option value="${i}"${!isEnabled(i) ? " disabled" : ""}>${t("Tuner")} ${i}</option>`;
+        opts += `<option value="${i}"${!PROG_ALL && !isEnabled(i) ? " disabled" : ""}>${t("Tuner")} ${i}</option>`;
       }
       tunerSel.innerHTML = opts;
       tunerSel.value = String(currentFilter);
@@ -1009,6 +1036,7 @@
 
     let chips = "";
     if (nameSearch) chips += chip('"' + nameSearch + '"', "search");
+    if (heFilter !== 0) chips += chip("HE-" + heFilter, "he");
     if (currentFilter !== 0) chips += chip(t("Tuner") + " " + currentFilter, "tuner");
     if (typeFilter !== "all") chips += chip(t(typeFilter), "type");
     if (cryptFilter !== "all") chips += chip(t(cryptFilter), "crypt");
@@ -1042,6 +1070,7 @@
       const el = document.getElementById("tsp-ab-search");
       if (el) { el.value = ""; el.closest(".input")?.classList.remove("tsp-search-warn"); }
     } else if (kind === "tuner") currentFilter = 0;
+    else if (kind === "he") heFilter = 0;
     else if (kind === "type") typeFilter = "all";
     else if (kind === "crypt") cryptFilter = "all";
     else if (kind === "fourth") { if (TSTYPE === "mpts") outputFilter = "all"; else rowFilter = "all"; }
@@ -1049,6 +1078,11 @@
   };
 
   // === Table interactions ============================================================
+  window.filterHeadend = function (h) {
+    heFilter = +h || 0;
+    renderTable();
+  };
+
   window.filterTuner = function (n) {
     currentFilter = +n || 0;
     renderTable();
@@ -1078,6 +1112,7 @@
   // group's collapse state — used by select-all, the head tri-state, and
   // selection-wide actions (which must reach selected rows in collapsed groups).
   function collectRows(includeCollapsed) {
+    if (PROG_ALL) return mptsRows().map((x) => ({ tN: x.t, sid: x.svc.id }));
     const show = currentFilter === 0 ? ALL_TUNERS : ALL_TUNERS.filter((tn) => tn.n === currentFilter);
     const out = [];
     if (TSTYPE === "spts" && svcSort.col) {
@@ -1127,52 +1162,24 @@
     refreshActionBar();
   };
 
-  function tunerRowKeys(tN) { return (SVC[tN] || []).map((s) => selKey(tN, s.id)); }
-
-  // Toggle the transient selection of a whole tuner group (SPTS group checkbox;
-  // the MPTS "Select tuner" button in Task 6 calls the same).
-  window.selectGroup = function (tN) {
-    // Remux mode: this button performs the actual assignment directly (every
-    // tuner may only route to its own M{n}, so there's no ambiguity to defer
-    // to the panel) — toggle all of the tuner's programs onto/off M{n}.
-    if (!crossMultiplexActive()) {
-      const svcs = SVC[tN] || [];
-      if (!svcs.length) return;
-      const allAssigned = svcs.every((s) => +s.mpts === tN);
-      svcs.forEach((s) => {
-        s.mpts = allAssigned ? 0 : tN;
-        s.select = allAssigned ? 0 : 1;
-      });
-      mark();
-      renderTable();
-      return;
-    }
-    const keys = tunerRowKeys(tN);
-    const allOn = keys.length > 0 && keys.every((k) => selection.has(k));
-    keys.forEach((k) => allOn ? selection.delete(k) : selection.add(k));
-    renderTable();
-    refreshActionBar();
-  };
-
   // One-time delegated row-pick wiring on document (survives tbody re-renders).
   // A click anywhere on a [data-pick] grid row toggles its selection, except on
-  // interactive controls (they carry their own handlers / stopPropagation). MPTS
-  // grid rows (tsp-mgrid-row) restrict this further: MPTS/CAM/edit column are
-  // dedicated action cells, so only the sel and name columns pick.
+  // interactive controls (they carry their own handlers / stopPropagation). Only
+  // the name cell picks; the other cells are dedicated action or info cells.
   function wireRowPick() {
     document.addEventListener("click", (e) => {
       if (e.target.closest("input,select,button,a,label")) return;
       const row = e.target.closest("[data-pick]");
       if (!row) return;
-      if (row.classList.contains("tsp-mgrid-row") && !e.target.closest(".tsp-mg-name,.tsp-mg-sel")) return;
+      if (!e.target.closest(".tsp-c-name")) return;
       window.pickRow(+row.dataset.tn, +row.dataset.sid, e);
     });
   }
 
   // One-time delegated row-pick wiring for the LCN tab, mirrors wireRowPick()
   // above. Restricted to the program-name cell (.ov-lcn-c-name) — same
-  // "dedicated action cells elsewhere in the row" reasoning the MPTS grid
-  // uses to restrict itself to .tsp-mg-name/.tsp-mg-sel. Excludes the LCN
+  // "dedicated action cells elsewhere in the row" reasoning the MPTS table
+  // uses to restrict itself to .tsp-c-name. Excludes the LCN
   // input, the SortableJS drag handle, and the Details button — each owns
   // its own click behaviour.
   // The drag handle itself never starts a click-through drag here since
@@ -1209,7 +1216,7 @@
   function takeSnapshot() {
     _snapLcnRemote = remoteLcns();
     _snap = {};
-    for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { _snap[selKey(+tk, s.id)] = svcSnap(s); });
+    for (const tk in SVC) (SVC[tk] || []).forEach((s) => { _snap[selKey(+tk, s.id)] = svcSnap(s); });
     _snapExt = JSON.stringify(SITE.externalServices || []);
     _snapLcnOrder = JSON.stringify(SITE.lcnOrder || []);
   }
@@ -1223,7 +1230,7 @@
   function changeCount() {
     if (!_snap) return 0;
     let n = 0;
-    for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { if (rowDirty(+tk, s.id)) n++; });
+    for (const tk in SVC) (SVC[tk] || []).forEach((s) => { if (rowDirty(+tk, s.id)) n++; });
     if (sipsiDirty()) n++;
     n += remoteLcnChanges();
     if (_snapExt !== null && _snapExt !== JSON.stringify(SITE.externalServices || [])) n++;
@@ -1232,7 +1239,7 @@
   }
   function restoreSnapshot() {
     if (!_snap) return;
-    for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => {
+    for (const tk in SVC) (SVC[tk] || []).forEach((s) => {
       const raw = _snap[selKey(+tk, s.id)]; if (!raw) return;
       const o = JSON.parse(raw);
       s.mpts = o.m; s.decrypt = o.d; s.select = o.sel;
@@ -1276,13 +1283,13 @@
   function changeCountServices() {
     if (!_snap) return 0;
     let n = 0;
-    for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { if (rowFieldDirty(+tk, s.id, false)) n++; });
+    for (const tk in SVC) (SVC[tk] || []).forEach((s) => { if (rowFieldDirty(+tk, s.id, false)) n++; });
     return n;
   }
   function changeCountLcn() {
     if (!_snap) return 0;
     let n = remoteLcnChanges();
-    for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { if (rowFieldDirty(+tk, s.id, true)) n++; });
+    for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { if (rowFieldDirty(ownId(+tk), s.id, true)) n++; });
     if (_snapExt !== null && _snapExt !== JSON.stringify(SITE.externalServices || [])) n++;
     if (_snapLcnOrder !== null && _snapLcnOrder !== JSON.stringify(SITE.lcnOrder || [])) n++;
     return n;
@@ -1368,50 +1375,9 @@
       if (actionBar) { actionBar.el.classList.remove("flex-wrap"); seg.classList.remove("basis-full"); }
       return;
     }
-    if (currentSec !== "services") {
-      seg.innerHTML = "";
-      if (btnSegEl) btnSegEl.innerHTML = "";
-      if (actionBar) { actionBar.el.classList.remove("flex-wrap"); seg.classList.remove("basis-full"); }
-      return;
-    }
-    // Selection is an MPTS-only concept, and its controls (the "N selected"
-    // count + Unassign/Clear) now live in the MPTS panel head (buildMptsBody).
-    // The bar keeps only the "MPTS output" drawer button below the inline
-    // breakpoint plus Discard/Apply; the amber action-bar-dirty outline and the
-    // per-sub-tab pips are unaffected. SPTS has no bulk action here either — so
-    // the selection segment stays empty in both modes.
-    const mptsBtn = TSTYPE === "mpts" && !isInlineMode();
-    // Hint fills the empty-selection state in MPTS mode — pure-CSS breakpoint
-    // (no matchMedia gating needed, unlike the LCN hint below, since the bar
-    // already re-renders on every selection change and this text has no other
-    // dependency on viewport width).
-    seg.innerHTML = (TSTYPE === "mpts" && !selection.size)
-      ? '<span class="hidden lg:inline text-sm text-base-content/70" data-i18n="Select programs and assign to modulators">' +
-        t("Select programs and assign to modulators") + "</span>"
-      : "";
-
-    // --- Second-row button segment: shares the second row with Discard/Apply
-    // (MPTS output below the inline breakpoint). SPTS has no button here. ---
-    const btnSeg = document.getElementById("tsp-ab-mptsbtn");
-    if (btnSeg) {
-      let btnHtml = "";
-      if (mptsBtn) {
-        // Icon-only below 640px (routing arrow); the label shows from 640px up
-        // (the button itself only exists below 64rem — the inline aside takes
-        // over above that). The icon's display utility rides a wrapper span, not
-        // the .ico element itself: .ico sets an unlayered display:inline-block
-        // that would out-rank `sm:hidden` from @layer utilities (S21).
-        btnHtml = '<button type="button" class="btn btn-primary"' +
-          ' title="' + t("MPTS Assignment") + '" aria-label="' + t("MPTS Assignment") + '"' +
-          ' onclick="toggleMptsDrawer()">' +
-          '<span class="sm:hidden inline-flex"><span class="ico ico-arrow-bar-to-right ico-20"></span></span>' +
-          '<span class="hidden sm:inline">' + t("MPTS Assignment") + '</span></button>';
-      }
-      btnSeg.innerHTML = btnHtml;
-    }
-
-    // The MPTS bar is a single row — clear any stale wrap state left by the
-    // LCN branch.
+    // Elsewhere the bar is just Discard / Apply.
+    seg.innerHTML = "";
+    if (btnSegEl) btnSegEl.innerHTML = "";
     if (actionBar) { actionBar.el.classList.remove("flex-wrap"); seg.classList.remove("basis-full"); }
   }
 
@@ -1502,8 +1468,9 @@
     const mux = svc ? +svc.mpts || 0 : 0;
     const peerOuts = new Set();
     if (mux > 0) {
-      for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => {
-        if (+tk === +tN && s.id === +sid) return;
+      const peers = CFGS[progHid(+tN)].services;
+      for (const tk in peers) (peers[tk] || []).forEach((s) => {
+        if (+tk === progNum(+tN) && s.id === +sid) return;
         if (+s.mpts !== mux) return;
         (s.pids || []).forEach((p) => { if (!p.block && +p.out > 0) peerOuts.add(+p.out); });
       });
@@ -1686,135 +1653,66 @@
   };
 
   // === MPTS modulator panel =========================================================
-  // Two render targets share the same body content (buildMptsBody):
-  //   (a) Inline panel inside the services tab — auto-visible at lg+ in MPTS
-  //       mode, integrated into the page layout (no drawer chrome, no close
-  //       button, sticky-positioned next to the services card).
-  // The panel is inline and permanently visible from 64rem (1024px; no toggle
-  // button); below that it isn't shown. (The overlay-drawer path is dormant —
-  // nothing opens it anymore.)
-  function isInlineMode() {
-    return TSTYPE === "mpts" && currentSec === "services" &&
-      window.matchMedia("(min-width: 64rem)").matches;
-  }
-
-  // Mode-dependent panel head. No selection → the panel is a filter navigator;
-  // with a selection → it becomes the assign target for that selection. The
-  // count moves here (it used to live in the action bar as a "N selected" pill).
-  function panelHead() {
-    return selection.size
-      ? { title: selection.size + " " + t("selected"),
-          hint: t("Click a modulator to route the selection") }
-      : { title: t("Modulators"),
-          hint: t("Click a modulator to filter by output") };
-  }
-
-  // Selection actions sit in the panel head (not a separate bar): route,
-  // un-route and cancel live in one place and only one surface flips between
-  // browse and assign mode. Shown only with a selection. `-mx-3 px-3` breaks the
-  // top divider out of the head's px-3 so it spans the full panel width, while
-  // the buttons stay aligned with the title/hint above.
-  function panelActions() {
-    if (!selection.size) return "";
-    return '<div class="flex flex-wrap gap-2 mt-2 pt-2 border-t border-divider -mx-3 px-3">' +
-      '<button type="button" class="btn el-compact btn-ghost text-sm" ' +
-        'onclick="clearSelectionUI()">' + t("Clear") + "</button>" +
-      '<button type="button" class="btn el-compact btn-outline btn-error grow text-sm" ' +
-        'onclick="unassignSelection()">' + t("Unassign") + "</button>" +
-      "</div>";
-  }
-
-  window.toggleMptsDrawer = function () {
-    // At lg+ the toggle flips the inline panel's visibility — no overlay.
-    if (isInlineMode()) {
-      mptsInlineOpen = !mptsInlineOpen;
-      renderMpts();
-      return;
-    }
-    // window.getDrawerContext() returns null when collapsed; external close
-    // paths are already reflected, no shadow-state needed. Title/actions stay
-    // empty — the panel body (buildMptsBody) supplies its own head, the drawer
-    // chrome keeps only the close button.
-    if (window.getDrawerContext() === "mpts") {
-      window.closeDrawer();
-      return;
-    }
-    window.openDrawer({
-      title: "",
-      body: '<div class="-mx-4 h-full">' + buildMptsBody() + "</div>",
-      context: "mpts",
-    });
+  // One element (#mpts-inline-host): an 8rem column beside the table from 64rem,
+  // a tile grid above it below that. It belongs to the headend chosen in its head
+  // (HID): a click assigns the selection, without one it filters by modulator.
+  window.toggleModBar = function () {
+    modBarOpen = !modBarOpen;
+    renderMpts();
   };
 
-  // Renders both potential targets; each guards its own visibility. Inline
-  // panel always reflects current state at lg+ MPTS mode; drawer only updates
-  // when actually open.
   function renderMpts() {
-    // (a) Inline panel — data-state drives the max-width/opacity transition at
-    // lg+ (see #mpts-inline-host CSS). display:none short-circuits it out of
-    // mode (non-MPTS / not Services tab). buildMptsBody carries its own head
-    // (shrink-0) + scrolling chip list (flex-1); the host is a pad-less flex
-    // column so the two run edge-to-edge.
     const host = document.getElementById("mpts-inline-host");
-    if (host) {
-      if (isInlineMode()) {
-        host.style.display = "";
-        host.dataset.state = mptsInlineOpen ? "open" : "closed";
-        host.innerHTML = buildMptsBody();
-      } else {
-        host.style.display = "none";
-        host.removeAttribute("data-state");
-      }
-    }
-    // (b) Overlay drawer (only when open). The drawer body has p-4 pt-0 (no
-    // top padding); -mx-4 cancels the sides so the panel runs edge-to-edge like
-    // the aside, its head sitting flush under the chrome close bar.
-    if (window.getDrawerContext() === "mpts") {
-      const drawer = document.getElementById("drawer-right");
-      const bodyEl = drawer.querySelector("[data-drawer-body]");
-      if (bodyEl) bodyEl.innerHTML = '<div class="-mx-4 h-full">' + buildMptsBody() + "</div>";
-    }
+    if (!host) return;
+    const show = TSTYPE === "mpts" && currentSec === "services";
+    host.style.display = show ? "" : "none";
+    if (!show) return;
+    host.innerHTML = buildMptsBody();
+    const heHost = document.getElementById("tsp-panel-he");
+    if (heHost) window.renderHeadendSelect({ container: heHost, compact: true });
   }
 
   function buildMptsBody() {
     const br = mptsBitrates();
-    const head = panelHead();
     const hasSel = selection.size > 0;
+    const open = modBarOpen || hasSel;
     const cap = 100;   // Mbit/s fill reference (renderCapacityBar's max on Output/Overview)
-    // Assigned-program count per modulator.
-    const cnt = {};
-    MPTS.forEach((m) => { cnt[m.id] = 0; });
-    TUNERS.forEach((tu) => (SVC[tu.n] || []).forEach((s) => { if (s.mpts) cnt[s.mpts] = (cnt[s.mpts] || 0) + 1; }));
 
-    // Head (title + hint + selection actions), then the scrolling chip grid.
     let h = '<div class="flex flex-col h-full min-h-0">';
-    h += '<div class="px-3 py-3 border-b border-divider shrink-0 flex flex-col gap-1">' +
-      '<span class="font-medium">' + escapeHtml(head.title) + "</span>" +
-      '<span class="text-sm text-base-content/80">' + escapeHtml(head.hint) + "</span>" +
-      panelActions() +
-      "</div>";
-    h += '<div class="tsp-chip-list flex-1 overflow-y-auto min-h-0">';
+    h += '<div class="flex flex-wrap items-center gap-2 p-1 shrink-0 lg:flex-col lg:items-stretch lg:border-b lg:border-divider">';
+    h += MULTI ? '<div id="tsp-panel-he" class="w-32 lg:w-full"></div>'
+      : '<span class="hidden sm:block font-medium text-sm px-1">' + t("Modulators") + "</span>";
+    h += '<button type="button" class="btn el-compact btn-ghost text-sm ms-auto sm:hidden" aria-expanded="' + open +
+      '" onclick="toggleModBar()">' + t("Modulators") +
+      '<span class="ico ico-chevron-right ico-16 expand-chevron' + (open ? " rotate-90" : "") + '"></span></button>';
+    if (hasSel) {
+      h += '<div class="flex flex-wrap items-center gap-1 w-full sm:w-auto sm:ms-auto lg:w-full lg:flex-col lg:items-stretch">' +
+        '<span class="text-sm px-1 lg:text-center">' + selection.size + " " + t("selected") + "</span>" +
+        '<button type="button" class="btn el-compact btn-ghost text-sm" onclick="clearSelectionUI()">' + t("Clear") + "</button>" +
+        '<button type="button" class="btn el-compact btn-outline btn-error text-sm" onclick="unassignSelection()">' + t("Unassign") + "</button>" +
+        "</div>";
+    }
+    h += "</div>";
+    h += '<div class="tsp-chip-list flex-1 overflow-y-auto min-h-0' + (open ? "" : " is-collapsed") + '">';
     MPTS.forEach((m) => {
       const mbit = br[m.id] || 0;
-      const n = cnt[m.id] || 0;
       // Fill vs the cap reference; percentage is NOT capped — an over-full mux
       // must report >100%.
       const pct = Math.round((mbit / cap) * 100);
       const brTitle = mbit.toFixed(1) + " " + t("of") + " " + cap + " Mbit/s — " + pct + "% " + t("full");
       // No selection → aria-current marks the mux the Output filter is on
       // (pressed). With a selection → muxes locked by Remux mode dim; no pressed state.
-      const aria = (!hasSel && +outputFilter === m.id) ? "true" : "false";
+      const filtering = +outputFilter === m.id && (!MULTI || heFilter === HID);
+      const aria = (!hasSel && filtering) ? "true" : "false";
       const dim = (hasSel && !muxAssignable(m.id)) ? " opacity-40" : "";
       const clickTitle = hasSel
         ? t("Assign selection to") + " M" + m.id
-        : (+outputFilter === m.id
+        : (filtering
             ? t("Filtering by") + " M" + m.id + " — " + t("click to clear")
             : t("Filter by") + " M" + m.id);
       h += '<button type="button" class="btn el-compact tsp-chip' + dim + '" aria-current="' + aria +
         '" data-mpts="' + m.id + '" title="' + clickTitle + '" onclick="onMuxClick(' + m.id + ')">' +
         '<span class="tsp-chip-id">M' + m.id + "</span>" +
-        "<span>" + n + "</span>" +
-        '<span class="opacity-55">·</span>' +
         '<span class="tsp-chip-br" title="' + brTitle + '">' + mbit.toFixed(1) + " " + t("Mbps") + "</span>" +
         "</button>";
     });
@@ -1828,7 +1726,8 @@
   // click still assigns each service to its own tuner's mux — tolerant, not blocking).
   function muxAssignable(muxId) {
     if (crossMultiplexActive()) return true;
-    const selTuners = new Set(filteredRowOrder().filter((r) => isSelected(r.tN, r.sid)).map((r) => r.tN));
+    const selTuners = new Set(filteredRowOrder()
+      .filter((r) => isSelected(r.tN, r.sid) && progHid(r.tN) === HID).map((r) => progNum(r.tN)));
     return selTuners.size === 1 && [...selTuners][0] === muxId;
   }
 
@@ -1840,12 +1739,16 @@
   // explains why instead.
   window.onMuxClick = function (muxId) {
     if (selection.size === 0) {
-      outputFilter = (+outputFilter === muxId) ? "all" : String(muxId);
+      const on = +outputFilter === muxId && (!MULTI || heFilter === HID);
+      outputFilter = on ? "all" : String(muxId);
+      if (MULTI) heFilter = on ? 0 : HID;
       renderTable();
       return;
     }
-    const selected = filteredRowOrder().filter((r) => isSelected(r.tN, r.sid));
-    if (!crossMultiplexActive() && selected.some((r) => r.tN !== muxId)) {
+    const picked = filteredRowOrder().filter((r) => isSelected(r.tN, r.sid));
+    const selected = picked.filter((r) => progHid(r.tN) === HID);
+    const skipped = picked.length - selected.length;
+    if (!crossMultiplexActive() && selected.some((r) => progNum(r.tN) !== muxId)) {
       showCrossMultiplexModal();
       return;
     }
@@ -1858,9 +1761,9 @@
       touched = true;
     });
     if (touched) mark();
+    if (skipped) window.showToast(t("Modulators only take programs of their headend") + " (HE-" + HID + ")", { variant: "warning" });
     clearSelection();
     renderTable();
-    if (!isInlineMode()) window.closeDrawer();
   };
 
   // Info-only modal explaining the Remux-mode 1:1 restriction. tN (optional):
@@ -3721,7 +3624,10 @@
   (function initFromUrl() {
     const params = new URLSearchParams(window.location.search);
     const tuner = parseInt(params.get("tuner"), 10);
-    if (tuner >= 1 && tuner <= MipConfig.TUNER_COUNT) currentFilter = tuner;
+    if (tuner >= 1 && tuner <= MipConfig.TUNER_COUNT) {
+      currentFilter = tuner;
+      if (PROG_ALL && MULTI) heFilter = HID;
+    }
   })();
 
   // Append directly to <main> (default container) — a wrapper div would size
@@ -3782,7 +3688,7 @@
   // meaningful only on the services tab. The inline MPTS panel lives inside
   // `section[data-sec="services"]` which gets [hidden] on tab switch, so the
   // host disappears with the section; renderMpts() keeps its visibility flag
-  // in sync with isInlineMode. The SI/PSI form (NIT card + Advanced-settings
+  // in sync with the current sub-tab. The SI/PSI form (NIT card + Advanced-settings
   // modal) now lives on the services tab, so its M-grid refresh runs from
   // renderTable() in auto mode — no per-tab round-trip needed here.
   const { showSec } = window.mountSubSections({
@@ -3831,7 +3737,7 @@
   }
   if (subtabsCtl) currentSec = subtabsCtl.getActive();
 
-  window.renderHeadendSelect({ container: document.getElementById("he-host") });
+  if (!PROG_ALL) window.renderHeadendSelect({ container: document.getElementById("he-host") });
   wireRowPick();
   wireLcnRowPick();
   wireMptsAssignPopover();
@@ -3868,20 +3774,14 @@
   // round-trip (saveSipsiToConfig + renderNitModTable) has settled.
   takeSipsiSnapshot();
 
-  // The inline MPTS panel is CSS-shown from 64rem (1024px), but renderMpts() also
-  // sets its inline display:none based on isInlineMode() — which isn't re-evaluated
-  // on resize. Re-render on crossing 64rem so the panel appears / disappears
-  // cleanly. This crossing also flips the "MPTS output" button ↔ hint and the
-  // icon→text swap, so refreshActionBar() covers the action bar here too.
+  // Re-render on the breakpoints JS depends on: the LCN action-bar hint (64rem)
+  // and the detail rows' column span (40rem / 48rem).
   const xlQuery = window.matchMedia("(min-width: 64rem)");
-  const onXlChange = () => {
-    // Crossing up into inline mode: an open overlay drawer is now redundant.
-    if (isInlineMode() && window.getDrawerContext() === "mpts") window.closeDrawer();
-    renderMpts();
-    refreshActionBar();
-  };
+  const onXlChange = () => refreshActionBar();
   if (typeof xlQuery.addEventListener === "function") xlQuery.addEventListener("change", onXlChange);
   else if (typeof xlQuery.addListener === "function") xlQuery.addListener(onXlChange);
+  ["(min-width: 40rem)", "(min-width: 48rem)"].forEach((q) =>
+    window.matchMedia(q).addEventListener?.("change", () => { if (openRows.size) renderTable(); }));
 
   // Rebuild the action bar on crossing 40rem (two-row ↔ single-row) without a
   // selection change. The 64rem crossing is already handled by onXlChange above.
@@ -3897,12 +3797,12 @@
   // Highlight + scroll to the row from ?svc= (e.g. arriving from the LCN
   // Source link, which passes ?tuner=&svc=). Generic [data-key] attribute
   // selector — matches both SPTS's real <tr data-key> and MPTS's
-  // .tsp-mgrid-row div, no class dependency. flashRow gives the standard 3s
+  // <tr>, no class dependency. flashRow gives the standard 3s
   // primary tint (auto-removed), consistent with the app's deep-link cue.
   const _params = new URLSearchParams(window.location.search);
   const _svcId = parseInt(_params.get("svc"), 10);
   if (_svcId && currentFilter >= 1 && currentFilter <= MipConfig.TUNER_COUNT) {
-    const _key = "T" + currentFilter + "_" + _svcId;
+    const _key = "T" + ownId(currentFilter) + "_" + _svcId;
     const row = document.querySelector('#tsp-grid-wrap [data-key="' + _key + '"]')
       || document.querySelector('#tsp-mgrid-wrap [data-key="' + _key + '"]');
     if (row) {

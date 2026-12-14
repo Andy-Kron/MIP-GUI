@@ -1323,15 +1323,18 @@
   // Without onChange it switches the page's headend (?he=, full reload — the
   // page modules are built around one device). With `all`, an "All headends"
   // option is offered (value "all").
-  window.renderHeadendSelect = function ({ container, value, all = false, onChange } = {}) {
+  // `compact` shows just "HE-<n>" (name and IP in the tooltip) for narrow panels.
+  window.renderHeadendSelect = function ({ container, value, all = false, compact = false, onChange } = {}) {
     if (!container || !window.hasMultipleHeadends()) return null;
     const current = value ?? window.MipConfig.current();
     const options = (all ? [`<option value="all">${window.t("All headends")}</option>`] : [])
       .concat(window.MipConfig.headends().map((h) =>
-        `<option value="${h}">${window.escapeHtml(window.headendLabel(h))}</option>`));
+        `<option value="${h}">${compact ? "HE-" + h : window.escapeHtml(window.headendLabel(h))}</option>`));
     const label = document.createElement("label");
-    label.className = "select w-full sm:w-96";
-    label.innerHTML = `<span class="label">${window.t("HE")}</span><select aria-label="${window.t("Headend")}">${options.join("")}</select>`;
+    label.className = compact ? "select el-compact w-full" : "select w-full sm:w-96";
+    if (compact) label.title = window.headendLabel(current);
+    label.innerHTML = (compact ? "" : `<span class="label">${window.t("HE")}</span>`) +
+      `<select aria-label="${window.t("Headend")}">${options.join("")}</select>`;
     const select = label.querySelector("select");
     select.value = String(current);
     select.addEventListener("change", async () => {
