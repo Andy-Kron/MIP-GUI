@@ -18,8 +18,26 @@
   const $ = window.$;
 
   // === State =====================================================================
-  const HID = window.MipConfig.current();
-  let _mipCfg = window.MipConfig.load(HID);
+  // Tuners are addressed by a running id across all headends:
+  // id = (headend - 1) * 16 + tuner number.
+  const TC = window.MipConfig.TUNER_COUNT;
+  const hidOf = (id) => Math.floor((id - 1) / TC) + 1;
+  const numOf = (id) => ((id - 1) % TC) + 1;
+  const tunerId = (h, n) => (h - 1) * TC + n;
+  const HEADENDS = window.MipConfig.headends();
+  const MULTI = HEADENDS.length > 1;
+  const cfgs = {};
+  HEADENDS.forEach((h) => { cfgs[h] = window.MipConfig.load(h); });
+  const cfgOf = (id) => cfgs[hidOf(id)];
+  const scanKeyOf = (id) => window.MipConfig.scanKey(hidOf(id), numOf(id));
+  const noLockKeyOf = (id) => window.MipConfig.noLockKey(hidOf(id), numOf(id));
+  const tunerName = (id) => (MULTI ? "H" + hidOf(id) + " · " : "") + t("Tuner") + " " + numOf(id);
+  const tunerTag = (id) => (MULTI ? "H" + hidOf(id) + " " : "") + "T" + numOf(id);   // log entries
+  // Rail filter: "all" or a headend id.
+  let filter = +localStorage.getItem("mip-headend-filter") || "all";
+  if (filter !== "all" && HEADENDS.indexOf(filter) === -1) filter = "all";
+  const allIds = () => HEADENDS.flatMap((h) => Array.from({ length: TC }, (_, i) => tunerId(h, i + 1)));
+  const visibleIds = () => allIds().filter((id) => filter === "all" || hidOf(id) === filter);
   const tunerConfigs = {};
   let activeTuner = null;   // no tuner selected on load
   let detail = null;        // the mounted template clone, or null
@@ -228,40 +246,32 @@
   function saveFormToTuner(tunerNum) {
     const cfg = readFormConfig();
     tunerConfigs[tunerNum] = cfg;
-    _mipCfg.tuners[String(tunerNum)] = JSON.parse(JSON.stringify(cfg));
-    return window.MipConfig.save(_mipCfg);
+    cfgOf(tunerNum).tuners[String(numOf(tunerNum))] = JSON.parse(JSON.stringify(cfg));
+    return window.MipConfig.save(cfgOf(tunerNum));
   }
 
   // === Master (rail table) =======================================================
   // One table row per tuner: Device chip · Tuner · Freq. · Pol. · Status badge.
   // Pol. only exists for DVB-S/S2/S2X; Off tuners show dashes.
-  function deviceChip() {
-    const name = (_mipCfg.device && _mipCfg.device.name) || "MIP 16-06";
-    const ip = (_mipCfg.network && _mipCfg.network.eth1 && _mipCfg.network.eth1.ip) || "";
-    return `<span class="inline-flex flex-col rounded-field border border-divider bg-base-200 px-2 py-0.5 font-mono text-xs leading-tight">
-      <span>${escapeHtml(name)}</span><span>${escapeHtml(ip)}</span></span>`;
-  }
-
   function renderTunerList() {
     const tb = $("tuner-list");
     if (tb) {
-      const chip = deviceChip();
       let h = "";
-      for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) {
+      visibleIds().forEach((i) => {
         h += `
           <tr data-tuner="${i}" class="cursor-pointer" aria-current="false">
-            <td>${chip}</td>
-            <td class="text-center font-semibold">${i}</td>
+            <td>${window.deviceChip(hidOf(i))}</td>
+            <td class="text-center font-semibold">${numOf(i)}</td>
             <td class="text-end font-mono" data-tuner-freq>—</td>
             <td class="text-center font-mono" data-tuner-pol>—</td>
             <td class="text-center"><span class="badge badge-soft whitespace-nowrap" data-tuner-status></span></td>
             <td class="text-end"><span class="tuner-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span></td>
           </tr>
         `;
-      }
+      });
       tb.innerHTML = h;
     }
-    for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) updateRailRow(i);
+    visibleIds().forEach(updateRailRow);
     markActiveTuner();
   }
 
@@ -292,7 +302,7 @@
     if (!isOff) {
       let cls = "badge-error";
       label = "No lock";
-      const scanRaw = localStorage.getItem(MipConfig.scanKey(HID, tunerNum));
+      const scanRaw = localStorage.getItem(scanKeyOf(tunerNum));
       if (scanRaw) {
         try {
           const scan = JSON.parse(scanRaw);
@@ -343,7 +353,7 @@
     placeDetail();          // must be in the document before ids are looked up
     markActiveTuner();
     window.translatePage(detail);
-    $("detail-name").textContent = "Tuner " + num;
+    $("detail-name").textContent = tunerName(num);
     wireDetail();
     labelSatdb();
     loadTunerToForm(num);
@@ -363,13 +373,28 @@
 
   // Rail row click: the active row closes the detail, another row switches.
   async function toggleTuner(num) {
-    if (!(num >= 1 && num <= MipConfig.TUNER_COUNT)) return;
+    if (!visibleIds().includes(num)) return;
     if (!(await confirmDiscard())) return;
     if (num === activeTuner) { closeDetails(); return; }
     openDetail(num);
     const row = document.querySelector(`#tuner-list [data-tuner="${num}"]`);
     const top = row.getBoundingClientRect().top;
     if (!wide.matches && (top < 0 || top > window.innerHeight / 2)) row.scrollIntoView({ block: "start" });
+  }
+
+  // Switching the rail filter closes a detail that would drop out of the list.
+  async function setFilter(value) {
+    if (detail && value !== "all" && hidOf(activeTuner) !== value) {
+      if (!(await confirmDiscard())) {
+        document.querySelector("#he-filter-host select").value = String(filter);
+        return;
+      }
+      closeDetails();
+    }
+    filter = value;
+    localStorage.setItem("mip-headend-filter", String(value));
+    renderTunerList();
+    placeDetail();
   }
 
   async function requestClose() {
@@ -937,7 +962,7 @@
     if (cfg.inputSignal === "off") {
       renderSignalPanel(null, "disabled");
       let lastServices = null;
-      const raw = localStorage.getItem(MipConfig.scanKey(HID, tunerNum));
+      const raw = localStorage.getItem(scanKeyOf(tunerNum));
       if (raw) {
         try { lastServices = JSON.parse(raw).services || null; } catch (e) { lastServices = null; }
       }
@@ -953,7 +978,7 @@
     } else if (opts.variant === "empty") {
       variant = "empty"; sig = null; services = [];
     } else {
-      const raw = localStorage.getItem(MipConfig.scanKey(HID, tunerNum));
+      const raw = localStorage.getItem(scanKeyOf(tunerNum));
       if (raw) {
         try {
           const scan = JSON.parse(raw);
@@ -997,7 +1022,7 @@
   // === Scan workflow =============================================================
   function storeScanResult(tunerNum, tp, services, sig) {
     const data = {
-      tuner: tunerNum,
+      tuner: numOf(tunerNum),
       freq: tp.Frequency,
       pol: tp.Pol.toUpperCase(),
       std: tp.DVB,
@@ -1024,11 +1049,11 @@
       })),
       scannedAt: new Date().toISOString(),
     };
-    window.safeLocalStorageSet(MipConfig.scanKey(HID, tunerNum), JSON.stringify(data), "tuner " + tunerNum + " scan data");
-    localStorage.removeItem(MipConfig.noLockKey(HID, tunerNum));
-    _mipCfg.tuners[String(tunerNum)].tsId = tp.TSID || 0;
-    _mipCfg.tuners[String(tunerNum)].onId = tp.ONID || 0;
-    window.MipConfig.save(_mipCfg);
+    window.safeLocalStorageSet(scanKeyOf(tunerNum), JSON.stringify(data), tunerTag(tunerNum) + " scan data");
+    localStorage.removeItem(noLockKeyOf(tunerNum));
+    cfgOf(tunerNum).tuners[String(numOf(tunerNum))].tsId = tp.TSID || 0;
+    cfgOf(tunerNum).tuners[String(numOf(tunerNum))].onId = tp.ONID || 0;
+    window.MipConfig.save(cfgOf(tunerNum));
   }
 
   function applyF() {
@@ -1048,8 +1073,8 @@
 
     if (signalValue() === "off") {
       paintTuner(activeTuner);
-      if (window.showToast) window.showToast(t("Tuner") + " " + activeTuner + " " + t("disabled"), { variant: "info" });
-      if (window.addLog) window.addLog("info", t("Tuner") + " T" + activeTuner + " " + t("disabled by user"));
+      if (window.showToast) window.showToast(tunerName(activeTuner) + " " + t("disabled"), { variant: "info" });
+      if (window.addLog) window.addLog("info", t("Tuner") + " " + tunerTag(activeTuner) + " " + t("disabled by user"));
       return;
     }
     doScan(activeTuner);
@@ -1136,18 +1161,18 @@
 
     if (window.showToast) {
       window.showToast(
-        t("Tuner") + " " + tunerNum + " — " + t("Locked"),
+        tunerName(tunerNum) + " — " + t("Locked"),
         { variant: "success" }
       );
     }
     if (window.addLog) {
       const std = tp.DVB || "DVB-S2";
       window.addLog("info",
-        t("Tuner") + " T" + tunerNum + " " + t("locked") + " – " + std + " " + tp.Frequency + " MHz"
+        t("Tuner") + " " + tunerTag(tunerNum) + " " + t("locked") + " – " + std + " " + tp.Frequency + " MHz"
         + (tp.Pol ? " " + tp.Pol : "") + (tp.SR ? " SR " + tp.SR : ""));
-      window.addLog("info", t("Tuner") + " T" + tunerNum + " – " + services.length + " " + t("programs found"));
+      window.addLog("info", t("Tuner") + " " + tunerTag(tunerNum) + " – " + services.length + " " + t("programs found"));
       if (sig.status === "Weak signal") {
-        window.addLog("warn", t("Tuner") + " T" + tunerNum + " " + t("signal weak") + " – " + t("MER") + " " + sig.mer + " dB");
+        window.addLog("warn", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("signal weak") + " – " + t("MER") + " " + sig.mer + " dB");
       }
     }
 
@@ -1155,13 +1180,13 @@
       const names = dupSkipped.map((d) => d.name + " (SID " + d.sid + ")").join(", ");
       if (window.showToast) {
         window.showToast(
-          t("Tuner") + " " + tunerNum + " — " + dupSkipped.length + " " + t("duplicate program(s) in SAT-DB skipped"),
+          tunerName(tunerNum) + " — " + dupSkipped.length + " " + t("duplicate program(s) in SAT-DB skipped"),
           { variant: "warning", duration: 5000 }
         );
       }
       if (window.addLog) {
         window.addLog("warn",
-          t("Tuner") + " T" + tunerNum + " — " +
+          t("Tuner") + " " + tunerTag(tunerNum) + " — " +
           t("duplicate program(s) in SAT-DB skipped") + ": " + names);
       }
     }
@@ -1184,30 +1209,30 @@
     if (window.updateSystemStatus) window.updateSystemStatus();
 
     if (window.showToast) {
-      window.showToast(t("Tuner") + " " + tunerNum + " — " + t("Locked"), { variant: "success" });
+      window.showToast(tunerName(tunerNum) + " — " + t("Locked"), { variant: "success" });
     }
     if (window.addLog) {
       window.addLog("info",
-        t("Tuner") + " T" + tunerNum + " " + t("locked") + " – " + std + " " + freq + " MHz"
+        t("Tuner") + " " + tunerTag(tunerNum) + " " + t("locked") + " – " + std + " " + freq + " MHz"
         + (sig.sr ? " SR " + sig.sr : ""));
       if (sig.status === "Weak signal") {
-        window.addLog("warn", t("Tuner") + " T" + tunerNum + " " + t("signal weak") + " – " + t("MER") + " " + sig.mer + " dB");
+        window.addLog("warn", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("signal weak") + " – " + t("MER") + " " + sig.mer + " dB");
       }
     }
   }
 
   function renderNoSignal(tunerNum, freq, pol) {
     paintTuner(tunerNum, { variant: "empty" });
-    localStorage.removeItem(MipConfig.scanKey(HID, tunerNum));
+    localStorage.removeItem(scanKeyOf(tunerNum));
     // Mark as scanned-with-no-lock so the header reads "No lock" (not "Not scanned").
-    window.safeLocalStorageSet(MipConfig.noLockKey(HID, tunerNum), "1", "tuner " + tunerNum + " no-lock flag");
+    window.safeLocalStorageSet(noLockKeyOf(tunerNum), "1", tunerTag(tunerNum) + " no-lock flag");
     updateRailRow(tunerNum);
     if (window.updateSystemStatus) window.updateSystemStatus();
     if (window.showToast) {
-      window.showToast(t("Tuner") + " " + tunerNum + " — " + t("No signal at") + " " + freq + " MHz", { variant: "error" });
+      window.showToast(tunerName(tunerNum) + " — " + t("No signal at") + " " + freq + " MHz", { variant: "error" });
     }
     if (window.addLog) {
-      window.addLog("err", t("Tuner") + " T" + tunerNum + " " + t("no lock") + " – " + freq + " MHz " + pol + " – " + t("no signal"));
+      window.addLog("err", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("no lock") + " – " + freq + " MHz " + pol + " – " + t("no signal"));
     }
   }
 
@@ -1286,16 +1311,22 @@
       window.renderConfigTabs({ container: document.querySelector("[data-tabs-host]"), variant: "box" });
     }
 
-    for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) {
-      const tc = _mipCfg.tuners[String(i)];
-      tunerConfigs[i] = tc
-        ? JSON.parse(JSON.stringify(tc))
-        : JSON.parse(JSON.stringify(window.MipConfig.TUNER_EMPTY));
-    }
+    allIds().forEach((id) => {
+      const tc = cfgOf(id).tuners[String(numOf(id))];
+      tunerConfigs[id] = JSON.parse(JSON.stringify(tc || window.MipConfig.TUNER_EMPTY));
+    });
+    window.renderHeadendSelect({
+      container: $("he-filter-host"), value: filter, all: true, onChange: setFilter,
+    });
     renderTunerList();
     wireEvents();
+    // Deep link ?he=H&tuner=N (he defaults to the last used headend).
     const urlTuner = parseInt(new URLSearchParams(window.location.search).get("tuner"), 10);
-    if (urlTuner >= 1 && urlTuner <= MipConfig.TUNER_COUNT) openDetail(urlTuner);
+    if (urlTuner >= 1 && urlTuner <= TC) {
+      const id = tunerId(window.MipConfig.current(), urlTuner);
+      if (!visibleIds().includes(id)) filter = "all", renderTunerList();
+      openDetail(id);
+    }
 
     // Auto-scan all enabled tuners after a config import. The redirect from
     // mip.maintenance.js sets ?autoscan=1; we walk enabled tuners sequentially,
@@ -1304,10 +1335,10 @@
     // to the Overview page so the user lands on the freshly scanned result.
     // Strip the param via replaceState so a reload doesn't re-trigger.
     if (new URLSearchParams(window.location.search).get("autoscan") === "1") {
-      const enabled = [];
-      for (let n = 1; n <= MipConfig.TUNER_COUNT; n++) {
-        if (window.MipConfig.isTunerEnabled(n, HID)) enabled.push(n);
-      }
+      // Every headend: an import replaces the whole installation.
+      filter = "all";
+      renderTunerList();
+      const enabled = allIds().filter((id) => window.MipConfig.isTunerEnabled(numOf(id), hidOf(id)));
       const url = new URL(window.location.href);
       url.searchParams.delete("autoscan");
       window.history.replaceState({}, "", url);
