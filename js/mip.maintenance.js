@@ -272,6 +272,8 @@
   // share one form. Each editable article carries its own inline Apply button;
   // no page-wide action bar.
   function initNetwork() {
+    $("neighbor-list").innerHTML = window.MIP_NEIGHBORS.map((n) =>
+      `<tr><td class="font-mono">${n.ip}</td><td class="font-medium">${n.device}</td><td class="font-mono text-base-content/70">${n.inputs}</td></tr>`).join("");
     let _nwCfg = MipConfig.load(HID);
     let dirty = false;
 

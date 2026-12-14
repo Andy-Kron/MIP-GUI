@@ -447,6 +447,7 @@
       <ul popover id="settings-menu-popover"
           style="position-anchor:--settings-menu-anchor"
           class="dropdown dropdown-end menu p-2 shadow bg-base-100 rounded-box w-56">
+        <li><button type="button" data-action-headends><span class="ico ico-muted ico-gear ico-20"></span><span data-i18n="Manage headends">Manage headends</span></button></li>
         <li><a href="${helpHref()}" target="_blank" rel="noopener"><span class="ico ico-muted ico-help ico-20"></span><span data-i18n="Help">Help</span></a></li>
         <li>
           <h2 class="menu-title flex items-center gap-2">
@@ -1287,6 +1288,183 @@
     btn.setAttribute("aria-label", label);
     btn.setAttribute("title", label);
     btn.setAttribute("aria-pressed", String(!showing));
+  });
+
+  // === Headends ===================================================================
+  // Devices found on the subnet (demo data until the real API exists). Read by
+  // the Neighbor devices card and the Manage-headends dialog.
+  window.MIP_NEIGHBORS = [
+    { ip: "192.168.0.30", device: "MK 16-06I", inputs: 16 },
+    { ip: "192.168.0.34", device: "MIE 16-00", inputs: 16 },
+    { ip: "192.168.0.35", device: "MIE 3-02N", inputs: 3 },
+    { ip: "192.168.0.41", device: "MIP 16-06", inputs: 16 },
+    { ip: "192.168.0.42", device: "MIP 16-06", inputs: 16 },
+    { ip: "192.168.0.43", device: "MIP 16-06", inputs: 16 },
+  ];
+
+  window.hasMultipleHeadends = () => window.MipConfig.headends().length > 1;
+
+  // "H2 · MIP 16-06 · 192.168.0.41" for selects and titles.
+  window.headendLabel = function (h) {
+    const i = window.MipConfig.info(h);
+    return "H" + h + " · " + i.name + " · " + i.ip;
+  };
+
+  // Name + control IP chip for rail tables; prefixed with H<n> once there is
+  // more than one headend.
+  window.deviceChip = function (h) {
+    const i = window.MipConfig.info(h);
+    const name = window.hasMultipleHeadends() ? "H" + h + " · " + i.name : i.name;
+    return `<span class="inline-flex flex-col rounded-field border border-divider bg-base-200 px-2 py-0.5 font-mono text-xs leading-tight">
+      <span>${window.escapeHtml(name)}</span><span>${window.escapeHtml(i.ip)}</span></span>`;
+  };
+
+  // Headend select; renders nothing while there is only one headend.
+  // Without onChange it switches the page's headend (?he=, full reload — the
+  // page modules are built around one device). With `all`, an "All headends"
+  // option is offered (value "all").
+  window.renderHeadendSelect = function ({ container, value, all = false, onChange } = {}) {
+    if (!container || !window.hasMultipleHeadends()) return null;
+    const current = value ?? window.MipConfig.current();
+    const options = (all ? [`<option value="all">${window.t("All headends")}</option>`] : [])
+      .concat(window.MipConfig.headends().map((h) =>
+        `<option value="${h}">${window.escapeHtml(window.headendLabel(h))}</option>`));
+    const label = document.createElement("label");
+    label.className = "select w-full sm:w-96";
+    label.innerHTML = `<span class="label">${window.t("Headend")}</span><select>${options.join("")}</select>`;
+    const select = label.querySelector("select");
+    select.value = String(current);
+    select.addEventListener("change", async () => {
+      if (onChange) { onChange(select.value === "all" ? "all" : +select.value); return; }
+      if (window.MIP_DIRTY && !(await window.confirmDialog({
+        title: window.t("Unsaved changes"),
+        message: window.t("Discard unsaved changes and switch the headend?"),
+        confirmText: window.t("Discard"),
+        variant: "warning",
+      }))) { select.value = String(current); return; }
+      window.MIP_DIRTY = false;
+      const url = new URL(window.location.href);
+      url.searchParams.set("he", select.value);
+      ["tuner", "svc", "slot"].forEach((k) => url.searchParams.delete(k));
+      window.location.href = url.href;
+    });
+    container.appendChild(label);
+    return select;
+  };
+
+  // --- Manage-headends dialog ------------------------------------------------
+  let headendsChanged = false;
+
+  function isHostIp(v) {
+    const p = String(v).split(".");
+    return p.length === 4 && p.every((x) => /^\d{1,3}$/.test(x) && +x <= 255) && +p[0] > 0 && +p[0] < 224;
+  }
+
+  function renderHeadendDialog() {
+    const M = window.MipConfig, t = window.t, esc = window.escapeHtml;
+    const ids = M.headends();
+    const full = ids.length >= M.MAX_HEADENDS;
+    const used = ids.map((h) => M.info(h).ip);
+    const found = window.MIP_NEIGHBORS.filter((n) => n.device === "MIP 16-06" && !used.includes(n.ip));
+    $("he-list").innerHTML = ids.map((h) => {
+      const i = M.info(h);
+      const last = h === M.HOST
+        ? `<span class="badge badge-ghost whitespace-nowrap">${t("This device")}</span>`
+        : `<button type="button" class="btn btn-sm btn-outline btn-error" data-he-remove="${h}">${t("Remove")}</button>`;
+      return `<tr><td class="font-semibold">H${h}</td><td>${esc(i.name)}</td><td class="font-mono">${esc(i.ip)}</td><td class="text-end">${last}</td></tr>`;
+    }).join("");
+    $("he-found").innerHTML = found.length
+      ? found.map((n) => `<tr><td>${esc(n.device)}</td><td class="font-mono">${esc(n.ip)}</td>
+          <td class="text-end"><button type="button" class="btn btn-sm btn-outline btn-primary" data-he-add="${esc(n.ip)}"${full ? " disabled" : ""}>${t("Add")}</button></td></tr>`).join("")
+      : `<tr><td colspan="3" class="text-base-content/70">${t("No further MIP 16-06 found")}</td></tr>`;
+    $("he-ip").disabled = full;
+    $("he-ip-add").disabled = full;
+    $("he-full").hidden = !full;
+  }
+
+  function addHeadendFromDialog(ip) {
+    const M = window.MipConfig, t = window.t;
+    let error = "";
+    if (!isHostIp(ip)) error = t("Enter a valid IP address");
+    else if (M.headends().some((h) => M.info(h).ip === ip)) error = t("This IP address is already in the list");
+    else if (M.addHeadend(ip) === null) error = t("The headend could not be added");
+    $("he-error").textContent = error;
+    if (error) return;
+    headendsChanged = true;
+    $("he-ip").value = "";
+    window.addLog?.("info", "Headend " + ip + " added");
+    renderHeadendDialog();
+  }
+
+  async function removeHeadendFromDialog(h) {
+    const t = window.t;
+    const ok = await window.confirmDialog({
+      title: t("Remove headend"),
+      message: window.headendLabel(h) + "\n"
+             + t("Its configuration and scan results are deleted in this interface."),
+      confirmText: t("Remove"),
+      variant: "error",
+    });
+    if (!ok) return;
+    window.MipConfig.removeHeadend(h);
+    headendsChanged = true;
+    window.addLog?.("warn", "Headend H" + h + " removed");
+    renderHeadendDialog();
+  }
+
+  window.openHeadendDialog = function () {
+    let dlg = $("headend-modal");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "headend-modal";
+      dlg.className = "modal";
+      dlg.innerHTML = `
+        <div class="modal-box max-w-xl">
+          <h3 class="text-lg font-semibold mb-4" data-i18n="Manage headends">Manage headends</h3>
+          <div class="flex flex-col gap-4">
+            <table class="table table-narrow table-flat"><tbody id="he-list"></tbody></table>
+            <div>
+              <div class="fieldset-legend" data-i18n="Found on the network">Found on the network</div>
+              <table class="table table-narrow table-flat"><tbody id="he-found"></tbody></table>
+            </div>
+            <fieldset class="fieldset max-w-md">
+              <legend class="fieldset-legend" data-i18n="Add by IP address">Add by IP address</legend>
+              <div class="join w-full">
+                <input id="he-ip" type="text" inputmode="decimal" class="input join-item flex-1 font-mono" placeholder="192.168.0.41">
+                <button id="he-ip-add" type="button" class="btn btn-primary join-item" data-i18n="Add">Add</button>
+              </div>
+              <p id="he-error" class="text-error" role="alert"></p>
+              <p id="he-full" class="text-base-content/70" data-i18n="The list is full (4 headends)." hidden>The list is full (4 headends).</p>
+            </fieldset>
+          </div>
+          <div class="modal-action">
+            <form method="dialog"><button class="btn" data-i18n="Close">Close</button></form>
+          </div>
+        </div>`;
+      document.body.appendChild(dlg);
+      window.translatePage(dlg);
+      dlg.addEventListener("click", (e) => {
+        const add = e.target.closest("[data-he-add]");
+        const del = e.target.closest("[data-he-remove]");
+        if (add) addHeadendFromDialog(add.dataset.heAdd);
+        else if (del) removeHeadendFromDialog(+del.dataset.heRemove);
+        else if (e.target.closest("#he-ip-add")) addHeadendFromDialog($("he-ip").value.trim());
+      });
+      dlg.querySelector("#he-ip").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") addHeadendFromDialog(e.target.value.trim());
+      });
+      // Pages read the headend list at load, so a change needs a fresh load.
+      dlg.addEventListener("close", () => { if (headendsChanged) window.location.reload(); });
+    }
+    $("he-error").textContent = "";
+    renderHeadendDialog();
+    dlg.showModal();
+  };
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-action-headends]")) return;
+    document.getElementById("settings-menu-popover")?.hidePopover();
+    window.openHeadendDialog();
   });
 
   // === Sub-section tabs ===========================================================
