@@ -254,6 +254,7 @@
   // One table row per tuner: Device chip · Tuner · Freq. · Pol. · Status badge.
   // Pol. only exists for DVB-S/S2/S2X; Off tuners show dashes.
   function renderTunerList() {
+    $("tuner-table").classList.toggle("multi-headend", MULTI);
     const tb = $("tuner-list");
     if (tb) {
       let h = "";

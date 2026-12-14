@@ -877,13 +877,14 @@ body {
    become a scroll container — the detail's sticky actions need the page as
    their scrollport. */
 [data-page="input"] .rail-detail-body { overflow: visible; }
-/* The Device column (which headend) shows once the list itself is 24rem wide. */
+/* The Device column (which headend) shows only with more than one headend, once
+   the list itself is 24rem wide. */
 [data-page="input"] .rail-detail-body { container: tuner-list / inline-size; }
 #tuner-table > thead th:first-child,
 #tuner-list > tr > td:first-child:not([colspan]) { display: none; }
 @container tuner-list (min-width: 24rem) {
-  #tuner-table > thead th:first-child,
-  #tuner-list > tr > td:first-child:not([colspan]) { display: table-cell; }
+  #tuner-table.multi-headend > thead th:first-child,
+  .multi-headend > #tuner-list > tr > td:first-child:not([colspan]) { display: table-cell; }
 }
 /* Side by side from 64rem (shared rules above); no action bar to leave room for.
    34rem list: leaves the detail at least 25rem at 64rem for the program names. */
@@ -892,6 +893,9 @@ body {
   [data-page="input"] .rail-detail-head { padding-inline: 1rem; }
   [data-page="input"] .rail-detail-body { overflow-y: auto; padding-inline: 1rem; }
 }
+/* Tuner rows: 0.5rem vertical, 0.25rem horizontal (not the detail row). */
+#tuner-table > thead > tr > th,
+#tuner-table > tbody > tr > td:not([colspan]) { padding: 0.5rem 0.25rem; }
 #tuner-list > tr[aria-current="true"] { outline: 2px solid var(--color-primary); outline-offset: -2px; }
 /* Row chevron: down/up where the detail opens under the row, right beside it. */
 #tuner-list > tr[aria-current="true"] .tuner-chevron { rotate: 180deg; }
@@ -908,8 +912,8 @@ body {
   #tuner-list > tr[aria-current="true"] > td:nth-child(2),
   #tuner-list > .inline-detail-row > td { box-shadow: inset 3px 0 0 var(--color-primary); }
   @container tuner-list (min-width: 24rem) {
-    #tuner-list > tr[aria-current="true"] > td:nth-child(2) { box-shadow: none; }
-    #tuner-list > tr[aria-current="true"] > td:first-child { box-shadow: inset 3px 0 0 var(--color-primary); }
+    .multi-headend > #tuner-list > tr[aria-current="true"] > td:nth-child(2) { box-shadow: none; }
+    .multi-headend > #tuner-list > tr[aria-current="true"] > td:first-child { box-shadow: inset 3px 0 0 var(--color-primary); }
   }
   .inline-detail-row .rail-detail-panel { border: 0; border-radius: 0; padding-inline: 0.75rem; }
   .inline-detail-row .rail-detail-hr { margin-inline: -0.75rem; }

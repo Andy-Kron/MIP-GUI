@@ -867,6 +867,8 @@
     // port · output mode. The mode badge carries the status: success = active &
     // valid, warning = active but invalid/duplicate destination (a duplicate is
     // informational only — it doesn't block Apply), neutral = off.
+    // Device column (which headend) only with more than one headend.
+    document.getElementById("ov-mrail-device").hidden = !MULTI;
     document.getElementById("ov-mrail-host").innerHTML = list.map((m) => {
       const warn = errors.has(m.uid) || dupes.has(m.uid);
       const off = m.active === false;
@@ -874,7 +876,7 @@
       const mode = off ? t("Off") : String(m.proto || "udp").toUpperCase();
       const hint = !off && warn ? ` title="${window.escapeHtml(t("Check destination"))}"` : "";
       return `<tr data-mpts="${m.uid}" class="cursor-pointer" aria-current="${m.uid === mptsSelected}">
-          <td>${window.deviceChip(hidOf(m.uid))}</td>
+          ${MULTI ? `<td>${window.deviceChip(hidOf(m.uid))}</td>` : ""}
           <td class="text-center"><button type="button" class="font-semibold cursor-pointer px-2">${m.id}</button></td>
           <td class="font-mono whitespace-nowrap">${window.escapeHtml(String(m.ip || "—"))}</td>
           <td class="text-end font-mono">${window.escapeHtml(String(m.port || "—"))}</td>
