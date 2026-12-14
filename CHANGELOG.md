@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-14** Output (`outputip.html`, `mip.output.js`, `input.css`): MPTS und SPTS unter 1024 px mit Detail aus `<template>` wie Input; MPTS speichert je Ausgang im Detail (Quick Settings sofort).
+  Device-Spalte nur bei mehreren Kopfstellen, H-Badge vor dem Programmnamen, luftigere Tabellenzeilen, breitere MPTS-Detailkarte. Warum: Bedienung auf schmalen Breiten.
+  Doku: Hilfe DE/EN, `CLAUDE.md`, `docs/FALLEN.md` (S44, S45), README auf den Stand gebracht.
 - **12-14** Bis zu 4 Kopfstellen in einer Oberfläche: Verwalten-Dialog, Daten je Kopfstelle (`mip-config-<h>`), LCN-Liste und Exporte anlagenweit
   (alle Seiten, `mip.config.js`, Hilfe). Weitere Geräte sind bis zur echten API simuliert. Warum: Etappe 2 nach dem Input-Umbau.
 - **12-14** Seitenleiste (5 App-HTMLs): Overlay und Abdunkelung beginnen unter dem Header (`top-40 lg:top-24` statt `top-16`). Warum: Überlappung seit dem höheren Header.

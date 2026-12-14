@@ -2,9 +2,10 @@
 
 Prototyp der Weboberfläche für den **AXING MIP 16-06** (IPTV-Streamer mit 16 Tuner-Eingängen,
 16 MPTS-Modulatoren und 6 CI-Slots): Konfiguration, Monitoring und Wartung im Browser.
+Eine Oberfläche verwaltet bis zu 4 Kopfstellen (64 Tuner) mit gemeinsamer LCN-Liste.
 
 > **Status: Prototyp.** Es gibt noch keine Geräte-Schnittstelle. Alle Werte sind Demo-Daten,
-> Einstellungen werden nur im Browser (`localStorage`) gespeichert. Die echte API folgt in Phase 6.
+> Einstellungen werden nur im Browser (`localStorage`) gespeichert, weitere Kopfstellen sind simuliert. Die echte API folgt in Phase 6.
 
 ## Stack
 

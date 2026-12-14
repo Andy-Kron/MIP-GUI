@@ -113,3 +113,9 @@ IDs bleiben stabil, weil Code-Kommentare darauf verweisen.
   Schreibvorgang (Rescan) ist sofort korrekt. Fix ist kein Migrations-Skript,
   sondern ein Lese-Fallback am Zugriffspunkt (`sig.mer != null ? sig.mer : sig.cnr`),
   der sich selbst erledigt, sobald neu geschrieben wird.
+- **S44** — `deepMerge(DEFAULTS, gespeichert)` reicht fehlende Zweige **per Referenz**
+  durch. Solange nur eine Konfiguration geladen ist, fällt das nicht auf; mit mehreren
+  Kopfstellen schreiben Änderungen an `tuners`/`services` in ein gemeinsames Objekt und
+  springen auf andere Geräte. Fix: immer gegen eine frische Kopie von `DEFAULTS` mischen.
+- **S45** — daisyUI gibt `.table` ein `min-width: max-content`. `table-fixed` allein macht
+  eine Tabelle deshalb nicht schmaler als ihr längster Inhalt; dazu `min-width: 0` setzen.
