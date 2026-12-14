@@ -664,6 +664,7 @@
   "Discard unsaved changes and switch the headend?": "Ungespeicherte Änderungen verwerfen und die Kopfstelle wechseln?",
   "Enter a valid IP address": "Gültige IP-Adresse eingeben",
   "Found on the network": "Im Netzwerk gefunden",
+  "HE": "KS",
   "Headend": "Kopfstelle",
   "Its configuration and scan results are deleted in this interface.": "Ihre Konfiguration und Suchergebnisse werden in dieser Oberfläche gelöscht.",
   "Manage headends": "Kopfstellen verwalten",

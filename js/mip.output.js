@@ -46,9 +46,9 @@
   const hasSpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "spts");
   const hasMpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "mpts");
   const mptsView = () => MPTS.filter((m) => inView(hidOf(m.uid)));
-  const tunerLabel = (id) => (MULTI ? "H" + hidOf(id) + " · " : "") + window.t("Tuner") + " " + numOf(id);
-  const mptsName = (id) => (MULTI ? "H" + hidOf(id) + " " : "") + "M" + numOf(id);
-  const headendBadge = (h) => MULTI ? `<span class="badge badge-ghost badge-sm">H${h}</span>` : "";
+  const tunerLabel = (id) => (MULTI ? "HE-" + hidOf(id) + " · " : "") + window.t("Tuner") + " " + numOf(id);
+  const mptsName = (id) => (MULTI ? "HE-" + hidOf(id) + " " : "") + "M" + numOf(id);
+  const headendBadge = (h) => MULTI ? `<span class="badge badge-ghost badge-sm">HE-${h}</span>` : "";
   let sptsSort = { col: null, dir: null };  // 'name'|'ip'|null — Port/Output mode aren't sortable
   let ovNameSearch = ""; // SPTS service-name search filter, lowercased
   // SPTS filter bar (mirrors TS-Processing's Programs-tab filter — Tuner/Type/
@@ -1152,7 +1152,7 @@
     slot("rate").textContent = totalBr.toFixed(1) + (cap === null ? "" : " / " + cap.toFixed(1)) + " " + t("Mbps");
     slot("cap").innerHTML = window.renderCapacityBar(totalBr, cap === null ? undefined : { cap });
 
-    slot("title").textContent = (MULTI ? "H" + hidOf(m.uid) + " · " : "") + t("Output") + " " + m.id;
+    slot("title").textContent = (MULTI ? "HE-" + hidOf(m.uid) + " · " : "") + t("Output") + " " + m.id;
     f("alias").value = m.alias || "";
     f("mode").value = m.active === false ? "off" : m.proto;
     f("ip").value = m.ip || "";

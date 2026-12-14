@@ -77,7 +77,7 @@
   const lcnSvcs = (id) => lcnCfg(id).services[numOf(id)] || [];
   const lcnService = (id, sid) => lcnSvcs(id).find((s) => s.id === +sid);
   const modeOf = (id) => lcnCfg(id).output.tstype;
-  const tunerTag = (id) => (MULTI ? "H" + hidOf(id) + " · " : "") + "T" + numOf(id);
+  const tunerTag = (id) => (MULTI ? "HE-" + hidOf(id) + " · " : "") + "T" + numOf(id);
   // "H<h>_T<n>_<sid>" → lcn, for every headend but the current one.
   function remoteLcns() {
     const out = {};
@@ -3319,7 +3319,7 @@
     const typeCell = `<span class="${tm.cls}">${tm.label}</span>`;
     const cryptCell = renderLockIcon(svc, isExt ? undefined : camSlotsOf(hidOf(entry.tN)));
     const headendBadge = MULTI && !isExt
-      ? `<span class="badge badge-ghost badge-sm font-mono">H${hidOf(entry.tN)}</span>` : "";
+      ? `<span class="badge badge-ghost badge-sm font-mono">HE-${hidOf(entry.tN)}</span>` : "";
     const onblurHandler = isExt
       ? `setLcnFromLcnTableExternal(${svc.uid},this,event)`
       : `setLcnFromLcnTable(${entry.tN},${svc.id},this,event)`;

@@ -11,6 +11,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 - **12-14** Output SPTS (`outputip.html`, `mip.output.js`, `input.css`): editierbare Tabelle ab `md` statt `lg`; Details-Dialog ersetzt durch das Aufklapp-Detail aus dem `<template>`.
   Tabellentext 1 rem, IP-Feld schmaler, kleinere Checkbox in der kompakten Liste; Hilfe DE/EN und `CLAUDE.md` nachgezogen. Warum: einheitliche Bedienung.
   Schrift: die Output-Seite (SPTS und MPTS) läuft in Sans statt Mono. Warum: ruhigeres, einheitliches Schriftbild.
+  Kopfstellen kurz: Auswahlfeld „KS" / „HE", Kennzeichen „HE-1" statt „H1" (alle Seiten, Hilfe). Warum: kompakter und eindeutiger.
 - **12-14** Output (`outputip.html`, `mip.output.js`, `input.css`): MPTS und SPTS unter 1024 px mit Detail aus `<template>` wie Input; MPTS speichert je Ausgang im Detail (Quick Settings sofort).
   Device-Spalte nur bei mehreren Kopfstellen, H-Badge vor dem Programmnamen, luftigere Tabellenzeilen, breitere MPTS-Detailkarte. Warum: Bedienung auf schmalen Breiten.
   Doku: Hilfe DE/EN, `CLAUDE.md`, `docs/FALLEN.md` (S44, S45), README auf den Stand gebracht.

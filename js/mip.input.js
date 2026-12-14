@@ -31,8 +31,8 @@
   const cfgOf = (id) => cfgs[hidOf(id)];
   const scanKeyOf = (id) => window.MipConfig.scanKey(hidOf(id), numOf(id));
   const noLockKeyOf = (id) => window.MipConfig.noLockKey(hidOf(id), numOf(id));
-  const tunerName = (id) => (MULTI ? "H" + hidOf(id) + " · " : "") + t("Tuner") + " " + numOf(id);
-  const tunerTag = (id) => (MULTI ? "H" + hidOf(id) + " " : "") + "T" + numOf(id);   // log entries
+  const tunerName = (id) => (MULTI ? "HE-" + hidOf(id) + " · " : "") + t("Tuner") + " " + numOf(id);
+  const tunerTag = (id) => (MULTI ? "HE-" + hidOf(id) + " " : "") + "T" + numOf(id);   // log entries
   // Rail filter: "all" or a headend id.
   let filter = +localStorage.getItem("mip-headend-filter") || "all";
   if (filter !== "all" && HEADENDS.indexOf(filter) === -1) filter = "all";

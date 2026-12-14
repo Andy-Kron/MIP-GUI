@@ -444,7 +444,7 @@
       cfg = MipConfig.buildServicesFromScan(cfg);
       const productType = "MIP 16-06";
       const customName = (cfg.device && cfg.device.name && cfg.device.name !== productType) ? cfg.device.name : "";
-      const deviceName = (window.hasMultipleHeadends() ? "H" + HID + " " : "") + (customName || productType);
+      const deviceName = (window.hasMultipleHeadends() ? "HE-" + HID + " " : "") + (customName || productType);
       const escapeHtml = window.escapeHtml;
       const now = new Date();
       const dateStr = now.getFullYear() + "-"

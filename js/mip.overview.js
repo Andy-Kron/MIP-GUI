@@ -25,7 +25,7 @@
   let heFilter = +localStorage.getItem("mip-headend-filter") || "all";
   if (heFilter !== "all" && !window.MipConfig.headends().includes(heFilter)) heFilter = "all";
   const multi = () => window.hasMultipleHeadends();
-  const headendCell = (h) => multi() ? `<td><span class="badge badge-ghost badge-sm font-mono">H${h}</span></td>` : "";
+  const headendCell = (h) => multi() ? `<td><span class="badge badge-ghost badge-sm font-mono">HE-${h}</span></td>` : "";
 
   // Tuner-table column filters — transient (no persistence, resets on
   // reload), independently toggleable. Base columns (Tuner/System/

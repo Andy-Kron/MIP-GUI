@@ -142,7 +142,7 @@ code {
 </div>
 
 <h3 id="headends">Mehrere Kopfstellen</h3>
-<p>Eine Oberfläche verwaltet bis zu vier MIP 16-06 (64 Tuner). <strong>H1</strong> ist das Gerät, das die Oberfläche ausliefert.</p>
+<p>Eine Oberfläche verwaltet bis zu vier MIP 16-06 (64 Tuner). <strong>HE-1</strong> ist das Gerät, das die Oberfläche ausliefert.</p>
 <ul>
   <li><strong>Hinzufügen und entfernen</strong> &mdash; Settings-Menü &rsaquo; <em>Kopfstellen verwalten</em>: ein im Netzwerk gefundenes Gerät übernehmen oder seine IP-Adresse eingeben. Entfernen löscht dessen Konfiguration in dieser Oberfläche; H1 bleibt immer.</li>
   <li><strong>Übersicht, Input, Ausgang</strong> zeigen alle Kopfstellen; das Feld <em>Kopfstelle</em> filtert die Ansicht. Doppelte Ziele werden immer über alle Geräte geprüft.</li>
@@ -302,7 +302,7 @@ code {
 <p>Die Ansicht ist ein <strong>Master-Detail-Layout aus zwei Karten</strong> &mdash; wie bei den Tuner-Eingängen: links eine eigene <strong>Rail</strong>-Karte mit allen sechzehn Modulatoren, rechts die <strong>Detail</strong>-Karte des gewählten Modulators. Beim Laden ist nichts gewählt. Klick auf eine Zeile (mit Pfeil) öffnet den Modulator, erneuter Klick (oder &times;) schließt ihn. Ab 1024&nbsp;px steht das Detail rechts neben der Rail, auf schmaleren Bildschirmen direkt unter der angeklickten Zeile. <strong>Verwerfen</strong> und <strong>Übernehmen</strong> sitzen im Fuß des Details und wirken nur auf diesen Modulator (unter 1024&nbsp;px heißt Verwerfen ohne Änderungen <strong>Schließen</strong>); Wechseln oder Schließen mit ungespeicherten Änderungen fragt nach. Die <em>Schnelleinstellungen</em> speichern sofort.</p>
 <ul>
   <li><strong>Rail-Zeile</strong> &mdash; <em>Gerät</em> (Name und Control-IP, nur bei mehreren Kopfstellen), <em>Ausgang</em>, <em>Zieladresse</em>, <em>Zielport</em> und <em>Ausgabemodus</em> als Badge: grün = aktiv und gültig, gelb = aktiv, aber Ziel außerhalb des Bereichs oder doppelt, grau = aus. Die Tabelle ist scrollbar.</li>
-  <li><strong>Detail-Kopf</strong> &mdash; Der Titel <em>Output&nbsp;{id}</em> (bei mehreren Kopfstellen <em>H2 &middot; Output&nbsp;3</em>) und &times;; darunter stehen <strong>Einstellungen</strong>, Auslastung und Programme linear untereinander.</li>
+  <li><strong>Detail-Kopf</strong> &mdash; Der Titel <em>Output&nbsp;{id}</em> (bei mehreren Kopfstellen <em>HE-2 &middot; Output&nbsp;3</em>) und &times;; darunter stehen <strong>Einstellungen</strong>, Auslastung und Programme linear untereinander.</li>
   <li><strong>Alias</strong> &mdash; Randloses Eingabefeld direkt unter dem Titel, gestaltet als dezenter Untertitel statt als Formularfeld (max. 20 Zeichen) &mdash; die editierbare Unterstreichung erscheint erst bei Fokus/Klick.</li>
   <li><strong>Ausgabefelder</strong> &mdash; Die sechs editierbaren Felder: <strong>Ausgabemodus</strong> (Aus&nbsp;/&nbsp;UDP&nbsp;/&nbsp;RTP &mdash; ein Select vereint Protokoll und An/Aus, wie beim SPTS-Ausgang; Wechsel auf Aus schaltet nur den Stream ab, das zuletzt genutzte Protokoll bleibt gemerkt), <strong>Zieladresse</strong> (Unicast oder Multicast), <strong>Zielport</strong>, <strong>Quellport</strong> (1000&ndash;65535, Default 1000), <strong>Rate</strong> (VBR / CBR&nbsp;auto / CBR) und <strong>Mbps</strong> (deaktiviert, außer bei Rate&nbsp;=&nbsp;CBR).</li>
   <li><strong>Auslastung</strong> &mdash; Der Füllraten-Balken mit seinem Wert in Mbps, unter den Ausgabefeldern.</li>
