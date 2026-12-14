@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.426">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.429">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -125,26 +125,20 @@
            via CSS anchor positioning against whichever M-cell button was
            clicked). -->
 
-      <!-- Services card + inline MPTS panel side-by-side at lg+. At lg+ in
-           MPTS mode the panel auto-mounts here as a regular page element (no
-           drawer chrome, no close button). Below lg the panel is hidden and
-           the action-bar toggle opens the modulators in an overlay drawer. -->
-      <!-- gap-4 base, lg:gap-6 (wider than the maintenance-stack lg:gap-5 norm):
-           the services grid + MPTS aside sit side-by-side at lg and need the
-           extra breathing room between the two columns. -->
-      <div class="flex flex-col lg:flex-row lg:items-start gap-4">
+      <!-- MPTS modulators panel, filled by renderMpts(): a tile grid above the
+           table. Hidden via style.display outside MPTS mode. -->
+      <aside id="mpts-inline-host" aria-label="Modulators" data-i18n-aria-label="Modulators"
+             class="mb-4 bg-base-100 border border-divider rounded-box overflow-hidden"></aside>
+
+      <div>
 
         <!-- Services card. `overflow-clip` enforces the card's rounded corners
              on every child paint (sticky <th> backgrounds would otherwise paint
              square corners into the rounded area). `overflow-hidden` would also
              clip but it establishes a scroll container per CSS spec, which
              re-anchors the sticky <th> to the card instead of the viewport
-             and the header scrolls away. `clip` clips without that side-effect.
-             lg:flex-1 lets the card fill the remaining main space after
-             the w-[20rem] inline aside (matching the panel's lg breakpoint),
-             instead of staying at its content width and leaving space to the
-             right. -->
-        <section class="card bg-base-100 overflow-clip lg:flex-1 min-w-0">
+             and the header scrolls away. `clip` clips without that side-effect. -->
+        <section class="card bg-base-100 overflow-clip min-w-0">
           <div class="card-body p-0 gap-0">
 
             <!-- Toolbar = first row of the table card: borderless search + the Filter
@@ -205,13 +199,6 @@
           </div>
         </section>
 
-        <!-- MPTS modulators panel, filled by renderMpts(): an 8rem sticky column
-             from 64rem, a tile grid above the table below that. Hidden via
-             style.display outside MPTS mode. -->
-        <aside id="mpts-inline-host" aria-label="Modulators" data-i18n-aria-label="Modulators"
-               class="flex flex-col order-first lg:order-none w-full lg:w-32 shrink-0
-                      lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)]
-                      bg-base-100 border border-divider rounded-box overflow-hidden"></aside>
 
       </div>
 
@@ -222,9 +209,9 @@
         <tr class="tsp-detail-row md:hidden">
           <td>
             <div class="flex flex-col items-start gap-2 py-2 px-2 text-sm">
-              <div class="flex sm:hidden flex-col gap-1">
-                <span class="text-base-content/60" data-i18n="MPTS">MPTS</span>
-                <div data-f="mpts"></div>
+              <div class="flex sm:hidden flex-wrap items-center gap-x-6 gap-y-1">
+                <span class="w-12 shrink-0 text-base-content/60" data-i18n="MPTS">MPTS</span>
+                <div class="w-24" data-f="mpts"></div>
               </div>
               <div class="flex sm:hidden flex-wrap items-center gap-x-6 gap-y-1">
                 <span class="w-12 shrink-0 text-base-content/60" data-i18n="CAM">CAM</span>
@@ -657,6 +644,6 @@
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.337" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.340" defer></script>
 </body>
 </html>

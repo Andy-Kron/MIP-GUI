@@ -300,13 +300,13 @@
       ' onchange="setCam(' + tN + "," + svc.id + ',this.value)">' + opts + "</select>";
   }
 
-  // MPTS assignment: per row with the button grid in the MPTS cell, in bulk from
+  // MPTS assignment: per row with the M button and its popover, in bulk from
   // the modulator panel (onMuxClick, selection-based).
 
   // Per-modulator color coding: color cycles lime/cyan/indigo/fuchsia within
   // each group of 4 (M1..M4, M5..M8, …), lightness step (200/400/600/800)
   // marks the group itself, so M1..M16 are visually distinguishable at a
-  // glance across the MPTS grid, the panel tiles and the SI/PSI NIT
+  // glance across the M button, the popover, the panel tiles and the SI/PSI NIT
   // table. Classes are fully spelled out (never string-interpolated at the
   // call site) — Tailwind's static scanner only picks up literal tokens, see
   // @source inline in input.css (S15).
@@ -318,39 +318,159 @@
   // colour table and no bg-/text- safelist; the active chip's border colour-mixes
   // against var(--mpts-c) in CSS.
 
-  // MPTS chips: all modulators as btn-xs in an 8x2 grid. Only the assigned one is
-  // coloured; a click assigns, a second click removes. In Remux mode the other
-  // modulators are dimmed but still clickable, to explain why they are locked.
+  // MPTS grid cell: assigned modulator as a solid color-coded button (data-mpts
+  // drives the colour, see input.css); "—" (ghost/dashed) when unassigned.
+  // data-mpts-trig marks it for wireMptsAssignPopover's content/anchor wiring;
+  // popovertarget does the actual open/close (see that function for why this is
+  // safe with N triggers sharing one popover).
   function mgridMptsCell(tN, svc) {
-    const current = +svc.mpts || 0;
-    const locked = !crossMultiplexFor(progHid(tN));
-    let h = '<div class="grid grid-cols-8 gap-0.5 md:gap-1 w-max" role="group" aria-label="' + t("MPTS") + '">';
-    for (let m = 1; m <= MipConfig.MPTS_COUNT; m++) {
-      const on = m === current;
-      const cls = "btn btn-xs w-8 px-0" + (on ? " border-none tsp-mpts-swatch"
-        : (locked && m !== progNum(tN) ? " opacity-40" : ""));
-      const title = on ? t("Click to remove from") + " M" + m : t("Assign to modulator") + " M" + m;
-      h += '<button type="button" class="' + cls + '"' + (on ? ' data-mpts="' + m + '"' : "") +
-        ' aria-pressed="' + on + '" title="' + title + '" data-tn="' + tN + '" data-sid="' + svc.id + '" data-m="' + m +
-        '" onclick="pickMptsAssign(' + tN + "," + svc.id + "," + m + ')">M' + m + "</button>";
-    }
-    return h + "</div>";
+    const label = svc.mpts ? "M" + svc.mpts : "—";
+    const cls = svc.mpts ? "btn el-compact w-full border-none tsp-mpts-swatch tsp-mpts-pressed"
+      : "btn btn-dash el-compact w-full";
+    const sty = svc.mpts ? ' data-mpts="' + svc.mpts + '"' : "";
+    return '<button type="button" class="' + cls + '"' + sty + ' data-mpts-trig data-tn="' + tN +
+      '" data-sid="' + svc.id + '" popovertarget="tsp-mpts-assign-pop" title="' + t("Assign to modulator") + '" ' +
+      'aria-haspopup="menu" aria-expanded="false">' + label + "</button>";
   }
 
-  window.pickMptsAssign = function (tN, sid, m) {
+  // === MPTS assign popover (per-row, opened from the M-cell button) ================
+  // Singleton <div popover="auto">, created once and appended to <body> so it
+  // survives every tbody re-render and renders in the top layer (escapes
+  // the table wrapper's overflow-x clip). CSS anchor positioning (position-anchor
+  // here, DaisyUI's own .dropdown position-area rule does the rest — see
+  // node_modules/daisyui/components/dropdown.css) replaces the old JS-computed
+  // position: fixed coordinates, so the popover now tracks the trigger on
+  // scroll natively, no reposition-on-scroll listener needed. Every
+  // [data-mpts-trig] button carries the same popovertarget id: per the
+  // Popover invoker spec, clicking a different trigger while the popover is
+  // already open atomically closes and reopens it for the new trigger in one
+  // operation, so there's no pointerdown/light-dismiss race between two
+  // different triggers. We only need to (a) fill the popover with the right
+  // row's content and (b) move the CSS anchor to the newly clicked trigger —
+  // both done in a capture-phase click listener, which runs before the
+  // popovertarget default action.
+  // currentMptsTrig: the trigger the popover is open/opening for (a11y +
+  // pickMptsAssign). mptsAnchorTrig: whichever trigger currently carries
+  // anchor-name:--mpts-trig — tracked separately and NEVER cleared on close.
+  // DaisyUI's popover close is an animated ~200ms fade (transition-property:
+  // opacity,scale,display,overlay), so the element is still on-screen well
+  // after the "closed" toggle fires; stripping anchor-name at close time
+  // left position-anchor pointing at nothing mid-fade, and a position:fixed
+  // element with no resolvable anchor and no inset falls back to its static
+  // position — top-left of the viewport (a visible flash).
+  // Leaving the stale anchor-name in place is harmless: only one trigger is
+  // ever the *current* anchor source, and setMptsAnchor() clears the
+  // previous owner before handing it to the next one.
+  let currentMptsTrig = null;
+  let mptsAnchorTrig = null;
+
+  function setMptsAnchor(trig) {
+    if (mptsAnchorTrig && mptsAnchorTrig !== trig) mptsAnchorTrig.style.removeProperty("anchor-name");
+    mptsAnchorTrig = trig;
+    trig.style.setProperty("anchor-name", "--mpts-trig");
+  }
+
+  function ensureMptsAssignPopover() {
+    let pop = document.getElementById("tsp-mpts-assign-pop");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "tsp-mpts-assign-pop";
+      pop.className = "dropdown menu shadow-xl bg-base-100 rounded-box p-4";
+      pop.setAttribute("popover", "auto");
+      pop.style.setProperty("position-anchor", "--mpts-trig");
+      // "closed" can mean a genuine dismiss (Escape/outside click/pick) or
+      // just the closing half of an atomic switch-to-a-different-trigger
+      // (browser fires close+open back to back for that case). Defer the
+      // aria-expanded/currentMptsTrig cleanup one microtask so a same-tick
+      // reopen isn't wrongly undone — if it's still open by then, a new
+      // trigger took over.
+      pop.addEventListener("toggle", (e) => {
+        if (e.newState === "open") { currentMptsTrig?.setAttribute("aria-expanded", "true"); return; }
+        const trig = currentMptsTrig;
+        queueMicrotask(() => {
+          if (pop.matches(":popover-open")) return;
+          trig?.setAttribute("aria-expanded", "false");
+          if (currentMptsTrig === trig) currentMptsTrig = null;
+        });
+      });
+      document.body.appendChild(pop);
+    }
+    return pop;
+  }
+
+  function populateMptsAssignPopover(trig) {
+    const pop = ensureMptsAssignPopover();
+    const tN = +trig.dataset.tn;
+    const sid = +trig.dataset.sid;
     const svc = getService(tN, sid);
-    if (!svc) return;
-    const next = +svc.mpts === m ? 0 : m;
-    // Remux mode: only the row's own tuner (or removing the assignment) is
-    // allowed — a mismatched pick is refused and explained, not rerouted.
+    if (!svc) return null;
+    const current = +svc.mpts || 0;
+    // Remux mode: every M other than this row's own tuner is dimmed (opacity-40,
+    // same tone as the panel's muxAssignable dimming) — still clickable so
+    // pickMptsAssign can explain via the Cross Multiplex modal instead of a
+    // dead button.
+    const locked = !crossMultiplexFor(progHid(tN));
+    let grid = '<div class="grid grid-cols-4 gap-2 w-44">';
+    for (let m = 1; m <= MipConfig.MPTS_COUNT; m++) {
+      const active = m === current;
+      const dimmed = locked && !active && m !== progNum(tN);
+      const cls = "btn btn-sm border-none transition-opacity tsp-mpts-swatch" +
+        (active ? " tsp-mpts-pressed tsp-mpts-remove"
+          : " tsp-mpts-raised" + (dimmed ? " opacity-40" : " opacity-60 hover:opacity-100"));
+      const title = active ? t("Click to remove from") + " M" + m : "M" + m;
+      grid += '<button type="button" class="' + cls + '" data-mpts="' + m +
+        '" title="' + title + '" onclick="pickMptsAssign(' + m + ')">M' + m + "</button>";
+    }
+    grid += "</div>";
+    pop.innerHTML = grid;
+    return pop;
+  }
+
+  // One-time delegated wiring on document — survives tbody re-renders. Click
+  // capture-phase so (a) it runs before the popovertarget default action
+  // (content/anchor must be set before the popover shows) and (b) the row's
+  // own [data-pick] selection handler (bubble phase) doesn't also fire when
+  // a trigger is clicked. Open/close/switch-row and outside-click/Escape
+  // dismissal are all native (popover="auto" + popovertarget) — nothing to
+  // wire up for those here.
+  function wireMptsAssignPopover() {
+    ensureMptsAssignPopover();
+    document.addEventListener("click", (e) => {
+      const trig = e.target.closest("[data-mpts-trig]");
+      if (!trig) return;
+      e.stopPropagation();
+      if (currentMptsTrig && currentMptsTrig !== trig) currentMptsTrig.setAttribute("aria-expanded", "false");
+      currentMptsTrig = trig;
+      populateMptsAssignPopover(trig);
+      setMptsAnchor(trig);
+    }, true);
+  }
+
+  window.pickMptsAssign = function (m) {
+    if (!currentMptsTrig) return;
+    const tN = +currentMptsTrig.dataset.tn;
+    const sid = +currentMptsTrig.dataset.sid;
+    const svc = getService(tN, sid);
+    const current = svc ? +svc.mpts || 0 : 0;
+    const next = m === current ? 0 : m;
+    // Remux mode: only the row's own tuner (or clearing the assignment) is
+    // allowed — a mismatched pick is refused and explained, not silently
+    // rerouted.
     if (next && next !== progNum(tN) && !crossMultiplexFor(progHid(tN))) {
+      document.getElementById("tsp-mpts-assign-pop")?.hidePopover();
       showCrossMultiplexModal(progNum(tN));
       return;
     }
     window.setMpts(tN, sid, next);
-    // The table was rebuilt: give the keyboard focus back to the same button.
-    [...document.querySelectorAll('[data-tn="' + tN + '"][data-sid="' + sid + '"][data-m="' + m + '"]')]
-      .find((el) => el.offsetParent)?.focus({ preventScroll: true });
+    // setMpts() re-renders the grid, which recreates every M-cell trigger
+    // button — the old node (holding anchor-name, see setMptsAnchor/S33) is
+    // now detached, so position-anchor can't resolve during the ~200ms
+    // close-fade and the popover jumps to the viewport origin. Re-anchor to
+    // this row's fresh node before closing.
+    const fresh = [...document.querySelectorAll('[data-mpts-trig][data-tn="' + tN + '"][data-sid="' + sid + '"]')]
+      .find((el) => el.offsetParent);
+    if (fresh) { currentMptsTrig = fresh; setMptsAnchor(fresh); }
+    document.getElementById("tsp-mpts-assign-pop")?.hidePopover();
   };
 
   // Inner content of the program-name cell — name truncate + type/crypt sub-line.
@@ -636,16 +756,14 @@
     return applyRowFilters(flat, (x) => x.svc);
   }
 
-  // Column visibility: below 40rem only checkbox, name and details; CAM from
-  // 40rem; HE, Tuner and Edit from 48rem, without the details column. Type ·
-  // CA/FTA are the second line under the name. The MPTS chips sit below it from
-  // 40rem and get their own column from 64rem. What is hidden shows in the
-  // detail row.
+  // Column visibility: below 40rem only checkbox, name and details; MPTS + CAM
+  // from 40rem; HE, Tuner and Edit from 48rem, without the details column. Type ·
+  // CA/FTA are always the second line under the name. What is hidden shows in
+  // the detail row.
   const COL_SM = "hidden sm:table-cell";
   const COL_MD = "hidden md:table-cell";
-  const COL_LG = "hidden lg:table-cell";
   // Columns of the detail row (only shown below 48rem).
-  const colCount = () => window.matchMedia("(min-width: 40rem)").matches ? 4 : 3;
+  const colCount = () => window.matchMedia("(min-width: 40rem)").matches ? 5 : 3;
 
   // Detail row: one clone of #program-detail-template, placed under its program.
   // MPTS button and CAM select come from the same builders as the table cells.
@@ -676,10 +794,9 @@
         onclick="event.stopPropagation();pickRow(${tN},${svc.id},event)"></td>
       <td class="${COL_MD}">${progHid(tN)}</td>
       <td class="${COL_MD}">${progNum(tN)}</td>
-      <td class="${COL_LG}">${mgridMptsCell(tN, svc)}</td>
-      <td class="tsp-c-name cursor-pointer">${nameCellInner(svc, false)}
-        <div class="text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div>
-        <div class="hidden sm:block lg:hidden w-max mt-1" onclick="event.stopPropagation()">${mgridMptsCell(tN, svc)}</div></td>
+      <td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>
+      <td class="tsp-c-name cursor-pointer text-base">${nameCellInner(svc, false)}
+        <div class="text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_SM}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(progHid(tN)))}</div></td>
       <td class="${COL_MD}">${editControlHtml(tN, svc, "btn-sm")}</td>
       <td class="md:hidden"><button type="button" class="btn btn-ghost btn-sm btn-square" title="${t("Details")}" aria-label="${t("Details")}"
@@ -699,7 +816,7 @@
       <th></th>
       <th class="${COL_MD}">${t("HE")}</th>
       <th class="${COL_MD}">${t("Tuner")}</th>
-      <th class="${COL_LG}">${t("MPTS")}</th>
+      <th class="${COL_SM}">${t("MPTS")}</th>
       <th>${t("Program name")}</th>
       <th class="${COL_SM}">${t("CAM")}</th>
       <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
@@ -1532,8 +1649,8 @@
   };
 
   // === MPTS modulator panel =========================================================
-  // One element (#mpts-inline-host): an 8rem column beside the table from 64rem,
-  // a tile grid above it below that. It belongs to the headend chosen in its head
+  // One element (#mpts-inline-host): a tile grid above the table on all widths.
+  // It belongs to the headend chosen in its head
   // (HID): a click assigns the selection, without one it filters by modulator.
   window.toggleModBar = function () {
     modBarOpen = !modBarOpen;
@@ -1557,22 +1674,22 @@
     const open = modBarOpen || hasSel;
     const cap = 100;   // Mbit/s fill reference (renderCapacityBar's max on Output/Overview)
 
-    let h = '<div class="flex flex-col h-full min-h-0">';
-    h += '<div class="flex flex-wrap items-center gap-2 p-1 shrink-0 lg:flex-col lg:items-stretch lg:border-b lg:border-divider">';
-    h += MULTI ? '<div id="tsp-panel-he" class="w-32 lg:w-full"></div>'
+    let h = '<div class="flex flex-col">';
+    h += '<div class="flex flex-wrap items-center gap-2 p-1">';
+    h += MULTI ? '<div id="tsp-panel-he" class="w-32"></div>'
       : '<span class="hidden sm:block font-medium text-sm px-1">' + t("Modulators") + "</span>";
     h += '<button type="button" class="btn el-compact btn-ghost text-sm ms-auto sm:hidden" aria-expanded="' + open +
       '" onclick="toggleModBar()">' + t("Modulators") +
       '<span class="ico ico-chevron-right ico-16 expand-chevron' + (open ? " rotate-90" : "") + '"></span></button>';
     if (hasSel) {
-      h += '<div class="flex flex-wrap items-center gap-1 w-full sm:w-auto sm:ms-auto lg:w-full lg:flex-col lg:items-stretch">' +
-        '<span class="text-sm px-1 lg:text-center">' + selection.size + " " + t("selected") + "</span>" +
+      h += '<div class="flex flex-wrap items-center gap-1 w-full sm:w-auto sm:ms-auto">' +
+        '<span class="text-sm px-1">' + selection.size + " " + t("selected") + "</span>" +
         '<button type="button" class="btn el-compact btn-ghost text-sm" onclick="clearSelectionUI()">' + t("Clear") + "</button>" +
         '<button type="button" class="btn el-compact btn-outline btn-error text-sm" onclick="unassignSelection()">' + t("Unassign") + "</button>" +
         "</div>";
     }
     h += "</div>";
-    h += '<div class="tsp-chip-list flex-1 overflow-y-auto min-h-0' + (open ? "" : " is-collapsed") + '">';
+    h += '<div class="tsp-chip-list' + (open ? "" : " is-collapsed") + '">';
     MPTS.forEach((m) => {
       const mbit = br[m.id] || 0;
       // Fill vs the cap reference; percentage is NOT capped — an over-full mux
@@ -3621,6 +3738,7 @@
   if (!PROG_ALL) window.renderHeadendSelect({ container: document.getElementById("he-host") });
   wireRowPick();
   wireLcnRowPick();
+  wireMptsAssignPopover();
   takeSnapshot();
   renderTable();
   // CAM slot hardware state lives in localStorage('mip-cam') and is mutated on
