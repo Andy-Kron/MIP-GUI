@@ -1744,24 +1744,14 @@ header .join .btn:active {
 .ov-row-dirty { box-shadow: inset 3px 0 0 var(--color-warning); }
 
 /* === Output SPTS streams table ==================================================
- * Tighter 0.25rem vertical row padding + fixed 2.5rem header height. Not via
- * .table-flat directly — .el-compact.table's `padding: 0.5rem` outspecifies
- * .table-flat's single-class padding-top/-bottom, so combining the classes
- * would silently do nothing; .table-flat also can't exempt <thead>. Only
- * <table> on the Output page (MPTS side is a grid, not a table), so no
- * data-page scoping needed. Destination IP/Port and Output-mode carry their
- * own permanent .el-compact class (compact at every width, not just
- * ≥1024px) instead of a media-query override here. */
-#ov-streams-table > tbody > tr > td {
-  padding-top: 0.25rem;
-  padding-bottom: 0.25rem;
-}
+ * Rows keep .el-compact's 0.5rem cell padding, so the fields don't crowd each
+ * other; fixed 2.5rem header height. */
 #ov-streams-table > thead > tr > th {
   height: 2.5rem;
 }
 
 /* === Maintenance — Network / Ethernet interfaces table =========================
- * Same row treatment as the other el-compact tables above: 0.25rem vertical
+ * el-compact table with tighter rows: 0.25rem vertical
  * row padding, fixed 2.5rem header height. Form controls keep the default
  * card size (40px). Static markup (no JS render function), so the id is just
  * for CSS scoping. */
