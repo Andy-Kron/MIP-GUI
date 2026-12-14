@@ -59,7 +59,46 @@
       : { n: _n, enabled: _enabled, freq: "", pol: "", std: "" });
   }
 
-  function saveConfig() { return MipConfig.save(CFG) && MipConfig.saveSite(SITE); }
+  // === All headends (LCN tab) ========================================================
+  // Programs works on one headend (HID); the LCN list spans all of them. LCN
+  // code addresses tuners by a running id: (headend - 1) * 16 + tuner number.
+  const TC = MipConfig.TUNER_COUNT;
+  const HEADENDS = MipConfig.headends();
+  const MULTI = HEADENDS.length > 1;
+  const CFGS = {};
+  HEADENDS.forEach((h) => {
+    CFGS[h] = h === HID ? CFG : MipConfig.buildServicesFromScan(MipConfig.load(h));
+  });
+  const hidOf = (id) => Math.floor((id - 1) / TC) + 1;
+  const numOf = (id) => ((id - 1) % TC) + 1;
+  const LCN_TUNERS = HEADENDS.flatMap((h) =>
+    (h === HID ? TUNERS : MipConfig.loadTuners(h)).map((tn) => ({ n: (h - 1) * TC + tn.n })));
+  const lcnCfg = (id) => CFGS[hidOf(id)];
+  const lcnSvcs = (id) => lcnCfg(id).services[numOf(id)] || [];
+  const lcnService = (id, sid) => lcnSvcs(id).find((s) => s.id === +sid);
+  const modeOf = (id) => lcnCfg(id).output.tstype;
+  const tunerTag = (id) => (MULTI ? "H" + hidOf(id) + " · " : "") + "T" + numOf(id);
+  // "H<h>_T<n>_<sid>" → lcn, for every headend but the current one.
+  function remoteLcns() {
+    const out = {};
+    HEADENDS.filter((h) => h !== HID).forEach((h) => {
+      for (const tk in CFGS[h].services) {
+        (CFGS[h].services[tk] || []).forEach((s) => { out["H" + h + "_T" + tk + "_" + s.id] = s.lcn || 0; });
+      }
+    });
+    return out;
+  }
+  function remoteLcnChanges(h) {
+    if (!_snapLcnRemote) return 0;
+    const now = remoteLcns();
+    return Object.keys(now).filter((k) => (!h || k.indexOf("H" + h + "_") === 0) && now[k] !== _snapLcnRemote[k]).length;
+  }
+
+  // Apply: the current headend, other headends whose LCNs changed, site data.
+  function saveConfig() {
+    const others = HEADENDS.filter((h) => h !== HID && remoteLcnChanges(h) > 0);
+    return MipConfig.save(CFG) && others.every((h) => MipConfig.save(CFGS[h])) && MipConfig.saveSite(SITE);
+  }
 
   let CAM_SLOTS = {};
   function loadCamSlots() {
@@ -69,10 +108,15 @@
     } catch (e) { CAM_SLOTS = {}; }
   }
   loadCamSlots();
+  function camSlotsOf(h) {
+    if (h === HID) return CAM_SLOTS;
+    try { return JSON.parse(localStorage.getItem(MipConfig.camKey(h))).slots || {}; } catch (e) { return {}; }
+  }
 
-  function isDescrambling(svc) {
+  // `slots` = CI hardware of the service's headend (default: the current one).
+  function isDescrambling(svc, slots = CAM_SLOTS) {
     if (svc.crypt !== "CA" || !svc.decrypt) return false;
-    const slot = CAM_SLOTS[String(svc.decrypt)];
+    const slot = slots[String(svc.decrypt)];
     return slot && slot.status === "active";
   }
 
@@ -201,7 +245,7 @@
   };
 
   // === Service-row helpers ===========================================================
-  function renderLockIcon(svc) {
+  function renderLockIcon(svc, slots) {
     if (svc.crypt !== "CA") {
       if (svc.decrypt) {
         return '<span class="pip pip-lg" title="' +
@@ -209,7 +253,7 @@
       }
       return "";
     }
-    if (svc.decrypt && isDescrambling(svc)) {
+    if (svc.decrypt && isDescrambling(svc, slots)) {
       return '<span class="pip pip-lg pip-success" title="' +
         t("Descrambling") + " (CI " + svc.decrypt + ')"></span>';
     }
@@ -1161,7 +1205,9 @@
   // LCN tab needs its own pair of baselines alongside _snap.
   let _snapExt = null;
   let _snapLcnOrder = null;
+  let _snapLcnRemote = null;
   function takeSnapshot() {
+    _snapLcnRemote = remoteLcns();
     _snap = {};
     for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { _snap[selKey(+tk, s.id)] = svcSnap(s); });
     _snapExt = JSON.stringify(SITE.externalServices || []);
@@ -1179,6 +1225,7 @@
     let n = 0;
     for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { if (rowDirty(+tk, s.id)) n++; });
     if (sipsiDirty()) n++;
+    n += remoteLcnChanges();
     if (_snapExt !== null && _snapExt !== JSON.stringify(SITE.externalServices || [])) n++;
     if (_snapLcnOrder !== null && _snapLcnOrder !== JSON.stringify(SITE.lcnOrder || [])) n++;
     return n;
@@ -1195,6 +1242,16 @@
     });
     if (_snapExt !== null) SITE.externalServices = JSON.parse(_snapExt);
     if (_snapLcnOrder !== null) SITE.lcnOrder = JSON.parse(_snapLcnOrder);
+    if (_snapLcnRemote) {
+      HEADENDS.filter((h) => h !== HID).forEach((h) => {
+        for (const tk in CFGS[h].services) {
+          (CFGS[h].services[tk] || []).forEach((s) => {
+            const key = "H" + h + "_T" + tk + "_" + s.id;
+            if (key in _snapLcnRemote) s.lcn = _snapLcnRemote[key];
+          });
+        }
+      });
+    }
     if (typeof renderLcn === "function") renderLcn();
   }
 
@@ -1224,7 +1281,7 @@
   }
   function changeCountLcn() {
     if (!_snap) return 0;
-    let n = 0;
+    let n = remoteLcnChanges();
     for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { if (rowFieldDirty(+tk, s.id, true)) n++; });
     if (_snapExt !== null && _snapExt !== JSON.stringify(SITE.externalServices || [])) n++;
     if (_snapLcnOrder !== null && _snapLcnOrder !== JSON.stringify(SITE.lcnOrder || [])) n++;
@@ -2477,11 +2534,12 @@
   // LCNs already in use outside the current selection — the collision check
   // excludes the selected entries themselves since their existing numbers are
   // about to be overwritten.
+  const lcnKey = (id, sid) => "H" + hidOf(id) + "_T" + numOf(id) + "_" + sid;
   function lcnUsedExcludingSelection() {
     const used = [];
-    TUNERS.forEach((tn) => {
-      (SVC[tn.n] || []).forEach((s) => {
-        if (lcnSelection.has("T" + tn.n + "_" + s.id)) return;
+    LCN_TUNERS.forEach((tn) => {
+      lcnSvcs(tn.n).forEach((s) => {
+        if (lcnSelection.has(lcnKey(tn.n, s.id))) return;
         const l = +s.lcn || 0;
         if (l) used.push(l);
       });
@@ -2591,20 +2649,20 @@
   // always appear.
   function collectLcnEntries() {
     const out = [];
-    TUNERS.forEach((tu) => {
-      (SVC[tu.n] || []).forEach((s) => {
+    LCN_TUNERS.forEach((tu) => {
+      lcnSvcs(tu.n).forEach((s) => {
         // Selected program → active, regardless of the Output tab's on/off
         // state. Deselected but still carrying an LCN → keep as warning so
         // the operator notices the LCN slot is still reserved.
         const hasLcn = (+s.lcn || 0) > 0;
         if (!s.select && !hasLcn) return;
-        const active = !!s.select && (TSTYPE === "mpts" ? s.mpts > 0 : true);
+        const active = !!s.select && (modeOf(tu.n) === "mpts" ? s.mpts > 0 : true);
         if (!active && !hasLcn) return;
         out.push({
           kind: "int",
           tN: tu.n,
           svc: s,
-          key: "T" + tu.n + "_" + s.id,
+          key: lcnKey(tu.n, s.id),
           inactive: !active,
         });
       });
@@ -2623,7 +2681,7 @@
   // still never appears here at all — unchanged).
   function isEntryUnassigned(entry) {
     if (entry.kind !== "int") return false;
-    return TSTYPE === "mpts" ? !(entry.svc.mpts > 0) : entry.svc.streamOn === false;
+    return modeOf(entry.tN) === "mpts" ? !(entry.svc.mpts > 0) : entry.svc.streamOn === false;
   }
 
   // Collect every used LCN across both internal and external services.
@@ -2631,8 +2689,8 @@
   // current row's value doesn't false-trigger a dup against itself).
   function getAllLcns(excludeEntry) {
     const used = [];
-    TUNERS.forEach((tn) => {
-      (SVC[tn.n] || []).forEach((s) => {
+    LCN_TUNERS.forEach((tn) => {
+      lcnSvcs(tn.n).forEach((s) => {
         const l = +s.lcn || 0;
         if (!l) return;
         if (excludeEntry && excludeEntry.kind === "int"
@@ -2661,7 +2719,7 @@
   // for an external row.
   function getPendingSvc(p) {
     if (!p) return null;
-    if (p.kind === "int") return getService(p.tN, p.sid);
+    if (p.kind === "int") return lcnService(p.tN, p.sid);
     if (p.kind === "ext") return (SITE.externalServices || []).find((e) => e.uid === p.uid);
     return null;
   }
@@ -2754,8 +2812,8 @@
       // cross-kind LCN conflicts shift cleanly.
       const val = ctx.val;
       const others = [];
-      TUNERS.forEach((tn) => {
-        (SVC[tn.n] || []).forEach((s) => {
+      LCN_TUNERS.forEach((tn) => {
+        lcnSvcs(tn.n).forEach((s) => {
           if (!s.lcn) return;
           if (ctx.kind === "int" && tn.n === ctx.tN && s.id === ctx.sid) return;
           others.push(s);
@@ -2864,7 +2922,7 @@
   // event.relatedTarget — the LCN input the user is clicking into — so
   // focus can be restored after the table re-renders.
   window.setLcnFromLcnTable = function (tN, sid, input, ev) {
-    const svc = getService(tN, sid);
+    const svc = lcnService(tN, sid);
     if (!svc) return;
     applyLcnEdit({ kind: "int", tN: tN, sid: sid }, svc, input, ev);
   };
@@ -3010,11 +3068,12 @@
   function lcnSourceIpForEntry(entry) {
     if (entry.kind === "ext") return entry.svc.source || "";
     const svc = entry.svc;
-    if (TSTYPE === "mpts" && svc.mpts) {
-      const m = MPTS.find((x) => x.id === svc.mpts);
+    const mode = modeOf(entry.tN);
+    if (mode === "mpts" && svc.mpts) {
+      const m = lcnCfg(entry.tN).mpts.find((x) => x.id === svc.mpts);
       return (m && m.ip) || "";
     }
-    if (TSTYPE === "spts") return svc.ip || "";
+    if (mode === "spts") return svc.ip || "";
     return "";
   }
   // Output = destination IP:port for the Details modal. External entries
@@ -3028,10 +3087,11 @@
     let port = "";
     if (entry.kind === "int") {
       const svc = entry.svc;
-      if (TSTYPE === "mpts" && svc.mpts) {
-        const m = MPTS.find((x) => x.id === svc.mpts);
+      const mode = modeOf(entry.tN);
+      if (mode === "mpts" && svc.mpts) {
+        const m = lcnCfg(entry.tN).mpts.find((x) => x.id === svc.mpts);
         if (m && m.port) port = ":" + m.port;
-      } else if (TSTYPE === "spts" && svc.port) {
+      } else if (mode === "spts" && svc.port) {
         port = ":" + svc.port;
       }
     }
@@ -3045,7 +3105,7 @@
   window.lcnShowDetails = function (kind, a, b) {
     const entry = kind === "ext"
       ? { kind: "ext", svc: getExternalByUid(a) }
-      : { kind: "int", tN: a, svc: getService(a, b) };
+      : { kind: "int", tN: a, svc: lcnService(a, b) };
     if (!entry.svc) return;
     const svc = entry.svc;
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -3059,7 +3119,7 @@
     set("ov-lcn-details-tsid", svc.tsId || "—");
     set("ov-lcn-details-onid", svc.onId || "—");
     set("ov-lcn-details-origin", entry.kind === "ext" ? t("External") : t("Internal"));
-    set("ov-lcn-details-tuner", entry.kind === "int" ? ("T" + entry.tN) : "—");
+    set("ov-lcn-details-tuner", entry.kind === "int" ? tunerTag(entry.tN) : "—");
     set("ov-lcn-details-output", lcnOutputDisplay(entry));
     const removeBtn = document.getElementById("ov-lcn-details-remove");
     if (removeBtn) {
@@ -3257,7 +3317,9 @@
     // external entries (no crypt/decrypt field on SITE.externalServices).
     const tm = window.svcTypeMeta(svc);
     const typeCell = `<span class="${tm.cls}">${tm.label}</span>`;
-    const cryptCell = renderLockIcon(svc);
+    const cryptCell = renderLockIcon(svc, isExt ? undefined : camSlotsOf(hidOf(entry.tN)));
+    const headendBadge = MULTI && !isExt
+      ? `<span class="badge badge-ghost badge-sm font-mono">H${hidOf(entry.tN)}</span>` : "";
     const onblurHandler = isExt
       ? `setLcnFromLcnTableExternal(${svc.uid},this,event)`
       : `setLcnFromLcnTable(${entry.tN},${svc.id},this,event)`;
@@ -3308,6 +3370,7 @@
             <span class="ico ico-grip-vertical ico-16 ov-lcn-handle${dragDisabled ? " text-base-content/20 cursor-not-allowed" : " text-base-content/70 cursor-grab"}"
                   aria-label="${dragHandleLabel}" title="${dragHandleLabel}"></span>
             <span class="font-medium whitespace-nowrap">${window.escapeHtml(window.svcName(svc))}</span>
+            ${headendBadge}
           </div>
         </td>
         <td class="hidden min-[48rem]:table-cell">${typeCell}</td>
@@ -3725,6 +3788,8 @@
   const { showSec } = window.mountSubSections({
     onEnter(id) {
       currentSec = id;
+      // Programs works on one headend; the LCN list spans all of them.
+      document.getElementById("he-host").hidden = id === "lcn";
       renderMpts();
       // LCN view derives from cfg.services — refresh on enter to pick up
       // dirty edits made on the services tab during this session.
@@ -3766,6 +3831,7 @@
   }
   if (subtabsCtl) currentSec = subtabsCtl.getActive();
 
+  window.renderHeadendSelect({ container: document.getElementById("he-host") });
   wireRowPick();
   wireLcnRowPick();
   wireMptsAssignPopover();
