@@ -29,6 +29,7 @@
   const t = window.t;
   const $ = window.$;
   const MipConfig = window.MipConfig;
+  const HID = MipConfig.current();
 
   // The IP output interface is a fixed 1000 Mbps (1 Gbps) link — IP output
   // utilization is the IPTV output bitrate as a percentage of that capacity.
@@ -36,7 +37,7 @@
   const IP_OUTPUT_CAPACITY_MBPS = 1000;
 
   function computeIpOutputBitrate() {
-    const cfg = MipConfig.buildServicesFromScan(MipConfig.load());
+    const cfg = MipConfig.buildServicesFromScan(MipConfig.load(HID));
     const tstype = cfg.output.tstype;
     let total = 0;
     if (tstype === "spts") {
@@ -69,7 +70,7 @@
   // Output type cards share one init. Each editable article carries its own inline submit; no
   // page-wide action bar.
   function initDevice() {
-    let _devCfg = MipConfig.load();
+    let _devCfg = MipConfig.load(HID);
     let _savedTsType = _devCfg.output.tstype;
     let _savedTsip   = _devCfg.output.tsip;
     let dirty = false;
@@ -271,7 +272,7 @@
   // share one form. Each editable article carries its own inline Apply button;
   // no page-wide action bar.
   function initNetwork() {
-    let _nwCfg = MipConfig.load();
+    let _nwCfg = MipConfig.load(HID);
     let dirty = false;
 
     function setVal(id, v)  { const el = $(id); if (el) el.value = (v == null ? "" : v); }
@@ -426,9 +427,9 @@
     function getVal(id) { const el = $(id); return el ? el.value : ""; }
 
     function doExportConfigJson() {
-      const cfg = MipConfig.load();
+      const cfg = MipConfig.load(HID);
       const name = (getVal("cfg-save-name") || "mip-16-06-config").trim() || "mip-16-06-config";
-      window.downloadBlob(MipConfig.exportJson(cfg), name + ".json", "application/json");
+      window.downloadBlob(MipConfig.exportJson(), name + ".json", "application/json");
       if (window.showToast) window.showToast(t("Exported") + " " + name + ".json", { variant: "success" });
       if (window.addLog)    window.addLog("info", "Config exported as " + name + ".json");
     }
@@ -437,7 +438,7 @@
     // Streams / LCN tables and opens it in a new tab. User prints from there
     // (browser print dialog → "Save as PDF" for archival).
     function doExportSnapshot() {
-      let cfg = MipConfig.load();
+      let cfg = MipConfig.load(HID);
       cfg = MipConfig.buildServicesFromScan(cfg);
       const productType = "MIP 16-06";
       const customName = (cfg.device && cfg.device.name && cfg.device.name !== productType) ? cfg.device.name : "";
@@ -467,7 +468,7 @@
       for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) {
         const tc = cfg.tuners[String(i)] || null;
         let sc = null;
-        try { sc = JSON.parse(localStorage.getItem("mip-tuner-" + i)); } catch (e) {}
+        try { sc = JSON.parse(localStorage.getItem(MipConfig.scanKey(HID, i))); } catch (e) {}
         const en = tc ? tc.inputSignal !== "off" : false;
         const sig = sc ? sc.signal : null;
         const locked = sig ? sig.status === "Locked" : false;
@@ -690,7 +691,7 @@
           variant: "warning",
         });
         if (!ok) return;
-        MipConfig.save(imported);
+        MipConfig.applyImport(imported);
         if (window.showToast) window.showToast(t("Configuration imported from") + " " + file.name, { variant: "success" });
         if (window.addLog)    window.addLog("warn", "Config imported from " + file.name + " — all settings overwritten");
         setTimeout(() => { window.location.href = "inputrf.html?autoscan=1"; }, 500);
@@ -707,7 +708,7 @@
         variant: "error",
       });
       if (!ok) return;
-      MipConfig.clearAll();
+      MipConfig.clearAll(HID);
       if (window.showToast) window.showToast(t("Configuration cleared"), { variant: "warning" });
       if (window.addLog)    window.addLog("warn", "Configuration cleared by admin — all inputs/outputs deactivated");
       setTimeout(() => { window.location.reload(); }, 500);
@@ -825,7 +826,7 @@
     // network config). Body is fixed by the device firmware contract; only
     // the host gets substituted from the user-configured network settings.
     function doExportSatipMulticast() {
-      const cfg = MipConfig.load();
+      const cfg = MipConfig.load(HID);
       const iptvIp = (cfg.network && cfg.network.eth2 && cfg.network.eth2.ip) || "0.0.0.0";
       const text = [
         "#EXTM3U_DOWNLOAD",
@@ -850,7 +851,7 @@
     const esc = window.escapeHtml;
 
     const SLOT_COUNT = 6;
-    const CAM_KEY = "mip-cam";
+    const CAM_KEY = MipConfig.camKey(HID);
 
     let CI_MENUS = null;
     function ciMenusOnce() {
@@ -960,11 +961,11 @@
     }
 
     function getSlotServices(slot) {
-      let cfg = MipConfig.load();
+      let cfg = MipConfig.load(HID);
       cfg = MipConfig.buildServicesFromScan(cfg);
       const out = [];
       for (let tn = 1; tn <= MipConfig.TUNER_COUNT; tn++) {
-        const enabled = MipConfig.isTunerEnabled(tn);
+        const enabled = MipConfig.isTunerEnabled(tn, HID);
         const svcs = cfg.services[String(tn)] || [];
         svcs.forEach((s) => {
           if (s.decrypt === slot) {
@@ -976,14 +977,14 @@
     }
 
     function getPidMode(tuner, sid, pid) {
-      const cfg = MipConfig.load();
+      const cfg = MipConfig.load(HID);
       const ps = (cfg.cam && cfg.cam.pidSettings) || {};
       const key = tuner + "_" + sid;
       if (!ps[key]) return "descramble";
       return ps[key][pid] || "descramble";
     }
     window.camSetPidMode = function (slot, tuner, sid, pid, val) {
-      const cfg = MipConfig.load();
+      const cfg = MipConfig.load(HID);
       if (!cfg.cam) cfg.cam = {};
       if (!cfg.cam.pidSettings) cfg.cam.pidSettings = {};
       const key = tuner + "_" + sid;

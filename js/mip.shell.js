@@ -1048,7 +1048,7 @@
   ];
 
   function configTstype() {
-    try { return window.MipConfig.load().output.tstype || "spts"; }
+    try { return window.MipConfig.load(MipConfig.current()).output.tstype || "spts"; }
     catch (e) { return "spts"; }
   }
 
@@ -1504,10 +1504,10 @@
   // (TSID/ONID with NIT overrides).
   window.loadExportData = function () {
     const MipConfig = window.MipConfig;
-    let cfg = MipConfig.load();
+    let cfg = MipConfig.load(MipConfig.current());
     cfg = MipConfig.buildServicesFromScan(cfg);
     const tstype = cfg.output.tstype || "spts";
-    const tuners = MipConfig.loadTuners();
+    const tuners = MipConfig.loadTuners(MipConfig.current());
     function scanIds(tN) { return MipConfig.getTunerScanIds(tN, cfg); }
     function mptsIds(mptsId) { return MipConfig.resolveMptsIds(cfg, mptsId); }
     return { cfg, tstype, tuners, scanIds, mptsIds };
@@ -1914,12 +1914,12 @@
   //   ok   — everything green, or no enabled tuners yet
   window.updateSystemStatus = function () {
     let hasErr = false, hasWarn = false;
-    const cfg = window.MipConfig?.load?.();
+    const cfg = window.MipConfig?.load?.(window.MipConfig.current());
     if (!cfg) return;
     for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
       const tc = cfg.tuners[String(ti)] || null;
       if (!tc || tc.inputSignal === "off") continue;
-      const scanRaw = localStorage.getItem("mip-tuner-" + ti);
+      const scanRaw = localStorage.getItem(MipConfig.scanKey(MipConfig.current(), ti));
       if (!scanRaw) { hasErr = true; continue; }
       try {
         const scan = JSON.parse(scanRaw);
@@ -1930,7 +1930,7 @@
       } catch (e) { hasErr = true; }
     }
     try {
-      const camRaw = localStorage.getItem("mip-cam");
+      const camRaw = localStorage.getItem(MipConfig.camKey(MipConfig.current()));
       if (camRaw) {
         const camObj = JSON.parse(camRaw);
         if (camObj && camObj.slots) {
@@ -1963,7 +1963,7 @@
   // mip-cam, mip-config) re-evaluates.
   window.addEventListener("storage", (e) => {
     if (!e.key) return;
-    if (e.key.indexOf("mip-tuner") === 0 || e.key === "mip-cam" || e.key === "mip-config") {
+    if (/^mip-(tuner|cam|config|site)/.test(e.key)) {
       window.updateSystemStatus();
     }
   });
@@ -1974,7 +1974,7 @@
   // when they diverge).
   function applyConfigToShell() {
     if (typeof window.MipConfig?.load !== "function") return;
-    const cfg = window.MipConfig.load();
+    const cfg = window.MipConfig.load(window.MipConfig.HOST);   // the device serving the UI
     const DEVICE_TYPE = "MIP 16-06";
     const customName = cfg.device?.name || DEVICE_TYPE;
     const FW = "v4.05";  // static until Phase 6 wires the real firmware string

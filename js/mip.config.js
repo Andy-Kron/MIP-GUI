@@ -1,13 +1,34 @@
-// Shared configuration module — central config object in localStorage('mip-config')
-// Contains ALL device configuration: tuners, services, output, network, cam, sipsi.
-// Scan data (mip-tuner-N) remains separate (runtime data, not configuration).
+// Shared configuration module. One UI manages up to MAX_HEADENDS headends
+// (MIP 16-06); headend 1 is the device serving the UI.
+//   mip-site              headend list + site-wide LCN order / external services
+//   mip-config-<h>        device configuration of headend h
+//   mip-tuner-<h>-<n>     scan data of tuner n (runtime data, not configuration)
+//   mip-cam-<h>           CI slot hardware
+// load(h) tags the object with cfg.hid; save() and the helpers that take a cfg
+// use it, so callers never pass the headend twice.
 //
 // services[tuner][] = all received services (input side)
 // spts[]            = SPTS output stream assignments (references services by tuner+sid)
 // mpts[]            = MPTS modulator definitions
 
 var MipConfig = (function() {
-  var STORAGE_KEY = 'mip-config';
+  var SITE_KEY = 'mip-site';
+  var HOST = 1;
+  var MAX_HEADENDS = 4;
+
+  function cfgKey(h) { return 'mip-config-' + (h || HOST); }
+  function scanKey(h, n) { return 'mip-tuner-' + (h || HOST) + '-' + n; }
+  function noLockKey(h, n) { return 'mip-tuner-nolock-' + (h || HOST) + '-' + n; }
+  function camKey(h) { return 'mip-cam-' + (h || HOST); }
+
+  function readJson(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+  }
+  function write(key, value, label) {
+    var str = JSON.stringify(value);
+    if (window.safeLocalStorageSet) return window.safeLocalStorageSet(key, str, label);
+    try { localStorage.setItem(key, str); return true; } catch (e) { return false; }
+  }
 
   /* Device dimensions — MIP 16-06 (16 tuner inputs, 16 MPTS modulators,
      6 CI/CAM slots). Every tuner/modulator loop references these instead of
@@ -15,10 +36,10 @@ var MipConfig = (function() {
   var TUNER_COUNT = 16;
   var MPTS_COUNT = 16;
 
-  /* Two-tab race detection: track the mtime this tab last loaded/saved.
-     If another tab writes in between, save() warns but proceeds — user's
-     current edit is preserved, they can reload to reconcile. */
-  var _seenMtime = null;
+  /* Two-tab race detection: track the mtime this tab last loaded/saved, per
+     headend. If another tab writes in between, save() warns but proceeds —
+     user's current edit is preserved, they can reload to reconcile. */
+  var _seenMtime = {};
 
   /* Default tuner config (all 16 identical) */
   var TUNER_EMPTY = {
@@ -93,18 +114,6 @@ var MipConfig = (function() {
       sap: { enabled: false, interval: 300 }
     },
     services: {},
-    // externalServices: user-curated entries from other headends that should
-    // appear in the LCN channel list alongside the scanned services. Each
-    // entry: { id, lcn, name, type, serviceType, sid, tsId, onId, source }.
-    // No tuner ownership — these are pure LCN-list additions.
-    externalServices: [],
-    // lcnOrder: manual row sequence for the LCN tab — array of row-keys
-    // (T<n>_<sid> for internal services, ext-<uid> for external entries).
-    // null means natural order (collectLcnEntries default: tuner-then-external).
-    // Drag-and-drop on the LCN tab populates this; entries added after a save
-    // are appended at the end of the next render. Cleared together with the
-    // rest of the config on Discard via load() → save() flow.
-    lcnOrder: null,
     spts: [],
     mpts: [],
     cam: {
@@ -130,6 +139,83 @@ var MipConfig = (function() {
       smartportal: { username: 'support@axing.com', key: 'SP-2026-AXFF-0000', location: 'Hotel Ramsen', country: 'CH', town: 'Ramsen', postal: '8262', support: true }
     }
   };
+
+  /* Site-wide data, one LCN list across all headends.
+     headends: ids in use, always including HOST.
+     externalServices: user-curated entries from other headends that appear in
+     the LCN channel list alongside the scanned services. Each entry:
+     { id, lcn, name, type, serviceType, sid, tsId, onId, source }.
+     lcnOrder: manual row sequence of the LCN tab — row-keys
+     (H<h>_T<n>_<sid> internal, ext-<uid> external); null = natural order. */
+  function siteFrom(raw) {
+    var ids = raw && Array.isArray(raw.headends) ? raw.headends : [];
+    var seen = {};
+    seen[HOST] = true;
+    ids.forEach(function(h) { if (h >= 1 && h <= MAX_HEADENDS) seen[h | 0] = true; });
+    return {
+      headends: Object.keys(seen).map(Number).sort(),
+      externalServices: raw && Array.isArray(raw.externalServices) ? raw.externalServices : [],
+      lcnOrder: raw && Array.isArray(raw.lcnOrder) ? raw.lcnOrder : null
+    };
+  }
+  function loadSite() { return siteFrom(readJson(SITE_KEY)); }
+  function saveSite(site) { return write(SITE_KEY, site, 'site data'); }
+  function headends() { return loadSite().headends; }
+
+  /* The headend that device-bound pages work on: ?he= wins and is remembered. */
+  function current() {
+    var list = headends();
+    var fromUrl = +new URLSearchParams(window.location.search).get('he');
+    if (list.indexOf(fromUrl) !== -1) {
+      try { localStorage.setItem('mip-headend', String(fromUrl)); } catch (e) {}
+      return fromUrl;
+    }
+    var stored = +localStorage.getItem('mip-headend');
+    return list.indexOf(stored) !== -1 ? stored : HOST;
+  }
+
+  /* Identity for labels and lists. */
+  function info(h) {
+    var c = readJson(cfgKey(h)) || {};
+    return {
+      id: h,
+      name: (c.device && c.device.name) || DEFAULTS.device.name,
+      ip: (c.network && c.network.eth1 && c.network.eth1.ip) || DEFAULTS.network.eth1.ip
+    };
+  }
+
+  /* Register a further headend under its control IP. Returns the new id, or
+     null if the list is full or the IP is taken. A new headend starts empty. */
+  function addHeadend(ip) {
+    var site = loadSite();
+    if (site.headends.length >= MAX_HEADENDS) return null;
+    if (site.headends.some(function(h) { return info(h).ip === ip; })) return null;
+    var id = 1;
+    while (site.headends.indexOf(id) !== -1) id++;
+    purge(id);
+    if (!write(cfgKey(id), { network: { eth1: { ip: ip } } }, 'headend configuration')) return null;
+    site.headends.push(id);
+    site.headends.sort();
+    return saveSite(site) ? id : null;
+  }
+
+  function purge(h) {
+    localStorage.removeItem(cfgKey(h));
+    localStorage.removeItem(camKey(h));
+    for (var t = 1; t <= TUNER_COUNT; t++) {
+      localStorage.removeItem(scanKey(h, t));
+      localStorage.removeItem(noLockKey(h, t));
+    }
+  }
+
+  function removeHeadend(h) {
+    var site = loadSite();
+    if (h === HOST || site.headends.indexOf(h) === -1) return false;
+    site.headends = site.headends.filter(function(x) { return x !== h; });
+    if (site.lcnOrder) site.lcnOrder = site.lcnOrder.filter(function(k) { return k.indexOf('H' + h + '_') !== 0; });
+    purge(h);
+    return saveSite(site);
+  }
 
   /* Keys that must never be copied from an overlay — prototype-pollution guard. */
   var FORBIDDEN_KEYS = ['__proto__', 'constructor', 'prototype'];
@@ -163,9 +249,10 @@ var MipConfig = (function() {
     return result;
   }
 
-  function initMpts() {
+  /* Default multicast groups differ per headend (239.1.<h>.<n>). */
+  function initMpts(h) {
     var arr = [];
-    for (var i = 1; i <= MPTS_COUNT; i++) arr.push({id:i, ip:'239.1.1.'+i, port:1234, proto:'UDP', rate:'CBR auto', cbr:38, srcPort:1000, active:false, alias:''});
+    for (var i = 1; i <= MPTS_COUNT; i++) arr.push({id:i, ip:'239.1.'+(h || HOST)+'.'+i, port:1234, proto:'UDP', rate:'CBR auto', cbr:38, srcPort:1000, active:false, alias:''});
     return arr;
   }
 
@@ -214,25 +301,27 @@ var MipConfig = (function() {
     return cfg;
   }
 
-  /* Load config from localStorage, merged with defaults */
-  function load() {
-    var raw = localStorage.getItem(STORAGE_KEY);
-    var stored = null;
-    if (raw) { try { stored = JSON.parse(raw); } catch (e) { stored = null; } }
+  /* Complete a stored or imported object to the full config shape. */
+  function complete(stored, h) {
     var cfg = deepMerge(DEFAULTS, stored || {});
-    if (!cfg.mpts || !cfg.mpts.length) cfg.mpts = initMpts();
+    if (!cfg.mpts || !cfg.mpts.length) cfg.mpts = initMpts(h);
     for (var t = 1; t <= TUNER_COUNT; t++) {
       var k = String(t);
       if (!cfg.services[k]) cfg.services[k] = [];
-    }
-    for (var t2 = 1; t2 <= TUNER_COUNT; t2++) {
-      var k2 = String(t2);
-      if (!cfg.tuners[k2]) cfg.tuners[k2] = JSON.parse(JSON.stringify(TUNER_EMPTY));
+      if (!cfg.tuners[k]) cfg.tuners[k] = JSON.parse(JSON.stringify(TUNER_EMPTY));
     }
     // Merge spts into services for in-memory use
     cfg = mergeSpts(cfg);
-    _seenMtime = cfg.mtime || 0;
-    ensureCamSeed();
+    cfg.hid = h;
+    return cfg;
+  }
+
+  /* Load one headend's config, merged with defaults */
+  function load(h) {
+    h = h || HOST;
+    var cfg = complete(readJson(cfgKey(h)), h);
+    _seenMtime[h] = cfg.mtime || 0;
+    ensureCamSeed(h);
     return cfg;
   }
 
@@ -241,7 +330,7 @@ var MipConfig = (function() {
      Fallback: the first service cached in cfg.services[tN] (same values,
      copied there by buildServicesFromScan). */
   function getTunerScanIds(tN, cfg) {
-    var raw = localStorage.getItem('mip-tuner-' + tN);
+    var raw = localStorage.getItem(scanKey(cfg && cfg.hid, tN));
     if (raw) { try { var s = JSON.parse(raw); return {tsId: s.tsId || 0, onId: s.onId || 0}; } catch(e) {} }
     if (cfg) {
       var svcs = cfg.services[String(tN)] || cfg.services[tN] || [];
@@ -301,31 +390,29 @@ var MipConfig = (function() {
     return cfg;
   }
 
-  /* Save config to localStorage — splits spts out of services, enriches mpts.
+  /* On-disk shape of one config: spts split out, mpts enriched, no hid. */
+  function toStored(cfg) {
+    var out = JSON.parse(JSON.stringify(cfg));
+    delete out.hid;
+    out = splitSpts(out);
+    return enrichMptsIds(out);
+  }
+
+  /* Save one headend's config (cfg.hid).
      Returns true on success, false if the write failed (e.g. quota exceeded).
      Detects concurrent writes from another tab: saves anyway (user's intent wins)
      but surfaces a warn toast + log entry so the user knows to reload. */
   function save(cfg) {
+    var h = cfg.hid || HOST;
     // Stale-write detection: compare stored mtime against what we loaded
-    var storedMtime = 0;
-    try {
-      var existing = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (existing && existing.mtime) storedMtime = existing.mtime;
-    } catch (e) {}
-    var stale = _seenMtime !== null && storedMtime > _seenMtime;
+    var existing = readJson(cfgKey(h));
+    var stale = _seenMtime[h] !== undefined && ((existing && existing.mtime) || 0) > _seenMtime[h];
 
     cfg.mtime = Date.now();
-    var toSave = JSON.parse(JSON.stringify(cfg));
-    toSave = splitSpts(toSave);
-    toSave = enrichMptsIds(toSave);
-
-    var setter = window.safeLocalStorageSet;
-    var ok = setter
-      ? setter(STORAGE_KEY, JSON.stringify(toSave), 'device config')
-      : (function() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave)); return true; } catch (e) { return false; } })();
+    var ok = write(cfgKey(h), toStored(cfg), 'device config');
 
     if (ok) {
-      _seenMtime = cfg.mtime;
+      _seenMtime[h] = cfg.mtime;
       if (stale) {
         var tr = window.t || function(k) { return k; };
         var msg = tr('Another session saved changes meanwhile — reload other tabs to reconcile.');
@@ -336,12 +423,12 @@ var MipConfig = (function() {
     return ok;
   }
 
-  /* Export config as JSON string (for download) — with spts split */
-  function exportJson(cfg) {
-    var toExport = JSON.parse(JSON.stringify(cfg));
-    toExport = splitSpts(toExport);
-    toExport = enrichMptsIds(toExport);
-    return JSON.stringify(toExport, null, 2);
+  /* Export the whole installation (all headends + site data) as JSON string */
+  function exportJson() {
+    var site = loadSite();
+    var out = { site: site, headends: {} };
+    site.headends.forEach(function(h) { out.headends[h] = toStored(load(h)); });
+    return JSON.stringify(out, null, 2);
   }
 
   /* Recursively sanitize a parsed-JSON value before it touches deepMerge.
@@ -391,18 +478,34 @@ var MipConfig = (function() {
     }
   }
 
-  /* Import config from JSON string, returns config or null on error */
+  /* Parse an exported installation; returns {site, headends:{h: cfg}} or
+     null if the file is not usable. Nothing is written — see applyImport. */
   function importJson(jsonStr) {
     try {
-      var imported = JSON.parse(jsonStr);
-      var clean = validateImport(imported);
-      if (!clean) return null;
-      var cfg = deepMerge(DEFAULTS, clean);
-      cfg = mergeSpts(cfg);
-      return cfg;
+      var clean = validateImport(JSON.parse(jsonStr));
+      if (!clean || !clean.site || !clean.headends) return null;
+      var site = siteFrom(clean.site);
+      var list = {};
+      for (var i = 0; i < site.headends.length; i++) {
+        var h = site.headends[i];
+        if (!clean.headends[h] || typeof clean.headends[h] !== 'object') return null;
+        list[h] = complete(clean.headends[h], h);
+      }
+      return { site: site, headends: list };
     } catch (e) {
       return null;
     }
+  }
+
+  /* Replace the installation with an imported one. Scan data is dropped — the
+     caller rescans. Returns false if a write failed. */
+  function applyImport(bundle) {
+    for (var h = 1; h <= MAX_HEADENDS; h++) purge(h);
+    var ok = bundle.site.headends.every(function(id) {
+      return write(cfgKey(id), toStored(bundle.headends[id]), 'device config');
+    });
+    _seenMtime = {};
+    return ok && saveSite(bundle.site);
   }
 
   /* Build services from scan data */
@@ -416,8 +519,8 @@ var MipConfig = (function() {
   function svcTypeWeight(st) { return SVC_TYPE_WEIGHT[st] || 3; }
 
   /* Check if tuner is enabled (reads from config) */
-  function isTunerEnabled(t) {
-    var cfg = load();
+  function isTunerEnabled(t, h) {
+    var cfg = load(h);
     var tc = cfg.tuners[String(t)];
     if (!tc) return false;
     return tc.inputSignal !== 'off';
@@ -432,7 +535,7 @@ var MipConfig = (function() {
       var k = String(t);
       var tc = cfg.tuners[k];
       if (!tc || tc.inputSignal === 'off') { cfg.services[k] = []; continue; }
-      var raw = localStorage.getItem('mip-tuner-' + t);
+      var raw = localStorage.getItem(scanKey(cfg.hid, t));
       var scan = null;
       if (raw) { try { scan = JSON.parse(raw); } catch (e) { scan = null; } }
       if (!scan || !scan.services || !scan.services.length) { cfg.services[k] = []; continue; }
@@ -511,13 +614,13 @@ var MipConfig = (function() {
   }
 
   /* Build TUNERS array from scan data — only enabled tuners with scan results */
-  function loadTuners() {
-    var cfg = load();
+  function loadTuners(h) {
+    var cfg = load(h);
     var tuners = [];
     for (var t = 1; t <= TUNER_COUNT; t++) {
       var tc = cfg.tuners[String(t)];
       if (!tc || tc.inputSignal === 'off') continue;
-      var raw = localStorage.getItem('mip-tuner-' + t);
+      var raw = localStorage.getItem(scanKey(cfg.hid, t));
       var scan = null;
       if (raw) { try { scan = JSON.parse(raw); } catch (e) { scan = null; } }
       if (scan && scan.services && scan.services.length) {
@@ -527,33 +630,26 @@ var MipConfig = (function() {
     return tuners;
   }
 
-  /* Clear all config */
-  function clearAll() {
-    var preservedTstype = DEFAULTS.output.tstype;
-    var preservedNetwork = null;
-    var raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      try {
-        var stored = JSON.parse(raw);
-        if (stored.output && stored.output.tstype) preservedTstype = stored.output.tstype;
-        if (stored.network) preservedNetwork = stored.network;
-      } catch (e) {}
-    }
-    localStorage.removeItem(STORAGE_KEY);
-    var kept = { output: { tstype: preservedTstype } };
-    if (preservedNetwork) kept.network = preservedNetwork;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(kept));
+  /* Clear one headend's configuration and scans; output type and network
+     (incl. its control IP) stay. With a single headend the site-wide LCN data
+     goes too. */
+  function clearAll(h) {
+    h = h || HOST;
+    var stored = readJson(cfgKey(h)) || {};
+    var kept = { output: { tstype: (stored.output && stored.output.tstype) || DEFAULTS.output.tstype } };
+    if (stored.network) kept.network = stored.network;
+    localStorage.setItem(cfgKey(h), JSON.stringify(kept));
     for (var t = 1; t <= TUNER_COUNT; t++) {
-      localStorage.removeItem('mip-tuner-' + t);
+      localStorage.removeItem(scanKey(h, t));
+      localStorage.removeItem(noLockKey(h, t));
     }
-    var camRaw = localStorage.getItem('mip-cam');
-    if (camRaw) {
-      try {
-        var cam = JSON.parse(camRaw);
-        delete cam.pidSettings;
-        localStorage.setItem('mip-cam', JSON.stringify(cam));
-      } catch (e) {}
+    var cam = readJson(camKey(h));
+    if (cam) {
+      delete cam.pidSettings;
+      localStorage.setItem(camKey(h), JSON.stringify(cam));
     }
+    var site = loadSite();
+    if (site.headends.length === 1) saveSite({ headends: site.headends, externalServices: [], lcnOrder: null });
   }
 
   /* ── mip-cam hardware defaults (CI 1+2 active, seeded on first load via ensureCamSeed) ── */
@@ -578,16 +674,17 @@ var MipConfig = (function() {
     }
   };
 
-  /* Seed mip-cam on first load. Invoked from load(), so shell.js has already
-     loaded and window.safeLocalStorageSet is available for quota handling. */
-  function ensureCamSeed() {
-    if (localStorage.getItem('mip-cam')) return;
-    var payload = JSON.stringify(CAM_DEFAULTS);
-    if (window.safeLocalStorageSet) {
-      window.safeLocalStorageSet('mip-cam', payload, 'CAM defaults');
-    } else {
-      try { localStorage.setItem('mip-cam', payload); } catch (e) {}
+  /* Seed mip-cam-<h> on first load: the host gets the demo modules, added
+     headends start with empty slots. Invoked from load(), so shell.js has
+     already loaded and window.safeLocalStorageSet is available. */
+  function ensureCamSeed(h) {
+    h = h || HOST;
+    if (localStorage.getItem(camKey(h))) return;
+    var seed = JSON.parse(JSON.stringify(CAM_DEFAULTS));
+    if (h !== HOST) {
+      for (var slot in seed.slots) seed.slots[slot] = JSON.parse(JSON.stringify(CAM_DEFAULTS.slots['3']));
     }
+    write(camKey(h), seed, 'CAM defaults');
   }
 
   return {
@@ -595,6 +692,17 @@ var MipConfig = (function() {
     save: save,
     exportJson: exportJson,
     importJson: importJson,
+    applyImport: applyImport,
+    loadSite: loadSite,
+    saveSite: saveSite,
+    headends: headends,
+    current: current,
+    info: info,
+    addHeadend: addHeadend,
+    removeHeadend: removeHeadend,
+    scanKey: scanKey,
+    noLockKey: noLockKey,
+    camKey: camKey,
     buildServicesFromScan: buildServicesFromScan,
     loadTuners: loadTuners,
     isTunerEnabled: isTunerEnabled,
@@ -609,6 +717,8 @@ var MipConfig = (function() {
     CAM_DEFAULTS: CAM_DEFAULTS,
     ensureCamSeed: ensureCamSeed,
     TUNER_COUNT: TUNER_COUNT,
-    MPTS_COUNT: MPTS_COUNT
+    MPTS_COUNT: MPTS_COUNT,
+    MAX_HEADENDS: MAX_HEADENDS,
+    HOST: HOST
   };
 })();

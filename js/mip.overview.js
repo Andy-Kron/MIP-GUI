@@ -19,6 +19,7 @@
 
   const t = window.t;
   const $ = window.$;
+  const HID = window.MipConfig.current();
 
   // Tuner-table column filters — transient (no persistence, resets on
   // reload), independently toggleable. Base columns (Tuner/System/
@@ -29,7 +30,7 @@
 
   function loadTunerView(ti, cfg) {
     let scan = null;
-    const scanRaw = localStorage.getItem("mip-tuner-" + ti);
+    const scanRaw = localStorage.getItem(MipConfig.scanKey(HID, ti));
     if (scanRaw) { try { scan = JSON.parse(scanRaw); } catch (e) {} }
     return {
       n: ti,
@@ -124,7 +125,7 @@
   }
 
   function loadOverviewData() {
-    const mipCfg = window.MipConfig.buildServicesFromScan(window.MipConfig.load());
+    const mipCfg = window.MipConfig.buildServicesFromScan(window.MipConfig.load(HID));
     const TSTYPE = mipCfg.output.tstype;
     const tuners = [];
     let activeCount = 0, offCount = 0;
@@ -150,13 +151,13 @@
     if (!el) return;
 
     let camObj = null;
-    try { camObj = JSON.parse(localStorage.getItem("mip-cam")); } catch (e) {}
+    try { camObj = JSON.parse(localStorage.getItem(MipConfig.camKey(HID))); } catch (e) {}
 
     // Orphan-decrypt count per slot: decrypt-assigned services that are
     // deselected or sit on a disabled tuner. Surfaced as a warning tint.
     const orphans = {};
     for (let ct = 1; ct <= MipConfig.TUNER_COUNT; ct++) {
-      const tEnabled = window.MipConfig.isTunerEnabled(ct);
+      const tEnabled = window.MipConfig.isTunerEnabled(ct, HID);
       (mipCfg.services[String(ct)] || []).forEach((s) => {
         if (!s.decrypt) return;
         if (!s.select || !tEnabled) orphans[s.decrypt] = (orphans[s.decrypt] || 0) + 1;

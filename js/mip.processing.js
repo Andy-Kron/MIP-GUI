@@ -20,11 +20,13 @@
   if (document.querySelector("[data-page='processing']") == null) return;
 
   // === Data model ====================================================================
-  let CFG = MipConfig.load();
+  const HID = MipConfig.current();
+  const SITE = MipConfig.loadSite();   // LCN order + external services, all headends
+  let CFG = MipConfig.load(HID);
   CFG = MipConfig.buildServicesFromScan(CFG);
 
   let TSTYPE = CFG.output.tstype;
-  const TUNERS = MipConfig.loadTuners();
+  const TUNERS = MipConfig.loadTuners(HID);
   const SVC = CFG.services;
   const MPTS = CFG.mpts;
 
@@ -36,7 +38,7 @@
   // so a disabled tuner still shows its last transponder position.
   function readScanMeta(n) {
     try {
-      const raw = localStorage.getItem("mip-tuner-" + n);
+      const raw = localStorage.getItem(MipConfig.scanKey(HID, n));
       if (!raw) return null;
       const scan = JSON.parse(raw);
       if (scan && scan.freq != null && scan.freq !== "") {
@@ -57,12 +59,12 @@
       : { n: _n, enabled: _enabled, freq: "", pol: "", std: "" });
   }
 
-  function saveConfig() { return MipConfig.save(CFG); }
+  function saveConfig() { return MipConfig.save(CFG) && MipConfig.saveSite(SITE); }
 
   let CAM_SLOTS = {};
   function loadCamSlots() {
     try {
-      const d = JSON.parse(localStorage.getItem("mip-cam"));
+      const d = JSON.parse(localStorage.getItem(MipConfig.camKey(HID)));
       CAM_SLOTS = (d && d.slots) ? d.slots : {};
     } catch (e) { CAM_SLOTS = {}; }
   }
@@ -903,7 +905,7 @@
   function syncTspFilterModal() {
     const tunerSel = document.getElementById("tsp-fm-tuner");
     if (tunerSel) {
-      const tunerCfg = MipConfig.load().tuners;
+      const tunerCfg = MipConfig.load(HID).tuners;
       const isEnabled = (i) => {
         const tc = tunerCfg[String(i)];
         return tc ? tc.inputSignal !== "off" : false;
@@ -1162,8 +1164,8 @@
   function takeSnapshot() {
     _snap = {};
     for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { _snap[selKey(+tk, s.id)] = svcSnap(s); });
-    _snapExt = JSON.stringify(CFG.externalServices || []);
-    _snapLcnOrder = JSON.stringify(CFG.lcnOrder || []);
+    _snapExt = JSON.stringify(SITE.externalServices || []);
+    _snapLcnOrder = JSON.stringify(SITE.lcnOrder || []);
   }
   function rowDirty(tN, sid) {
     if (!_snap) return false;
@@ -1177,8 +1179,8 @@
     let n = 0;
     for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { if (rowDirty(+tk, s.id)) n++; });
     if (sipsiDirty()) n++;
-    if (_snapExt !== null && _snapExt !== JSON.stringify(CFG.externalServices || [])) n++;
-    if (_snapLcnOrder !== null && _snapLcnOrder !== JSON.stringify(CFG.lcnOrder || [])) n++;
+    if (_snapExt !== null && _snapExt !== JSON.stringify(SITE.externalServices || [])) n++;
+    if (_snapLcnOrder !== null && _snapLcnOrder !== JSON.stringify(SITE.lcnOrder || [])) n++;
     return n;
   }
   function restoreSnapshot() {
@@ -1191,8 +1193,8 @@
       s.nameOv = o.no; s.sidOv = o.so; s.pids = o.pids;
       s.lcn = o.lcn;
     });
-    if (_snapExt !== null) CFG.externalServices = JSON.parse(_snapExt);
-    if (_snapLcnOrder !== null) CFG.lcnOrder = JSON.parse(_snapLcnOrder);
+    if (_snapExt !== null) SITE.externalServices = JSON.parse(_snapExt);
+    if (_snapLcnOrder !== null) SITE.lcnOrder = JSON.parse(_snapLcnOrder);
     if (typeof renderLcn === "function") renderLcn();
   }
 
@@ -1224,8 +1226,8 @@
     if (!_snap) return 0;
     let n = 0;
     for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { if (rowFieldDirty(+tk, s.id, true)) n++; });
-    if (_snapExt !== null && _snapExt !== JSON.stringify(CFG.externalServices || [])) n++;
-    if (_snapLcnOrder !== null && _snapLcnOrder !== JSON.stringify(CFG.lcnOrder || [])) n++;
+    if (_snapExt !== null && _snapExt !== JSON.stringify(SITE.externalServices || [])) n++;
+    if (_snapLcnOrder !== null && _snapLcnOrder !== JSON.stringify(SITE.lcnOrder || [])) n++;
     return n;
   }
 
@@ -2023,7 +2025,7 @@
 
   function getScanTsParams(tunerNum) {
     try {
-      const raw = localStorage.getItem("mip-tuner-" + tunerNum);
+      const raw = localStorage.getItem(MipConfig.scanKey(HID, tunerNum));
       if (!raw) return null;
       const scan = JSON.parse(raw);
       return { tsId: scan.tsId || 0, onId: scan.onId || 0 };
@@ -2484,7 +2486,7 @@
         if (l) used.push(l);
       });
     });
-    (CFG.externalServices || []).forEach((e) => {
+    (SITE.externalServices || []).forEach((e) => {
       if (lcnSelection.has("ext-" + e.uid)) return;
       const l = +e.lcn || 0;
       if (l) used.push(l);
@@ -2566,7 +2568,7 @@
   // (swap, delete) and the data-lcn-key attribute. Max+1 is enough since
   // entries never get reused; localStorage is the single source of truth.
   function nextExternalUid() {
-    const existing = (CFG.externalServices || []).map((s) => +s.uid || 0);
+    const existing = (SITE.externalServices || []).map((s) => +s.uid || 0);
     return (existing.length ? Math.max.apply(null, existing) : 0) + 1;
   }
 
@@ -2607,7 +2609,7 @@
         });
       });
     });
-    (CFG.externalServices || []).forEach((e) => {
+    (SITE.externalServices || []).forEach((e) => {
       out.push({ kind: "ext", svc: e, key: "ext-" + e.uid, inactive: false });
     });
     return out;
@@ -2638,7 +2640,7 @@
         used.push(l);
       });
     });
-    (CFG.externalServices || []).forEach((e) => {
+    (SITE.externalServices || []).forEach((e) => {
       const l = +e.lcn || 0;
       if (!l) return;
       if (excludeEntry && excludeEntry.kind === "ext" && excludeEntry.uid === e.uid) return;
@@ -2660,12 +2662,12 @@
   function getPendingSvc(p) {
     if (!p) return null;
     if (p.kind === "int") return getService(p.tN, p.sid);
-    if (p.kind === "ext") return (CFG.externalServices || []).find((e) => e.uid === p.uid);
+    if (p.kind === "ext") return (SITE.externalServices || []).find((e) => e.uid === p.uid);
     return null;
   }
 
   function getExternalByUid(uid) {
-    return (CFG.externalServices || []).find((e) => e.uid === uid);
+    return (SITE.externalServices || []).find((e) => e.uid === uid);
   }
 
   function markAllLcnDups() {
@@ -2759,7 +2761,7 @@
           others.push(s);
         });
       });
-      (CFG.externalServices || []).forEach((e) => {
+      (SITE.externalServices || []).forEach((e) => {
         if (!e.lcn) return;
         if (ctx.kind === "ext" && e.uid === ctx.uid) return;
         others.push(e);
@@ -2964,8 +2966,8 @@
       return;
     }
 
-    if (!CFG.externalServices) CFG.externalServices = [];
-    CFG.externalServices.push({
+    if (!SITE.externalServices) SITE.externalServices = [];
+    SITE.externalServices.push({
       uid: nextExternalUid(),
       id: sid,                     // SID — kept as .id to mirror svcSid() helper
       lcn: lcn,
@@ -2996,7 +2998,7 @@
       variant: "error",
     });
     if (!ok) return;
-    CFG.externalServices = (CFG.externalServices || []).filter((e) => e.uid !== uid);
+    SITE.externalServices = (SITE.externalServices || []).filter((e) => e.uid !== uid);
     mark();
     renderLcn();
   };
@@ -3252,7 +3254,7 @@
     // table's CAM-aware pip (renderLockIcon) instead of the raw crypt-flag
     // lock icon (svcCryptCell) — shows actual descrambling status, not just
     // the tuner-input scrambled attribute. Degrades to an empty cell for
-    // external entries (no crypt/decrypt field on CFG.externalServices).
+    // external entries (no crypt/decrypt field on SITE.externalServices).
     const tm = window.svcTypeMeta(svc);
     const typeCell = `<span class="${tm.cls}">${tm.label}</span>`;
     const cryptCell = renderLockIcon(svc);
@@ -3357,11 +3359,11 @@
     // save (not in cfg.lcnOrder) are appended at the end so they're never
     // hidden from the user. Entries in cfg.lcnOrder but no longer in `flat`
     // (removed via Programs tab or external delete) are silently skipped.
-    if (!lcnSort.col && Array.isArray(CFG.lcnOrder) && CFG.lcnOrder.length) {
+    if (!lcnSort.col && Array.isArray(SITE.lcnOrder) && SITE.lcnOrder.length) {
       const keyMap = new Map(flat.map((e) => [e.key, e]));
       const ordered = [];
       const seen = new Set();
-      CFG.lcnOrder.forEach((k) => {
+      SITE.lcnOrder.forEach((k) => {
         const e = keyMap.get(k);
         if (e && !seen.has(k)) { ordered.push(e); seen.add(k); }
       });
@@ -3585,7 +3587,7 @@
       }
     }
 
-    CFG.lcnOrder = keys;
+    SITE.lcnOrder = keys;
     mark();
     renderLcn();   // re-init Sortable against the rebuilt tbody
   }
@@ -3774,7 +3776,7 @@
   // column's Descrambling / Not-descrambling status doesn't show stale data —
   // now also on the LCN tab, which shares the same CAM-aware pip (renderLockIcon).
   window.addEventListener("storage", (e) => {
-    if (e.key === "mip-cam") { loadCamSlots(); renderTable(); renderLcn(); }
+    if (e.key === MipConfig.camKey(HID)) { loadCamSlots(); renderTable(); renderLcn(); }
   });
   // Render SI/PSI once into the static section container. The form lives in
   // the DOM (hidden when sec !== sipsi) so values persist across tab switches

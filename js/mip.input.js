@@ -18,7 +18,8 @@
   const $ = window.$;
 
   // === State =====================================================================
-  let _mipCfg = window.MipConfig.load();
+  const HID = window.MipConfig.current();
+  let _mipCfg = window.MipConfig.load(HID);
   const tunerConfigs = {};
   let activeTuner = null;   // no tuner selected on load
   let detail = null;        // the mounted template clone, or null
@@ -291,7 +292,7 @@
     if (!isOff) {
       let cls = "badge-error";
       label = "No lock";
-      const scanRaw = localStorage.getItem("mip-tuner-" + tunerNum);
+      const scanRaw = localStorage.getItem(MipConfig.scanKey(HID, tunerNum));
       if (scanRaw) {
         try {
           const scan = JSON.parse(scanRaw);
@@ -936,7 +937,7 @@
     if (cfg.inputSignal === "off") {
       renderSignalPanel(null, "disabled");
       let lastServices = null;
-      const raw = localStorage.getItem("mip-tuner-" + tunerNum);
+      const raw = localStorage.getItem(MipConfig.scanKey(HID, tunerNum));
       if (raw) {
         try { lastServices = JSON.parse(raw).services || null; } catch (e) { lastServices = null; }
       }
@@ -952,7 +953,7 @@
     } else if (opts.variant === "empty") {
       variant = "empty"; sig = null; services = [];
     } else {
-      const raw = localStorage.getItem("mip-tuner-" + tunerNum);
+      const raw = localStorage.getItem(MipConfig.scanKey(HID, tunerNum));
       if (raw) {
         try {
           const scan = JSON.parse(raw);
@@ -1023,8 +1024,8 @@
       })),
       scannedAt: new Date().toISOString(),
     };
-    window.safeLocalStorageSet("mip-tuner-" + tunerNum, JSON.stringify(data), "tuner " + tunerNum + " scan data");
-    localStorage.removeItem("mip-tuner-nolock-" + tunerNum);
+    window.safeLocalStorageSet(MipConfig.scanKey(HID, tunerNum), JSON.stringify(data), "tuner " + tunerNum + " scan data");
+    localStorage.removeItem(MipConfig.noLockKey(HID, tunerNum));
     _mipCfg.tuners[String(tunerNum)].tsId = tp.TSID || 0;
     _mipCfg.tuners[String(tunerNum)].onId = tp.ONID || 0;
     window.MipConfig.save(_mipCfg);
@@ -1197,9 +1198,9 @@
 
   function renderNoSignal(tunerNum, freq, pol) {
     paintTuner(tunerNum, { variant: "empty" });
-    localStorage.removeItem("mip-tuner-" + tunerNum);
+    localStorage.removeItem(MipConfig.scanKey(HID, tunerNum));
     // Mark as scanned-with-no-lock so the header reads "No lock" (not "Not scanned").
-    window.safeLocalStorageSet("mip-tuner-nolock-" + tunerNum, "1", "tuner " + tunerNum + " no-lock flag");
+    window.safeLocalStorageSet(MipConfig.noLockKey(HID, tunerNum), "1", "tuner " + tunerNum + " no-lock flag");
     updateRailRow(tunerNum);
     if (window.updateSystemStatus) window.updateSystemStatus();
     if (window.showToast) {
@@ -1305,7 +1306,7 @@
     if (new URLSearchParams(window.location.search).get("autoscan") === "1") {
       const enabled = [];
       for (let n = 1; n <= MipConfig.TUNER_COUNT; n++) {
-        if (window.MipConfig.isTunerEnabled(n)) enabled.push(n);
+        if (window.MipConfig.isTunerEnabled(n, HID)) enabled.push(n);
       }
       const url = new URL(window.location.href);
       url.searchParams.delete("autoscan");

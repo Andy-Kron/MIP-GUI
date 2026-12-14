@@ -22,10 +22,11 @@
   const MipConfig = window.MipConfig;
 
   // === State ========================================================
-  let CFG = MipConfig.load();
+  const HID = MipConfig.current();
+  let CFG = MipConfig.load(HID);
   CFG = MipConfig.buildServicesFromScan(CFG);
   let TSTYPE = CFG.output.tstype;
-  const TUNERS = MipConfig.loadTuners();
+  const TUNERS = MipConfig.loadTuners(HID);
   const SVC = CFG.services;
   const MPTS = CFG.mpts;
   let sptsSort = { col: null, dir: null };  // 'name'|'ip'|null — Port/Output mode aren't sortable
@@ -789,7 +790,7 @@
 
   // Headend type + control IP — identifies the device once one UI serves several.
   function deviceChip() {
-    const cfg = window.MipConfig.load();
+    const cfg = window.MipConfig.load(HID);
     const name = (cfg.device && cfg.device.name) || "MIP 16-06";
     const ip = (cfg.network && cfg.network.eth1 && cfg.network.eth1.ip) || "";
     return `<span class="inline-flex flex-col rounded-field border border-divider bg-base-200 px-2 py-0.5 font-mono text-xs leading-tight">
