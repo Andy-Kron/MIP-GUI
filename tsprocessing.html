@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.437">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.438">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -46,9 +46,6 @@
     <div class="mb-6 max-w-screen-xl mx-auto">
       <div data-subtabs-host></div>
     </div>
-
-    <!-- Headend select for Programs, filled only with more than one headend. -->
-    <div id="he-host" class="mb-6 max-w-screen-xl mx-auto empty:hidden" hidden></div>
 
     <!-- Services ================================================================== -->
     <section data-sec="services" class="max-w-screen-xl mx-auto">
@@ -168,8 +165,7 @@
               </div>
             </div>
 
-            <!-- MPTS only: (de)select all visible rows + assign each selected
-                 program to the modulator with its tuner's number. -->
+            <!-- (De)select all visible rows. MPTS: "Assign to own M" + the panel button. -->
             <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-3 py-1 border-b border-divider sticky top-0 z-10 bg-base-100">
               <label class="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-sm checkbox-primary"
@@ -177,7 +173,7 @@
                 <span data-i18n="Select all visible">Select all visible</span>
               </label>
               <span id="tsp-sel-count" class="text-sm text-base-content/70"></span>
-              <div class="flex gap-2 ms-auto">
+              <div id="tsp-mpts-actions" class="flex gap-2 ms-auto">
                 <button type="button" id="tsp-own-mux" class="btn btn-sm btn-outline btn-primary"
                         onclick="assignOwnMux()" data-i18n="Assign to own M">Assign to own M</button>
                 <button type="button" class="btn btn-sm btn-outline btn-primary xl:hidden" aria-haspopup="dialog"
@@ -188,14 +184,7 @@
               </div>
             </div>
 
-            <!-- SPTS: real <table> (filled by renderGrid()), routing-only —
-                 destination fields live on the Output tab now. Hidden in MPTS
-                 mode. overflow-x-auto + .table's min-width:max-content (S16)
-                 scrolls head+group-bands+rows together on narrow viewports. -->
-            <div id="tsp-grid-wrap" class="overflow-x-auto"></div>
-
-            <!-- MPTS: one flat <table> over all headends (renderMgrid()).
-                 Hidden in SPTS mode. -->
+            <!-- Program table for both modes (renderMgrid()). -->
             <div id="tsp-mgrid-wrap" class="overflow-x-auto"></div>
 
           </div>
@@ -246,11 +235,13 @@
            Transport Streams and Network card instead, below the NIT version.
            Default button, left-aligned. Dirty state surfaces via the page-wide
            action bar, not a marker here. -->
-      <button type="button" id="tsp-advanced-btn" class="btn mt-4 lg:mt-6"
-              onclick="openSipsiModal()">
-        <span class="ico ico-sliders ico-16"></span>
-        <span data-i18n="Advanced settings">Advanced settings</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-4 mt-4 lg:mt-6">
+        <div id="tsp-advanced-he" class="empty:hidden"></div>
+        <button type="button" id="tsp-advanced-btn" class="btn" onclick="openSipsiModal()">
+          <span class="ico ico-sliders ico-16"></span>
+          <span data-i18n="Advanced settings">Advanced settings</span>
+        </button>
+      </div>
     </section>
 
     <!-- Advanced settings modal (SI/PSI) — EIT / SDT / Unreferenced-PIDs cards
@@ -652,6 +643,6 @@
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.347" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.348" defer></script>
 </body>
 </html>

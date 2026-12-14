@@ -991,7 +991,7 @@ body {
  * single-class padding-top/-bottom (two classes beat one), so combining the
  * classes would silently do nothing; .table-flat also has no way to exempt
  * <thead>. Dedicated overrides on all three tables instead, same pattern as
- * #tsp-grid-wrap/#ov-lcn-table above. */
+ * #tsp-mgrid-wrap/#ov-lcn-table above. */
 #overview-tuner-table > tbody > tr > td,
 #overview-streams-table > tbody > tr > td,
 #overview-lcn-table > tbody > tr > td {
@@ -1569,16 +1569,7 @@ header .join .btn:active {
   padding-block: 0.25rem;
 }
 
-/* === Processing SPTS programs table ===============================================
-   Real <table> in SPTS mode (routing-only — destination IP/Port/Protocol +
-   stream state live on the Output tab). #tsp-grid-wrap is a plain
-   .overflow-x-auto div (Tailwind utility) wrapping the <table>; horizontal
-   scroll on narrow viewports comes for free from the existing
-   ".overflow-x-auto > .table { min-width: max-content }" rule (input.css
-   ~1329) — head, tuner-group rows and program rows scroll together since
-   they're all part of the same table. Tuner groups are collapsible
-   .tsp-grid-group-row rows (colspan across every column). The MPTS table
-   (#tsp-mgrid-wrap) is flat and shares the row metrics below. */
+/* === Processing program table (#tsp-mgrid-wrap, flat, both output types) ====== */
 /* Programs + LCN tables: tighter row padding (0.25rem vertical, matching
  * .table-flat's recipe) but the header stays a fixed 2.5rem regardless.
  * Not done via the .table-flat class itself — .el-compact.table's own
@@ -1588,13 +1579,11 @@ header .join .btn:active {
  * <thead>. Dedicated overrides on both tables instead. box-sizing:
  * border-box (Tailwind preflight) keeps el-compact's own 0.5rem padding
  * inside the fixed 2.5rem header height. */
-#tsp-grid-wrap table > tbody > tr > td,
 #tsp-mgrid-wrap table > tbody > tr > td,
 #ov-lcn-table > tbody > tr > td {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
 }
-#tsp-grid-wrap table > thead > tr > th,
 #tsp-mgrid-wrap table > thead > tr > th,
 #ov-lcn-table > thead > tr > th {
   height: 2.5rem;
@@ -1608,22 +1597,6 @@ header .join .btn:active {
 /* CI select pinned (like the MPTS decrypt cell) so it + the lock icon don't
    balloon to DaisyUI's default .select clamp width. */
 .tsp-c-decrypt .select { width: 5rem; }
-
-.tsp-grid-group-row > td {
-  padding: 0.375rem 1rem;
-  padding-right: 0.25rem;    /* pr-1 — slightly tighter on the right */
-  /* Lighter than base-300, theme-aware: 40% base-300 + 60% base-100
-     (~98% L light / ~23% L dark). base-200 is unusable here — in the light
-     theme it sits at 99% (near white). The border-top is what actually
-     separates consecutive collapsed tuner groups (a lighter fill alone leaves
-     same-coloured blocks flush); mirrors the row divider. */
-  background-color: color-mix(in oklab, var(--color-base-300) 40%, var(--color-base-100));
-  font-weight: 600;
-  border-top: 1px solid var(--color-divider);
-}
-/* The topmost group needs no separator — it follows the sticky-free <thead>,
-   which carries its own border-bottom (avoids a double line there). */
-.tsp-grid-group-row:first-child > td { border-top: 0; }
 
 .tsp-c-name .truncate { font-weight: 500; }
 

@@ -29,39 +29,16 @@
   const TUNERS = MipConfig.loadTuners(HID);
   const MPTS = CFG.mpts;
 
-  // All 16 tuner slots for the grouped TS-routing view. loadTuners() only yields
-  // enabled+scanned tuners; here we pad the list to every slot so disabled tuners
-  // stay visible as an empty group (no service rows). enabled comes straight from
-  // the config (a disabled tuner is enabled === false). Freq/pol/std meta comes
-  // from loadTuners for enabled tuners, else from the raw mip-tuner-N scan cache
-  // so a disabled tuner still shows its last transponder position.
-  function readScanMeta(n) {
-    try {
-      const raw = localStorage.getItem(MipConfig.scanKey(HID, n));
-      if (!raw) return null;
-      const scan = JSON.parse(raw);
-      if (scan && scan.freq != null && scan.freq !== "") {
-        return { freq: String(scan.freq), pol: scan.pol, std: scan.std || "DVB-S2" };
-      }
-    } catch (e) {}
-    return null;
-  }
-  const TUNER_META = {};
-  TUNERS.forEach((tn) => { TUNER_META[tn.n] = tn; });
+  // All 16 tuner slots of the current headend, for the SI/PSI tuner grids.
   const ALL_TUNERS = [];
   for (let _n = 1; _n <= MipConfig.TUNER_COUNT; _n++) {
     const _tc = CFG.tuners[String(_n)];
-    const _enabled = !(!_tc || _tc.inputSignal === "off");
-    const _m = TUNER_META[_n] || readScanMeta(_n);
-    ALL_TUNERS.push(_m
-      ? { n: _n, enabled: _enabled, freq: _m.freq, pol: _m.pol, std: _m.std }
-      : { n: _n, enabled: _enabled, freq: "", pol: "", std: "" });
+    ALL_TUNERS.push({ n: _n, enabled: !(!_tc || _tc.inputSignal === "off") });
   }
 
   // === All headends (LCN tab) ========================================================
-  // LCN and the MPTS program table span all headends and address tuners by a
-  // running id: (headend - 1) * 16 + tuner number. The SPTS table stays on one
-  // headend (HID) with local tuner numbers.
+  // LCN and the program table span several headends and address tuners by a
+  // running id: (headend - 1) * 16 + tuner number.
   const TC = MipConfig.TUNER_COUNT;
   const HEADENDS = MipConfig.headends();
   const MULTI = HEADENDS.length > 1;
@@ -78,22 +55,20 @@
   const lcnService = (id, sid) => lcnSvcs(id).find((s) => s.id === +sid);
   const modeOf = (id) => lcnCfg(id).output.tstype;
   const tunerTag = (id) => (MULTI ? "HE-" + hidOf(id) + " · " : "") + "T" + numOf(id);
-  const PROG_ALL = TSTYPE === "mpts";
-  const MPTS_HES = HEADENDS.filter((h) => CFGS[h].output.tstype === "mpts");
+  // The program table lists every headend of the current output type.
+  const LIST_HES = HEADENDS.filter((h) => CFGS[h].output.tstype === TSTYPE);
   // Program rows by tuner id; the arrays are the headends' own service lists.
-  const SVC = PROG_ALL ? {} : CFG.services;
-  if (PROG_ALL) MPTS_HES.forEach((h) => {
+  const SVC = {};
+  LIST_HES.forEach((h) => {
     for (const tk in CFGS[h].services) SVC[(h - 1) * TC + +tk] = CFGS[h].services[tk];
   });
-  const progHid = (id) => PROG_ALL ? hidOf(id) : HID;
-  const progNum = (id) => PROG_ALL ? numOf(id) : id;
-  const ownId = (n) => PROG_ALL ? (HID - 1) * TC + n : n;   // tuner n of HID
+  const ownId = (n) => (HID - 1) * TC + n;   // tuner n of HID
   const tunerOn = (id) => {
-    const tc = CFGS[progHid(id)].tuners[String(progNum(id))];
+    const tc = CFGS[hidOf(id)].tuners[String(numOf(id))];
     return !!tc && tc.inputSignal !== "off";
   };
   const svcChanged = (h) => Object.keys(SVC).some((id) =>
-    progHid(+id) === h && (SVC[id] || []).some((s) => rowFieldDirty(+id, s.id, false)));
+    hidOf(+id) === h && (SVC[id] || []).some((s) => rowFieldDirty(+id, s.id, false)));
   // "H<h>_T<n>_<sid>" → lcn, for every headend but the current one.
   function remoteLcns() {
     const out = {};
@@ -166,35 +141,6 @@
   let typeFilter = "all"; // 'all' | 'TV' | 'Radio' | 'Data'
   let cryptFilter = "all"; // 'all' | 'FTA' | 'CA'
   let outputFilter = "all"; // 'all' | 'unassigned' | modulator id (MPTS mode only)
-  // Per-tuner collapse state for the grouped grid view, persisted in
-  // localStorage per mode so it survives the reload when switching between
-  // TS-Processing and the Output page (they live on different HTML pages).
-  // First visit (no stored state) uses the mode default: SPTS all expanded —
-  // the per-program output fields are the primary editing surface; MPTS
-  // collapsed (overview-first). Both stay collapsible via the chevron. An
-  // active search/filter or specific tuner scope force-expands transiently
-  // (autoExpandActive), independent of this set.
-  const EXPANDED_KEY = "mip-tsp-expanded";
-  function loadExpandedTuners() {
-    try {
-      const obj = JSON.parse(localStorage.getItem(EXPANDED_KEY) || "null");
-      if (obj && Array.isArray(obj[TSTYPE])) {
-        return new Set(obj[TSTYPE].filter((n) => Number.isInteger(n)));
-      }
-    } catch (e) { /* corrupt/missing — fall through to the mode default */ }
-    const s = new Set();
-    if (TSTYPE === "spts") TUNERS.forEach((tn) => s.add(tn.n));
-    return s;
-  }
-  function saveExpandedTuners() {
-    try {
-      let obj = JSON.parse(localStorage.getItem(EXPANDED_KEY) || "null");
-      if (!obj || typeof obj !== "object") obj = {};
-      obj[TSTYPE] = Array.from(expandedTuners);
-      localStorage.setItem(EXPANDED_KEY, JSON.stringify(obj));
-    } catch (e) { /* quota/serialization — collapse state is non-critical */ }
-  }
-  const expandedTuners = loadExpandedTuners();
   let dirty = false;
 
   // Active sub-section (mirrors ?sec=). Initialised from URL in init().
@@ -407,11 +353,11 @@
     // same tone as the panel's muxAssignable dimming) — still clickable so
     // pickMptsAssign can explain via the Cross Multiplex modal instead of a
     // dead button.
-    const locked = !crossMultiplexFor(progHid(tN));
+    const locked = !crossMultiplexFor(hidOf(tN));
     let grid = '<div class="grid grid-cols-4 gap-2 w-44">';
     for (let m = 1; m <= MipConfig.MPTS_COUNT; m++) {
       const active = m === current;
-      const dimmed = locked && !active && m !== progNum(tN);
+      const dimmed = locked && !active && m !== numOf(tN);
       const cls = "btn btn-sm border-none transition-opacity tsp-mpts-swatch" +
         (active ? " tsp-mpts-pressed tsp-mpts-remove"
           : " tsp-mpts-raised" + (dimmed ? " opacity-40" : " opacity-60 hover:opacity-100"));
@@ -454,9 +400,9 @@
     // Remux mode: only the row's own tuner (or clearing the assignment) is
     // allowed — a mismatched pick is refused and explained, not silently
     // rerouted.
-    if (next && next !== progNum(tN) && !crossMultiplexFor(progHid(tN))) {
+    if (next && next !== numOf(tN) && !crossMultiplexFor(hidOf(tN))) {
       document.getElementById("tsp-mpts-assign-pop")?.hidePopover();
-      showCrossMultiplexModal(progNum(tN));
+      showCrossMultiplexModal(numOf(tN));
       return;
     }
     window.setMpts(tN, sid, next);
@@ -494,46 +440,8 @@
         <span class="ico ico-muted ico-edit ico-16"></span></button>`;
   }
 
-  // Whether the grouped view should auto-expand its (shown) tuners: any active
-  // service filter/search, OR a specific tuner selected in the filter bar. Only
-  // the unfiltered all-tuners overview stays collapsed by default.
-  function autoExpandActive() {
-    return currentFilter !== 0 || !!nameSearch || rowFilter !== "all" ||
-      typeFilter !== "all" || cryptFilter !== "all" ||
-      (TSTYPE === "mpts" && outputFilter !== "all");
-  }
-
-  // Toggle one tuner group open/closed and re-render the active grid.
-  window.toggleTunerGroup = function (n) {
-    if (!expandedTuners.delete(n)) expandedTuners.add(n);
-    saveExpandedTuners();
-    if (TSTYPE === "spts") renderGrid(); else renderMgrid();
-  };
-
-  // Chevron toggle + transponder frequency label for a tuner group header.
-  // Shared by the SPTS and MPTS grid group rows. SAT (DVB-S*) shows "freq pol"
-  // (e.g. "12188 H"), cable/terrestrial "freq MHz" (e.g. "306 MHz") — mirrors
-  // the Input page (mip.input.js). freq/pol come from TUNERS (loadTuners).
-  function groupHeadMeta(tuner, expanded) {
-    const isSat = /^(DVB-)?S/.test(tuner.std || "");
-    const freqLabel = tuner.freq
-      ? (isSat ? (tuner.freq + (tuner.pol ? " " + tuner.pol : "")) : (tuner.freq + " MHz"))
-      : "";
-    const chevron = `<button type="button" class="btn btn-ghost btn-sm btn-square shrink-0"
-        aria-label="${t("Toggle programs")}" aria-expanded="${expanded ? "true" : "false"}"
-        onclick="event.stopPropagation();toggleTunerGroup(${tuner.n})">
-        <span class="ico ico-chevron-right ico-16 expand-chevron${expanded ? " rotate-90" : ""}"></span>
-      </button>`;
-    const info = freqLabel
-      ? `<span class="text-base-content/70 font-normal text-sm font-mono w-20 shrink-0">· ${escapeHtml(freqLabel)}</span>`
-      : "";
-    return { chevron, info };
-  }
-
-  // Row-level filters shared by the MPTS table and the SPTS grid: selection,
-  // service type, encryption, MPTS output (MPTS mode only), and name search.
-  // getSvc maps a list item to its service object (identity for a bare svc,
-  // x => x.svc for the sorted {t, svc} shape).
+  // Row filters: selection (SPTS), service type, encryption, MPTS output (MPTS
+  // mode only) and name search. getSvc maps a list item to its service object.
   function applyRowFilters(arr, getSvc) {
     // SPTS selection filter: routing-only now (destination validity/streaming
     // state lives on the Output tab), so "active" = selected for TS output.
@@ -551,19 +459,8 @@
     return arr;
   }
 
-  // === SPTS grid (card list) =========================================================
-  // Routing-only now — destination IP/Port/Protocol + the streaming state
-  // (Idle/Invalid/Conflict/Active/Off) live on the Output tab. Programs just
-  // toggles whether a service is part of the TS output at all (s.select).
-
-  // Checkbox for the SPTS "Selected" column — pure routing inclusion, no
-  // destination-validity concept here anymore (that's the Output tab's job).
-  function renderSelectCell(tN, svc) {
-    return '<label class="flex items-center gap-2 cursor-pointer" title="' + escapeHtml(t("Include in TS output")) + '">' +
-      '<input type="checkbox" class="checkbox checkbox-sm checkbox-primary"' + (svc.select ? " checked" : "") +
-      ' onclick="event.stopPropagation();setState(' + tN + ',' + svc.id + ',this.checked)"></label>';
-  }
-
+  // SPTS: the row checkbox is the real output flag (s.select). Destination and
+  // on/off live on the Output tab.
   window.setState = function (tN, sid, on) {
     const s = getService(tN, +sid);
     if (!s) return;
@@ -571,97 +468,8 @@
     renderTable();
   };
 
-  // Group-header "Select all programs" (SPTS only) — toggles s.select for
-  // every program on this tuner. Standard toggle-all: any not-yet-selected
-  // program means the next click selects all; already-all-selected means it
-  // clears all.
-  window.selectGroupOutput = function (tN) {
-    const all = SVC[tN] || [];
-    if (!all.length) return;
-    const allSel = all.every((s) => s.select);
-    all.forEach((s) => { s.select = allSel ? 0 : 1; });
-    renderTable();
-  };
-
-  function renderGridHead() {
-    // Column order: selected · name · type · encryption · cam(+lock) · edit.
-    // No global select-all — Processing has no bulk action left on the
-    // transient row pick (Quick Settings moved to Output). The edit head is
-    // blank (icon-only column).
-    return `<tr>
-      <th class="w-20">${t("Select")}</th>
-      <th class="th-sort" onclick="sortSvc('name')"
-        ><span class="inline-flex items-center gap-1">${t("Program name")}${window.sortIndicator(svcSort, "name")}</span></th>
-      <th>${t("Type")}</th>
-      <th><span class="ico ico-lock-filled" title="${t("Encryption")}" aria-label="${t("Encryption")}"></span></th>
-      <th>${t("CAM")}</th>
-      <th></th>
-    </tr>`;
-  }
-
-  // Full-width group-header row (colspan across every column). Disabled
-  // tuners get the same tinted band with no chevron/toggle (nothing to
-  // expand) and no select-all — mirrors the old renderDisabledGroup, but
-  // that helper stays div-based for the MPTS grid, so this is its own
-  // table-row variant.
-  function renderGridGroupRow(tuner, expanded) {
-    if (tuner.enabled === false) {
-      return `<tr class="tsp-grid-group-row"><td colspan="6">
-        <span class="font-semibold w-17 shrink-0">${t("Tuner")} ${tuner.n}</span>
-      </td></tr>`;
-    }
-    const all = SVC[tuner.n] || [];
-    const allSel = all.length > 0 && all.every((s) => s.select);
-    const { chevron } = groupHeadMeta(tuner, expanded);
-    // Bulk select for the whole tuner group — wired directly to the real
-    // output-selection flag (s.select), not the transient row pick (that
-    // pick is MPTS-only now, see renderMgridGroup's selectGroup). Stays
-    // visible in the collapsed state — only the service rows toggle.
-    const selectAll = `
-      <button type="button" class="badge badge-primary ${allSel ? "" : "badge-dash"}"
-              onclick="event.stopPropagation(); selectGroupOutput(${tuner.n})">${t("Select all programs")}</button>`;
-    // Only the chevron button toggles the group — the row itself is inert
-    // (no onclick/cursor), so clicking anywhere else (label, select-all) does
-    // nothing. Tuner is plain text (no link).
-    return `<tr class="tsp-grid-group-row">
-      <td colspan="6">
-        <div class="flex items-center gap-2">
-          ${chevron}
-          <div class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
-            <span class="font-semibold w-17 shrink-0">${t("Tuner")} ${tuner.n}</span>
-            ${selectAll}
-          </div>
-        </div>
-      </td>
-    </tr>`;
-  }
-
-  function renderGridRow(tN, svc) {
-    const key = "T" + tN + "_" + svc.id;
-    const dc = rowDirty(tN, svc.id) ? " tsp-row-dirty" : "";
-    const tm = window.svcTypeMeta(svc);
-    // No data-pick on the row itself — only the Selected checkbox AND the
-    // name cell toggle s.select (bigger click target); the rest of the row
-    // (type/crypt/CAM/edit) stays inert (that's still how the MPTS grid's
-    // transient assign-picker works, kept there).
-    const nextSelect = svc.select ? "false" : "true";
-    return `<tr class="${dc.trim()}" data-key="${key}">
-      <td>${renderSelectCell(tN, svc)}</td>
-      <td class="tsp-c-name">
-        <div class="flex items-center gap-1 min-w-0 cursor-pointer"
-             title="${escapeHtml(t("Include in TS output"))}"
-             onclick="event.stopPropagation();setState(${tN},${svc.id},${nextSelect})">${nameCellInner(svc, false)}</div>
-      </td>
-      <td class="${tm.cls}">${tm.label}</td>
-      <td>${window.svcCryptCell(svc)}</td>
-      <td><div class="tsp-c-decrypt flex items-center gap-2">${renderCamSelect(tN, svc)}${renderLockIcon(svc)}</div></td>
-      <td class="text-center">${editControlHtml(tN, svc, "btn-sm")}</td>
-    </tr>`;
-  }
-
   // Empty-state block shown when an active filter/search matches no
-  // services — MPTS grid only (div-based; SPTS's <table> uses emptyRow()
-  // instead). No reset button — the chip row above already has "Reset all"
+  // services. No reset button — the chip row above already has "Reset all"
   // whenever a filter is active, a button here would be redundant.
   function emptyStateHtml() {
     return '<div class="tsp-grid-empty flex flex-col items-center gap-3 py-10 text-center">' +
@@ -688,70 +496,25 @@
     return n;
   }
 
-  function renderGrid() {
-    const show = currentFilter === 0 ? ALL_TUNERS : ALL_TUNERS.filter((tn) => tn.n === currentFilter);
-    let rows = 0;
-    let body = "";
-    if (svcSort.col) {
-      // Flat sorted list — no group headers, so disabled (service-less) tuners
-      // simply contribute nothing.
-      let flat = [];
-      show.forEach((tuner) => (SVC[tuner.n] || []).forEach((svc) => flat.push({ t: tuner.n, svc })));
-      flat = applyRowFilters(flat, (x) => x.svc);
-      if (svcSort.col === "name") flat.sort(window.compareBy((x) => svcName(x.svc).toLowerCase(), svcSort.dir));
-      else if (svcSort.col === "cam") flat.sort(window.compareBy((x) => +x.svc.decrypt || 0, svcSort.dir));
-      flat.forEach((item) => { body += renderGridRow(item.t, item.svc); });
-      rows = flat.length;
-    } else {
-      const filterActive = autoExpandActive();
-      show.forEach((tuner) => {
-        const svcs = tuner.enabled ? applyRowFilters(SVC[tuner.n] || [], (s) => s) : [];
-        // Under an active row filter/search, hide groups with no matching services
-        // (disabled tuners and enabled tuners filtered to zero). The unfiltered
-        // overview keeps every tuner slot visible.
-        if (svcs.length === 0 && filterActive) return;
-        if (!tuner.enabled) { body += renderGridGroupRow(tuner, false); return; }
-        const expanded = filterActive || expandedTuners.has(tuner.n);
-        body += renderGridGroupRow(tuner, expanded);
-        // rows counts every filter-matching service regardless of collapse
-        // state — the "{visible} of {total}" readout must reflect the filter,
-        // not which groups happen to be expanded in the DOM right now.
-        if (expanded) { svcs.forEach((svc) => { body += renderGridRow(tuner.n, svc); }); }
-        rows += svcs.length;
-      });
-    }
-    // An active filter/search with no matches → empty-row (no head, matches
-    // the LCN/Output convention); otherwise the column head + body. Filter
-    // controls (search, chips, "Reset all") live in the filter bar above the
-    // table, not in here.
-    const tbody = (autoExpandActive() && rows === 0)
-      ? window.emptyRow(6, t("No services match the current filters"))
-      : body;
-    const thead = (autoExpandActive() && rows === 0) ? "" : renderGridHead();
-    document.getElementById("tsp-grid-wrap").innerHTML =
-      `<table class="table el-compact table-hover"><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
-    updateTspFilterCounts(rows, tspTotalCount());
-  }
-
-  // Quick Settings (batch IP/Port/Custom/On-off editor) now lives entirely on
-  // the Output tab (mip.output.js) — Processing only owns program selection.
-
   // === Render table ==================================================================
-  // === MPTS table ====================================================================
-  // One flat table over all MPTS headends, ordered by headend and tuner. Its
-  // checkbox column is the transient selection; assignment happens per row
-  // (M cell), with "Assign to own M" or in the modulator panel.
+  // === Program table =================================================================
+  // One flat table over all headends of the current output type, ordered by
+  // headend and tuner. MPTS: the checkbox is the transient selection and the
+  // M cell assigns. SPTS: the checkbox is the output flag, name/CAM sort.
 
   // Filtered rows in table order.
-  function mptsRows() {
-    const flat = [];
+  function progRows() {
+    let flat = [];
     Object.keys(SVC).map(Number).sort((a, b) => a - b).forEach((id) => {
-      if (heFilter && progHid(id) !== heFilter) return;
-      if (currentFilter && progNum(id) !== currentFilter) return;
+      if (heFilter && hidOf(id) !== heFilter) return;
+      if (currentFilter && numOf(id) !== currentFilter) return;
       if (!tunerOn(id)) return;
       (SVC[id] || []).forEach((svc) => flat.push({ t: id, svc }));
     });
-    return applyRowFilters(flat, (x) => x.svc);
+    flat = applyRowFilters(flat, (x) => x.svc);
+    if (TSTYPE === "spts" && svcSort.col === "name") flat.sort(window.compareBy((x) => svcName(x.svc).toLowerCase(), svcSort.dir));
+    else if (TSTYPE === "spts" && svcSort.col === "cam") flat.sort(window.compareBy((x) => +x.svc.decrypt || 0, svcSort.dir));
+    return flat;
   }
 
   // Column visibility: below 40rem only checkbox, name and details; MPTS + CAM
@@ -762,7 +525,8 @@
   const COL_MD = "hidden md:table-cell";
   const COL_LG = "hidden lg:table-cell";
   // Columns of the detail row (only shown below 48rem).
-  const colCount = () => window.matchMedia("(min-width: 40rem)").matches ? 5 : 3;
+  const colCount = () => !window.matchMedia("(min-width: 40rem)").matches ? 3
+    : TSTYPE === "mpts" ? 5 : 4;
 
   // Detail row: one clone of #program-detail-template, placed under its program.
   // MPTS button and CAM select come from the same builders as the table cells.
@@ -770,11 +534,12 @@
     const row = document.getElementById("program-detail-template").content.firstElementChild.cloneNode(true);
     const f = (key) => row.querySelector('[data-f="' + key + '"]');
     row.cells[0].colSpan = colCount();
-    f("mpts").innerHTML = mgridMptsCell(tN, svc);
+    if (TSTYPE === "mpts") f("mpts").innerHTML = mgridMptsCell(tN, svc);
+    else f("mpts").parentElement.remove();
     f("cam").innerHTML = renderCamSelect(tN, svc);
-    f("camstate").innerHTML = renderLockIcon(svc, camSlotsOf(progHid(tN)));
-    f("he").textContent = progHid(tN);
-    f("tuner").textContent = progNum(tN);
+    f("camstate").innerHTML = renderLockIcon(svc, camSlotsOf(hidOf(tN)));
+    f("he").textContent = hidOf(tN);
+    f("tuner").textContent = numOf(tN);
     f("edit").addEventListener("click", () => window.openServiceDetail(tN, svc.id));
     window.translatePage(row);
     return row;
@@ -782,23 +547,27 @@
 
   function renderMgridRow(tN, svc) {
     const key = "T" + tN + "_" + svc.id;
-    const sel = isSelected(tN, svc.id);
+    const mpts = TSTYPE === "mpts";
+    const checked = mpts ? isSelected(tN, svc.id) : !!svc.select;
     const open = openRows.has(key);
-    const cls = (sel ? "bg-primary/10" : "") + (rowDirty(tN, svc.id) ? " tsp-row-dirty" : "");
+    const cls = (mpts && checked ? "bg-primary/10" : "") + (rowDirty(tN, svc.id) ? " tsp-row-dirty" : "");
+    // MPTS: click picks the row (wireRowPick); SPTS: it toggles the output flag.
+    const onBox = mpts ? `pickRow(${tN},${svc.id},event)` : `setState(${tN},${svc.id},this.checked)`;
+    const onName = mpts ? "" : ` onclick="setState(${tN},${svc.id},${!checked})" title="${escapeHtml(t("Include in TS output"))}"`;
     const tm = window.svcTypeMeta(svc);
     const crypt = window.svcCryptMeta(svc).label;
-    return `<tr class="${cls}" data-key="${key}" data-pick data-tn="${tN}" data-sid="${svc.id}">
-      <td><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${sel ? " checked" : ""}
+    return `<tr class="${cls}" data-key="${key}"${mpts ? " data-pick" : ""} data-tn="${tN}" data-sid="${svc.id}">
+      <td><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${checked ? " checked" : ""}
         aria-label="${escapeHtml(t("Select") + " " + svcName(svc))}"
-        onclick="event.stopPropagation();pickRow(${tN},${svc.id},event)"></td>
-      <td class="${COL_MD} whitespace-nowrap">${t("HE") + progHid(tN)}</td>
-      <td class="${COL_MD}">${progNum(tN)}</td>
-      <td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>
-      <td class="tsp-c-name cursor-pointer text-base">${nameCellInner(svc, false)}
+        onclick="event.stopPropagation();${onBox}"></td>
+      <td class="${COL_MD} whitespace-nowrap">${t("HE") + hidOf(tN)}</td>
+      <td class="${COL_MD}">${numOf(tN)}</td>
+      ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
+      <td class="tsp-c-name cursor-pointer text-base"${onName}>${nameCellInner(svc, false)}
         <div class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_LG} ${tm.cls}">${tm.label}</td>
       <td class="${COL_LG}">${crypt}</td>
-      <td class="${COL_SM}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(progHid(tN)))}</div></td>
+      <td class="${COL_SM}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(hidOf(tN)))}</div></td>
       <td class="${COL_MD}">${editControlHtml(tN, svc, "btn-sm")}</td>
       <td class="md:hidden"><button type="button" class="btn btn-ghost btn-sm btn-square" title="${t("Details")}" aria-label="${t("Details")}"
         aria-expanded="${open}" onclick="toggleProgDetails(${tN},${svc.id})">
@@ -812,23 +581,29 @@
     renderTable();
   };
 
+  // Name and CAM sort in SPTS only.
+  function sortTh(col, cls, label) {
+    if (TSTYPE === "mpts") return `<th class="${cls}">${label}</th>`;
+    return `<th class="th-sort ${cls}" onclick="sortSvc('${col}')"><span class="inline-flex items-center gap-1">${label}${window.sortIndicator(svcSort, col)}</span></th>`;
+  }
+
   function renderMgridHead() {
     return `<tr>
       <th></th>
       <th class="${COL_MD}">${t("HE")}</th>
       <th class="${COL_MD}">${t("Tuner")}</th>
-      <th class="${COL_SM}">${t("MPTS")}</th>
-      <th>${t("Program name")}</th>
+      ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
+      ${sortTh("name", "", t("Program name"))}
       <th class="${COL_LG}">${t("Type")}</th>
       <th class="${COL_LG}">${t("Encrypt")}</th>
-      <th class="${COL_SM}">${t("CAM")}</th>
+      ${sortTh("cam", COL_SM, t("CAM"))}
       <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
       <th class="md:hidden"><span class="sr-only">${t("Details")}</span></th>
     </tr>`;
   }
 
   function renderMgrid() {
-    const rows = mptsRows();
+    const rows = progRows();
     const total = tspTotalCount();
     const wrap = document.getElementById("tsp-mgrid-wrap");
     if (!rows.length) {
@@ -845,15 +620,16 @@
     updateTspFilterCounts(rows.length, total);
   }
 
-  // Row above the table: (de)select all visible rows + "Assign to own M".
+  // Row above the table: (de)select all visible rows; MPTS adds its two buttons.
   function syncSelBar() {
     const bar = document.getElementById("tsp-selbar");
     if (!bar) return;
-    bar.classList.toggle("hidden", !PROG_ALL);
-    bar.classList.toggle("flex", PROG_ALL);
-    if (!PROG_ALL) return;
-    const rows = mptsRows();
-    const picked = rows.filter((x) => isSelected(x.t, x.svc.id)).length;
+    bar.classList.remove("hidden");
+    bar.classList.add("flex");
+    const mpts = TSTYPE === "mpts";
+    document.getElementById("tsp-mpts-actions").classList.toggle("hidden", !mpts);
+    const rows = progRows();
+    const picked = rows.filter((x) => mpts ? isSelected(x.t, x.svc.id) : x.svc.select).length;
     const all = document.getElementById("tsp-sel-all");
     all.checked = rows.length > 0 && picked === rows.length;
     all.indeterminate = picked > 0 && picked < rows.length;
@@ -863,18 +639,21 @@
   }
 
   window.tspSelectAllVisible = function (on) {
-    mptsRows().forEach((x) => selection[on ? "add" : "delete"](selKey(x.t, x.svc.id)));
+    progRows().forEach((x) => {
+      if (TSTYPE === "mpts") selection[on ? "add" : "delete"](selKey(x.t, x.svc.id));
+      else x.svc.select = on ? 1 : 0;
+    });
     renderTable();
   };
 
   // Every selected program onto the modulator with its tuner's number; if all of
   // them are there already, take them off again.
   window.assignOwnMux = function () {
-    const picked = mptsRows().filter((x) => isSelected(x.t, x.svc.id));
+    const picked = progRows().filter((x) => isSelected(x.t, x.svc.id));
     if (!picked.length) return;
-    const off = picked.every((x) => +x.svc.mpts === progNum(x.t));
+    const off = picked.every((x) => +x.svc.mpts === numOf(x.t));
     picked.forEach((x) => {
-      x.svc.mpts = off ? 0 : progNum(x.t);
+      x.svc.mpts = off ? 0 : numOf(x.t);
       x.svc.select = off ? 0 : 1;
     });
     mark();
@@ -908,15 +687,8 @@
   }
 
   function renderTable() {
-    // Each mode renders its table into its own wrapper. Toggle which is visible.
-    const gridWrap = document.getElementById("tsp-grid-wrap");
-    const mgridWrap = document.getElementById("tsp-mgrid-wrap");
-    if (gridWrap) gridWrap.classList.toggle("hidden", TSTYPE !== "spts");
-    if (mgridWrap) mgridWrap.classList.toggle("hidden", TSTYPE !== "mpts");
-
     renderTspFilterBar();
-    if (TSTYPE === "spts") renderGrid();
-    else renderMgrid();
+    renderMgrid();
     syncSelBar();
 
     // Refresh the MPTS panel (inline at lg+, drawer if open). Self-guards
@@ -967,23 +739,18 @@
   function syncTspFilterModal() {
     const heWrap = document.getElementById("tsp-fm-he-wrap");
     if (heWrap) {
-      heWrap.classList.toggle("hidden", !(PROG_ALL && MPTS_HES.length > 1));
+      heWrap.classList.toggle("hidden", LIST_HES.length < 2);
       const heSel = document.getElementById("tsp-fm-he");
       heSel.innerHTML = `<option value="0">${t("All headends")}</option>` +
-        MPTS_HES.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}</option>`).join("");
+        LIST_HES.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}</option>`).join("");
       heSel.value = String(heFilter);
     }
     const tunerSel = document.getElementById("tsp-fm-tuner");
     if (tunerSel) {
-      const tunerCfg = MipConfig.load(HID).tuners;
-      const isEnabled = (i) => {
-        const tc = tunerCfg[String(i)];
-        return tc ? tc.inputSignal !== "off" : false;
-      };
       const TC = MipConfig.TUNER_COUNT;
       let opts = `<option value="0">${t("All tuners")}</option>`;
       for (let i = 1; i <= TC; i++) {
-        opts += `<option value="${i}"${!PROG_ALL && !isEnabled(i) ? " disabled" : ""}>${t("Tuner")} ${i}</option>`;
+        opts += `<option value="${i}">${t("Tuner")} ${i}</option>`;
       }
       tunerSel.innerHTML = opts;
       tunerSel.value = String(currentFilter);
@@ -1052,7 +819,7 @@
   }
 
   // Refreshes the "{visible} of {total}" text in both the chip row and the
-  // filter modal's footer. Called from renderGrid()/renderMgrid() once the
+  // filter modal's footer. Called from renderMgrid() once the
   // row-filter chain (incl. search) has produced the final visible count.
   function updateTspFilterCounts(visible, total) {
     const txt = visible + " " + t("of") + " " + total;
@@ -1103,49 +870,12 @@
   function clearSelection() { selection.clear(); }
   let lastPick = null;   // {tN, sid} anchor for shift-range
 
-  // Flat {tN,sid} list in the exact visible, filtered order the grid renders —
-  // mirrors renderGrid/renderMgrid so shift-range follows the DOM order.
-  // Flat {tN,sid} list of filtered rows. includeCollapsed=false → only rows that
-  // are actually rendered (expanded groups) in exact DOM order — used by
-  // shift-range. includeCollapsed=true → every filtered row regardless of its
-  // group's collapse state — used by select-all, the head tri-state, and
-  // selection-wide actions (which must reach selected rows in collapsed groups).
-  function collectRows(includeCollapsed) {
-    if (PROG_ALL) return mptsRows().map((x) => ({ tN: x.t, sid: x.svc.id }));
-    const show = currentFilter === 0 ? ALL_TUNERS : ALL_TUNERS.filter((tn) => tn.n === currentFilter);
-    const out = [];
-    if (TSTYPE === "spts" && svcSort.col) {
-      // Sorted view is a flat list with no group headers → collapse doesn't apply.
-      let flat = [];
-      show.forEach((tuner) => (SVC[tuner.n] || []).forEach((svc) => flat.push({ t: tuner.n, svc })));
-      flat = applyRowFilters(flat, (x) => x.svc);
-      if (svcSort.col === "name") flat.sort(window.compareBy((x) => svcName(x.svc).toLowerCase(), svcSort.dir));
-      else if (svcSort.col === "cam") flat.sort(window.compareBy((x) => +x.svc.decrypt || 0, svcSort.dir));
-      else if (svcSort.col === "ip") flat.sort(window.compareBy((x) => window.ipToNum(x.svc.ip || "0.0.0.0"), svcSort.dir));
-      else if (svcSort.col === "port") flat.sort(window.compareBy((x) => +x.svc.port || 0, svcSort.dir));
-      flat.forEach((item) => out.push({ tN: item.t, sid: item.svc.id }));
-      return out;
-    }
-    const filterActive = autoExpandActive();
-    show.forEach((tuner) => {
-      if (!tuner.enabled) return;
-      const svcs = applyRowFilters(SVC[tuner.n] || [], (s) => s);
-      if (svcs.length === 0 && filterActive) return;
-      if (!includeCollapsed) {
-        const expanded = filterActive || expandedTuners.has(tuner.n);
-        if (!expanded) return;
-      }
-      svcs.forEach((svc) => out.push({ tN: tuner.n, sid: svc.id }));
-    });
-    return out;
-  }
-  // DOM-order visible rows (expanded groups only) — for shift-range.
-  function visibleRowOrder() { return collectRows(false); }
-  // All filtered rows, collapse-agnostic — for select-all + selection actions.
-  function filteredRowOrder() { return collectRows(true); }
+  // Flat {tN,sid} list of the filtered rows in table order — shift-range,
+  // select-all and selection actions.
+  function filteredRowOrder() { return progRows().map((x) => ({ tN: x.t, sid: x.svc.id })); }
 
   function selectRange(tN, sid) {
-    const order = visibleRowOrder();
+    const order = filteredRowOrder();
     const a = order.findIndex((r) => lastPick && r.tN === lastPick.tN && r.sid === lastPick.sid);
     const b = order.findIndex((r) => r.tN === tN && r.sid === sid);
     if (a < 0 || b < 0) { toggleSel(tN, sid); return; }
@@ -1467,9 +1197,9 @@
     const mux = svc ? +svc.mpts || 0 : 0;
     const peerOuts = new Set();
     if (mux > 0) {
-      const peers = CFGS[progHid(+tN)].services;
+      const peers = CFGS[hidOf(+tN)].services;
       for (const tk in peers) (peers[tk] || []).forEach((s) => {
-        if (+tk === progNum(+tN) && s.id === +sid) return;
+        if (+tk === numOf(+tN) && s.id === +sid) return;
         if (+s.mpts !== mux) return;
         (s.pids || []).forEach((p) => { if (!p.block && +p.out > 0) peerOuts.add(+p.out); });
       });
@@ -1739,7 +1469,7 @@
   function muxAssignable(muxId) {
     if (crossMultiplexActive()) return true;
     const selTuners = new Set(filteredRowOrder()
-      .filter((r) => isSelected(r.tN, r.sid) && progHid(r.tN) === HID).map((r) => progNum(r.tN)));
+      .filter((r) => isSelected(r.tN, r.sid) && hidOf(r.tN) === HID).map((r) => numOf(r.tN)));
     return selTuners.size === 1 && [...selTuners][0] === muxId;
   }
 
@@ -1759,9 +1489,9 @@
       return;
     }
     const picked = filteredRowOrder().filter((r) => isSelected(r.tN, r.sid));
-    const selected = picked.filter((r) => progHid(r.tN) === HID);
+    const selected = picked.filter((r) => hidOf(r.tN) === HID);
     const skipped = picked.length - selected.length;
-    if (!crossMultiplexActive() && selected.some((r) => progNum(r.tN) !== muxId)) {
+    if (!crossMultiplexActive() && selected.some((r) => numOf(r.tN) !== muxId)) {
       showCrossMultiplexModal();
       return;
     }
@@ -3643,7 +3373,7 @@
     const tuner = parseInt(params.get("tuner"), 10);
     if (tuner >= 1 && tuner <= MipConfig.TUNER_COUNT) {
       currentFilter = tuner;
-      if (PROG_ALL && MULTI) heFilter = HID;
+      if (MULTI) heFilter = HID;
     }
   })();
 
@@ -3711,8 +3441,6 @@
   const { showSec } = window.mountSubSections({
     onEnter(id) {
       currentSec = id;
-      // Programs works on one headend; the LCN list spans all of them.
-      document.getElementById("he-host").hidden = id === "lcn";
       renderMpts();
       // LCN view derives from cfg.services — refresh on enter to pick up
       // dirty edits made on the services tab during this session.
@@ -3754,7 +3482,8 @@
   }
   if (subtabsCtl) currentSec = subtabsCtl.getActive();
 
-  if (!PROG_ALL) window.renderHeadendSelect({ container: document.getElementById("he-host") });
+  // SPTS: Advanced settings belong to one headend, chosen next to the button.
+  if (TSTYPE === "spts") window.renderHeadendSelect({ container: document.getElementById("tsp-advanced-he") });
   wireRowPick();
   wireLcnRowPick();
   wireMptsAssignPopover();
@@ -3822,8 +3551,7 @@
   const _svcId = parseInt(_params.get("svc"), 10);
   if (_svcId && currentFilter >= 1 && currentFilter <= MipConfig.TUNER_COUNT) {
     const _key = "T" + ownId(currentFilter) + "_" + _svcId;
-    const row = document.querySelector('#tsp-grid-wrap [data-key="' + _key + '"]')
-      || document.querySelector('#tsp-mgrid-wrap [data-key="' + _key + '"]');
+    const row = document.querySelector('#tsp-mgrid-wrap [data-key="' + _key + '"]');
     if (row) {
       window.flashRow?.(row);
       row.scrollIntoView({ behavior: "smooth", block: "center" });
