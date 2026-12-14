@@ -760,11 +760,12 @@
   }
 
   // Column visibility: below 40rem only checkbox, name and details; MPTS + CAM
-  // from 40rem; everything from 48rem. What is hidden shows in the detail row.
+  // from 40rem; everything from 48rem, without the details column. Below that
+  // the detail row shows what is hidden.
   const COL_SM = "hidden sm:table-cell";
   const COL_MD = "hidden md:table-cell";
-  const colCount = () => window.matchMedia("(min-width: 48rem)").matches ? 10
-    : window.matchMedia("(min-width: 40rem)").matches ? 5 : 3;
+  // Columns of the detail row (only shown below 48rem).
+  const colCount = () => window.matchMedia("(min-width: 40rem)").matches ? 5 : 3;
 
   // Detail row: one clone of #program-detail-template, placed under its program.
   // MPTS button and CAM select come from the same builders as the table cells.
@@ -804,7 +805,7 @@
       <td class="${COL_MD}">${crypt}</td>
       <td class="${COL_SM}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(progHid(tN)))}</div></td>
       <td class="${COL_MD}">${editControlHtml(tN, svc, "btn-sm")}</td>
-      <td><button type="button" class="btn btn-ghost btn-sm btn-square" title="${t("Details")}" aria-label="${t("Details")}"
+      <td class="md:hidden"><button type="button" class="btn btn-ghost btn-sm btn-square" title="${t("Details")}" aria-label="${t("Details")}"
         aria-expanded="${open}" onclick="toggleProgDetails(${tN},${svc.id})">
         <span class="ico ico-chevron-right ico-16 expand-chevron${open ? " rotate-90" : ""}"></span></button></td>
     </tr>`;
@@ -827,7 +828,7 @@
       <th class="${COL_MD}">${t("Encrypt")}</th>
       <th class="${COL_SM}">${t("CAM")}</th>
       <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
-      <th><span class="sr-only">${t("Details")}</span></th>
+      <th class="md:hidden"><span class="sr-only">${t("Details")}</span></th>
     </tr>`;
   }
 
@@ -3775,13 +3776,12 @@
   takeSipsiSnapshot();
 
   // Re-render on the breakpoints JS depends on: the LCN action-bar hint (64rem)
-  // and the detail rows' column span (40rem / 48rem).
+  // and the detail rows' column span (40rem).
   const xlQuery = window.matchMedia("(min-width: 64rem)");
   const onXlChange = () => refreshActionBar();
   if (typeof xlQuery.addEventListener === "function") xlQuery.addEventListener("change", onXlChange);
   else if (typeof xlQuery.addListener === "function") xlQuery.addListener(onXlChange);
-  ["(min-width: 40rem)", "(min-width: 48rem)"].forEach((q) =>
-    window.matchMedia(q).addEventListener?.("change", () => { if (openRows.size) renderTable(); }));
+  window.matchMedia("(min-width: 40rem)").addEventListener?.("change", () => { if (openRows.size) renderTable(); });
 
   // Rebuild the action bar on crossing 40rem (two-row ↔ single-row) without a
   // selection change. The 64rem crossing is already handled by onXlChange above.
