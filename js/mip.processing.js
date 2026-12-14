@@ -3369,8 +3369,8 @@
           <div class="flex items-center gap-2">
             <span class="ico ico-grip-vertical ico-16 ov-lcn-handle${dragDisabled ? " text-base-content/20 cursor-not-allowed" : " text-base-content/70 cursor-grab"}"
                   aria-label="${dragHandleLabel}" title="${dragHandleLabel}"></span>
-            <span class="font-medium whitespace-nowrap">${window.escapeHtml(window.svcName(svc))}</span>
             ${headendBadge}
+            <span class="font-medium whitespace-nowrap">${window.escapeHtml(window.svcName(svc))}</span>
           </div>
         </td>
         <td class="hidden min-[48rem]:table-cell">${typeCell}</td>

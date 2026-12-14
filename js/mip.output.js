@@ -656,8 +656,8 @@
         <td class="max-w-72 cursor-pointer${dimmed}" data-ov-namecell
             title="${t("Click to select — Shift-click to select a range")}">
           <div class="flex items-center gap-1">
-            <span class="truncate${effOn ? " font-semibold" : ""}" title="${window.escapeHtml(s.name)}">${window.escapeHtml(s.name)}</span>
             ${headendBadge(hidOf(s.tN))}
+            <span class="truncate${effOn ? " font-semibold" : ""}" title="${window.escapeHtml(s.name)}">${window.escapeHtml(s.name)}</span>
             ${svcDupBadge}
           </div>
         </td>
@@ -706,8 +706,8 @@
         <td class="max-w-72">
           <div class="flex items-center gap-2">
             <span class="badge badge-sm badge-ghost">EIT</span>
-            <span class="italic text-base-content/80">${t("Combined EIT")}</span>
             ${headendBadge(h)}
+            <span class="italic text-base-content/80">${t("Combined EIT")}</span>
           </div>
         </td>
         <td class="font-mono">${window.escapeHtml(cm.destIp || "—")}</td>
