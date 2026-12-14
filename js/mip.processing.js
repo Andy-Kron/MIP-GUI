@@ -739,11 +739,17 @@
   function syncTspFilterModal() {
     const heWrap = document.getElementById("tsp-fm-he-wrap");
     if (heWrap) {
-      heWrap.classList.toggle("hidden", LIST_HES.length < 2);
+      // Every headend is offered; with mixed output types the labels say which
+      // (another type means another table, see filterHeadend).
+      heWrap.classList.toggle("hidden", !MULTI);
       const heSel = document.getElementById("tsp-fm-he");
-      heSel.innerHTML = `<option value="0">${t("All headends")}</option>` +
-        LIST_HES.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}</option>`).join("");
-      heSel.value = String(heFilter);
+      const mixed = LIST_HES.length < HEADENDS.length;
+      const typeOf = (h) => CFGS[h].output.tstype.toUpperCase();
+      // With only one headend of this type, "all" would just be that one.
+      const single = mixed && LIST_HES.length === 1;
+      heSel.innerHTML = (single ? "" : `<option value="0">${t("All headends")}${mixed ? " (" + TSTYPE.toUpperCase() + ")" : ""}</option>`) +
+        HEADENDS.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}${mixed ? " · " + typeOf(h) : ""}</option>`).join("");
+      heSel.value = String(heFilter || (single ? LIST_HES[0] : 0));
     }
     const tunerSel = document.getElementById("tsp-fm-tuner");
     if (tunerSel) {
@@ -844,9 +850,27 @@
   };
 
   // === Table interactions ============================================================
-  window.filterHeadend = function (h) {
-    heFilter = +h || 0;
-    renderTable();
+  // A headend of the other output type needs the other table: switch the page to
+  // it and keep the filter on that headend.
+  window.filterHeadend = async function (v) {
+    const h = +v || 0;
+    if (!h || LIST_HES.includes(h)) {
+      heFilter = h;
+      renderTable();
+      return;
+    }
+    if (window.MIP_DIRTY && !(await window.confirmDialog({
+      title: t("Unsaved changes"),
+      message: t("Discard unsaved changes and switch the headend?"),
+      confirmText: t("Discard"),
+      variant: "warning",
+    }))) { syncTspFilterModal(); return; }
+    window.MIP_DIRTY = false;
+    const url = new URL(window.location.href);
+    url.searchParams.set("he", h);
+    url.searchParams.set("hefilter", "1");
+    ["tuner", "svc"].forEach((k) => url.searchParams.delete(k));
+    window.location.href = url.href;
   };
 
   window.filterTuner = function (n) {
@@ -3370,6 +3394,7 @@
   // === Init =========================================================================
   (function initFromUrl() {
     const params = new URLSearchParams(window.location.search);
+    if (params.get("hefilter") && LIST_HES.length > 1) heFilter = HID;
     const tuner = parseInt(params.get("tuner"), 10);
     if (tuner >= 1 && tuner <= MipConfig.TUNER_COUNT) {
       currentFilter = tuner;
