@@ -1677,18 +1677,22 @@
     return true;
   };
 
-  // Shared export bundle. Used by config-page's CSV exports and the M3U page.
-  // Derives services from latest scan and exposes id-resolution helpers
-  // (TSID/ONID with NIT overrides).
+  // Shared export bundle for the site-wide M3U/CSV exports: per headend the
+  // services from the latest scan plus id-resolution helpers (TSID/ONID with
+  // NIT overrides).
   window.loadExportData = function () {
     const MipConfig = window.MipConfig;
-    let cfg = MipConfig.load(MipConfig.current());
-    cfg = MipConfig.buildServicesFromScan(cfg);
-    const tstype = cfg.output.tstype || "spts";
-    const tuners = MipConfig.loadTuners(MipConfig.current());
-    function scanIds(tN) { return MipConfig.getTunerScanIds(tN, cfg); }
-    function mptsIds(mptsId) { return MipConfig.resolveMptsIds(cfg, mptsId); }
-    return { cfg, tstype, tuners, scanIds, mptsIds };
+    const headends = MipConfig.headends().map((h) => {
+      const cfg = MipConfig.buildServicesFromScan(MipConfig.load(h));
+      return {
+        h, cfg, tstype: cfg.output.tstype || "spts",
+        scanIds: (tN) => MipConfig.getTunerScanIds(tN, cfg),
+        mptsIds: (mptsId) => MipConfig.resolveMptsIds(cfg, mptsId),
+      };
+    });
+    // "spts"/"mpts", or "all" when the headends differ — used in file names.
+    const tstype = headends.every((d) => d.tstype === headends[0].tstype) ? headends[0].tstype : "all";
+    return { headends, tstype, multi: headends.length > 1 };
   };
 
   // Build M3U playlist from current config (active streams). SPTS reads
@@ -1696,14 +1700,14 @@
   // (player-view of the routing). LCN=0 entries land at the end without prefix.
   // Returns { text, tstype, count }.
   window.buildM3uContent = function () {
-    const d = window.loadExportData();
-    const cfg = d.cfg, tstype = d.tstype;
+    const bundle = window.loadExportData();
     const svcName = window.svcName, svcSid = window.svcSid;
 
+    const entries = [];
+    bundle.headends.forEach((d) => {
+    const cfg = d.cfg, tstype = d.tstype;
     const mptsById = {};
     (cfg.mpts || []).forEach((m) => { mptsById[m.id] = m; });
-
-    const entries = [];
     for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
       (cfg.services[ti] || []).forEach((s) => {
         if (!s.select) return;
@@ -1734,6 +1738,7 @@
         });
       });
     }
+    });
 
     entries.sort((a, b) => {
       if (a.lcn === 0 && b.lcn === 0) return 0;
@@ -1752,7 +1757,7 @@
       }
       lines.push(url);
     });
-    return { text: lines.join("\n"), tstype, count: entries.length };
+    return { text: lines.join("\n"), tstype: bundle.tstype, count: entries.length };
   };
 
   // LCN-list CSV export. Shell-level so both the Backup/Documentation export
@@ -1760,29 +1765,30 @@
   // Mirrors Active Streams: in MPTS mode the effective routing (proto/ip/port)
   // comes from the assigned modulator, not the service.
   window.exportLcnCsv = function () {
-    const d = window.loadExportData();
-    const cfg = d.cfg, tstype = d.tstype;
+    const bundle = window.loadExportData();
     const svcName = window.svcName, svcSid = window.svcSid;
-    const mptsById = {};
-    (cfg.mpts || []).forEach((m) => { mptsById[m.id] = m; });
     const sep = ";";
+    const head = bundle.multi ? [t("Headend")] : [];
     const lines = [];
-    lines.push(["LCN", t("Service"), t("Proto"), t("Destination IP"), t("Dest. Port"), t("S-Type"), t("SID"), t("TSID"), t("ONID")].join(sep));
+    lines.push(["LCN", ...head, t("Service"), t("Proto"), t("Destination IP"), t("Dest. Port"), t("S-Type"), t("SID"), t("TSID"), t("ONID")].join(sep));
     const entries = [];
-    for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
-      (cfg.services[ti] || []).forEach((s) => {
-        if (!s.lcn || !s.select) return;
-        entries.push(s);
-      });
-    }
-    entries.sort((a, b) => (+a.lcn || 0) - (+b.lcn || 0));
-    entries.forEach((s) => {
+    bundle.headends.forEach((d) => {
+      const mptsById = {};
+      (d.cfg.mpts || []).forEach((m) => { mptsById[m.id] = m; });
+      for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+        (d.cfg.services[ti] || []).forEach((s) => {
+          if (!s.lcn || !s.select) return;
+          entries.push({ s, h: d.h, m: d.tstype === "mpts" && s.mpts ? mptsById[s.mpts] : null });
+        });
+      }
+    });
+    entries.sort((a, b) => (+a.s.lcn || 0) - (+b.s.lcn || 0));
+    entries.forEach(({ s, h, m }) => {
       const stl = MipConfig.serviceTypeLabel(s.serviceType || 1);
-      const m = tstype === "mpts" && s.mpts ? mptsById[s.mpts] : null;
       const proto = m ? (m.proto || "UDP") : (s.proto || "UDP");
       const ip    = m ? (m.ip   || "")    : (s.ip   || "");
       const port  = m ? (m.port || "")    : (s.port || "");
-      lines.push([s.lcn, '"' + svcName(s) + '"', proto, ip, port, stl + " (" + (s.serviceType || 1) + ")", svcSid(s) || "", s.tsId || 0, s.onId || 0].join(sep));
+      lines.push([s.lcn, ...(bundle.multi ? ["H" + h] : []), '"' + svcName(s) + '"', proto, ip, port, stl + " (" + (s.serviceType || 1) + ")", svcSid(s) || "", s.tsId || 0, s.onId || 0].join(sep));
     });
     if (lines.length <= 1) {
       if (window.showToast) window.showToast(t("No LCN assignments found"), { variant: "info" });
@@ -1799,33 +1805,38 @@
   // service (S{idx}); MPTS one row per active
   // modulator with assigned services (M{id}).
   window.exportStreamsCsv = function () {
-    const d = window.loadExportData();
-    const cfg = d.cfg, tstype = d.tstype;
+    const bundle = window.loadExportData();
+    const tstype = bundle.tstype;
     const sep = ";";
     const lines = [];
     const svcName = window.svcName, svcSid = window.svcSid;
-    lines.push(["#", t("Name"), t("Type"), t("Proto"), t("Destination IP"), t("Dest. Port"), t("SID"), t("TSID"), t("ONID")].join(sep));
-    if (tstype === "spts") {
-      let idx = 0;
-      for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
-        (cfg.services[ti] || []).forEach((s) => {
-          if (!s.select || !s.ip || s.streamOn === false) return;
-          idx++;
-          lines.push(["S" + idx, '"' + svcName(s) + '"', "SPTS", s.proto || "UDP", s.ip, s.port, svcSid(s) || "", s.tsId || 0, s.onId || 0].join(sep));
+    const head = bundle.multi ? [t("Headend")] : [];
+    lines.push(["#", ...head, t("Name"), t("Type"), t("Proto"), t("Destination IP"), t("Dest. Port"), t("SID"), t("TSID"), t("ONID")].join(sep));
+    let idx = 0;
+    bundle.headends.forEach((d) => {
+      const cfg = d.cfg;
+      const headendCol = bundle.multi ? ["H" + d.h] : [];
+      if (d.tstype === "spts") {
+        for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+          (cfg.services[ti] || []).forEach((s) => {
+            if (!s.select || !s.ip || s.streamOn === false) return;
+            idx++;
+            lines.push(["S" + idx, ...headendCol, '"' + svcName(s) + '"', "SPTS", s.proto || "UDP", s.ip, s.port, svcSid(s) || "", s.tsId || 0, s.onId || 0].join(sep));
+          });
+        }
+      } else {
+        (cfg.mpts || []).forEach((m) => {
+          if (m.active === false) return;
+          let cnt = 0;
+          for (let tj = 1; tj <= MipConfig.TUNER_COUNT; tj++) {
+            (cfg.services[tj] || []).forEach((s) => { if (s.select && s.mpts === m.id) cnt++; });
+          }
+          if (cnt === 0) return;
+          const ids = d.mptsIds(m.id);
+          lines.push(["M" + m.id, ...headendCol, '"' + (m.alias || "") + '"', "MPTS", m.proto || "UDP", m.ip, m.port, "", ids.tsId, ids.onId].join(sep));
         });
       }
-    } else {
-      (cfg.mpts || []).forEach((m) => {
-        if (m.active === false) return;
-        let cnt = 0;
-        for (let tj = 1; tj <= MipConfig.TUNER_COUNT; tj++) {
-          (cfg.services[tj] || []).forEach((s) => { if (s.select && s.mpts === m.id) cnt++; });
-        }
-        if (cnt === 0) return;
-        const ids = d.mptsIds(m.id);
-        lines.push(["M" + m.id, '"' + (m.alias || "") + '"', "MPTS", m.proto || "UDP", m.ip, m.port, "", ids.tsId, ids.onId].join(sep));
-      });
-    }
+    });
     const filename = "mip-16-06-" + tstype + "-streams.csv";
     window.downloadBlob(lines.join("\n"), filename, "text/csv");
     if (window.showToast) window.showToast(t("Exported") + " " + filename, { variant: "success" });

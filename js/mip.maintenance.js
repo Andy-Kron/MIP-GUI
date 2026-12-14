@@ -444,7 +444,7 @@
       cfg = MipConfig.buildServicesFromScan(cfg);
       const productType = "MIP 16-06";
       const customName = (cfg.device && cfg.device.name && cfg.device.name !== productType) ? cfg.device.name : "";
-      const deviceName = customName || productType;
+      const deviceName = (window.hasMultipleHeadends() ? "H" + HID + " " : "") + (customName || productType);
       const escapeHtml = window.escapeHtml;
       const now = new Date();
       const dateStr = now.getFullYear() + "-"
@@ -704,7 +704,8 @@
     async function doClearConfig() {
       const ok = await window.confirmDialog({
         title: t("Clear device configuration"),
-        message: t("Clear all configured inputs and outputs?") + "\n"
+        message: (window.hasMultipleHeadends() ? window.headendLabel(HID) + "\n" : "")
+               + t("Clear all configured inputs and outputs?") + "\n"
                + t("This action cannot be undone."),
         confirmText: t("Clear"),
         variant: "error",
@@ -1406,6 +1407,7 @@
 
   // === Boot =====================================================================
   function init() {
+    window.renderHeadendSelect({ container: $("he-host") });
     initDevice();
     initNetwork();
     initConfig();
