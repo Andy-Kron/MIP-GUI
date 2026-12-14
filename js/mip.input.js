@@ -266,7 +266,7 @@
             <td class="text-end font-mono" data-tuner-freq>—</td>
             <td class="text-center font-mono" data-tuner-pol>—</td>
             <td class="text-center"><span class="badge badge-soft whitespace-nowrap" data-tuner-status></span></td>
-            <td class="text-end"><span class="tuner-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span></td>
+            <td class="text-end"><span class="row-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span></td>
           </tr>
         `;
       });

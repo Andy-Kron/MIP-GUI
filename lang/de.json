@@ -674,5 +674,6 @@
   "The headend could not be added": "Die Kopfstelle konnte nicht hinzugefügt werden",
   "The list is full (4 headends).": "Die Liste ist voll (4 Kopfstellen).",
   "This IP address is already in the list": "Diese IP-Adresse ist schon in der Liste",
-  "This device": "Dieses Gerät"
+  "This device": "Dieses Gerät",
+  "Select an output from the list to edit it.": "Zum Bearbeiten einen Ausgang in der Liste wählen."
 }

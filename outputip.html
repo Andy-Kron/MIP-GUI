@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.400">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.405">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -186,8 +186,8 @@
             <div class="rail-detail-head">
               <h3 class="text-xl font-semibold text-base-content" data-i18n="Outputs">Outputs</h3>
             </div>
-            <div class="rail-detail-body overflow-x-auto">
-              <table class="table table-narrow table-flat w-full">
+            <div class="rail-detail-body">
+              <table class="table w-full" id="mpts-table">
                 <thead>
                   <tr>
                     <th id="ov-mrail-device" data-i18n="Device">Device</th>
@@ -195,6 +195,7 @@
                     <th data-i18n="Destination IP">Destination IP</th>
                     <th class="text-end" data-i18n="Dest. Port">Dest. Port</th>
                     <th class="text-center" data-i18n="Output mode">Output mode</th>
+                    <th aria-hidden="true"></th>
                   </tr>
                 </thead>
                 <tbody id="ov-mrail-host"></tbody>
@@ -202,13 +203,90 @@
             </div>
           </aside>
 
-          <!-- Detail card (base-100). -->
-          <div class="rail-detail-panel overflow-clip rounded-box border border-divider">
-            <div id="ov-mdetail-host"></div>
+          <!-- Detail slot beside the rail (from 64rem). Below that the detail is
+               inserted as a row under the tapped output (mip.output.js). -->
+          <div id="ov-mdetail-host" class="hidden lg:block flex-1 min-w-0">
+            <div id="ov-mdetail-empty" class="rounded-box border border-dashed border-divider bg-base-100 px-4 py-16 text-center text-base-content/70"
+                 data-i18n="Select an output from the list to edit it.">Select an output from the list to edit it.</div>
           </div>
 
         </div>
       </div>
+
+
+      <!-- Output detail: defined once, one clone is placed per selection. -->
+      <template id="mpts-detail-template">
+        <div class="rail-detail-panel overflow-clip rounded-box border border-divider">
+          <div class="ov-mdetail">
+            <div class="flex items-center gap-2">
+              <h3 class="text-xl font-semibold" data-slot="title"></h3>
+              <button type="button" class="detail-close btn btn-ghost btn-square ms-auto -me-2"
+                      data-i18n-aria-label="Close" aria-label="Close">
+                <span class="ico ico-close ico-20"></span>
+              </button>
+            </div>
+            <input type="text" class="ov-mdetail-alias mt-2" maxlength="20" data-f="alias"
+                   data-i18n-placeholder="Alias" placeholder="Alias">
+
+            <hr class="rail-detail-hr border-divider">
+
+            <h3 class="text-lg font-semibold mb-4" data-i18n="Settings">Settings</h3>
+            <div class="rail-detail-field-grid">
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Output mode">Output mode</legend>
+                <select class="select w-full" data-f="mode">
+                  <option value="off" data-i18n="Off">Off</option>
+                  <option value="UDP">UDP</option>
+                  <option value="RTP">RTP</option>
+                </select>
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Destination IP">Destination IP</legend>
+                <input type="text" class="input w-full font-mono" maxlength="15" data-f="ip" data-ov-dest>
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Dest. Port">Dest. Port</legend>
+                <input type="text" class="input w-full font-mono" inputmode="numeric" maxlength="5" minlength="4" data-f="port">
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Source Port">Source Port</legend>
+                <input type="text" class="input w-full font-mono" inputmode="numeric" maxlength="5" data-f="srcPort">
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Rate">Rate</legend>
+                <select class="select w-full" data-f="rate">
+                  <option value="VBR">VBR</option>
+                  <option value="CBR auto">CBR auto</option>
+                  <option value="CBR">CBR</option>
+                </select>
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Mbps">Mbps</legend>
+                <input type="text" class="input w-full font-mono" inputmode="numeric" data-f="cbr">
+              </fieldset>
+            </div>
+
+            <hr class="rail-detail-hr border-divider">
+
+            <h3 class="text-lg font-semibold mb-4" data-i18n="Fill rate">Fill rate</h3>
+            <div class="w-full">
+              <div class="flex items-center justify-between text-sm mb-1">
+                <span class="font-mono" data-slot="rate"></span>
+              </div>
+              <div data-slot="cap"></div>
+            </div>
+
+            <hr class="rail-detail-hr border-divider">
+
+            <div>
+              <h3 class="text-lg font-medium mb-2">
+                <span data-i18n="Programs">Programs</span>&nbsp;(<span data-slot="count"></span>)
+              </h3>
+              <div data-slot="programs"></div>
+            </div>
+          </div>
+        </div>
+      </template>
 
     </section>
 
@@ -231,6 +309,6 @@
   <script src="./js/mip.shell.js?v=5.0.278" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
-  <script src="./js/mip.output.js?v=3.0.161" defer></script>
+  <script src="./js/mip.output.js?v=3.0.162" defer></script>
 </body>
 </html>

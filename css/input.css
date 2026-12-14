@@ -893,31 +893,49 @@ body {
   [data-page="input"] .rail-detail-head { padding-inline: 1rem; }
   [data-page="input"] .rail-detail-body { overflow-y: auto; padding-inline: 1rem; }
 }
-/* Tuner rows: 0.5rem vertical, 0.25rem horizontal (not the detail row). */
-#tuner-table > thead > tr > th,
-#tuner-table > tbody > tr > td:not([colspan]) { padding: 0.5rem 0.25rem; }
-#tuner-list > tr[aria-current="true"] { outline: 2px solid var(--color-primary); outline-offset: -2px; }
-/* Row chevron: down/up where the detail opens under the row, right beside it. */
-#tuner-list > tr[aria-current="true"] .tuner-chevron { rotate: 180deg; }
+/* Output rail: same behaviour as the tuner rail. Below 64rem it must not be a
+   scroll container either, and the Device column needs a 27rem list. */
+[data-page="output"] .rail-detail-body { container: output-list / inline-size; }
+#mpts-table.multi-headend > thead th:first-child,
+.multi-headend > #ov-mrail-host > tr > td:first-child:not([colspan]) { display: none; }
+@container output-list (min-width: 27rem) {
+  #mpts-table.multi-headend > thead th:first-child,
+  .multi-headend > #ov-mrail-host > tr > td:first-child:not([colspan]) { display: table-cell; }
+}
 @media (min-width: 64rem) {
-  #tuner-list > tr .tuner-chevron,
-  #tuner-list > tr[aria-current="true"] .tuner-chevron { rotate: -90deg; }
+  /* Narrower than the tuner list: the programs table in the detail has one
+     column more (link to Processing). */
+  [data-page="output"] .rail-detail-rail { width: 30rem; flex-basis: 30rem; }
+  [data-page="output"] .rail-detail-rail:has(.multi-headend) { width: 32rem; flex-basis: 32rem; }
+  [data-page="output"] .rail-detail-body { overflow: auto; padding-inline: 1rem; }
+  [data-page="output"] .rail-detail-head { padding-inline: 1rem; }
+}
+/* Tuner and output rows: 0.5rem vertical, 0.25rem horizontal (not the detail row). */
+:is(#tuner-table, #mpts-table) > thead > tr > th,
+:is(#tuner-table, #mpts-table) > tbody > tr > td:not([colspan]) { padding: 0.5rem 0.25rem; }
+:is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+/* Row chevron: down/up where the detail opens under the row, right beside it. */
+:is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] .row-chevron { rotate: 180deg; }
+@media (min-width: 64rem) {
+  :is(#tuner-list, #ov-mrail-host) > tr .row-chevron,
+  :is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] .row-chevron { rotate: -90deg; }
 }
 /* Inline detail: the wrapper cell must not inherit table padding or text size. */
-#tuner-list > .inline-detail-row > td { padding: 0; font-size: var(--text-base); }
+:is(#tuner-list, #ov-mrail-host) > .inline-detail-row > td { padding: 0; font-size: var(--text-base); }
 /* Below 64rem row and detail are one block: a single primary bar on the left,
    no card inside the card, no close button. */
 @media not all and (min-width: 64rem) {
-  #tuner-list > tr[aria-current="true"] { outline: 0; border-bottom: 0; }
+  :is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] { outline: 0; border-bottom: 0; }
   #tuner-list > tr[aria-current="true"] > td:nth-child(2),
-  #tuner-list > .inline-detail-row > td { box-shadow: inset 3px 0 0 var(--color-primary); }
+  #ov-mrail-host > tr[aria-current="true"] > td:first-child,
+  :is(#tuner-list, #ov-mrail-host) > .inline-detail-row > td { box-shadow: inset 3px 0 0 var(--color-primary); }
   @container tuner-list (min-width: 24rem) {
     .multi-headend > #tuner-list > tr[aria-current="true"] > td:nth-child(2) { box-shadow: none; }
     .multi-headend > #tuner-list > tr[aria-current="true"] > td:first-child { box-shadow: inset 3px 0 0 var(--color-primary); }
   }
   .inline-detail-row .rail-detail-panel { border: 0; border-radius: 0; padding-inline: 0.75rem; }
   .inline-detail-row .rail-detail-hr { margin-inline: -0.75rem; }
-  .inline-detail-row #detail-close { display: none; }
+  .inline-detail-row :is(#detail-close, .detail-close) { display: none; }
   .inline-detail-row .rail-detail-panel .detail-actions { margin-inline: -0.75rem; padding-inline: 0.75rem; }
 }
 .detail-actions {
@@ -930,7 +948,7 @@ body {
 @media (min-width: 64rem) { .detail-actions { margin: 1.5rem -1.5rem -1.5rem; padding: 0.75rem 1.5rem; } }
 #tuner-list > tr:not(.inline-detail-row):hover,
 #tuner-list > tr[aria-current="true"],
-#ov-mrail-host > tr:hover,
+#ov-mrail-host > tr:not(.inline-detail-row):hover,
 #ov-mrail-host > tr[aria-current="true"] { background-color: var(--color-base-200); }
 
 /* Maintenance defers the rail switch to 64rem/1024px instead of the shared

@@ -60,7 +60,9 @@
   let ovModeFilter = "all"; // 'all'|'off'|'UDP'|'RTP'
   let ovDestFilter = "all"; // 'all'|'missing'|'duplicate'
   let sptsConflictSet = new Set(); // "T{n}_{sid}" keys with a duplicate active destination, recomputed by checkDestDuplicates
-  let mptsSelected = 1;  // MPTS master-detail: id of the modulator shown in the detail (session-only)
+  let mptsSelected = null;   // modulator open in the detail (running id), none on load
+  let detail = null;         // the mounted clone of #mpts-detail-template, or null
+  const wide = window.matchMedia("(min-width: 64rem)");
   let dirty = false;
   let actionBar = null;
   // Per-row change snapshot (SPTS only) — drives the left warning-accent on
@@ -239,7 +241,7 @@
     // ACTIVE modulator's committed IP is informational only (input-warning) —
     // duplicate multicast addresses are legitimate. Off modulators can't
     // conflict — they don't emit.
-    const inp = document.querySelector("#ov-mdetail-host [data-ov-dest]");
+    const inp = document.querySelector("#ov-mgrid [data-ov-dest]");
     if (!inp) return;
     const v = inp.value.trim();
     const selOff = !MPTS.some((m) => m.uid === mptsSelected && m.active !== false);
@@ -355,8 +357,8 @@
     else document.getElementById("ov-streams-tbody").innerHTML = "";
     if (mpts) renderMpts();
     else {
+      closeMptsDetail();
       document.getElementById("ov-mrail-host").innerHTML = "";
-      document.getElementById("ov-mdetail-host").innerHTML = "";
     }
     syncToolButtons();
     // Refresh open SPTS modal (identifier or stream-on state may have changed).
@@ -808,10 +810,25 @@
   // expandable: the detail shows fill rate, alias, TSID/ONID and the contained
   // programs. Expanded modulator ids live in a session Set (survives table
   // re-renders); no persistence.
+  // Opens a modulator's detail (used by deep links and the apply gate).
   window.selectMptsMod = function (id) {
     mptsSelected = id;
     renderMpts();
   };
+  // Rail row click: the open row closes the detail, another row switches.
+  function toggleMptsMod(id) {
+    if (id === mptsSelected) { closeMptsDetail(); renderMpts(); return; }
+    window.selectMptsMod(id);
+    const row = document.querySelector(`#ov-mrail-host [data-mpts="${id}"]`);
+    const top = row.getBoundingClientRect().top;
+    if (!wide.matches && (top < 0 || top > window.innerHeight / 2)) row.scrollIntoView({ block: "start" });
+  }
+  function closeMptsDetail() {
+    detail?.remove();
+    detail = null;
+    mptsSelected = null;
+    document.getElementById("ov-mdetail-empty").hidden = false;
+  }
 
   // Active modulators whose destination IP/port/source-port is range-invalid.
   // Blocks Apply. Shared by the rail warning markers (renderMpts, merged with
@@ -859,9 +876,10 @@
     const errors = computeMptsBad();
     const dupes = computeMptsDupes();
 
-    // Keep the selection valid.
+    // A selection the filter hides closes its detail.
     const list = mptsView();
-    if (!list.some((m) => m.uid === mptsSelected)) mptsSelected = list[0] ? list[0].uid : 1;
+    if (mptsSelected && !list.some((m) => m.uid === mptsSelected)) closeMptsDetail();
+    detail?.remove();   // may sit in a rail row that is rebuilt below
 
     // Rail (master) — table like the Tuner rail: Device · Output · destination ·
     // port · output mode. The mode badge carries the status: success = active &
@@ -881,36 +899,90 @@
           <td class="font-mono whitespace-nowrap">${window.escapeHtml(String(m.ip || "—"))}</td>
           <td class="text-end font-mono">${window.escapeHtml(String(m.port || "—"))}</td>
           <td class="text-center"><span class="badge badge-soft whitespace-nowrap${badgeCls}"${hint}>${mode}</span></td>
+          <td class="text-end"><span class="row-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span></td>
         </tr>`;
     }).join("");
+    document.getElementById("mpts-table").classList.toggle("multi-headend", MULTI);
 
     const cur = list.find((m) => m.uid === mptsSelected);
-    document.getElementById("ov-mdetail-host").innerHTML = cur ? renderMptsDetail(cur, dupIps) : "";
+    if (cur) {
+      if (!detail) detail = createMptsDetail();
+      paintMptsDetail(cur, dupIps);
+      placeMptsDetail();
+    }
     checkDestDuplicates();
   }
 
-  // Detail for the selected modulator: a linear stack of sections mirroring
-  // the Input page's tuner detail — header (title + On/Off checkbox) →
-  // divider → labeled alias field → fill rate → settings fields → divider →
-  // programs table. No tabs; every field is always in the DOM, so the
-  // apply-gate can always find a Settings input-error.
-  function renderMptsDetail(m, dupIps) {
+  // === MPTS detail ==================================================
+  // One clone of #mpts-detail-template for the selected modulator, placed
+  // beside the rail (>=64rem) or as a row under it — like the Input page.
+  // Edits go straight to the model and are committed by the page's action bar.
+  function createMptsDetail() {
+    const node = document.getElementById("mpts-detail-template").content.firstElementChild.cloneNode(true);
+    const f = (name) => node.querySelector(`[data-f="${name}"]`);
+    const set = (name) => (e) => window.setMptsProp(mptsSelected, name, e.target.value);
+    f("alias").addEventListener("change", set("alias"));
+    f("mode").addEventListener("change", (e) => window.setMptsOutputMode(mptsSelected, e.target.value));
+    f("ip").addEventListener("input", (e) => window.ovValidateIp(e.target));
+    f("ip").addEventListener("change", set("ip"));
+    f("port").addEventListener("input", (e) => window.ovValidatePort(e.target));
+    f("port").addEventListener("change", set("port"));
+    f("srcPort").addEventListener("input", (e) => window.ovValidateSrcPort(e.target));
+    f("srcPort").addEventListener("change", set("srcPort"));
+    f("rate").addEventListener("change", set("rate"));
+    f("cbr").addEventListener("change", (e) => window.setMptsProp(mptsSelected, "cbr", +e.target.value));
+    node.querySelector(".detail-close").addEventListener("click", () => { closeMptsDetail(); renderMpts(); });
+    f("ip").placeholder = t("Destination IP");
+    f("port").placeholder = t("Dest. Port");
+    window.translatePage(node);
+    return node;
+  }
+
+  function placeMptsDetail() {
+    const rail = document.getElementById("ov-mrail-host");
+    const oldRow = rail.querySelector(":scope > .inline-detail-row");
+    document.getElementById("ov-mdetail-empty").hidden = !!detail;
+    if (detail) {
+      if (wide.matches) {
+        document.getElementById("ov-mdetail-host").appendChild(detail);
+      } else {
+        const row = document.createElement("tr");
+        row.className = "inline-detail-row";
+        const cell = row.insertCell();
+        cell.colSpan = MULTI ? 6 : 5;
+        cell.appendChild(detail);
+        rail.querySelector(`[data-mpts="${mptsSelected}"]`).after(row);
+      }
+    }
+    oldRow?.remove();
+  }
+
+  function paintMptsDetail(m, dupIps) {
     const svcs = getMptsServices(m.uid);
     const totalBr = svcs.reduce((sum, item) => sum + (item.svc.br || 0), 0);
-    const ipCls = dupIps && dupIps[m.ip] ? " input-warning" : "";
+    const f = (name) => detail.querySelector(`[data-f="${name}"]`);
+    const slot = (name) => detail.querySelector(`[data-slot="${name}"]`);
 
     // Fill rate: CBR → against configured capacity (overflow → red), with a
     // "used / cap" label; else against the DVB-C reference scale. The bar
     // tone/pct is owned by the shared renderCapacityBar; only the label differs.
-    let rateLabel, capBar;
-    if (m.rate === "CBR") {
-      const cap = +m.cbr || 0;
-      rateLabel = totalBr.toFixed(1) + " / " + cap.toFixed(1) + " " + t("Mbps");
-      capBar = window.renderCapacityBar(totalBr, { cap });
-    } else {
-      rateLabel = totalBr.toFixed(1) + " " + t("Mbps");
-      capBar = window.renderCapacityBar(totalBr);
-    }
+    const cap = m.rate === "CBR" ? +m.cbr || 0 : null;
+    slot("rate").textContent = totalBr.toFixed(1) + (cap === null ? "" : " / " + cap.toFixed(1)) + " " + t("Mbps");
+    slot("cap").innerHTML = window.renderCapacityBar(totalBr, cap === null ? undefined : { cap });
+
+    slot("title").textContent = (MULTI ? "H" + hidOf(m.uid) + " · " : "") + t("Output") + " " + m.id;
+    f("alias").value = m.alias || "";
+    f("mode").value = m.active === false ? "off" : m.proto;
+    f("ip").value = m.ip || "";
+    f("ip").classList.toggle("input-warning", !!(dupIps && dupIps[m.ip]));
+    f("ip").classList.remove("input-error");
+    f("port").value = m.port || "";
+    f("port").classList.remove("input-error");
+    f("srcPort").value = m.srcPort != null ? m.srcPort : 1000;
+    f("srcPort").classList.remove("input-error");
+    f("rate").value = m.rate;
+    f("cbr").value = mptsDisplayBitrate(m, totalBr);
+    f("cbr").disabled = m.rate !== "CBR";
 
     // Programs — same table styling as the Tuner detail's Programs panel
     // (table-narrow table-flat, Program name/Type/CA/SID columns), plus a
@@ -955,85 +1027,8 @@
     } else {
       progs = '<div class="text-base-content/80 text-sm">' + t("No programs assigned") + '</div>';
     }
-
-    return `
-      <div class="ov-mdetail">
-        <div class="flex items-center gap-3 flex-wrap">
-          <h3 class="text-xl font-semibold">${MULTI ? "H" + hidOf(m.uid) + " · " : ""}${t("Output")} ${m.id}</h3>
-        </div>
-        <input type="text" class="ov-mdetail-alias mt-2" maxlength="20" value="${window.escapeHtml(m.alias || "")}"
-               placeholder="${t("Alias")}" onchange="setMptsProp(${m.uid},'alias',this.value)">
-
-        <hr class="rail-detail-hr border-divider">
-
-        <h3 class="text-lg font-semibold mb-4">${t("Settings")}</h3>
-
-        <div class="mt-6">
-          <div class="rail-detail-field-grid">
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend">${t("Output mode")}</legend>
-              <select class="select w-full" onchange="setMptsOutputMode(${m.uid},this.value)">
-                <option value="off"${m.active === false ? " selected" : ""}>${t("Off")}</option>
-                <option value="UDP"${m.active !== false && m.proto === "UDP" ? " selected" : ""}>UDP</option>
-                <option value="RTP"${m.active !== false && m.proto === "RTP" ? " selected" : ""}>RTP</option>
-              </select>
-            </fieldset>
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend">${t("Destination IP")}</legend>
-              <input type="text" class="input w-full font-mono${ipCls}"
-                     maxlength="15" data-ov-dest value="${m.ip || ""}" placeholder="${t("Destination IP")}"
-                     oninput="ovValidateIp(this)" onchange="setMptsProp(${m.uid},'ip',this.value)">
-            </fieldset>
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend">${t("Dest. Port")}</legend>
-              <input type="text" class="input w-full font-mono" inputmode="numeric"
-                     maxlength="5" minlength="4" value="${m.port || ""}" placeholder="${t("Dest. Port")}"
-                     oninput="ovValidatePort(this)" onchange="setMptsProp(${m.uid},'port',this.value)">
-            </fieldset>
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend">${t("Source Port")}</legend>
-              <input type="text" class="input w-full font-mono" inputmode="numeric"
-                     maxlength="5" value="${m.srcPort != null ? m.srcPort : 1000}"
-                     oninput="ovValidateSrcPort(this)" onchange="setMptsProp(${m.uid},'srcPort',this.value)">
-            </fieldset>
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend">${t("Rate")}</legend>
-              <select class="select w-full" onchange="setMptsProp(${m.uid},'rate',this.value)">
-                <option value="VBR"${m.rate === "VBR" ? " selected" : ""}>VBR</option>
-                <option value="CBR auto"${m.rate === "CBR auto" ? " selected" : ""}>CBR auto</option>
-                <option value="CBR"${m.rate === "CBR" ? " selected" : ""}>CBR</option>
-              </select>
-            </fieldset>
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend">${t("Mbps")}</legend>
-              <input type="text" class="input w-full font-mono" inputmode="numeric"
-                     value="${mptsDisplayBitrate(m, totalBr)}"
-                     ${m.rate === "CBR" ? "" : "disabled"}
-                     onchange="setMptsProp(${m.uid},'cbr',+this.value)">
-            </fieldset>
-          </div>
-        </div>
-
-        <hr class="rail-detail-hr border-divider">
-
-        <h3 class="text-lg font-semibold mb-4">${t("Fill rate")}</h3>
-
-        <div class="w-full">
-          <div class="flex items-center justify-between text-sm mb-1">
-            <span class="font-mono">${rateLabel}</span>
-          </div>
-          ${capBar}
-        </div>
-
-        <hr class="rail-detail-hr border-divider">
-
-        <div>
-          <h3 class="text-lg font-medium mb-2">
-            <span>${t("Programs")}</span>&nbsp;(${svcs.length})
-          </h3>
-          ${progs}
-        </div>
-      </div>`;
+    slot("count").textContent = svcs.length;
+    slot("programs").innerHTML = progs;
   }
 
   // === MPTS batch (flat single-panel form) ==========================
@@ -1437,7 +1432,7 @@
       const bad = computeMptsBad();
       // Only the selected modulator's dest field is in the DOM; if it shows a red
       // (uncommitted invalid) value, block on it too.
-      if (document.querySelector("#ov-mgrid input.input-error")) bad.add(mptsSelected);
+      if (mptsSelected && document.querySelector("#ov-mgrid input.input-error")) bad.add(mptsSelected);
       if (bad.size) {
         // Jump the master-detail to the first offender so the red field is visible.
         mptsSelected = Math.min(...bad);
@@ -1563,8 +1558,9 @@
   // one-shot at init, mirrors the tuner-list wiring in mip.input.js.
   document.getElementById("ov-mrail-host")?.addEventListener("click", (e) => {
     const row = e.target.closest("[data-mpts]");
-    if (row) window.selectMptsMod(parseInt(row.dataset.mpts, 10));
+    if (row) toggleMptsMod(parseInt(row.dataset.mpts, 10));
   });
+  wide.addEventListener("change", () => { if (detail) placeMptsDetail(); });
 
   // === Sub-section switching ========================================================
   // Output now has a single sub-section (streams) — LCN moved to Processing
