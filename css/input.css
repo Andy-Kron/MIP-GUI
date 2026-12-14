@@ -1340,7 +1340,6 @@ header .join .btn:active {
 
 /* MPTS cell remove button — the assigned M{n} chip (btn-secondary). Hovering it
    turns error-red to signal "click removes the assignment". */
-.tsp-mpts-remove:hover { --btn-color: var(--color-error); }
 
 /* One raised/pressed shadow pair shared by ALL three MPTS colour surfaces —
  * the M-cell pill, the popover assign tiles and the aside chip — so they read
@@ -1359,8 +1358,6 @@ header .join .btn:active {
   --mpts-shadow-raised: 0 0 0 1px oklch(100% 0 0 / 0.14), 0 2px 6px oklch(100% 0 0 / 0.10);
   --mpts-shadow-pressed: inset 0 2px 4px 0 oklch(0% 0 0 / 0.5);
 }
-.tsp-mpts-raised { box-shadow: var(--mpts-shadow-raised); }
-.tsp-mpts-pressed { box-shadow: var(--mpts-shadow-pressed); }
 
 /* The 16 MPTS colour swatches (M-cell in the grid list, popover assign tiles,
  * SI/PSI NIT badge) take their fill/text from the data-mpts map below. Full

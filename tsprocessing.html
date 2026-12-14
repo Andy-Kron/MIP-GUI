@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.420">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.426">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -215,16 +215,16 @@
 
       </div>
 
-      <!-- MPTS table: detail row under an open program, cloned by buildDetailRow().
-           Lines hide at the width from which their value is a table column; from md
-           there is no detail row. Bitrate and SID are only in the Edit dialog. -->
+      <!-- MPTS table: detail row under an open program, cloned by buildDetailRow()
+           (below 48rem only). Lines hide at the width from which their value is a
+           table column. -->
       <template id="program-detail-template">
         <tr class="tsp-detail-row md:hidden">
           <td>
             <div class="flex flex-col items-start gap-2 py-2 px-2 text-sm">
-              <div class="flex sm:hidden flex-wrap items-center gap-x-6 gap-y-1">
-                <span class="w-12 shrink-0 text-base-content/60" data-i18n="MPTS">MPTS</span>
-                <div class="w-24" data-f="mpts"></div>
+              <div class="flex sm:hidden flex-col gap-1">
+                <span class="text-base-content/60" data-i18n="MPTS">MPTS</span>
+                <div data-f="mpts"></div>
               </div>
               <div class="flex sm:hidden flex-wrap items-center gap-x-6 gap-y-1">
                 <span class="w-12 shrink-0 text-base-content/60" data-i18n="CAM">CAM</span>
@@ -657,6 +657,6 @@
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.333" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.337" defer></script>
 </body>
 </html>
