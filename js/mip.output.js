@@ -22,13 +22,34 @@
   const MipConfig = window.MipConfig;
 
   // === State ========================================================
-  const HID = MipConfig.current();
-  let CFG = MipConfig.load(HID);
-  CFG = MipConfig.buildServicesFromScan(CFG);
-  let TSTYPE = CFG.output.tstype;
-  const TUNERS = MipConfig.loadTuners(HID);
-  const SVC = CFG.services;
-  const MPTS = CFG.mpts;
+  // All headends on one page. Tuners and modulators are addressed by a running
+  // id: (headend - 1) * 16 + local number.
+  const TC = MipConfig.TUNER_COUNT;
+  const hidOf = (id) => Math.floor((id - 1) / TC) + 1;
+  const numOf = (id) => ((id - 1) % TC) + 1;
+  const HEADENDS = MipConfig.headends();
+  const MULTI = HEADENDS.length > 1;
+  const CFGS = {};
+  HEADENDS.forEach((h) => { CFGS[h] = MipConfig.buildServicesFromScan(MipConfig.load(h)); });
+  const modeOfHeadend = (h) => CFGS[h].output.tstype;
+  const ALL_TUNERS = HEADENDS.flatMap((h) =>
+    MipConfig.loadTuners(h).map((tn) => ({ n: (h - 1) * TC + tn.n, hid: h })));
+  const TUNERS = ALL_TUNERS.filter((tn) => modeOfHeadend(tn.hid) === "spts");
+  const svcsOf = (id) => CFGS[hidOf(id)].services[numOf(id)] || [];
+  // Modulators of all MPTS headends; `uid` is non-enumerable so it is never saved.
+  const MPTS = HEADENDS.filter((h) => modeOfHeadend(h) === "mpts").flatMap((h) =>
+    CFGS[h].mpts.map((m) => Object.defineProperty(m, "uid", { value: (h - 1) * TC + m.id, configurable: true })));
+  // Headend filter: "all" or an id (shared with the Input page).
+  let heFilter = +localStorage.getItem("mip-headend-filter") || "all";
+  if (heFilter !== "all" && HEADENDS.indexOf(heFilter) === -1) heFilter = "all";
+  const inView = (h) => heFilter === "all" || heFilter === h;
+  const hasSpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "spts");
+  const hasMpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "mpts");
+  const mptsView = () => MPTS.filter((m) => inView(hidOf(m.uid)));
+  const tunerTag = (id) => (MULTI ? "H" + hidOf(id) + " · " : "") + "T" + numOf(id);
+  const tunerLabel = (id) => (MULTI ? "H" + hidOf(id) + " · " : "") + window.t("Tuner") + " " + numOf(id);
+  const mptsName = (id) => (MULTI ? "H" + hidOf(id) + " " : "") + "M" + numOf(id);
+  const headendBadge = (h) => MULTI ? `<span class="badge badge-ghost badge-sm font-mono">H${h}</span>` : "";
   let sptsSort = { col: null, dir: null };  // 'name'|'ip'|null — Port/Output mode aren't sortable
   let ovNameSearch = ""; // SPTS service-name search filter, lowercased
   // SPTS filter bar (mirrors TS-Processing's Programs-tab filter — Tuner/Type/
@@ -62,7 +83,17 @@
   const sptsSelection = new Set();
   let sptsLastPick = null;  // {tN, sid} anchor for shift-range
 
-  function saveConfig() { return MipConfig.save(CFG); }
+  // Apply writes only the headends whose streams or modulators changed.
+  const headendState = (h) => JSON.stringify([CFGS[h].services, CFGS[h].mpts]);
+  const saved = {};
+  HEADENDS.forEach((h) => { saved[h] = headendState(h); });
+  function saveConfig() {
+    return HEADENDS.filter((h) => headendState(h) !== saved[h]).every((h) => {
+      if (!MipConfig.save(CFGS[h])) return false;
+      saved[h] = headendState(h);
+      return true;
+    });
+  }
   function mark() {
     if (dirty) return;
     dirty = true;
@@ -70,7 +101,7 @@
   }
 
   function getService(tN, sid) {
-    return SVC[tN] && SVC[tN].find((s) => s.id === +sid);
+    return svcsOf(tN).find((s) => s.id === +sid);
   }
 
   function sptsRowSnap(s) {
@@ -78,7 +109,7 @@
   }
   function takeSptsSnapshot() {
     _sptsSnap = {};
-    TUNERS.forEach((tu) => (SVC[tu.n] || []).forEach((s) => {
+    TUNERS.forEach((tu) => svcsOf(tu.n).forEach((s) => {
       _sptsSnap[sptsSelKey(tu.n, s.id)] = sptsRowSnap(s);
     }));
   }
@@ -140,12 +171,27 @@
   // the live edit check (checkDestDuplicates).
   function activeMptsDestIps(excludeId) {
     return MPTS
-      .filter((m) => m.id !== excludeId && m.active !== false && m.ip)
+      .filter((m) => m.uid !== excludeId && m.active !== false && m.ip)
       .map((m) => m.ip);
   }
+  // "ip:port" of every switched-on SPTS stream, across all headends; `skip`
+  // holds "tunerId_sid" rows that are checked from their live inputs instead.
+  function sptsDestKeys(skip) {
+    const keys = [];
+    TUNERS.forEach((tu) => svcsOf(tu.n).forEach((s) => {
+      if (!s.select || s.streamOn === false || !s.ip || (skip && skip.has(tu.n + "_" + s.id))) return;
+      keys.push(s.ip + ":" + svcPort(s));
+    }));
+    return keys;
+  }
+  const mptsDestKeys = () => MPTS.filter((m) => m.active !== false && m.ip).map((m) => m.ip + ":" + (+m.port || 0));
 
+  // Destinations share one network, so every headend counts, visible or not.
   function checkDestDuplicates() {
-    if (TSTYPE === "spts") {
+    checkSptsDuplicates();
+    checkMptsDuplicates();
+  }
+  function checkSptsDuplicates() {
       // Flat table: every row's dest field is in the DOM. Recompute the
       // ip:port conflict set from live input values (not just the model) so
       // an in-progress edit is reflected immediately, then mark every row.
@@ -164,8 +210,10 @@
         seen.get(key).push(row);
       });
       sptsConflictSet = new Set();
+      const inDom = new Set(rows.map((row) => row.dataset.spts));
+      const elsewhere = new Set(sptsDestKeys(inDom).concat(mptsDestKeys()));
       seen.forEach((rowsForKey, key) => {
-        if (rowsForKey.length <= 1) return;
+        if (rowsForKey.length <= 1 && !elsewhere.has(key)) return;
         rowsForKey.forEach((row) => sptsConflictSet.add(row.dataset.spts));
       });
       // A shared destination is informational only (input-warning) — duplicate
@@ -184,17 +232,17 @@
         }
         if (portEl) portEl.classList.toggle("input-warning", conflict);
       });
-      return;
-    }
+  }
+  function checkMptsDuplicates() {
     // Master-detail: only the selected modulator's dest field is in the DOM.
     // A range-invalid IP blocks apply (input-error); a duplicate with another
     // ACTIVE modulator's committed IP is informational only (input-warning) —
     // duplicate multicast addresses are legitimate. Off modulators can't
     // conflict — they don't emit.
-    const inp = document.querySelector("[data-ov-dest]");
+    const inp = document.querySelector("#ov-mdetail-host [data-ov-dest]");
     if (!inp) return;
     const v = inp.value.trim();
-    const selOff = !MPTS.some((m) => m.id === mptsSelected && m.active !== false);
+    const selOff = !MPTS.some((m) => m.uid === mptsSelected && m.active !== false);
     const others = activeMptsDestIps(mptsSelected);
     const isDup = !!v && !selOff && others.includes(v);
     const isInvalidRange = !!v && !window.isValidDestIp(v);
@@ -228,7 +276,7 @@
     checkDestDuplicates();
   };
   window.setMptsProp = function (id, k, v) {
-    const m = MPTS.find((x) => x.id === id);
+    const m = MPTS.find((x) => x.uid === id);
     if (!m) return;
     if (k === "ip") {
       const trimmed = (v || "").trim();
@@ -259,7 +307,7 @@
   // untouched in the model so switching back to UDP/RTP restores whichever
   // protocol was last active.
   window.setMptsOutputMode = function (id, mode) {
-    const m = MPTS.find((x) => x.id === id);
+    const m = MPTS.find((x) => x.uid === id);
     if (!m) return;
     if (mode === "off") { m.active = false; }
     else { m.active = true; m.proto = mode; }
@@ -297,12 +345,20 @@
     // Toggle SPTS table card + its filter toolbar vs MPTS master-detail cards
     // by mode. The chip row keeps its own [hidden] toggle (active-filter
     // count, see renderOvChipRow) — this only accounts for the mode switch.
-    document.getElementById("ov-spts-toolbar")?.classList.toggle("hidden", TSTYPE !== "spts");
-    if (TSTYPE !== "spts") document.getElementById("ov-chiprow")?.setAttribute("hidden", "");
-    document.getElementById("ov-spts-card")?.classList.toggle("hidden", TSTYPE !== "spts");
-    document.getElementById("ov-mgrid-wrap")?.classList.toggle("hidden", TSTYPE === "spts");
-    if (TSTYPE === "spts") renderSpts();
-    else renderMpts();
+    const spts = hasSpts(), mpts = hasMpts();
+    document.getElementById("ov-spts-toolbar")?.classList.toggle("hidden", !spts);
+    if (!spts) document.getElementById("ov-chiprow")?.setAttribute("hidden", "");
+    document.getElementById("ov-spts-card")?.classList.toggle("hidden", !spts);
+    document.getElementById("ov-mgrid-wrap")?.classList.toggle("hidden", !mpts);
+    document.getElementById("ov-mgrid-wrap")?.classList.toggle("mt-6", spts && mpts);
+    if (spts) renderSpts();
+    else document.getElementById("ov-streams-tbody").innerHTML = "";
+    if (mpts) renderMpts();
+    else {
+      document.getElementById("ov-mrail-host").innerHTML = "";
+      document.getElementById("ov-mdetail-host").innerHTML = "";
+    }
+    syncToolButtons();
     // Refresh open SPTS modal (identifier or stream-on state may have changed).
     if (document.getElementById("ov-spts-modal")?.open) {
       renderSptsModalContent();
@@ -321,7 +377,7 @@
   // service can't conflict, same rule both places use.
   function sptsDupDestKeys() {
     const counts = {};
-    TUNERS.forEach((tu) => (SVC[tu.n] || []).forEach((s) => {
+    TUNERS.forEach((tu) => svcsOf(tu.n).forEach((s) => {
       if (!s.select || s.streamOn === false || !s.ip || !s.port) return;
       const k = s.ip + ":" + s.port;
       counts[k] = (counts[k] || 0) + 1;
@@ -335,7 +391,7 @@
   // half of the filter bar's/modal's "{visible} of {total}" counter.
   function sptsRawCount() {
     let n = 0;
-    TUNERS.forEach((tu) => (SVC[tu.n] || []).forEach((s) => { if (s.select) n++; }));
+    TUNERS.forEach((tu) => { if (inView(tu.hid)) svcsOf(tu.n).forEach((s) => { if (s.select) n++; }); });
     return n;
   }
 
@@ -349,9 +405,9 @@
   function sptsRows() {
     let list = [];
     TUNERS.forEach((tu) => {
-      if (ovTunerFilter && tu.n !== ovTunerFilter) return;
-      const ids = MipConfig.getTunerScanIds(tu.n, CFG);
-      (SVC[tu.n] || []).forEach((s) => {
+      if (!inView(tu.hid) || (ovTunerFilter && tu.n !== ovTunerFilter)) return;
+      const ids = MipConfig.getTunerScanIds(numOf(tu.n), CFGS[tu.hid]);
+      svcsOf(tu.n).forEach((s) => {
         if (!s.select) return;
         list.push({
           tN: tu.n, sid: s.id, ip: s.ip || "", port: s.port || 0, proto: s.proto || "UDP",
@@ -468,7 +524,7 @@
     const tunerSel = document.getElementById("ov-fm-tuner");
     if (tunerSel) {
       let opts = `<option value="0">${t("All tuners")}</option>`;
-      TUNERS.forEach((tu) => { opts += `<option value="${tu.n}">${t("Tuner")} ${tu.n}</option>`; });
+      TUNERS.forEach((tu) => { if (inView(tu.hid)) opts += `<option value="${tu.n}">${tunerLabel(tu.n)}</option>`; });
       tunerSel.innerHTML = opts;
       tunerSel.value = String(ovTunerFilter);
     }
@@ -490,7 +546,7 @@
 
     let chips = "";
     if (ovNameSearch) chips += chip('"' + ovNameSearch + '"', "search");
-    if (ovTunerFilter !== 0) chips += chip(t("Tuner") + " " + ovTunerFilter, "tuner");
+    if (ovTunerFilter !== 0) chips += chip(tunerLabel(ovTunerFilter), "tuner");
     if (ovTypeFilter !== "all") chips += chip(t(ovTypeFilter), "type");
     if (ovModeFilter !== "all") chips += chip(ovModeFilter === "off" ? t("Off") : ovModeFilter, "mode");
     if (ovDestFilter !== "all") chips += chip(ovDestFilter === "missing" ? t("No destination") : t("Duplicate"), "dest");
@@ -558,7 +614,8 @@
     // card, not here) is a read-only monitoring entry, not a real program: no
     // data-spts/data-pick, excluded from checkDestDuplicates(), filters and
     // the "{visible} of {total}" Programs counter below.
-    const combinedRow = renderCombinedEitRow();
+    const combinedRow = HEADENDS.filter((h) => inView(h) && modeOfHeadend(h) === "spts")
+      .map(renderCombinedEitRow).join("");
     let html = "";
     if (list.length === 0 && !combinedRow) {
       const msg = (ovNameSearch || ovActiveFilterCount() > 0)
@@ -600,6 +657,7 @@
             title="${t("Click to select — Shift-click to select a range")}">
           <div class="flex items-center gap-1">
             <span class="truncate${effOn ? " font-semibold" : ""}" title="${window.escapeHtml(s.name)}">${window.escapeHtml(s.name)}</span>
+            ${headendBadge(hidOf(s.tN))}
             ${svcDupBadge}
           </div>
         </td>
@@ -640,8 +698,8 @@
   // and the enable toggle are configured on Processing's EIT card
   // (js/mip.processing.js), not here; this is display-only, no inputs.
   // Output mode is always UDP (no protocol choice for this stream).
-  function renderCombinedEitRow() {
-    const cm = CFG.sipsi && CFG.sipsi.eit && CFG.sipsi.eit.combinedMulticast;
+  function renderCombinedEitRow(h) {
+    const cm = CFGS[h].sipsi && CFGS[h].sipsi.eit && CFGS[h].sipsi.eit.combinedMulticast;
     if (!cm || !cm.enabled) return "";
     return `
       <tr class="bg-base-200/40">
@@ -649,6 +707,7 @@
           <div class="flex items-center gap-2">
             <span class="badge badge-sm badge-ghost">EIT</span>
             <span class="italic text-base-content/80">${t("Combined EIT")}</span>
+            ${headendBadge(h)}
           </div>
         </td>
         <td class="font-mono">${window.escapeHtml(cm.destIp || "—")}</td>
@@ -656,7 +715,7 @@
         <td>UDP</td>
         <td class="font-mono">—</td>
         <td>
-          <a href="tsprocessing.html?sec=services&advanced=eit" class="btn btn-ghost btn-sm btn-square"
+          <a href="tsprocessing.html?he=${h}&sec=services&advanced=eit" class="btn btn-ghost btn-sm btn-square"
              aria-label="${t("Open in Processing")}" title="${t("Open in Processing")}">
             <span class="ico ico-muted ico-external-link ico-16"></span>
           </a>
@@ -703,7 +762,7 @@
     return `
       <div class="flex flex-col gap-4">
         <div class="text-sm text-base-content/80 -mt-2">
-          T${tN} · ${svc.ip || "—"} : ${svc.port || "—"}
+          ${tunerTag(tN)} · ${svc.ip || "—"} : ${svc.port || "—"}
         </div>
         <div>
           <div class="text-sm font-semibold mb-2">${t("Stream identifiers")}</div>
@@ -716,7 +775,7 @@
         </div>
         <div class="flex flex-col gap-2">
           <a class="btn btn-ghost btn-sm justify-start"
-             href="tsprocessing.html?tuner=${tN}&svc=${sid}">
+             href="tsprocessing.html?he=${hidOf(tN)}&tuner=${numOf(tN)}&svc=${sid}">
             <span class="ico ico-muted ico-external-link ico-16"></span>
             <span>${t("Open in Processing")}</span>
           </a>
@@ -732,10 +791,10 @@
     if (!box) return;
     const { tN, sid } = sptsModalCtx;
     const svc = getService(tN, sid);
-    const ids = MipConfig.getTunerScanIds(tN, CFG);
+    const ids = MipConfig.getTunerScanIds(numOf(tN), CFGS[hidOf(tN)]);
     box.innerHTML =
       '<h3 class="font-semibold text-lg mb-4 truncate">' +
-        window.escapeHtml(svc ? window.svcName(svc) : "T" + tN + " · " + sid) + "</h3>" +
+        window.escapeHtml(svc ? window.svcName(svc) : tunerTag(tN) + " · " + sid) + "</h3>" +
       buildSptsModalBody(tN, sid, ids) +
       '<div class="modal-action">' +
         '<button type="button" class="btn btn-ghost btn-sm" onclick="closeSptsModal()">' +
@@ -765,7 +824,7 @@
       const ipBad = m.ip && !window.isValidDestIp(m.ip);
       const portBad = m.port && !window.isValidPort(m.port);
       const spBad = !Number.isInteger(+sp) || +sp < 1000 || +sp > 65535;
-      if (ipBad || portBad || spBad) bad.add(m.id);
+      if (ipBad || portBad || spBad) bad.add(m.uid);
     });
     return bad;
   }
@@ -776,25 +835,19 @@
   function computeMptsDupes() {
     const dup = new Set();
     const dupIps = window.findDuplicates(activeMptsDestIps());
-    MPTS.forEach((m) => { if (m.active !== false && m.ip && dupIps[m.ip]) dup.add(m.id); });
+    const spts = new Set(sptsDestKeys());
+    MPTS.forEach((m) => {
+      if (m.active !== false && m.ip && (dupIps[m.ip] || spts.has(m.ip + ":" + (+m.port || 0)))) dup.add(m.uid);
+    });
     return dup;
   }
 
   function getMptsServices(id) {
     const out = [];
-    TUNERS.forEach((tu) => (SVC[tu.n] || []).forEach((s) => {
-      if (s.select && s.mpts === id) out.push({ svc: s, tN: tu.n });
+    ALL_TUNERS.filter((tu) => tu.hid === hidOf(id)).forEach((tu) => svcsOf(tu.n).forEach((s) => {
+      if (s.select && s.mpts === numOf(id)) out.push({ svc: s, tN: tu.n });
     }));
     return out;
-  }
-
-  // Headend type + control IP — identifies the device once one UI serves several.
-  function deviceChip() {
-    const cfg = window.MipConfig.load(HID);
-    const name = (cfg.device && cfg.device.name) || "MIP 16-06";
-    const ip = (cfg.network && cfg.network.eth1 && cfg.network.eth1.ip) || "";
-    return `<span class="inline-flex flex-col rounded-field border border-divider bg-base-200 px-2 py-0.5 font-mono text-xs leading-tight">
-      <span>${window.escapeHtml(name)}</span><span>${window.escapeHtml(ip)}</span></span>`;
   }
 
   function renderMpts() {
@@ -807,21 +860,21 @@
     const dupes = computeMptsDupes();
 
     // Keep the selection valid.
-    if (!MPTS.some((m) => m.id === mptsSelected)) mptsSelected = MPTS[0] ? MPTS[0].id : 1;
+    const list = mptsView();
+    if (!list.some((m) => m.uid === mptsSelected)) mptsSelected = list[0] ? list[0].uid : 1;
 
     // Rail (master) — table like the Tuner rail: Device · Output · destination ·
     // port · output mode. The mode badge carries the status: success = active &
     // valid, warning = active but invalid/duplicate destination (a duplicate is
     // informational only — it doesn't block Apply), neutral = off.
-    const chip = deviceChip();
-    document.getElementById("ov-mrail-host").innerHTML = MPTS.map((m) => {
-      const warn = errors.has(m.id) || dupes.has(m.id);
+    document.getElementById("ov-mrail-host").innerHTML = list.map((m) => {
+      const warn = errors.has(m.uid) || dupes.has(m.uid);
       const off = m.active === false;
       const badgeCls = off ? "" : (warn ? " badge-warning" : " badge-success");
       const mode = off ? t("Off") : String(m.proto || "udp").toUpperCase();
       const hint = !off && warn ? ` title="${window.escapeHtml(t("Check destination"))}"` : "";
-      return `<tr data-mpts="${m.id}" class="cursor-pointer" aria-current="${m.id === mptsSelected}">
-          <td>${chip}</td>
+      return `<tr data-mpts="${m.uid}" class="cursor-pointer" aria-current="${m.uid === mptsSelected}">
+          <td>${window.deviceChip(hidOf(m.uid))}</td>
           <td class="text-center"><button type="button" class="font-semibold cursor-pointer px-2">${m.id}</button></td>
           <td class="font-mono whitespace-nowrap">${window.escapeHtml(String(m.ip || "—"))}</td>
           <td class="text-end font-mono">${window.escapeHtml(String(m.port || "—"))}</td>
@@ -829,7 +882,7 @@
         </tr>`;
     }).join("");
 
-    const cur = MPTS.find((m) => m.id === mptsSelected);
+    const cur = list.find((m) => m.uid === mptsSelected);
     document.getElementById("ov-mdetail-host").innerHTML = cur ? renderMptsDetail(cur, dupIps) : "";
     checkDestDuplicates();
   }
@@ -840,7 +893,7 @@
   // programs table. No tabs; every field is always in the DOM, so the
   // apply-gate can always find a Settings input-error.
   function renderMptsDetail(m, dupIps) {
-    const svcs = getMptsServices(m.id);
+    const svcs = getMptsServices(m.uid);
     const totalBr = svcs.reduce((sum, item) => sum + (item.svc.br || 0), 0);
     const ipCls = dupIps && dupIps[m.ip] ? " input-warning" : "";
 
@@ -865,7 +918,7 @@
     if (svcs.length > 0) {
       const rows = svcs.map((item) => {
         const s = item.svc;
-        const href = "tsprocessing.html?sec=services&tuner=" + item.tN + "&svc=" + s.id;
+        const href = "tsprocessing.html?he=" + hidOf(item.tN) + "&sec=services&tuner=" + numOf(item.tN) + "&svc=" + s.id;
         const name = window.escapeHtml(window.svcName(s));
         const tm = window.svcTypeMeta(s);
         return `
@@ -904,10 +957,10 @@
     return `
       <div class="ov-mdetail">
         <div class="flex items-center gap-3 flex-wrap">
-          <h3 class="text-xl font-semibold">${t("Output")} ${m.id}</h3>
+          <h3 class="text-xl font-semibold">${MULTI ? "H" + hidOf(m.uid) + " · " : ""}${t("Output")} ${m.id}</h3>
         </div>
         <input type="text" class="ov-mdetail-alias mt-2" maxlength="20" value="${window.escapeHtml(m.alias || "")}"
-               placeholder="${t("Alias")}" onchange="setMptsProp(${m.id},'alias',this.value)">
+               placeholder="${t("Alias")}" onchange="setMptsProp(${m.uid},'alias',this.value)">
 
         <hr class="rail-detail-hr border-divider">
 
@@ -917,7 +970,7 @@
           <div class="rail-detail-field-grid">
             <fieldset class="fieldset">
               <legend class="fieldset-legend">${t("Output mode")}</legend>
-              <select class="select w-full" onchange="setMptsOutputMode(${m.id},this.value)">
+              <select class="select w-full" onchange="setMptsOutputMode(${m.uid},this.value)">
                 <option value="off"${m.active === false ? " selected" : ""}>${t("Off")}</option>
                 <option value="UDP"${m.active !== false && m.proto === "UDP" ? " selected" : ""}>UDP</option>
                 <option value="RTP"${m.active !== false && m.proto === "RTP" ? " selected" : ""}>RTP</option>
@@ -927,23 +980,23 @@
               <legend class="fieldset-legend">${t("Destination IP")}</legend>
               <input type="text" class="input w-full font-mono${ipCls}"
                      maxlength="15" data-ov-dest value="${m.ip || ""}" placeholder="${t("Destination IP")}"
-                     oninput="ovValidateIp(this)" onchange="setMptsProp(${m.id},'ip',this.value)">
+                     oninput="ovValidateIp(this)" onchange="setMptsProp(${m.uid},'ip',this.value)">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend">${t("Dest. Port")}</legend>
               <input type="text" class="input w-full font-mono" inputmode="numeric"
                      maxlength="5" minlength="4" value="${m.port || ""}" placeholder="${t("Dest. Port")}"
-                     oninput="ovValidatePort(this)" onchange="setMptsProp(${m.id},'port',this.value)">
+                     oninput="ovValidatePort(this)" onchange="setMptsProp(${m.uid},'port',this.value)">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend">${t("Source Port")}</legend>
               <input type="text" class="input w-full font-mono" inputmode="numeric"
                      maxlength="5" value="${m.srcPort != null ? m.srcPort : 1000}"
-                     oninput="ovValidateSrcPort(this)" onchange="setMptsProp(${m.id},'srcPort',this.value)">
+                     oninput="ovValidateSrcPort(this)" onchange="setMptsProp(${m.uid},'srcPort',this.value)">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend">${t("Rate")}</legend>
-              <select class="select w-full" onchange="setMptsProp(${m.id},'rate',this.value)">
+              <select class="select w-full" onchange="setMptsProp(${m.uid},'rate',this.value)">
                 <option value="VBR"${m.rate === "VBR" ? " selected" : ""}>VBR</option>
                 <option value="CBR auto"${m.rate === "CBR auto" ? " selected" : ""}>CBR auto</option>
                 <option value="CBR"${m.rate === "CBR" ? " selected" : ""}>CBR</option>
@@ -954,7 +1007,7 @@
               <input type="text" class="input w-full font-mono" inputmode="numeric"
                      value="${mptsDisplayBitrate(m, totalBr)}"
                      ${m.rate === "CBR" ? "" : "disabled"}
-                     onchange="setMptsProp(${m.id},'cbr',+this.value)">
+                     onchange="setMptsProp(${m.uid},'cbr',+this.value)">
             </fieldset>
           </div>
         </div>
@@ -1010,7 +1063,7 @@
   // All 16 modulators — batch changes always apply to every modulator (no scope
   // split; the whole set is small enough to act on as one).
   function batchTargets() {
-    return MPTS.slice();
+    return mptsView();
   }
 
   // Intended new {ip,port,proto,active} for target i (index in the target list).
@@ -1036,7 +1089,7 @@
   function batchCounts(results, targetIds) {
     const counts = {};
     MPTS.forEach((m) => {
-      if (targetIds.has(m.id)) return;
+      if (targetIds.has(m.uid)) return;
       if (m.active !== false && m.ip) {
         const k = m.ip + ":" + (+m.port || 0);
         counts[k] = (counts[k] || 0) + 1;
@@ -1082,7 +1135,7 @@
     const box = document.getElementById("ov-batch-preview");
     if (!box) return;
     const targets = batchTargets();
-    const ids = new Set(targets.map((m) => m.id));
+    const ids = new Set(targets.map((m) => m.uid));
     const results = targets.map((m, i) => computeBatchMod(m, i));
     const counts = batchCounts(results, ids);
     let collide = 0;
@@ -1091,7 +1144,7 @@
       const coll = !!(r.active && r.ip && r.port && counts[r.ip + ":" + r.port] > 1);
       if (coll) collide++;
       const dest = (r.ip ? r.ip + ":" + r.port : "—") + " · " + (r.active ? r.proto : t("Off"));
-      return { name: "M" + m.id, dest, coll };
+      return { name: mptsName(m.uid), dest, coll };
     });
     const shown = rows.slice(0, 8);
     let list = shown.map((r) =>
@@ -1137,7 +1190,7 @@
 
   window.applyMptsBatch = function () {
     const targets = batchTargets();
-    const ids = new Set(targets.map((m) => m.id));
+    const ids = new Set(targets.map((m) => m.uid));
     const results = targets.map((m, i) => computeBatchMod(m, i));
     const counts = batchCounts(results, ids);
     let touched = false;
@@ -1210,7 +1263,7 @@
   // within a tuner, not globally, so an id-keyed Set would misfire here.
   function sptsBatchCounts(targets, results) {
     const counts = {};
-    TUNERS.forEach((tu) => (SVC[tu.n] || []).forEach((s) => {
+    TUNERS.forEach((tu) => svcsOf(tu.n).forEach((s) => {
       if (targets.includes(s)) return;
       if (s.select && s.streamOn !== false && s.ip) {
         const k = s.ip + ":" + svcPort(s);
@@ -1337,7 +1390,7 @@
   // is surprising) and don't re-render (would overwrite the invalid input
   // with the last-valid model value, hiding what the user typed wrong).
   function applyF() {
-    if (TSTYPE === "spts") {
+    if (TUNERS.length) {
       // --- SPTS: DOM-based (all fields visible in the read-only-free table) ---
       // Normalize leading zeros per octet, sync model + re-validate.
       document.querySelectorAll("#ov-streams-tbody [data-ov-dest]").forEach((inp) => {
@@ -1366,9 +1419,10 @@
         window.addLog?.("warn", t("Output apply blocked") + " — " + badRows.size + " " + t("invalid value(s)"));
         return;
       }
-    } else {
+    }
+    if (MPTS.length) {
       // --- MPTS: model-based (collapsed rows keep their detail fields out of
-      // the DOM, so scanning input-error would miss them). Validate CFG.mpts. ---
+      // the DOM, so scanning input-error would miss them). ---
       // Normalize leading zeros directly in the model.
       MPTS.forEach((m) => {
         if (!m.ip) return;
@@ -1385,8 +1439,9 @@
       if (bad.size) {
         // Jump the master-detail to the first offender so the red field is visible.
         mptsSelected = Math.min(...bad);
-        renderMpts();
-        const ids = [...bad].sort((a, b) => a - b).map((id) => "M" + id).join(", ");
+        if (!inView(hidOf(mptsSelected))) setHeadendFilter("all");
+        else renderMpts();
+        const ids = [...bad].sort((a, b) => a - b).map(mptsName).join(", ");
         window.showToast?.(t("Fix invalid destination addresses:") + " " + ids,
           { variant: "warning", duration: 5000 });
         window.addLog?.("warn", t("Output apply blocked") + " — " + bad.size + " " + t("invalid value(s)"));
@@ -1397,17 +1452,14 @@
     // Auto-disable streams with missing IP/port (both modes). A stream without
     // a destination can't emit — the model must match what would actually go out.
     let autoOff = 0;
-    if (TSTYPE === "spts") {
-      TUNERS.forEach((tu) => (SVC[tu.n] || []).forEach((s) => {
-        if (!s.select || s.streamOn === false) return;
-        if (!s.ip || !s.port) { s.streamOn = false; autoOff++; }
-      }));
-    } else {
-      MPTS.forEach((m) => {
-        if (m.active === false) return;
-        if (!m.ip || !m.port) { m.active = false; autoOff++; }
-      });
-    }
+    TUNERS.forEach((tu) => svcsOf(tu.n).forEach((s) => {
+      if (!s.select || s.streamOn === false) return;
+      if (!s.ip || !s.port) { s.streamOn = false; autoOff++; }
+    }));
+    MPTS.forEach((m) => {
+      if (m.active === false) return;
+      if (!m.ip || !m.port) { m.active = false; autoOff++; }
+    });
     if (autoOff) {
       window.showToast?.(autoOff + " " + t("stream(s) auto-disabled — missing IP or port"),
         { variant: "warning", duration: 5000 });
@@ -1419,7 +1471,7 @@
     window.addLog?.("info", t("Output config saved by admin"));
     dirty = false;
     if (actionBar) actionBar.clearDirty();
-    if (TSTYPE === "spts") takeSptsSnapshot();
+    takeSptsSnapshot();
     sptsSelection.clear();
     render();
   }
@@ -1449,32 +1501,48 @@
       back: { label: "Configure programs", href: "tsprocessing.html" },
     });
   }
-  // "Quick settings" tool-trigger: opens the flat quick-settings modal for
-  // the current mode (openMptsBatch / openSptsBatch), built lazily. Sits
-  // before the right-aligned Discard/Apply group, same pattern as
-  // Processing's action-bar segments (actionBar.el.querySelector(".ms-auto")
-  // ?.before(seg)). One-shot at init — TSTYPE is fixed for the page.
+  // Quick settings act per mode; with mixed headends in view both buttons show.
+  function syncToolButtons() {
+    const both = hasSpts() && hasMpts();
+    ["spts", "mpts"].forEach((mode) => {
+      const btn = document.querySelector('[data-quick="' + mode + '"]');
+      if (!btn) return;
+      btn.hidden = !(mode === "spts" ? hasSpts() : hasMpts());
+      btn.querySelector("[data-quick-mode]").textContent = both ? " · " + mode.toUpperCase() : "";
+    });
+  }
   if (actionBar) {
     // Selection pill (SPTS only) — narrows the Quick settings target set to
-    // the picked rows. Empty until pickSptsRow() fills it; refreshed by
-    // refreshSptsSelectionBar() on every renderSpts().
-    if (TSTYPE === "spts") {
-      const selSeg = document.createElement("div");
-      selSeg.id = "ov-ab-selseg";
-      selSeg.className = "flex items-center gap-2";
-      actionBar.el.querySelector(".ms-auto")?.before(selSeg);
-    }
+    // the picked rows. Empty until pickSptsRow() fills it.
+    const selSeg = document.createElement("div");
+    selSeg.id = "ov-ab-selseg";
+    selSeg.className = "flex items-center gap-2";
+    actionBar.el.querySelector(".ms-auto")?.before(selSeg);
     const toolSeg = document.createElement("div");
     toolSeg.className = "flex items-center gap-2";
-    const handler = TSTYPE === "mpts" ? "openMptsBatch()" : "openSptsBatch()";
-    toolSeg.innerHTML = `
-      <button type="button" class="btn btn-outline btn-primary" onclick="${handler}"
+    const button = (mode, handler) => `
+      <button type="button" class="btn btn-outline btn-primary" data-quick="${mode}" onclick="${handler}"
               title="${t("Quick settings")}" aria-label="${t("Quick settings")}">
         <span class="ico ico-sliders ico-16"></span>
-        <span class="hidden min-[36rem]:inline" data-i18n="Quick settings">${t("Quick settings")}</span>
+        <span class="hidden min-[36rem]:inline"><span data-i18n="Quick settings">${t("Quick settings")}</span><span data-quick-mode></span></span>
       </button>`;
+    toolSeg.innerHTML = button("spts", "openSptsBatch()") + button("mpts", "openMptsBatch()");
     actionBar.el.querySelector(".ms-auto")?.before(toolSeg);
   }
+
+  // Headend filter above the tables; edits of hidden headends stay in the model.
+  function setHeadendFilter(value) {
+    heFilter = value;
+    localStorage.setItem("mip-headend-filter", String(value));
+    const select = document.querySelector("#he-filter-host select");
+    if (select) select.value = String(value);
+    ovTunerFilter = 0;
+    sptsSelection.clear();
+    render();
+  }
+  window.renderHeadendSelect({
+    container: document.getElementById("he-filter-host"), value: heFilter, all: true, onChange: setHeadendFilter,
+  });
 
   // SPTS row-pick — click on a program name toggles its selection (used to
   // narrow Quick settings), Shift-click extends a range. Delegated on the
@@ -1518,7 +1586,7 @@
     if (tabsCtl) currentSec = tabsCtl.getActive();
   }
 
-  if (TSTYPE === "spts") takeSptsSnapshot();
+  takeSptsSnapshot();
   render();
   // Sync section visibility with the initial sec (renderConfigTabs picked one
   // from ?sec= or its page default).
@@ -1530,6 +1598,9 @@
     const params = new URLSearchParams(location.search);
     const hl = params.get("highlight");
     if (!hl) return;
+    // Links carry running ids; drop the filter if it hides the target.
+    const target = parseInt(hl.split("_")[1], 10);
+    if (target && !inView(hidOf(target))) setHeadendFilter("all");
     setTimeout(() => {
       let row;
       if (hl.indexOf("spts_") === 0) {
