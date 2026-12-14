@@ -36,7 +36,7 @@
     ALL_TUNERS.push({ n: _n, enabled: !(!_tc || _tc.inputSignal === "off") });
   }
 
-  // === All headends (LCN tab) ========================================================
+  // === All devices (LCN tab) ========================================================
   // LCN and the program table span several headends and address tuners by a
   // running id: (headend - 1) * 16 + tuner number.
   const TC = MipConfig.TUNER_COUNT;
@@ -54,7 +54,7 @@
   const lcnSvcs = (id) => lcnCfg(id).services[numOf(id)] || [];
   const lcnService = (id, sid) => lcnSvcs(id).find((s) => s.id === +sid);
   const modeOf = (id) => lcnCfg(id).output.tstype;
-  const tunerTag = (id) => (MULTI ? "HE-" + hidOf(id) + " · " : "") + "T" + numOf(id);
+  const tunerTag = (id) => (MULTI ? window.headendTag(hidOf(id)) + " · " : "") + "T" + numOf(id);
   // The program table lists every headend of the current output type.
   const LIST_HES = HEADENDS.filter((h) => CFGS[h].output.tstype === TSTYPE);
   // Program rows by tuner id; the arrays are the headends' own service lists.
@@ -747,7 +747,7 @@
       const typeOf = (h) => CFGS[h].output.tstype.toUpperCase();
       // With only one headend of this type, "all" would just be that one.
       const single = mixed && LIST_HES.length === 1;
-      heSel.innerHTML = (single ? "" : `<option value="0">${t("All headends")}${mixed ? " (" + TSTYPE.toUpperCase() + ")" : ""}</option>`) +
+      heSel.innerHTML = (single ? "" : `<option value="0">${t("All devices")}${mixed ? " (" + TSTYPE.toUpperCase() + ")" : ""}</option>`) +
         HEADENDS.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}${mixed ? " · " + typeOf(h) : ""}</option>`).join("");
       heSel.value = String(heFilter || (single ? LIST_HES[0] : 0));
     }
@@ -808,7 +808,7 @@
 
     let chips = "";
     if (nameSearch) chips += chip('"' + nameSearch + '"', "search");
-    if (heFilter !== 0) chips += chip("HE-" + heFilter, "he");
+    if (heFilter !== 0) chips += chip(window.headendTag(heFilter), "he");
     if (currentFilter !== 0) chips += chip(t("Tuner") + " " + currentFilter, "tuner");
     if (typeFilter !== "all") chips += chip(t(typeFilter), "type");
     if (cryptFilter !== "all") chips += chip(t(cryptFilter), "crypt");
@@ -861,7 +861,7 @@
     }
     if (window.MIP_DIRTY && !(await window.confirmDialog({
       title: t("Unsaved changes"),
-      message: t("Discard unsaved changes and switch the headend?"),
+      message: t("Discard unsaved changes and switch the device?"),
       confirmText: t("Discard"),
       variant: "warning",
     }))) { syncTspFilterModal(); return; }
@@ -1528,7 +1528,7 @@
       touched = true;
     });
     if (touched) mark();
-    if (skipped) window.showToast(t("Modulators only take programs of their headend") + " (HE-" + HID + ")", { variant: "warning" });
+    if (skipped) window.showToast(t("Modulators only take programs of their device") + " (" + window.headendTag(HID) + ")", { variant: "warning" });
     clearSelection();
     closeModDrawer();
     renderTable();
@@ -2993,7 +2993,7 @@
     const typeCell = `<span class="${tm.cls}">${tm.label}</span>`;
     const cryptCell = renderLockIcon(svc, isExt ? undefined : camSlotsOf(hidOf(entry.tN)));
     const headendBadge = MULTI && !isExt
-      ? `<span class="badge badge-ghost badge-sm font-mono">HE-${hidOf(entry.tN)}</span>` : "";
+      ? `<span class="badge badge-ghost badge-sm font-mono">${window.headendTag(hidOf(entry.tN))}</span>` : "";
     const onblurHandler = isExt
       ? `setLcnFromLcnTableExternal(${svc.uid},this,event)`
       : `setLcnFromLcnTable(${entry.tN},${svc.id},this,event)`;

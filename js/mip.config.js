@@ -193,7 +193,7 @@ var MipConfig = (function() {
     var id = 1;
     while (site.headends.indexOf(id) !== -1) id++;
     purge(id);
-    if (!write(cfgKey(id), { network: { eth1: { ip: ip } } }, 'headend configuration')) return null;
+    if (!write(cfgKey(id), { network: { eth1: { ip: ip } } }, 'device configuration')) return null;
     site.headends.push(id);
     site.headends.sort();
     return saveSite(site) ? id : null;

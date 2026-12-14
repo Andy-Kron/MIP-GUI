@@ -25,7 +25,7 @@
   let heFilter = +localStorage.getItem("mip-headend-filter") || "all";
   if (heFilter !== "all" && !window.MipConfig.headends().includes(heFilter)) heFilter = "all";
   const multi = () => window.hasMultipleHeadends();
-  const headendCell = (h) => multi() ? `<td><span class="badge badge-ghost badge-sm font-mono">HE-${h}</span></td>` : "";
+  const headendCell = (h) => multi() ? `<td>${window.deviceChip(h)}</td>` : "";
 
   // Tuner-table column filters — transient (no persistence, resets on
   // reload), independently toggleable. Base columns (Tuner/System/
@@ -215,7 +215,7 @@
     const el = $("overview-tuner-thead");
     if (!el) return;
     const th = (key, cls) => `<th${cls ? ' class="' + cls + '"' : ""} data-i18n="${key}">${key}</th>`;
-    let html = '<tr><th class="w-6"></th>' + (multi() ? th("Headend") : "") + th("Tuner") + th("System") + th("Frequency") + th("Pol");
+    let html = '<tr><th class="w-6"></th>' + (multi() ? th("Device") : "") + th("Tuner") + th("System") + th("Frequency") + th("Pol");
     if (tunerColFilters.modulation) html += th("SR") + th("Modulation");
     if (tunerColFilters.switch) html += th("Switch type") + th("SAT system");
     if (tunerColFilters.unicable) html += th("UB") + th("UB frequency");
@@ -320,7 +320,7 @@
     const head = TSTYPE === "spts"
       ? [t("ID"), t("Output mode"), t("Destination IP"), t("Dest. Port"), t("Name"), t("Bitrate"), t("SID")]
       : [t("ID"), t("Output mode"), t("Destination IP"), t("Dest. Port"), t("Bitrate")];
-    if (multi()) head.splice(1, 0, t("Headend"));
+    if (multi()) head.splice(1, 0, t("Device"));
     thead.innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>`;
   }
 

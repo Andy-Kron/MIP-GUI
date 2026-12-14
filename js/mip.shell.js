@@ -398,8 +398,8 @@
       <div class="flex items-center gap-1">
       <a href="maintenance.html?area=logs"
          class="btn btn-ghost btn-sm btn-circle"
-         data-i18n-aria-label="Headend status" aria-label="Headend status"
-         data-i18n-title="Headend status" title="Headend status">
+         data-i18n-aria-label="Device status" aria-label="Device status"
+         data-i18n-title="Device status" title="Device status">
         <span class="pip pip-pulse" data-sys-header-pip></span>
       </a>
 
@@ -447,7 +447,7 @@
       <ul popover id="settings-menu-popover"
           style="position-anchor:--settings-menu-anchor"
           class="dropdown dropdown-end menu p-2 shadow bg-base-100 rounded-box w-56">
-        <li><button type="button" data-action-headends><span class="ico ico-muted ico-gear ico-20"></span><span data-i18n="Manage headends">Manage headends</span></button></li>
+        <li><button type="button" data-action-headends><span class="ico ico-muted ico-gear ico-20"></span><span data-i18n="Manage devices">Manage devices</span></button></li>
         <li><a href="${helpHref()}" target="_blank" rel="noopener"><span class="ico ico-muted ico-help ico-20"></span><span data-i18n="Help">Help</span></a></li>
         <li>
           <h2 class="menu-title flex items-center gap-2">
@@ -1305,40 +1305,43 @@
   window.hasMultipleHeadends = () => window.MipConfig.headends().length > 1;
 
   // "HE-2 · MIP 16-06 · 192.168.0.41" for selects and titles.
+  // The one short form for a device, in tables, selects and titles.
+  window.headendTag = (h) => window.t("HE") + "-" + h;
+
   window.headendLabel = function (h) {
     const i = window.MipConfig.info(h);
-    return "HE-" + h + " · " + i.name + " · " + i.ip;
+    return window.headendTag(h) + " · " + i.name + " · " + i.ip;
   };
 
-  // "HE<n>" (German "KS<n>") for the Device column of program and rail tables;
+  // The tag for the Device column of program and rail tables;
   // name and IP in the tooltip.
   window.deviceChip = function (h) {
-    return `<span class="whitespace-nowrap" title="${window.escapeHtml(window.headendLabel(h))}">${window.t("HE")}${h}</span>`;
+    return `<span class="whitespace-nowrap" title="${window.escapeHtml(window.headendLabel(h))}">${window.headendTag(h)}</span>`;
   };
 
   // Headend select; renders nothing while there is only one headend.
   // Without onChange it switches the page's headend (?he=, full reload — the
-  // page modules are built around one device). With `all`, an "All headends"
+  // page modules are built around one device). With `all`, an "All devices"
   // option is offered (value "all").
   // `compact` shows just "HE-<n>" (name and IP in the tooltip) for narrow panels.
   window.renderHeadendSelect = function ({ container, value, all = false, compact = false, onChange } = {}) {
     if (!container || !window.hasMultipleHeadends()) return null;
     const current = value ?? window.MipConfig.current();
-    const options = (all ? [`<option value="all">${window.t("All headends")}</option>`] : [])
+    const options = (all ? [`<option value="all">${window.t("All devices")}</option>`] : [])
       .concat(window.MipConfig.headends().map((h) =>
-        `<option value="${h}">${compact ? "HE-" + h : window.escapeHtml(window.headendLabel(h))}</option>`));
+        `<option value="${h}">${compact ? window.headendTag(h) : window.escapeHtml(window.headendLabel(h))}</option>`));
     const label = document.createElement("label");
-    label.className = compact ? "select el-compact w-full" : "select w-full sm:w-96";
+    label.className = compact ? "select select-primary el-compact w-full" : "select select-primary w-full sm:w-96";
     if (compact) label.title = window.headendLabel(current);
-    label.innerHTML = (compact ? "" : `<span class="label">${window.t("HE")}</span>`) +
-      `<select aria-label="${window.t("Headend")}">${options.join("")}</select>`;
+    label.innerHTML = (compact ? "" : `<span class="label">${window.t("Device")}</span>`) +
+      `<select aria-label="${window.t("Device")}">${options.join("")}</select>`;
     const select = label.querySelector("select");
     select.value = String(current);
     select.addEventListener("change", async () => {
       if (onChange) { onChange(select.value === "all" ? "all" : +select.value); return; }
       if (window.MIP_DIRTY && !(await window.confirmDialog({
         title: window.t("Unsaved changes"),
-        message: window.t("Discard unsaved changes and switch the headend?"),
+        message: window.t("Discard unsaved changes and switch the device?"),
         confirmText: window.t("Discard"),
         variant: "warning",
       }))) { select.value = String(current); return; }
@@ -1371,7 +1374,7 @@
       const last = h === M.HOST
         ? `<span class="badge badge-ghost whitespace-nowrap">${t("This device")}</span>`
         : `<button type="button" class="btn btn-sm btn-outline btn-error" data-he-remove="${h}">${t("Remove")}</button>`;
-      return `<tr><td class="font-semibold">HE-${h}</td><td>${esc(i.name)}</td><td class="font-mono">${esc(i.ip)}</td><td class="text-end">${last}</td></tr>`;
+      return `<tr><td class="font-semibold">${window.headendTag(h)}</td><td>${esc(i.name)}</td><td class="font-mono">${esc(i.ip)}</td><td class="text-end">${last}</td></tr>`;
     }).join("");
     $("he-found").innerHTML = found.length
       ? found.map((n) => `<tr><td>${esc(n.device)}</td><td class="font-mono">${esc(n.ip)}</td>
@@ -1387,19 +1390,19 @@
     let error = "";
     if (!isHostIp(ip)) error = t("Enter a valid IP address");
     else if (M.headends().some((h) => M.info(h).ip === ip)) error = t("This IP address is already in the list");
-    else if (M.addHeadend(ip) === null) error = t("The headend could not be added");
+    else if (M.addHeadend(ip) === null) error = t("The device could not be added");
     $("he-error").textContent = error;
     if (error) return;
     headendsChanged = true;
     $("he-ip").value = "";
-    window.addLog?.("info", "Headend " + ip + " added");
+    window.addLog?.("info", "Device " + ip + " added");
     renderHeadendDialog();
   }
 
   async function removeHeadendFromDialog(h) {
     const t = window.t;
     const ok = await window.confirmDialog({
-      title: t("Remove headend"),
+      title: t("Remove device"),
       message: window.headendLabel(h) + "\n"
              + t("Its configuration and scan results are deleted in this interface."),
       confirmText: t("Remove"),
@@ -1408,7 +1411,7 @@
     if (!ok) return;
     window.MipConfig.removeHeadend(h);
     headendsChanged = true;
-    window.addLog?.("warn", "Headend H" + h + " removed");
+    window.addLog?.("warn", "Device " + window.headendTag(h) + " removed");
     renderHeadendDialog();
   }
 
@@ -1420,7 +1423,7 @@
       dlg.className = "modal";
       dlg.innerHTML = `
         <div class="modal-box max-w-xl">
-          <h3 class="text-lg font-semibold mb-4" data-i18n="Manage headends">Manage headends</h3>
+          <h3 class="text-lg font-semibold mb-4" data-i18n="Manage devices">Manage devices</h3>
           <div class="flex flex-col gap-4">
             <table class="table table-narrow table-flat"><tbody id="he-list"></tbody></table>
             <div>
@@ -1434,7 +1437,7 @@
                 <button id="he-ip-add" type="button" class="btn btn-primary join-item" data-i18n="Add">Add</button>
               </div>
               <p id="he-error" class="text-error" role="alert"></p>
-              <p id="he-full" class="text-base-content/70" data-i18n="The list is full (4 headends)." hidden>The list is full (4 headends).</p>
+              <p id="he-full" class="text-base-content/70" data-i18n="The list is full (4 devices)." hidden>The list is full (4 devices).</p>
             </fieldset>
           </div>
           <div class="modal-action">
@@ -1768,7 +1771,7 @@
     const bundle = window.loadExportData();
     const svcName = window.svcName, svcSid = window.svcSid;
     const sep = ";";
-    const head = bundle.multi ? [t("Headend")] : [];
+    const head = bundle.multi ? [t("Device")] : [];
     const lines = [];
     lines.push(["LCN", ...head, t("Service"), t("Proto"), t("Destination IP"), t("Dest. Port"), t("S-Type"), t("SID"), t("TSID"), t("ONID")].join(sep));
     const entries = [];
@@ -1788,7 +1791,7 @@
       const proto = m ? (m.proto || "UDP") : (s.proto || "UDP");
       const ip    = m ? (m.ip   || "")    : (s.ip   || "");
       const port  = m ? (m.port || "")    : (s.port || "");
-      lines.push([s.lcn, ...(bundle.multi ? ["HE-" + h] : []), '"' + svcName(s) + '"', proto, ip, port, stl + " (" + (s.serviceType || 1) + ")", svcSid(s) || "", s.tsId || 0, s.onId || 0].join(sep));
+      lines.push([s.lcn, ...(bundle.multi ? [window.headendTag(h)] : []), '"' + svcName(s) + '"', proto, ip, port, stl + " (" + (s.serviceType || 1) + ")", svcSid(s) || "", s.tsId || 0, s.onId || 0].join(sep));
     });
     if (lines.length <= 1) {
       if (window.showToast) window.showToast(t("No LCN assignments found"), { variant: "info" });
@@ -1810,12 +1813,12 @@
     const sep = ";";
     const lines = [];
     const svcName = window.svcName, svcSid = window.svcSid;
-    const head = bundle.multi ? [t("Headend")] : [];
+    const head = bundle.multi ? [t("Device")] : [];
     lines.push(["#", ...head, t("Name"), t("Type"), t("Proto"), t("Destination IP"), t("Dest. Port"), t("SID"), t("TSID"), t("ONID")].join(sep));
     let idx = 0;
     bundle.headends.forEach((d) => {
       const cfg = d.cfg;
-      const headendCol = bundle.multi ? ["HE-" + d.h] : [];
+      const headendCol = bundle.multi ? [window.headendTag(d.h)] : [];
       if (d.tstype === "spts") {
         for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
           (cfg.services[ti] || []).forEach((s) => {

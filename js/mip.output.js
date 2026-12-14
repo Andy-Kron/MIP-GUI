@@ -22,7 +22,7 @@
   const MipConfig = window.MipConfig;
 
   // === State ========================================================
-  // All headends on one page. Tuners and modulators are addressed by a running
+  // All devices on one page. Tuners and modulators are addressed by a running
   // id: (headend - 1) * 16 + local number.
   const TC = MipConfig.TUNER_COUNT;
   const hidOf = (id) => Math.floor((id - 1) / TC) + 1;
@@ -46,9 +46,9 @@
   const hasSpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "spts");
   const hasMpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "mpts");
   const mptsView = () => MPTS.filter((m) => inView(hidOf(m.uid)));
-  const tunerLabel = (id) => (MULTI ? "HE-" + hidOf(id) + " · " : "") + window.t("Tuner") + " " + numOf(id);
-  const mptsName = (id) => (MULTI ? "HE-" + hidOf(id) + " " : "") + "M" + numOf(id);
-  const headendBadge = (h) => MULTI ? `<span class="badge badge-ghost badge-sm">HE-${h}</span>` : "";
+  const tunerLabel = (id) => (MULTI ? window.headendTag(hidOf(id)) + " · " : "") + window.t("Tuner") + " " + numOf(id);
+  const mptsName = (id) => (MULTI ? window.headendTag(hidOf(id)) + " " : "") + "M" + numOf(id);
+  const headendBadge = (h) => MULTI ? `<span class="badge badge-ghost badge-sm">${window.headendTag(h)}</span>` : "";
   let sptsSort = { col: null, dir: null };  // 'name'|'ip'|null — Port/Output mode aren't sortable
   let ovNameSearch = ""; // SPTS service-name search filter, lowercased
   // SPTS filter bar (mirrors TS-Processing's Programs-tab filter — Tuner/Type/
@@ -1149,7 +1149,7 @@
     slot("rate").textContent = totalBr.toFixed(1) + (cap === null ? "" : " / " + cap.toFixed(1)) + " " + t("Mbps");
     slot("cap").innerHTML = window.renderCapacityBar(totalBr, cap === null ? undefined : { cap });
 
-    slot("title").textContent = (MULTI ? "HE-" + hidOf(m.uid) + " · " : "") + t("Output") + " " + m.id;
+    slot("title").textContent = (MULTI ? window.headendTag(hidOf(m.uid)) + " · " : "") + t("Output") + " " + m.id;
     f("alias").value = m.alias || "";
     f("mode").value = m.active === false ? "off" : m.proto;
     f("ip").value = m.ip || "";
