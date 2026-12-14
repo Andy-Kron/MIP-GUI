@@ -757,11 +757,12 @@
   }
 
   // Column visibility: below 40rem only checkbox, name and details; MPTS + CAM
-  // from 40rem; HE, Tuner and Edit from 48rem, without the details column. Type ·
-  // CA/FTA are always the second line under the name. What is hidden shows in
-  // the detail row.
+  // from 40rem; HE, Tuner and Edit from 48rem, without the details column; Type
+  // and Encrypt from 64rem, below that as the second line under the name. What
+  // is hidden shows in the detail row.
   const COL_SM = "hidden sm:table-cell";
   const COL_MD = "hidden md:table-cell";
+  const COL_LG = "hidden lg:table-cell";
   // Columns of the detail row (only shown below 48rem).
   const colCount = () => window.matchMedia("(min-width: 40rem)").matches ? 5 : 3;
 
@@ -796,7 +797,9 @@
       <td class="${COL_MD}">${progNum(tN)}</td>
       <td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>
       <td class="tsp-c-name cursor-pointer text-base">${nameCellInner(svc, false)}
-        <div class="text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
+        <div class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
+      <td class="${COL_LG} ${tm.cls}">${tm.label}</td>
+      <td class="${COL_LG}">${crypt}</td>
       <td class="${COL_SM}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(progHid(tN)))}</div></td>
       <td class="${COL_MD}">${editControlHtml(tN, svc, "btn-sm")}</td>
       <td class="md:hidden"><button type="button" class="btn btn-ghost btn-sm btn-square" title="${t("Details")}" aria-label="${t("Details")}"
@@ -818,6 +821,8 @@
       <th class="${COL_MD}">${t("Tuner")}</th>
       <th class="${COL_SM}">${t("MPTS")}</th>
       <th>${t("Program name")}</th>
+      <th class="${COL_LG}">${t("Type")}</th>
+      <th class="${COL_LG}">${t("Encrypt")}</th>
       <th class="${COL_SM}">${t("CAM")}</th>
       <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
       <th class="md:hidden"><span class="sr-only">${t("Details")}</span></th>

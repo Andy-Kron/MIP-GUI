@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.429">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.431">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -200,7 +200,7 @@ code {
 </ul>
 
 <h3>Programmtabelle</h3>
-<p>Der SPTS-Modus ist eine echte Tabelle &mdash; rein fürs Routing, ohne Ziel-Felder (die leben auf <em>Ausgang</em>). Der MPTS-Modus ist eine flache Tabelle über <strong>alle MPTS-Kopfstellen</strong> (Spalten <em>KS, Tuner, MPTS, Programmname, CAM, Bearbeiten</em>; Typ und CA/FTA stehen als zweite Zeile unter dem Namen) mit einer <strong>flüchtigen Arbeitsauswahl</strong>: Checkbox setzen oder auf den Programmnamen klicken togglet eine Zeile, <strong>Shift-Klick</strong> wählt einen Bereich in der Sichtreihenfolge; diese Auswahl wird nie gespeichert und ist von Übernehmen / Verwerfen unberührt, sie speist nur die Zuweisungs-Aktionen. In der Zeile über der Tabelle stehen <em>Alle sichtbaren auswählen</em> und <em>Eigenem M zuweisen</em>; Letzteres legt jedes gewählte Programm auf den Modulator mit der Nummer seines Tuners (und nimmt sie wieder herunter, wenn alle schon dort liegen). Das Modulator-Panel gehört zu der oben gewählten Kopfstelle und nimmt nur deren Programme. Unter 768&nbsp;px wandern KS, Tuner und Bearbeiten in eine Aufklappzeile (Chevron), unter 640&nbsp;px auch MPTS und CAM. Bitrate und SID stehen im <em>Bearbeiten</em>-Dialog.</p>
+<p>Der SPTS-Modus ist eine echte Tabelle &mdash; rein fürs Routing, ohne Ziel-Felder (die leben auf <em>Ausgang</em>). Der MPTS-Modus ist eine flache Tabelle über <strong>alle MPTS-Kopfstellen</strong> (Spalten <em>KS, Tuner, MPTS, Programmname, Typ, Verschl., CAM, Bearbeiten</em>; unter 1024&nbsp;px stehen Typ und CA/FTA als zweite Zeile unter dem Namen) mit einer <strong>flüchtigen Arbeitsauswahl</strong>: Checkbox setzen oder auf den Programmnamen klicken togglet eine Zeile, <strong>Shift-Klick</strong> wählt einen Bereich in der Sichtreihenfolge; diese Auswahl wird nie gespeichert und ist von Übernehmen / Verwerfen unberührt, sie speist nur die Zuweisungs-Aktionen. In der Zeile über der Tabelle stehen <em>Alle sichtbaren auswählen</em> und <em>Eigenem M zuweisen</em>; Letzteres legt jedes gewählte Programm auf den Modulator mit der Nummer seines Tuners (und nimmt sie wieder herunter, wenn alle schon dort liegen). Das Modulator-Panel gehört zu der oben gewählten Kopfstelle und nimmt nur deren Programme. Unter 768&nbsp;px wandern KS, Tuner und Bearbeiten in eine Aufklappzeile (Chevron), unter 640&nbsp;px auch MPTS und CAM. Bitrate und SID stehen im <em>Bearbeiten</em>-Dialog.</p>
 <ul>
   <li><strong>Auswahl</strong> (&#9745;) &mdash; <em>SPTS-Modus.</em> Das echte Ausgabe-Flag &mdash; wird es gesetzt, kommt das Programm tatsächlich in die Ausgabe (Ziel + An/Aus werden dann im <em>Ausgang</em>-Tab konfiguriert). Im MPTS-Modus treibt die Checkbox-Spalte stattdessen die oben beschriebene flüchtige Auswahl.</li>
   <li><strong>Programmname</strong> &mdash; Nur der Name; im MPTS-Modus steht die MPTS-Zuweisungs-Spalte vor dem Namen.</li>
