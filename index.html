@@ -45,6 +45,9 @@
       <p class="text-base-content/70 text-sm" data-device-info>MIP 16-06 <span class="opacity-60">·</span> <span data-firmware>v4.05</span></p>
     </div>
 
+    <!-- Headend filter, filled only with more than one headend. -->
+    <div id="he-filter-host" class="-mb-2 empty:hidden"></div>
+
     <!-- The overview shows only the essentials: input, output, CAM -->
     <div class="flex flex-col gap-6">
 
@@ -95,7 +98,7 @@
       <div class="card-body">
         <h2 class="card-title mb-4" data-i18n="CAM modules">CAM modules</h2>
         <div id="overview-cam-grid"
-             class="grid grid-cols-1 sm:grid-cols-3 sm:grid-rows-2 sm:grid-flow-col gap-3"
+             class="flex flex-col gap-4"
              data-i18n-aria-label="CAM slot status" aria-label="CAM slot status"></div>
       </div>
     </section>

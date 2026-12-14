@@ -2092,40 +2092,38 @@
   //   ok   — everything green, or no enabled tuners yet
   window.updateSystemStatus = function () {
     let hasErr = false, hasWarn = false;
-    const cfg = window.MipConfig?.load?.(window.MipConfig.current());
-    if (!cfg) return;
-    for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
-      const tc = cfg.tuners[String(ti)] || null;
-      if (!tc || tc.inputSignal === "off") continue;
-      const scanRaw = localStorage.getItem(MipConfig.scanKey(MipConfig.current(), ti));
-      if (!scanRaw) { hasErr = true; continue; }
+    if (!window.MipConfig) return;
+    // Worst state across all headends.
+    window.MipConfig.headends().forEach((h) => {
+      const cfg = window.MipConfig.load(h);
+      for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+        const tc = cfg.tuners[String(ti)] || null;
+        if (!tc || tc.inputSignal === "off") continue;
+        const scanRaw = localStorage.getItem(MipConfig.scanKey(h, ti));
+        if (!scanRaw) { hasErr = true; continue; }
+        try {
+          const scan = JSON.parse(scanRaw);
+          const st = scan.signal && scan.signal.status;
+          if (st === "Locked") { /* ok */ }
+          else if (st === "Weak signal") hasWarn = true;
+          else hasErr = true;
+        } catch (e) { hasErr = true; }
+      }
       try {
-        const scan = JSON.parse(scanRaw);
-        const st = scan.signal && scan.signal.status;
-        if (st === "Locked") { /* ok */ }
-        else if (st === "Weak signal") hasWarn = true;
-        else hasErr = true;
-      } catch (e) { hasErr = true; }
-    }
-    try {
-      const camRaw = localStorage.getItem(MipConfig.camKey(MipConfig.current()));
-      if (camRaw) {
-        const camObj = JSON.parse(camRaw);
+        const camObj = JSON.parse(localStorage.getItem(MipConfig.camKey(h)));
         if (camObj && camObj.slots) {
           for (const ci in camObj.slots) {
             if (camObj.slots[ci].status === "error") hasErr = true;
           }
         }
-      }
-      if (cfg.services) {
         for (const tk in cfg.services) {
           const tEnabled = cfg.tuners[tk] ? cfg.tuners[tk].inputSignal !== "off" : false;
           (cfg.services[tk] || []).forEach((s) => {
             if (s.decrypt && (!s.select || !tEnabled)) hasWarn = true;
           });
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    });
     const status = hasErr ? "err" : hasWarn ? "warn" : "ok";
     const target = document.querySelector("[data-sys-target]");
     if (target) target.setAttribute("data-sys", status);
