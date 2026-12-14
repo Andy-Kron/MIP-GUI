@@ -622,6 +622,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .select.select-warning { --input-color: var(--color-warning); }
 /* Program-search field: soft warning fill (10% warning over base-100 — the
  * normal soft tint) while it holds a query; kept on focus too. */
+/* Borderless search in a table card's toolbar (Processing Programs / LCN): the
+ * dark-theme field fill above must not apply to it. */
+[data-theme="axing-dark"] .input.input-ghost:not(:focus-within, .tsp-search-warn) { background-color: transparent; }
+
 .input.tsp-search-warn,
 .input.tsp-search-warn:focus-within {
   background-color: color-mix(in oklab, var(--color-warning) 10%, var(--color-base-100));

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.411">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.412">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -59,48 +59,6 @@
            service→modulator assignments made on this tab. Static host so it
            survives every table re-render. Empty in SPTS mode. -->
       <div data-nit-host class="mb-6"></div>
-
-      <!-- Filter toolbar — search + single Filter button (badge = active-filter
-           count), same pattern as the LCN tab. renderTspFilterBar() inserts/
-           removes the button (tagged data-qfilter) directly after the search
-           label as a real sibling — no wrapper element (a display:contents
-           wrapper here hits a long-standing Chromium/WebKit bug where
-           flex-wrap ignores items whose parent is display:contents; they
-           overflow instead of wrapping). The search stays static markup so
-           typing focus survives table re-renders. -->
-      <div class="mb-6 flex flex-col sm:flex-row sm:flex-wrap gap-4">
-        <!-- Program-name search. DaisyUI v5 input-with-affix pattern. -->
-        <!-- Static toolbar search (deliberately NOT the renderSearchInput helper):
-             it lives outside the grid so it survives every table re-render — a
-             thead-embedded search loses focus mid-typing. Twin of the LCN search
-             below (#ov-lcn-search); keep the two in sync by hand. -->
-        <label class="input w-full sm:flex-1 sm:min-w-[14rem]">
-          <span class="ico ico-search ico-16 text-base-content/60"></span>
-          <input type="text" id="tsp-ab-search" placeholder="Search program…"
-                 data-i18n-placeholder="Search program…" oninput="setNameSearch(this.value)">
-          <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
-                  onclick="clearNameSearch()" data-i18n-aria-label="Clear" aria-label="Clear"
-                  data-i18n-title="Clear" title="Clear" tabindex="-1">
-            <span class="ico ico-close ico-16 text-base-content/60"></span>
-          </button>
-        </label>
-        <!-- Filter button is inserted here at runtime by renderTspFilterBar(),
-             see comment above. -->
-      </div>
-
-      <!-- Chip row: one badge per active filter + "Reset all" + the
-           "{visible} of {total}" counter. Hidden entirely while no filter is
-           active — twin of #ov-lcn-chiprow (S21: display utility on the INNER
-           div, never on the element carrying [hidden]). -->
-      <div id="tsp-chiprow" class="mb-4 lg:mb-6 -mt-2" hidden>
-        <div class="flex flex-wrap items-center gap-2 p-2 rounded-box bg-warning/10">
-          <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
-          <span id="tsp-chiplist" class="flex flex-wrap items-center gap-2"></span>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="resetTsFilters()"
-                  data-i18n="Reset all">Reset all</button>
-          <span id="tsp-chip-count" class="ms-auto font-mono text-sm text-base-content/70"></span>
-        </div>
-      </div>
 
       <!-- Filter modal (Programs tab): replaces the Tuner/Type/Scrambled/
            Output-or-Selection selects with one grouped picker. No Apply/
@@ -181,7 +139,39 @@
              instead of staying at its content width and leaving space to the
              right. -->
         <section class="card bg-base-100 overflow-clip lg:flex-1 min-w-0">
-          <div class="card-body p-0">
+          <div class="card-body p-0 gap-0">
+
+            <!-- Toolbar = first row of the table card: borderless search + the Filter
+                 button, which renderTspFilterBar() inserts directly after the search
+                 label. Static markup so typing focus survives table re-renders. -->
+            <div class="flex flex-wrap items-center gap-2 p-2 border-b border-divider">
+              <!-- Program-name search; twin of #ov-lcn-search, keep in sync by hand. -->
+              <label class="input input-ghost flex-1 min-w-[10rem]">
+                <span class="ico ico-search ico-16 text-base-content/60"></span>
+                <input type="text" id="tsp-ab-search" placeholder="Search program…"
+                       data-i18n-placeholder="Search program…" oninput="setNameSearch(this.value)">
+                <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
+                        onclick="clearNameSearch()" data-i18n-aria-label="Clear" aria-label="Clear"
+                        data-i18n-title="Clear" title="Clear" tabindex="-1">
+                  <span class="ico ico-close ico-16 text-base-content/60"></span>
+                </button>
+              </label>
+            </div>
+
+
+            <!-- Chip row: one badge per active filter + "Reset all" + the
+                 "{visible} of {total}" counter. Hidden entirely while no filter is
+                 active — twin of #ov-lcn-chiprow (S21: display utility on the INNER
+                 div, never on the element carrying [hidden]). -->
+            <div id="tsp-chiprow" hidden>
+              <div class="flex flex-wrap items-center gap-2 px-3 py-1 border-b border-divider bg-warning/10">
+                <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
+                <span id="tsp-chiplist" class="flex flex-wrap items-center gap-2"></span>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="resetTsFilters()"
+                        data-i18n="Reset all">Reset all</button>
+                <span id="tsp-chip-count" class="ms-auto font-mono text-sm text-base-content/70"></span>
+              </div>
+            </div>
 
             <!-- SPTS: real <table> (filled by renderGrid()), routing-only —
                  destination fields live on the Output tab now. Hidden in MPTS
@@ -257,114 +247,60 @@
          attribute (Tailwind utilities layer wins over preflight, see S21). -->
     <section data-sec="lcn" class="max-w-screen-xl mx-auto" hidden>
 
-      <!-- Toolbar row: search · single Filter button (badge = active count,
-           inserted at runtime by renderLcnFilterBar()) · Options (gear)
-           modal (select-all + drag-mode preference + Add external program)
-           · persistent total-program counter. Replaces the former two-row
-           layout (Select all / Drag mode / Add external above, Search /
-           Filter below). Select-all lives in the
-           Options modal (not the table head); dragging is always active,
-           only the Insert/Swap preference lives in the modal too. -->
-      <div class="mb-4 lg:mb-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4">
-        <!-- Static toolbar search (deliberately NOT the renderSearchInput helper):
-             outside the table so it survives every LCN re-render, unlike a
-             thead-embedded search. Twin of the TS-Processing program search
-             above (#tsp-ab-search); keep the two in sync by hand. -->
-        <label class="input w-full sm:flex-1 sm:min-w-[14rem]">
-          <span class="ico ico-search ico-16 text-base-content/60"></span>
-          <input type="text" id="ov-lcn-search" placeholder="Search program…"
-                 data-i18n-placeholder="Search program…" oninput="lcnSearch(this.value)">
-          <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
-                  onclick="lcnClearSearch()"
-                  data-i18n-aria-label="Clear" aria-label="Clear"
-                  data-i18n-title="Clear" title="Clear" tabindex="-1">
-            <span class="ico ico-close ico-16 text-base-content/60"></span>
-          </button>
-        </label>
-        <!-- Filter button inserted here at runtime by renderLcnFilterBar(). -->
-
-        <!-- Options (gear) modal: select-all (visible/filtered set) +
+      <!-- Options (gear) modal: select-all (visible/filtered set) +
              drag-mode preference (Insert/Swap) + the Add-external-program
              trigger. Static markup — no filter-count badge, so no
              rebuild-on-render needed; the select-all checkbox's tri-state
              and the join buttons are kept in sync by syncLcnHeadCheckbox()
              / syncLcnGearMenu() (mip.processing.js). -->
-        <button type="button" id="ov-lcn-gear-btn" class="btn btn-outline btn-primary"
-                onclick="document.getElementById('ov-lcn-gear-modal').showModal()"
-                data-i18n-aria-label="Options" aria-label="Options"
-                data-i18n-title="Options" title="Options">
-          <span class="ico ico-gear ico-16"></span>
-          <span data-i18n="Options">Options</span>
-        </button>
-        <dialog id="ov-lcn-gear-modal" class="modal">
-          <div class="modal-box max-w-sm">
-            <h3 class="card-title mb-4" data-i18n="Options">Options</h3>
-            <div class="flex flex-col gap-4">
-              <div>
-                <div class="text-base-content/80 uppercase mb-2 tracking-wider"
-                     data-i18n="Selection">Selection</div>
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-head-sel"
-                         data-i18n-title="Select all visible" title="Select all visible"
-                         onchange="lcnHeadSelectToggle(this.checked)">
-                  <span data-i18n="Select all visible">Select all visible</span>
-                </label>
-              </div>
-              <div class="divider my-0"></div>
-              <div>
-                <div class="text-base-content/80 uppercase mb-2 tracking-wider"
-                     data-i18n="Dragging">Dragging</div>
-                <div id="ov-lcn-gear-dragmode" class="join w-full">
-                  <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-dragmode="sort"
-                          onclick="setLcnDragMode('sort')" data-i18n="Insert">Insert</button>
-                  <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-dragmode="swap"
-                          onclick="setLcnDragMode('swap')" data-i18n="Swap">Swap</button>
-                </div>
-                <p class="text-sm text-base-content mt-2 leading-snug"
-                   data-i18n="Insert shifts the rows in between by one place. Swap only exchanges two numbers.">
-                  Insert shifts the rows in between by one place. Swap only exchanges two numbers.
-                </p>
-              </div>
-              <div class="divider my-0"></div>
-              <!-- Add-external-program trigger; external entries come from other
-                   headends and join the LCN list alongside the scanned services.
-                   Required: LCN + Name + SID. Type defaults to SDTV (service_type=1);
-                   TSID, ONID, Source IP optional. Modal defined below. -->
-              <button type="button" class="btn btn-outline btn-primary btn-sm w-full"
-                      onclick="document.getElementById('ov-lcn-gear-modal').close();document.getElementById('ov-ext-modal').showModal()">
-                <span class="ico ico-plus ico-16"></span>
-                <span data-i18n="Add external program">Add external program</span>
-              </button>
+      <dialog id="ov-lcn-gear-modal" class="modal">
+        <div class="modal-box max-w-sm">
+          <h3 class="card-title mb-4" data-i18n="Options">Options</h3>
+          <div class="flex flex-col gap-4">
+            <div>
+              <div class="text-base-content/80 uppercase mb-2 tracking-wider"
+                   data-i18n="Selection">Selection</div>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-head-sel"
+                       data-i18n-title="Select all visible" title="Select all visible"
+                       onchange="lcnHeadSelectToggle(this.checked)">
+                <span data-i18n="Select all visible">Select all visible</span>
+              </label>
             </div>
-            <div class="modal-action justify-end">
-              <form method="dialog" class="contents">
-                <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
-              </form>
+            <div class="divider my-0"></div>
+            <div>
+              <div class="text-base-content/80 uppercase mb-2 tracking-wider"
+                   data-i18n="Dragging">Dragging</div>
+              <div id="ov-lcn-gear-dragmode" class="join w-full">
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-dragmode="sort"
+                        onclick="setLcnDragMode('sort')" data-i18n="Insert">Insert</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-dragmode="swap"
+                        onclick="setLcnDragMode('swap')" data-i18n="Swap">Swap</button>
+              </div>
+              <p class="text-sm text-base-content mt-2 leading-snug"
+                 data-i18n="Insert shifts the rows in between by one place. Swap only exchanges two numbers.">
+                Insert shifts the rows in between by one place. Swap only exchanges two numbers.
+              </p>
             </div>
+            <div class="divider my-0"></div>
+            <!-- Add-external-program trigger; external entries come from other
+                 headends and join the LCN list alongside the scanned services.
+                 Required: LCN + Name + SID. Type defaults to SDTV (service_type=1);
+                 TSID, ONID, Source IP optional. Modal defined below. -->
+            <button type="button" class="btn btn-outline btn-primary btn-sm w-full"
+                    onclick="document.getElementById('ov-lcn-gear-modal').close();document.getElementById('ov-ext-modal').showModal()">
+              <span class="ico ico-plus ico-16"></span>
+              <span data-i18n="Add external program">Add external program</span>
+            </button>
           </div>
-          <form method="dialog" class="modal-backdrop"><button>close</button></form>
-        </dialog>
-
-        <!-- Persistent total-program counter — always visible, independent of
-             any filter (the chip row below covers "{visible} of {total}"
-             once a filter is active). Updated by updateLcnFilterCounts(). -->
-        <span id="ov-lcn-total" class="sm:ms-auto font-mono text-sm text-base-content/70 whitespace-nowrap"></span>
-      </div>
-
-      <!-- Chip row: one badge per active filter + "Reset all" + the
-           "{visible} of {total}" counter. Hidden entirely while no filter is
-           active (renderLcnChipRow() toggles [hidden] on this wrapper —
-           S21: the display utility lives on the INNER div, never on the
-           element carrying [hidden]). -->
-      <div id="ov-lcn-chiprow" class="mb-4 lg:mb-6 -mt-2" hidden>
-        <div class="flex flex-wrap items-center gap-2 p-2 rounded-box bg-warning/10">
-          <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
-          <span id="ov-lcn-chiplist" class="flex flex-wrap items-center gap-2"></span>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="lcnResetFilters()"
-                  data-i18n="Reset all">Reset all</button>
-          <span id="ov-lcn-chip-count" class="ms-auto font-mono text-sm text-base-content/70"></span>
+          <div class="modal-action justify-end">
+            <form method="dialog" class="contents">
+              <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
+            </form>
+          </div>
         </div>
-      </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+      </dialog>
 
       <!-- Filter modal (LCN tab): replaces the Tuner/Type/Scrambled/LCN-status
            selects with one grouped picker. No Apply/Cancel — every control
@@ -601,7 +537,52 @@
       </dialog>
 
       <section class="card bg-base-100 overflow-clip">
-        <div class="card-body p-0">
+        <div class="card-body p-0 gap-0">
+          <!-- Toolbar = first row of the table card: search · Filter button
+               (inserted by renderLcnFilterBar()) · Options · total counter. -->
+          <div class="flex flex-wrap items-center gap-2 p-2 border-b border-divider">
+            <!-- Twin of #tsp-ab-search, keep in sync by hand. -->
+            <label class="input input-ghost flex-1 min-w-[10rem]">
+              <span class="ico ico-search ico-16 text-base-content/60"></span>
+              <input type="text" id="ov-lcn-search" placeholder="Search program…"
+                     data-i18n-placeholder="Search program…" oninput="lcnSearch(this.value)">
+              <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
+                      onclick="lcnClearSearch()"
+                      data-i18n-aria-label="Clear" aria-label="Clear"
+                      data-i18n-title="Clear" title="Clear" tabindex="-1">
+                <span class="ico ico-close ico-16 text-base-content/60"></span>
+              </button>
+            </label>
+            <button type="button" id="ov-lcn-gear-btn" class="btn btn-outline btn-primary"
+                    onclick="document.getElementById('ov-lcn-gear-modal').showModal()"
+                    data-i18n-aria-label="Options" aria-label="Options"
+                    data-i18n-title="Options" title="Options">
+              <span class="ico ico-gear ico-16"></span>
+              <span data-i18n="Options">Options</span>
+            </button>
+
+            <!-- Persistent total-program counter — always visible, independent of
+                 any filter (the chip row below covers "{visible} of {total}"
+                 once a filter is active). Updated by updateLcnFilterCounts(). -->
+            <span id="ov-lcn-total" class="ms-auto px-1 font-mono text-sm text-base-content/70 whitespace-nowrap"></span>
+          </div>
+
+
+          <!-- Chip row: one badge per active filter + "Reset all" + the
+               "{visible} of {total}" counter. Hidden entirely while no filter is
+               active (renderLcnChipRow() toggles [hidden] on this wrapper —
+               S21: the display utility lives on the INNER div, never on the
+               element carrying [hidden]). -->
+          <div id="ov-lcn-chiprow" hidden>
+            <div class="flex flex-wrap items-center gap-2 px-3 py-1 border-b border-divider bg-warning/10">
+              <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
+              <span id="ov-lcn-chiplist" class="flex flex-wrap items-center gap-2"></span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="lcnResetFilters()"
+                      data-i18n="Reset all">Reset all</button>
+              <span id="ov-lcn-chip-count" class="ms-auto font-mono text-sm text-base-content/70"></span>
+            </div>
+          </div>
+
           <div class="overflow-x-auto">
             <table id="ov-lcn-table" class="table el-compact">
               <thead id="ov-lcn-thead" class="bg-base-100"></thead>
