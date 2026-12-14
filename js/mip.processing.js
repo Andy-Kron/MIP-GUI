@@ -538,7 +538,7 @@
     else f("mpts").parentElement.remove();
     f("cam").innerHTML = renderCamSelect(tN, svc);
     f("camstate").innerHTML = renderLockIcon(svc, camSlotsOf(hidOf(tN)));
-    f("he").textContent = hidOf(tN);
+    f("he").innerHTML = window.deviceChip(hidOf(tN));
     f("tuner").textContent = numOf(tN);
     f("edit").addEventListener("click", () => window.openServiceDetail(tN, svc.id));
     window.translatePage(row);
@@ -560,7 +560,7 @@
       <td><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${checked ? " checked" : ""}
         aria-label="${escapeHtml(t("Select") + " " + svcName(svc))}"
         onclick="event.stopPropagation();${onBox}"></td>
-      <td class="${COL_MD} whitespace-nowrap">${t("HE") + hidOf(tN)}</td>
+      <td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>
       <td class="${COL_MD}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
       <td class="tsp-c-name cursor-pointer text-base"${onName}>${nameCellInner(svc, false)}
@@ -590,7 +590,7 @@
   function renderMgridHead() {
     return `<tr>
       <th></th>
-      <th class="${COL_MD}">${t("HE")}</th>
+      <th class="${COL_MD}">${t("Device")}</th>
       <th class="${COL_MD}">${t("Tuner")}</th>
       ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
       ${sortTh("name", "", t("Program name"))}

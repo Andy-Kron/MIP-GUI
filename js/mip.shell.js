@@ -1310,13 +1310,10 @@
     return "HE-" + h + " · " + i.name + " · " + i.ip;
   };
 
-  // Name + control IP chip for rail tables; prefixed with HE-<n> once there is
-  // more than one headend.
+  // "HE<n>" (German "KS<n>") for the Device column of program and rail tables;
+  // name and IP in the tooltip.
   window.deviceChip = function (h) {
-    const i = window.MipConfig.info(h);
-    const name = window.hasMultipleHeadends() ? "HE-" + h + " · " + i.name : i.name;
-    return `<span class="inline-flex flex-col rounded-field border border-divider bg-base-200 px-2 py-0.5 font-mono text-xs leading-tight">
-      <span>${window.escapeHtml(name)}</span><span>${window.escapeHtml(i.ip)}</span></span>`;
+    return `<span class="whitespace-nowrap" title="${window.escapeHtml(window.headendLabel(h))}">${window.t("HE")}${h}</span>`;
   };
 
   // Headend select; renders nothing while there is only one headend.

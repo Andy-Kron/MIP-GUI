@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.438">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.440">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -69,7 +69,7 @@
           <div class="flex flex-col gap-4">
             <div id="tsp-fm-he-wrap" class="hidden">
               <label class="select el-compact w-full">
-                <span class="label" data-i18n="HE">HE</span>
+                <span class="label" data-i18n="Device">Device</span>
                 <select id="tsp-fm-he" onchange="filterHeadend(this.value)"></select>
               </label>
             </div>
@@ -216,7 +216,7 @@
                 <span class="contents" data-f="camstate"></span>
               </div>
               <div class="flex md:hidden flex-wrap items-center gap-x-6 gap-y-1">
-                <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="HE">HE</span><span data-f="he"></span></span>
+                <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="Device">Device</span><span data-f="he"></span></span>
                 <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="Tuner">Tuner</span><span data-f="tuner"></span></span>
               </div>
               <button type="button" class="btn btn-sm btn-outline btn-primary md:hidden" data-f="edit">
@@ -638,11 +638,11 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.101" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.282" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.283" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.350" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.351" defer></script>
 </body>
 </html>
