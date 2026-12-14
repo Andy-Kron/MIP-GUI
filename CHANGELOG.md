@@ -8,6 +8,10 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-14** Processing Programs (SPTS + MPTS): eine flache Tabelle über alle Geräte des Ausgabetyps, responsive Spalten mit Aufklapp-Zeile, Type/Encrypt ab `lg` (`mip.processing.js`, `tsprocessing.html`). Warum: Seite war zu unruhig.
+  MPTS-Panel (M · Programmzahl · Bitrate) ab `xl` rechts, darunter Drawer per „MPTS“-Button; Zuweisen an eigenes M, Action-Bar nur Discard/Apply. Suche/Filter/Chips als erste Zeile der Tabellenkarte (Programs, LCN, Output).
+  Alle Seiten: „Gerät“/„Device“ mit Kürzel KS-1/HE-1, Geräte-Auswahl `select-primary`, Filter wählt auch Geräte des anderen Ausgabetyps. Warum: einheitliche Benennung.
+  Deaktivierte Outline-Buttons gedämpft (Override bis Kit 3.2.1), aktiver Network-ID-Button `btn-secondary`; Hilfe DE/EN und `CLAUDE.md` nachgezogen.
 - **12-14** Output SPTS (`outputip.html`, `mip.output.js`, `input.css`): editierbare Tabelle ab `md` statt `lg`; Details-Dialog ersetzt durch das Aufklapp-Detail aus dem `<template>`.
   Tabellentext 1 rem, IP-Feld schmaler, kleinere Checkbox in der kompakten Liste; Hilfe DE/EN und `CLAUDE.md` nachgezogen. Warum: einheitliche Bedienung.
   Schrift: die Output-Seite (SPTS und MPTS) läuft in Sans statt Mono. Warum: ruhigeres, einheitliches Schriftbild.
