@@ -2222,8 +2222,8 @@
     const manual = netIdManualMode();
     const val = document.getElementById("netid-val");
     const badge = document.getElementById("netid-mode-badge");
-    document.getElementById("netid-mode-auto")?.classList.toggle("btn-active", !manual);
-    document.getElementById("netid-mode-manual")?.classList.toggle("btn-active", manual);
+    document.getElementById("netid-mode-auto")?.classList.toggle("btn-secondary", !manual);
+    document.getElementById("netid-mode-manual")?.classList.toggle("btn-secondary", manual);
     if (val) {
       val.disabled = !manual;
       if (!manual) { val.value = "Auto"; val.classList.remove("input-error"); }
