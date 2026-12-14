@@ -2,7 +2,7 @@
  * mip.output.js — Output IP page for MIP v5.
  *
  * Renders the SPTS or MPTS streams table depending on cfg.output.tstype.
- * SPTS detail opens in its own dialog modal (openSptsModal). MPTS rows are
+ * SPTS detail opens as a row under the program (#spts-detail-template). MPTS rows are
  * expandable: clicking the M{id} cell toggles a read-only detail showing fill
  * rate, alias, TSID/ONID and the contained programs; the editable output
  * fields (checkbox/IP/port/proto/rate/bitrate) stay in the row. Assignment +
@@ -46,10 +46,9 @@
   const hasSpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "spts");
   const hasMpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "mpts");
   const mptsView = () => MPTS.filter((m) => inView(hidOf(m.uid)));
-  const tunerTag = (id) => (MULTI ? "H" + hidOf(id) + " · " : "") + "T" + numOf(id);
   const tunerLabel = (id) => (MULTI ? "H" + hidOf(id) + " · " : "") + window.t("Tuner") + " " + numOf(id);
   const mptsName = (id) => (MULTI ? "H" + hidOf(id) + " " : "") + "M" + numOf(id);
-  const headendBadge = (h) => MULTI ? `<span class="badge badge-ghost badge-sm font-mono">H${h}</span>` : "";
+  const headendBadge = (h) => MULTI ? `<span class="badge badge-ghost badge-sm">H${h}</span>` : "";
   let sptsSort = { col: null, dir: null };  // 'name'|'ip'|null — Port/Output mode aren't sortable
   let ovNameSearch = ""; // SPTS service-name search filter, lowercased
   // SPTS filter bar (mirrors TS-Processing's Programs-tab filter — Tuner/Type/
@@ -63,9 +62,10 @@
   let mptsSelected = null;   // modulator open in the detail (running id), none on load
   let detail = null;         // the mounted clone of #mpts-detail-template, or null
   let mptsSnap = null;       // saved state of the open modulator (detail Discard)
-  let sptsOpen = null;       // "tunerId_sid" of the program open below 64rem
+  let sptsOpen = null;       // "tunerId_sid" of the open program
   let sptsDetail = null;     // the mounted clone of #spts-detail-template
-  const wide = window.matchMedia("(min-width: 64rem)");
+  const wide = window.matchMedia("(min-width: 64rem)");      // MPTS: detail beside the rail
+  const sptsWide = window.matchMedia("(min-width: 48rem)");  // SPTS: table with inline fields
   let dirty = false;
   let actionBar = null;
   // Per-row change snapshot (SPTS only) — drives the left warning-accent on
@@ -76,10 +76,6 @@
   // Active sub-section. LCN moved to Processing — this page only has "streams"
   // now. Initial value gets overwritten by renderConfigTabs() based on ?sec=.
   let currentSec = "streams";
-  // SPTS stream-detail opens in its own <dialog> modal (ov-spts-modal, built
-  // lazily by ensureSptsModal); MPTS stays inline. On re-render we refresh the
-  // modal body so identifier/state changes reflect immediately while it's open.
-  let sptsModalCtx = null;  // { tN, sid } of the currently open spts-detail modal
   // Transient SPTS row selection — pure UI multi-pick, NOT persisted, untouched
   // by Apply/Discard model state. Keys "T{n}_{sid}". Drives Quick settings'
   // target set: non-empty selection narrows the batch to the picked rows,
@@ -368,10 +364,6 @@
       document.getElementById("ov-mrail-host").innerHTML = "";
     }
     syncToolButtons();
-    // Refresh open SPTS modal (identifier or stream-on state may have changed).
-    if (document.getElementById("ov-spts-modal")?.open) {
-      renderSptsModalContent();
-    }
   }
 
   // Effective output port. Old scanned services keep model port 0 (the field
@@ -598,17 +590,16 @@
   function renderSpts() {
     // Rows selected in Processing show up here even without an IP — the user
     // assigns destinations per-row or via Quick settings.
-    // Fixed columns in the compact view, so long names truncate.
+    // Fixed columns below 64rem, so long names truncate.
     document.getElementById("ov-streams-table").classList.toggle("table-fixed", !wide.matches);
     const list = sptsRows();
     const dupSvcs = window.findDuplicates(list.map((s) => s.name + "|" + s.sidShown));
 
-    if (!wide.matches) {
+    if (!sptsWide.matches) {
       renderSptsCompact(list, dupSvcs);
       finishSptsRender(list);
       return;
     }
-    closeSptsDetail();
 
     // Header — search lives in the static toolbar above the table now
     // (#ov-ab-search in outputip.html), not embedded in the column head, so
@@ -619,13 +610,13 @@
         <th class="th-sort" onclick="sortSpts('name')">
           <span class="inline-flex items-center gap-1">${t("Program name")}${window.sortIndicator(sptsSort, "name")}</span>
         </th>
-        <th class="th-sort" onclick="sortSpts('ip')">
+        <th class="th-sort max-lg:w-44" onclick="sortSpts('ip')">
           <span class="inline-flex items-center gap-1">${t("Destination IP")}${window.sortIndicator(sptsSort, "ip")}</span>
         </th>
-        <th>${t("Dest. Port")}</th>
-        <th>${t("Output mode")}</th>
-        <th data-i18n="Mbps">${t("Mbps")}</th>
-        <th>${t("Details")}</th>
+        <th class="max-lg:w-24">${t("Dest. Port")}</th>
+        <th class="max-lg:w-28">${t("Output mode")}</th>
+        <th class="max-lg:w-16" data-i18n="Mbps">${t("Mbps")}</th>
+        <th class="w-10 max-lg:w-12"></th>
       </tr>`;
 
     // Body — the Combined-EIT-multicast row (configured on Processing's EIT
@@ -645,6 +636,7 @@
       html += combinedRow;
     }
     document.getElementById("ov-streams-tbody").innerHTML = html;
+    placeSptsDetail(list);
     finishSptsRender(list);
   }
 
@@ -674,7 +666,8 @@
       .filter(Boolean).join(" ");
     const rowCls = rowClasses ? ` class="${rowClasses}"` : "";
     return `
-      <tr data-spts="${s.tN}_${s.sid}" data-pick data-tn="${s.tN}" data-sid="${s.sid}"${rowCls}>
+      <tr data-spts="${s.tN}_${s.sid}" data-pick data-tn="${s.tN}" data-sid="${s.sid}"
+          aria-current="${s.tN + "_" + s.sid === sptsOpen}"${rowCls}>
         <td class="max-w-72 cursor-pointer${dimmed}" data-ov-namecell
             title="${t("Click to select — Shift-click to select a range")}">
           <div class="flex items-center gap-1">
@@ -684,14 +677,14 @@
           </div>
         </td>
         <td>
-          <input type="text" class="input el-compact w-44 font-mono"
+          <input type="text" class="input el-compact w-40"
                  maxlength="15" data-ov-dest value="${s.ip || ""}"
                  placeholder="${t("Destination IP")}" data-i18n-placeholder="Destination IP"
                  oninput="ovValidateIp(this)"
                  onchange="setSvcStream(${s.tN},${s.sid},'ip',this.value)">
         </td>
         <td>
-          <input type="text" class="input el-compact w-20 font-mono" inputmode="numeric"
+          <input type="text" class="input el-compact w-20" inputmode="numeric"
                  maxlength="5" minlength="4" data-ov-port value="${s.port || ""}"
                  placeholder="1234"
                  oninput="ovValidatePort(this)"
@@ -705,12 +698,12 @@
             <option value="RTP"${mode === "RTP" ? " selected" : ""}>RTP</option>
           </select>
         </td>
-        <td class="font-mono">${(effOn ? s.br : 0).toFixed(1)}</td>
+        <td>${(effOn ? s.br : 0).toFixed(1)}</td>
         <td>
-          <button type="button" class="btn btn-ghost btn-sm btn-square"
-                  onclick="openSptsModal(${s.tN},${s.sid})"
+          <button type="button" class="btn btn-ghost btn-sm btn-square" data-open
+                  aria-expanded="${s.tN + "_" + s.sid === sptsOpen}"
                   aria-label="${t("Stream details")}" title="${t("Stream details")}">
-            <span class="ico ico-muted ico-dots-v ico-16"></span>
+            <span class="row-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span>
           </button>
         </td>
       </tr>`;
@@ -729,13 +722,13 @@
           <div class="flex items-center gap-2">
             <span class="badge badge-sm badge-ghost">EIT</span>
             ${headendBadge(h)}
-            <span class="italic text-base-content/80">${t("Combined EIT")}</span>
+            <span class="truncate italic text-base-content/80">${t("Combined EIT")}</span>
           </div>
         </td>
-        <td class="font-mono">${window.escapeHtml(cm.destIp || "—")}</td>
-        <td class="font-mono">${cm.destPort || "—"}</td>
+        <td>${window.escapeHtml(cm.destIp || "—")}</td>
+        <td>${cm.destPort || "—"}</td>
         <td>UDP</td>
-        <td class="font-mono">—</td>
+        <td>—</td>
         <td>
           <a href="tsprocessing.html?he=${h}&sec=services&advanced=eit" class="btn btn-ghost btn-sm btn-square"
              aria-label="${t("Open in Processing")}" title="${t("Open in Processing")}">
@@ -745,7 +738,7 @@
       </tr>`;
   }
 
-  // === SPTS compact view (below 64rem) ==============================
+  // === SPTS compact view (below 48rem) ==============================
   // One row per program (selection, name + destination, output mode); the
   // fields sit in a detail row under the tapped program. Edits go to the model
   // and are applied by the page's action bar, as in the wide table.
@@ -791,15 +784,15 @@
     return `
       <tr data-spts="${key}" data-compact data-tn="${s.tN}" data-sid="${s.sid}" aria-current="${key === sptsOpen}"
           class="cursor-pointer ${rowClasses}">
-        <td><input type="checkbox" class="checkbox checkbox-primary" data-sel${picked ? " checked" : ""}
+        <td><input type="checkbox" class="checkbox checkbox-sm checkbox-primary" data-sel${picked ? " checked" : ""}
                    aria-label="${window.escapeHtml(s.name)}"></td>
         <td>
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-1 min-w-0">
             ${headendBadge(hidOf(s.tN))}
             <span class="truncate${on ? " font-semibold" : " text-base-content/80"}">${window.escapeHtml(s.name)}</span>
             ${svcDupBadge}
           </div>
-          <div class="flex items-center gap-1 font-mono text-sm ${dupDest ? "text-warning" : "text-base-content/70"}">
+          <div class="flex items-center gap-1 min-w-0 text-sm ${dupDest ? "text-warning" : "text-base-content/70"}">
             <span class="truncate">${dest}</span>${warn}
           </div>
         </td>
@@ -815,8 +808,8 @@
       <tr class="bg-base-200/40">
         <td><span class="badge badge-sm badge-ghost">EIT</span></td>
         <td>
-          <div class="flex items-center gap-1">${headendBadge(h)}<span class="italic text-base-content/80 truncate">${t("Combined EIT")}</span></div>
-          <div class="font-mono text-sm text-base-content/70">${window.escapeHtml(cm.destIp || "—")}:${cm.destPort || "—"}</div>
+          <div class="flex items-center gap-1 min-w-0">${headendBadge(h)}<span class="italic text-base-content/80 truncate">${t("Combined EIT")}</span></div>
+          <div class="min-w-0 truncate text-sm text-base-content/70">${window.escapeHtml(cm.destIp || "—")}:${cm.destPort || "—"}</div>
         </td>
         <td class="text-center"><span class="badge badge-soft">UDP</span></td>
         <td class="text-end">
@@ -838,11 +831,13 @@
   // value is dropped with the detail; the model keeps the last valid one.
   function toggleSptsOpen(key) {
     const next = key === sptsOpen ? null : key;
+    const prev = sptsOpen;
     closeSptsDetail();
     sptsOpen = next;
     render();
-    if (!next) return;
-    const row = document.querySelector(`#ov-streams-tbody tr[data-spts="${next}"]`);
+    const row = document.querySelector(`#ov-streams-tbody tr[data-spts="${next || prev}"]`);
+    if (!next) { row?.querySelector("[data-open]")?.focus({ preventScroll: true }); return; }
+    if (sptsWide.matches) { row.querySelector("[data-open]").focus({ preventScroll: true }); return; }
     const top = row.getBoundingClientRect().top;
     if (top < 0 || top > window.innerHeight / 2) row.scrollIntoView({ block: "start" });
   }
@@ -851,6 +846,15 @@
     const node = document.getElementById("spts-detail-template").content.firstElementChild.cloneNode(true);
     node.dataset.spts = tN + "_" + sid;
     const f = (name) => node.querySelector(`[data-f="${name}"]`);
+    node.querySelector('[data-slot="link"]').href =
+      "tsprocessing.html?he=" + hidOf(tN) + "&tuner=" + numOf(tN) + "&svc=" + sid;
+    if (sptsWide.matches) {
+      // The table row already has these fields.
+      node.querySelector(".rail-detail-field-grid").remove();
+      node.querySelector(".rail-detail-hr").remove();
+      window.translatePage(node);
+      return node;
+    }
     const field = (name) => (e) => { window.setSvcStream(tN, sid, name, e.target.value); render(); };
     f("ip").addEventListener("input", (e) => window.ovValidateIp(e.target));
     f("ip").addEventListener("change", field("ip"));
@@ -858,8 +862,6 @@
     f("port").addEventListener("change", field("port"));
     f("mode").addEventListener("change", (e) => window.setSvcOutputMode(tN, sid, e.target.value));
     f("ip").placeholder = t("Destination IP");
-    node.querySelector('[data-slot="link"]').href =
-      "tsprocessing.html?he=" + hidOf(tN) + "&tuner=" + numOf(tN) + "&svc=" + sid;
     window.translatePage(node);
     return node;
   }
@@ -874,9 +876,11 @@
     const paint = (el, value) => {
       if (el !== document.activeElement && !el.classList.contains("input-error")) el.value = value;
     };
-    paint(f("ip"), s.ip);
-    paint(f("port"), s.port || "");
-    f("mode").value = s.streamOn ? s.proto : "off";
+    if (f("mode")) {
+      paint(f("ip"), s.ip);
+      paint(f("port"), s.port || "");
+      f("mode").value = s.streamOn ? s.proto : "off";
+    }
     const ids = { type: t(s.type || ""), sid: s.sidShown, tsid: s.tsId, onid: s.onId };
     for (const name in ids) sptsDetail.querySelector(`[data-slot="${name}"]`).textContent = ids[name];
 
@@ -886,89 +890,9 @@
     const detailRow = document.createElement("tr");
     detailRow.className = "inline-detail-row";
     const cell = detailRow.insertCell();
-    cell.colSpan = 4;
+    cell.colSpan = row.cells.length;
     cell.appendChild(sptsDetail);
     row.after(detailRow);
-  }
-
-  // === SPTS detail modal ======================================================
-  // Re-clicking the same row's dots-trigger closes the modal. Clicking a
-  // different row while one is open swaps the body in place (no close-open
-  // flicker). Lazily created — one <dialog> serves every row.
-  function ensureSptsModal() {
-    let dlg = document.getElementById("ov-spts-modal");
-    if (dlg) return dlg;
-    dlg = document.createElement("dialog");
-    dlg.id = "ov-spts-modal";
-    dlg.className = "modal";
-    dlg.innerHTML =
-      '<div class="modal-box" id="ov-spts-modal-box"></div>' +
-      '<form method="dialog" class="modal-backdrop"><button>close</button></form>';
-    dlg.addEventListener("close", () => { sptsModalCtx = null; });
-    document.body.appendChild(dlg);
-    return dlg;
-  }
-
-  window.openSptsModal = function (tN, sid) {
-    const dlg = ensureSptsModal();
-    if (dlg.open && sptsModalCtx && sptsModalCtx.tN === tN && sptsModalCtx.sid === sid) {
-      dlg.close();
-      return;
-    }
-    sptsModalCtx = { tN, sid };
-    renderSptsModalContent();
-    dlg.showModal();
-  };
-
-  window.closeSptsModal = function () {
-    document.getElementById("ov-spts-modal")?.close();
-  };
-
-  function buildSptsModalBody(tN, sid, ids) {
-    const svc = getService(tN, sid);
-    if (!svc) return `<div class="text-base-content/70 italic">${t("Program not found")}</div>`;
-    return `
-      <div class="flex flex-col gap-4">
-        <div class="text-sm text-base-content/80 -mt-2">
-          ${tunerTag(tN)} · ${svc.ip || "—"} : ${svc.port || "—"}
-        </div>
-        <div>
-          <div class="text-sm font-semibold mb-2">${t("Stream identifiers")}</div>
-          <dl class="kv">
-            <dt>${t("Type")}</dt><dd>${t(svc.type || "")}</dd>
-            <dt>${t("SID")}</dt><dd class="font-mono">${window.svcSid(svc)}</dd>
-            <dt>${t("TSID")}</dt><dd class="font-mono">${ids.tsId}</dd>
-            <dt>${t("ONID")}</dt><dd class="font-mono">${ids.onId}</dd>
-          </dl>
-        </div>
-        <div class="flex flex-col gap-2">
-          <a class="btn btn-ghost btn-sm justify-start"
-             href="tsprocessing.html?he=${hidOf(tN)}&tuner=${numOf(tN)}&svc=${sid}">
-            <span class="ico ico-muted ico-external-link ico-16"></span>
-            <span>${t("Open in Processing")}</span>
-          </a>
-        </div>
-      </div>`;
-  }
-
-  // (Re)paint the modal box — called on open and from render() so identifier/
-  // state changes reflect while it stays open.
-  function renderSptsModalContent() {
-    if (!sptsModalCtx) return;
-    const box = document.getElementById("ov-spts-modal-box");
-    if (!box) return;
-    const { tN, sid } = sptsModalCtx;
-    const svc = getService(tN, sid);
-    const ids = MipConfig.getTunerScanIds(numOf(tN), CFGS[hidOf(tN)]);
-    box.innerHTML =
-      '<h3 class="font-semibold text-lg mb-4 truncate">' +
-        window.escapeHtml(svc ? window.svcName(svc) : tunerTag(tN) + " · " + sid) + "</h3>" +
-      buildSptsModalBody(tN, sid, ids) +
-      '<div class="modal-action">' +
-        '<button type="button" class="btn btn-ghost btn-sm" onclick="closeSptsModal()">' +
-          '<span class="ico ico-muted ico-close ico-16"></span><span>' + t("Close") + "</span></button>" +
-      "</div>";
-    if (typeof window.translatePage === "function") window.translatePage(box);
   }
 
   // === MPTS ========================================================
@@ -1133,8 +1057,8 @@
       return `<tr data-mpts="${m.uid}" class="cursor-pointer" aria-current="${m.uid === mptsSelected}">
           ${MULTI ? `<td>${window.deviceChip(hidOf(m.uid))}</td>` : ""}
           <td class="text-center"><button type="button" class="font-semibold cursor-pointer px-2">${m.id}</button></td>
-          <td class="font-mono whitespace-nowrap">${window.escapeHtml(String(m.ip || "—"))}</td>
-          <td class="text-end font-mono">${window.escapeHtml(String(m.port || "—"))}</td>
+          <td class="whitespace-nowrap">${window.escapeHtml(String(m.ip || "—"))}</td>
+          <td class="text-end">${window.escapeHtml(String(m.port || "—"))}</td>
           <td class="text-center"><span class="badge badge-soft whitespace-nowrap${badgeCls}"${hint}>${mode}</span></td>
           <td class="text-end"><span class="row-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span></td>
         </tr>`;
@@ -1264,7 +1188,7 @@
             <td>${name}</td>
             <td class="${tm.cls}">${tm.label}</td>
             <td>${window.svcCryptCell(s)}</td>
-            <td class="font-mono">${window.svcSid(s)}</td>
+            <td>${window.svcSid(s)}</td>
           </tr>
         `;
       }).join("");
@@ -1366,7 +1290,7 @@
       '<fieldset class="fieldset' + (span2 ? " sm:col-span-2" : "") + '"><legend class="fieldset-legend">' +
       label + "</legend>" + inner + "</fieldset>";
     const bIn = (k, ph) =>
-      '<input type="text" class="input el-compact w-full font-mono" value="' + window.escapeHtml(batchVals[k]) +
+      '<input type="text" class="input el-compact w-full" value="' + window.escapeHtml(batchVals[k]) +
       '" placeholder="' + window.escapeHtml(ph) + '" oninput="batchInput(\'' + k + "',this.value)\">";
     const mode = (k) =>
       "<select class=\"select el-compact w-full\" onchange=\"batchInput('" + k + "',this.value)\">" +
@@ -1403,7 +1327,7 @@
     });
     const shown = rows.slice(0, 8);
     let list = shown.map((r) =>
-      '<div class="flex items-center justify-between gap-2 font-mono' + (r.coll ? " text-error" : "") + '">' +
+      '<div class="flex items-center justify-between gap-2 tabular-nums' + (r.coll ? " text-error" : "") + '">' +
         '<span class="shrink-0">' + window.escapeHtml(r.name) + "</span>" +
         '<span class="truncate text-right">' + window.escapeHtml(r.dest) + "</span></div>").join("");
     if (rows.length > shown.length) list += '<div class="text-base-content/50">+' + (rows.length - shown.length) + "</div>";
@@ -1553,7 +1477,7 @@
       '<fieldset class="fieldset' + (span2 ? " sm:col-span-2" : "") + '"><legend class="fieldset-legend">' +
       label + "</legend>" + inner + "</fieldset>";
     const bIn = (k, ph) =>
-      '<input type="text" class="input el-compact w-full font-mono" value="' + window.escapeHtml(sptsBatchVals[k]) +
+      '<input type="text" class="input el-compact w-full" value="' + window.escapeHtml(sptsBatchVals[k]) +
       '" placeholder="' + window.escapeHtml(ph) + '" oninput="sptsBatchInput(\'' + k + "',this.value)\">";
     const mode = (k) =>
       "<select class=\"select el-compact w-full\" onchange=\"sptsBatchInput('" + k + "',this.value)\">" +
@@ -1589,7 +1513,7 @@
     });
     const shown = rows.slice(0, 8);
     let list = shown.map((r) =>
-      '<div class="flex items-center justify-between gap-2 font-mono' + (r.coll ? " text-error" : "") + '">' +
+      '<div class="flex items-center justify-between gap-2 tabular-nums' + (r.coll ? " text-error" : "") + '">' +
         '<span class="truncate">' + window.escapeHtml(r.name) + "</span>" +
         '<span class="shrink-0">' + window.escapeHtml(r.dest) + "</span></div>").join("");
     if (rows.length > shown.length) list += '<div class="text-base-content/50">+' + (rows.length - shown.length) + "</div>";
@@ -1801,6 +1725,8 @@
       else toggleSptsOpen(compactRow.dataset.spts);
       return;
     }
+    const open = e.target.closest("[data-open]");
+    if (open) { toggleSptsOpen(open.closest("tr").dataset.spts); return; }
     const cell = e.target.closest("[data-ov-namecell]");
     if (!cell) return;
     const row = cell.closest("tr[data-pick]");
@@ -1816,6 +1742,9 @@
   });
   wide.addEventListener("change", () => {
     if (detail) { placeMptsDetail(); syncDetailState(); }
+    document.getElementById("ov-streams-table").classList.toggle("table-fixed", !wide.matches);
+  });
+  sptsWide.addEventListener("change", () => {
     closeSptsDetail();
     if (hasSpts()) renderSpts();
   });
@@ -1827,8 +1756,6 @@
   const { showSec } = window.mountSubSections({
     onEnter(id) {
       currentSec = id;
-      const modalEl = document.getElementById("ov-spts-modal");
-      if (modalEl?.open) modalEl.close();
     },
   });
 

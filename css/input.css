@@ -922,19 +922,18 @@ body {
 /* Row chevron: down/up where the detail opens under the row, right beside it. */
 :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > tr[aria-current="true"] .row-chevron { rotate: 180deg; }
 @media (min-width: 64rem) {
-  :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > tr .row-chevron,
-  :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > tr[aria-current="true"] .row-chevron { rotate: -90deg; }
+  :is(#tuner-list, #ov-mrail-host) > tr .row-chevron,
+  :is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] .row-chevron { rotate: -90deg; }
 }
 /* Inline detail: the wrapper cell must not inherit table padding or text size. */
 :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > .inline-detail-row > td { padding: 0; font-size: var(--text-base); }
 /* Below 64rem row and detail are one block: a single primary bar on the left,
    no card inside the card, no close button. */
 @media not all and (min-width: 64rem) {
-  :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > tr[aria-current="true"] { outline: 0; border-bottom: 0; }
+  :is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] { outline: 0; border-bottom: 0; }
   #tuner-list > tr[aria-current="true"] > td:nth-child(2),
   #ov-mrail-host > tr[aria-current="true"] > td:first-child,
-  #ov-streams-tbody > tr[aria-current="true"] > td:first-child,
-  :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > .inline-detail-row > td { box-shadow: inset 3px 0 0 var(--color-primary); }
+  :is(#tuner-list, #ov-mrail-host) > .inline-detail-row > td { box-shadow: inset 3px 0 0 var(--color-primary); }
   @container tuner-list (min-width: 24rem) {
     .multi-headend > #tuner-list > tr[aria-current="true"] > td:nth-child(2) { box-shadow: none; }
     .multi-headend > #tuner-list > tr[aria-current="true"] > td:first-child { box-shadow: inset 3px 0 0 var(--color-primary); }
@@ -943,6 +942,12 @@ body {
   .inline-detail-row .rail-detail-hr { margin-inline: -0.75rem; }
   .inline-detail-row :is(#detail-close, .detail-close) { display: none; }
   .inline-detail-row .rail-detail-panel .detail-actions { margin-inline: -0.75rem; padding-inline: 0.75rem; }
+}
+/* The Output SPTS list keeps that compact block only below 48rem (table from there). */
+@media not all and (min-width: 48rem) {
+  #ov-streams-tbody > tr[aria-current="true"] { outline: 0; border-bottom: 0; }
+  #ov-streams-tbody > tr[aria-current="true"] > td:first-child,
+  #ov-streams-tbody > .inline-detail-row > td { box-shadow: inset 3px 0 0 var(--color-primary); }
 }
 .detail-actions {
   position: sticky; bottom: 0; z-index: 10;
@@ -1750,8 +1755,8 @@ header .join .btn:active {
 #ov-streams-table > thead > tr > th {
   height: 2.5rem;
 }
-/* Compact view below 64rem: fixed columns that may shrink below daisyUI's
-   max-content minimum. */
+/* Below 64rem: fixed columns that may shrink below daisyUI's max-content
+   minimum, so long names truncate. */
 #ov-streams-table.table-fixed { min-width: 0; }
 
 /* === Maintenance — Network / Ethernet interfaces table =========================
