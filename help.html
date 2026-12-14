@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.394">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.396">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -179,7 +179,7 @@ code {
   <li><strong>Signal parameters</strong> &mdash; Two tables: Level/MER/BER with bars, and a second table with the remaining rows (Freq, SR, Modulation, TSID, ONID, TS rate). They stack by default and sit side by side (3&nbsp;fr&nbsp;/&nbsp;2&nbsp;fr) once the detail card is at least 36&nbsp;rem wide.</li>
   <li><strong>Programs (n)</strong> &mdash; A table of all received programs: Program name, Type, CA, SID, with a colour-coded <em>Type</em> column (TV / Radio / Data) and a <em>CA</em> column showing a filled lock icon for encrypted programs (blank for FTA), mirroring the Processing table.</li>
 </ul>
-<p>During a scan a progress strip with the current step appears below. <strong>Discard</strong> (reverts and closes) and <strong>Apply and scan</strong> sit at the foot of the detail and stay in view while you scroll through it. A running scan continues if you close the detail or open another tuner.</p>
+<p>During a scan a progress strip with the current step appears below. <strong>Discard</strong> (reverts and closes; below 1024&nbsp;px it reads <strong>Close</strong> while nothing has changed, and replaces the &times; button) and <strong>Apply and scan</strong> sit at the foot of the detail and stay in view while you scroll through it. A running scan continues if you close the detail or open another tuner.</p>
 
 <!-- ============================================ -->
 <h2 id="processing">4. Processing</h2>

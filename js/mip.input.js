@@ -60,6 +60,14 @@
     dirty = on;
     window.MIP_DIRTY = on;
     detail?.querySelector(".detail-actions").classList.toggle("is-dirty", on);
+    labelDiscard();
+  }
+  // In the accordion there is no ✕, so the clean state offers "Close".
+  function labelDiscard() {
+    const btn = detail?.querySelector("#detail-discard");
+    if (!btn) return;
+    btn.dataset.i18n = !wide.matches && !dirty ? "Close" : "Discard";
+    btn.textContent = t(btn.dataset.i18n);
   }
   function mark()       { setDirty(true); }
   function clearDirty() { setDirty(false); }
@@ -315,6 +323,7 @@
       }
     }
     oldRow?.remove();
+    labelDiscard();
   }
 
   function closeDetails() {
@@ -891,13 +900,12 @@
     if (el) el.textContent = cnt;
   }
 
-  // Scan-progress strip and locked actions — shown while this tuner scans.
+  // Scan-progress strip and locked Apply — shown while this tuner scans.
   function renderScanProgress(tunerNum) {
     const step = scanSteps[tunerNum];
     show($("scan-progress"), !!step);
     if (step) detail.querySelector("[data-scan-step]").textContent = step;
     $("detail-apply").disabled = !!step;
-    $("detail-discard").disabled = !!step;
   }
   function setScanStep(tunerNum, text) {
     scanSteps[tunerNum] = text;
@@ -1241,7 +1249,7 @@
     });
 
     $("detail-close").addEventListener("click", requestClose);
-    // Discard is explicit — no confirm.
+    // Discard / Close is explicit — no confirm.
     $("detail-discard").addEventListener("click", closeDetails);
     $("detail-apply").addEventListener("click", applyF);
   }

@@ -900,7 +900,22 @@ body {
   #tuner-list > tr[aria-current="true"] .tuner-chevron { rotate: -90deg; }
 }
 /* Inline detail: the wrapper cell must not inherit table padding or text size. */
-#tuner-list > .inline-detail-row > td { padding: 0.5rem 0; font-size: var(--text-base); }
+#tuner-list > .inline-detail-row > td { padding: 0; font-size: var(--text-base); }
+/* Below 64rem row and detail are one block: a single primary bar on the left,
+   no card inside the card, no close button. */
+@media not all and (min-width: 64rem) {
+  #tuner-list > tr[aria-current="true"] { outline: 0; border-bottom: 0; }
+  #tuner-list > tr[aria-current="true"] > td:nth-child(2),
+  #tuner-list > .inline-detail-row > td { box-shadow: inset 3px 0 0 var(--color-primary); }
+  @container tuner-list (min-width: 24rem) {
+    #tuner-list > tr[aria-current="true"] > td:nth-child(2) { box-shadow: none; }
+    #tuner-list > tr[aria-current="true"] > td:first-child { box-shadow: inset 3px 0 0 var(--color-primary); }
+  }
+  .inline-detail-row .rail-detail-panel { border: 0; border-radius: 0; padding-inline: 0.75rem; }
+  .inline-detail-row .rail-detail-hr { margin-inline: -0.75rem; }
+  .inline-detail-row #detail-close { display: none; }
+  .inline-detail-row .rail-detail-panel .detail-actions { margin-inline: -0.75rem; padding-inline: 0.75rem; }
+}
 .detail-actions {
   position: sticky; bottom: 0; z-index: 10;
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem;
