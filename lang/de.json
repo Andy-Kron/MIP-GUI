@@ -675,5 +675,6 @@
   "The list is full (4 headends).": "Die Liste ist voll (4 Kopfstellen).",
   "This IP address is already in the list": "Diese IP-Adresse ist schon in der Liste",
   "This device": "Dieses Gerät",
-  "Select an output from the list to edit it.": "Zum Bearbeiten einen Ausgang in der Liste wählen."
+  "Select an output from the list to edit it.": "Zum Bearbeiten einen Ausgang in der Liste wählen.",
+  "Discard unsaved changes to this output?": "Ungespeicherte Änderungen an diesem Ausgang verwerfen?"
 }

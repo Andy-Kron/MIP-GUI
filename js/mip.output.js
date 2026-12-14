@@ -62,6 +62,7 @@
   let sptsConflictSet = new Set(); // "T{n}_{sid}" keys with a duplicate active destination, recomputed by checkDestDuplicates
   let mptsSelected = null;   // modulator open in the detail (running id), none on load
   let detail = null;         // the mounted clone of #mpts-detail-template, or null
+  let mptsSnap = null;       // saved state of the open modulator (detail Discard)
   const wide = window.matchMedia("(min-width: 64rem)");
   let dirty = false;
   let actionBar = null;
@@ -85,12 +86,13 @@
   const sptsSelection = new Set();
   let sptsLastPick = null;  // {tN, sid} anchor for shift-range
 
-  // Apply writes only the headends whose streams or modulators changed.
+  // Writes only the headends whose streams or modulators changed. The mode is
+  // per headend, so SPTS rows (action bar) and modulators (detail) never mix.
   const headendState = (h) => JSON.stringify([CFGS[h].services, CFGS[h].mpts]);
   const saved = {};
   HEADENDS.forEach((h) => { saved[h] = headendState(h); });
-  function saveConfig() {
-    return HEADENDS.filter((h) => headendState(h) !== saved[h]).every((h) => {
+  function saveConfig(mode) {
+    return HEADENDS.filter((h) => modeOfHeadend(h) === mode && headendState(h) !== saved[h]).every((h) => {
       if (!MipConfig.save(CFGS[h])) return false;
       saved[h] = headendState(h);
       return true;
@@ -282,24 +284,24 @@
     if (!m) return;
     if (k === "ip") {
       const trimmed = (v || "").trim();
-      if (!trimmed) { m.ip = ""; m.active = false; mark(); render(); return; }
+      if (!trimmed) { m.ip = ""; m.active = false; syncDetailState(); render(); return; }
       if (!window.isValidDestIp(trimmed)) return;
       v = trimmed;
     }
     if (k === "port") {
-      if (v === "" || v == null) { m.port = 0; m.active = false; mark(); render(); return; }
+      if (v === "" || v == null) { m.port = 0; m.active = false; syncDetailState(); render(); return; }
       if (!window.isValidPort(v)) return;
       v = +v;
     }
     if (k === "srcPort") {
       const trimmed = (v == null ? "" : String(v)).trim();
-      if (trimmed === "") { m.srcPort = 1000; mark(); return; }
+      if (trimmed === "") { m.srcPort = 1000; syncDetailState(); return; }
       const n = +trimmed;
       if (!Number.isInteger(n) || n < 1000 || n > 65535) return;  // invalid: keep model, border-tint stays
       v = n;
     }
     m[k] = v;
-    mark();
+    syncDetailState();
     // rate: toggles CBR-input editable/readonly. cbr: the expanded detail's
     // fill-rate bar is measured against it (overflow → red), so refresh.
     if (k === "rate" || k === "cbr") render();
@@ -313,7 +315,7 @@
     if (!m) return;
     if (mode === "off") { m.active = false; }
     else { m.active = true; m.proto = mode; }
-    mark(); render();
+    syncDetailState(); render();
   };
   // Combined on/off + protocol control ("Off"/"UDP"/"RTP"). "Off" only flips
   // streamOn — proto is left untouched in the model so switching back to
@@ -810,14 +812,65 @@
   // expandable: the detail shows fill rate, alias, TSID/ONID and the contained
   // programs. Expanded modulator ids live in a session Set (survives table
   // re-renders); no persistence.
-  // Opens a modulator's detail (used by deep links and the apply gate).
+  // === MPTS detail state ============================================
+  // Each modulator is applied or discarded in its own detail (like a tuner on
+  // Input), so only the open one can hold unsaved changes.
+  const openMpts = () => MPTS.find((m) => m.uid === mptsSelected);
+  const mptsState = (m) => JSON.stringify(m);
+  function detailDirty() {
+    if (!detail) return false;
+    return mptsState(openMpts()) !== mptsSnap || !!detail.querySelector(".input-error");
+  }
+  // Marks the detail foot and feeds the shell's leave-page guard.
+  function syncDetailState() {
+    const changed = detailDirty();
+    window.MIP_DIRTY = dirty || changed;
+    if (!detail) return;
+    detail.querySelector(".detail-actions").classList.toggle("is-dirty", changed);
+    // In the accordion there is no ✕, so the clean state offers "Close".
+    const btn = detail.querySelector('[data-action="discard"]');
+    btn.dataset.i18n = !wide.matches && !changed ? "Close" : "Discard";
+    btn.textContent = t(btn.dataset.i18n);
+  }
+  function revertMpts() {
+    const m = openMpts();
+    if (m && mptsSnap) Object.assign(m, JSON.parse(mptsSnap));
+    detail?.querySelectorAll(".input-error").forEach((el) => el.classList.remove("input-error"));
+  }
+  // Resolves true when the open detail may be left (unsaved changes dropped).
+  async function confirmLeaveMpts() {
+    if (!detailDirty()) return true;
+    const ok = await window.confirmDialog({
+      title: t("Unsaved changes"),
+      message: t("Discard unsaved changes to this output?"),
+      confirmText: t("Discard"),
+      cancelText: t("Cancel"),
+      variant: "warning",
+    });
+    if (ok) revertMpts();
+    return ok;
+  }
+  // Opens a modulator's detail (row click and deep links). Synchronous unless
+  // there is something to ask about.
   window.selectMptsMod = function (id) {
-    mptsSelected = id;
-    renderMpts();
+    const open = () => {
+      closeMptsDetail();
+      mptsSelected = id;
+      mptsSnap = mptsState(openMpts());
+      renderMpts();
+    };
+    if (id === mptsSelected) return;
+    if (!detailDirty()) { open(); return; }
+    confirmLeaveMpts().then((ok) => { if (ok) open(); });
   };
+  async function requestCloseMpts() {
+    if (!(await confirmLeaveMpts())) return;
+    closeMptsDetail();
+    renderMpts();
+  }
   // Rail row click: the open row closes the detail, another row switches.
   function toggleMptsMod(id) {
-    if (id === mptsSelected) { closeMptsDetail(); renderMpts(); return; }
+    if (id === mptsSelected) { requestCloseMpts(); return; }
     window.selectMptsMod(id);
     const row = document.querySelector(`#ov-mrail-host [data-mpts="${id}"]`);
     const top = row.getBoundingClientRect().top;
@@ -827,7 +880,27 @@
     detail?.remove();
     detail = null;
     mptsSelected = null;
+    mptsSnap = null;
     document.getElementById("ov-mdetail-empty").hidden = false;
+    syncDetailState();
+  }
+  function applyMpts() {
+    const m = openMpts();
+    if (detail.querySelector(".input-error") || computeMptsBad().has(m.uid)) {
+      window.showToast?.(t("Fix invalid values before applying"), { variant: "warning", duration: 5000 });
+      window.addLog?.("warn", t("Output apply blocked") + " — " + mptsName(m.uid));
+      return;
+    }
+    if (m.ip) m.ip = String(m.ip).split(".").map((p) => String(+p)).join(".");   // drop leading zeros
+    if (m.active !== false && (!m.ip || !m.port)) {
+      m.active = false;
+      window.showToast?.("1 " + t("stream(s) auto-disabled — missing IP or port"), { variant: "warning", duration: 5000 });
+    }
+    if (!saveConfig("mpts")) return;
+    mptsSnap = mptsState(m);
+    window.showToast?.(t("Output configuration applied"), { variant: "success" });
+    window.addLog?.("info", t("Output config saved by admin"));
+    renderMpts();
   }
 
   // Active modulators whose destination IP/port/source-port is range-invalid.
@@ -879,7 +952,6 @@
     // A selection the filter hides closes its detail.
     const list = mptsView();
     if (mptsSelected && !list.some((m) => m.uid === mptsSelected)) closeMptsDetail();
-    detail?.remove();   // may sit in a rail row that is rebuilt below
 
     // Rail (master) — table like the Tuner rail: Device · Output · destination ·
     // port · output mode. The mode badge carries the status: success = active &
@@ -887,7 +959,8 @@
     // informational only — it doesn't block Apply), neutral = off.
     // Device column (which headend) only with more than one headend.
     document.getElementById("ov-mrail-device").hidden = !MULTI;
-    document.getElementById("ov-mrail-host").innerHTML = list.map((m) => {
+    const rail = document.getElementById("ov-mrail-host");
+    const html = list.map((m) => {
       const warn = errors.has(m.uid) || dupes.has(m.uid);
       const off = m.active === false;
       const badgeCls = off ? "" : (warn ? " badge-warning" : " badge-success");
@@ -901,7 +974,16 @@
           <td class="text-center"><span class="badge badge-soft whitespace-nowrap${badgeCls}"${hint}>${mode}</span></td>
           <td class="text-end"><span class="row-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span></td>
         </tr>`;
-    }).join("");
+    });
+    // Replace the rows one by one where possible: the inline detail row then
+    // stays put, so focus and a pending click on its buttons survive.
+    const rows = [...rail.querySelectorAll(":scope > tr[data-mpts]")];
+    if (rows.length === list.length && rows.every((r, i) => +r.dataset.mpts === list[i].uid)) {
+      rows.forEach((r, i) => { r.outerHTML = html[i]; });
+    } else {
+      detail?.remove();
+      rail.innerHTML = html.join("");
+    }
     document.getElementById("mpts-table").classList.toggle("multi-headend", MULTI);
 
     const cur = list.find((m) => m.uid === mptsSelected);
@@ -909,6 +991,7 @@
       if (!detail) detail = createMptsDetail();
       paintMptsDetail(cur, dupIps);
       placeMptsDetail();
+      syncDetailState();
     }
     checkDestDuplicates();
   }
@@ -931,7 +1014,15 @@
     f("srcPort").addEventListener("change", set("srcPort"));
     f("rate").addEventListener("change", set("rate"));
     f("cbr").addEventListener("change", (e) => window.setMptsProp(mptsSelected, "cbr", +e.target.value));
-    node.querySelector(".detail-close").addEventListener("click", () => { closeMptsDetail(); renderMpts(); });
+    node.querySelector(".detail-close").addEventListener("click", requestCloseMpts);
+    node.querySelector('[data-action="apply"]').addEventListener("click", applyMpts);
+    // Discard / Close is explicit — no confirm.
+    node.querySelector('[data-action="discard"]').addEventListener("click", () => {
+      revertMpts();
+      closeMptsDetail();
+      renderMpts();
+    });
+    node.addEventListener("input", syncDetailState);
     f("ip").placeholder = t("Destination IP");
     f("port").placeholder = t("Dest. Port");
     window.translatePage(node);
@@ -943,8 +1034,11 @@
     const oldRow = rail.querySelector(":scope > .inline-detail-row");
     document.getElementById("ov-mdetail-empty").hidden = !!detail;
     if (detail) {
+      const selected = rail.querySelector(`[data-mpts="${mptsSelected}"]`);
+      if (!wide.matches && oldRow && selected.nextElementSibling === oldRow && oldRow.contains(detail)) return;
       if (wide.matches) {
-        document.getElementById("ov-mdetail-host").appendChild(detail);
+        const host = document.getElementById("ov-mdetail-host");
+        if (detail.parentNode !== host) host.appendChild(detail);
       } else {
         const row = document.createElement("tr");
         row.className = "inline-detail-row";
@@ -1165,7 +1259,10 @@
   window.batchInput = function (k, v) { batchVals[k] = v; window.refreshBatchPreview(); };
 
   // Build the modal shell once, fill fields + preview, show it.
-  window.openMptsBatch = function () {
+  window.openMptsBatch = async function () {
+    // Batch changes are saved at once; an unsaved detail is settled first.
+    if (!(await confirmLeaveMpts())) return;
+    render();
     const dlg = ensureMptsBatchModal();
     const box = document.getElementById("ov-batch-box");
     const n = batchTargets().length;
@@ -1199,8 +1296,17 @@
       if (r.proto !== (m.proto || "UDP")) { m.proto = r.proto; touched = true; }
       if (r.active !== (m.active !== false)) { m.active = r.active; touched = true; }
     });
-    if (touched) mark();
     document.getElementById("ov-batch-modal")?.close();
+    if (touched) {
+      let autoOff = 0;
+      targets.forEach((m) => { if (m.active !== false && (!m.ip || !m.port)) { m.active = false; autoOff++; } });
+      if (autoOff) window.showToast?.(autoOff + " " + t("stream(s) auto-disabled — missing IP or port"), { variant: "warning", duration: 5000 });
+      if (saveConfig("mpts")) {
+        window.showToast?.(t("Output configuration applied"), { variant: "success" });
+        window.addLog?.("info", t("Output config saved by admin"));
+      }
+      if (detail) mptsSnap = mptsState(openMpts());
+    }
     render();
   };
 
@@ -1417,35 +1523,6 @@
         return;
       }
     }
-    if (MPTS.length) {
-      // --- MPTS: model-based (collapsed rows keep their detail fields out of
-      // the DOM, so scanning input-error would miss them). ---
-      // Normalize leading zeros directly in the model.
-      MPTS.forEach((m) => {
-        if (!m.ip) return;
-        const parts = String(m.ip).split(".");
-        if (parts.length === 4 && parts.every((p) => /^\d+$/.test(p))) {
-          m.ip = parts.map((p) => String(+p)).join(".");
-        }
-      });
-      // Model-based offenders (range-invalid or duplicate among active modulators).
-      const bad = computeMptsBad();
-      // Only the selected modulator's dest field is in the DOM; if it shows a red
-      // (uncommitted invalid) value, block on it too.
-      if (mptsSelected && document.querySelector("#ov-mgrid input.input-error")) bad.add(mptsSelected);
-      if (bad.size) {
-        // Jump the master-detail to the first offender so the red field is visible.
-        mptsSelected = Math.min(...bad);
-        if (!inView(hidOf(mptsSelected))) setHeadendFilter("all");
-        else renderMpts();
-        const ids = [...bad].sort((a, b) => a - b).map(mptsName).join(", ");
-        window.showToast?.(t("Fix invalid destination addresses:") + " " + ids,
-          { variant: "warning", duration: 5000 });
-        window.addLog?.("warn", t("Output apply blocked") + " — " + bad.size + " " + t("invalid value(s)"));
-        return;
-      }
-    }
-
     // Auto-disable streams with missing IP/port (both modes). A stream without
     // a destination can't emit — the model must match what would actually go out.
     let autoOff = 0;
@@ -1453,21 +1530,17 @@
       if (!s.select || s.streamOn === false) return;
       if (!s.ip || !s.port) { s.streamOn = false; autoOff++; }
     }));
-    MPTS.forEach((m) => {
-      if (m.active === false) return;
-      if (!m.ip || !m.port) { m.active = false; autoOff++; }
-    });
     if (autoOff) {
       window.showToast?.(autoOff + " " + t("stream(s) auto-disabled — missing IP or port"),
         { variant: "warning", duration: 5000 });
     }
 
-    const ok = saveConfig();
-    if (!ok) return;
+    if (!saveConfig("spts")) return;
     window.showToast?.(t("Output configuration applied"), { variant: "success" });
     window.addLog?.("info", t("Output config saved by admin"));
     dirty = false;
     if (actionBar) actionBar.clearDirty();
+    syncDetailState();
     takeSptsSnapshot();
     sptsSelection.clear();
     render();
@@ -1501,6 +1574,12 @@
   // Quick settings act per mode; with mixed headends in view both buttons show.
   function syncToolButtons() {
     const both = hasSpts() && hasMpts();
+    if (actionBar) {
+      // Discard / Apply belong to the SPTS rows; a modulator has its own in the
+      // detail, whose sticky foot the bar must not cover.
+      actionBar.el.querySelector(".ms-auto").hidden = !hasSpts() && !dirty;
+      actionBar.el.classList.toggle("is-static", hasMpts());
+    }
     ["spts", "mpts"].forEach((mode) => {
       const btn = document.querySelector('[data-quick="' + mode + '"]');
       if (!btn) return;
@@ -1528,10 +1607,14 @@
   }
 
   // Headend filter above the tables; edits of hidden headends stay in the model.
-  function setHeadendFilter(value) {
+  async function setHeadendFilter(value) {
+    const select = document.querySelector("#he-filter-host select");
+    if (detail && value !== "all" && hidOf(mptsSelected) !== value && !(await confirmLeaveMpts())) {
+      if (select) select.value = String(heFilter);
+      return;
+    }
     heFilter = value;
     localStorage.setItem("mip-headend-filter", String(value));
-    const select = document.querySelector("#he-filter-host select");
     if (select) select.value = String(value);
     ovTunerFilter = 0;
     sptsSelection.clear();
@@ -1560,7 +1643,7 @@
     const row = e.target.closest("[data-mpts]");
     if (row) toggleMptsMod(parseInt(row.dataset.mpts, 10));
   });
-  wide.addEventListener("change", () => { if (detail) placeMptsDetail(); });
+  wide.addEventListener("change", () => { if (detail) { placeMptsDetail(); syncDetailState(); } });
 
   // === Sub-section switching ========================================================
   // Output now has a single sub-section (streams) — LCN moved to Processing

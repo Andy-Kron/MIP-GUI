@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.405">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.407">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -298,7 +298,7 @@ code {
 
 <h3>Ausgang (MPTS)</h3>
 <p>Dieser Tab ist die einzige Stelle zur Konfiguration der Modulator-Ausgabe und zum An-/Ausschalten der Modulatoren; <em>Verarbeitung</em> &rsaquo; Programme weist nur Programme den Modulatoren zu. Alle 16 Modulatoren werden aufgelistet und sind einzeln aktivierbar &mdash; auch solche ohne zugewiesene Programme: ein aktiver Modulator ohne Programme zählt weiterhin als gültiger aktiver Ausgang (er sendet dann einen leeren Transportstrom).</p>
-<p>Die Ansicht ist ein <strong>Master-Detail-Layout aus zwei Karten</strong> &mdash; wie bei den Tuner-Eingängen: links eine eigene <strong>Rail</strong>-Karte mit allen sechzehn Modulatoren, rechts die <strong>Detail</strong>-Karte des gewählten Modulators. Beim Laden ist nichts gewählt. Klick auf eine Zeile (mit Pfeil) öffnet den Modulator, erneuter Klick (oder &times;) schließt ihn. Ab 1024&nbsp;px steht das Detail rechts neben der Rail, auf schmaleren Bildschirmen direkt unter der angeklickten Zeile. Änderungen bleiben beim Wechsel zwischen Modulatoren erhalten und werden mit <strong>Übernehmen</strong> in der Aktionsleiste gespeichert.</p>
+<p>Die Ansicht ist ein <strong>Master-Detail-Layout aus zwei Karten</strong> &mdash; wie bei den Tuner-Eingängen: links eine eigene <strong>Rail</strong>-Karte mit allen sechzehn Modulatoren, rechts die <strong>Detail</strong>-Karte des gewählten Modulators. Beim Laden ist nichts gewählt. Klick auf eine Zeile (mit Pfeil) öffnet den Modulator, erneuter Klick (oder &times;) schließt ihn. Ab 1024&nbsp;px steht das Detail rechts neben der Rail, auf schmaleren Bildschirmen direkt unter der angeklickten Zeile. <strong>Verwerfen</strong> und <strong>Übernehmen</strong> sitzen im Fuß des Details und wirken nur auf diesen Modulator (unter 1024&nbsp;px heißt Verwerfen ohne Änderungen <strong>Schließen</strong>); Wechseln oder Schließen mit ungespeicherten Änderungen fragt nach. Die <em>Schnelleinstellungen</em> speichern sofort.</p>
 <ul>
   <li><strong>Rail-Zeile</strong> &mdash; <em>Gerät</em> (Name und Control-IP, nur bei mehreren Kopfstellen), <em>Ausgang</em>, <em>Zieladresse</em>, <em>Zielport</em> und <em>Ausgabemodus</em> als Badge: grün = aktiv und gültig, gelb = aktiv, aber Ziel außerhalb des Bereichs oder doppelt, grau = aus. Die Tabelle ist scrollbar.</li>
   <li><strong>Detail-Kopf</strong> &mdash; Der Titel <em>Output&nbsp;{id}</em>. Kein Tab mehr &mdash; darunter folgt nach einem Divider die Überschrift <strong>Einstellungen</strong>, unter der alle Bereiche linear untereinanderstehen.</li>
