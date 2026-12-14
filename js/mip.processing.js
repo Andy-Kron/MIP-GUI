@@ -778,8 +778,6 @@
     f("camstate").innerHTML = renderLockIcon(svc, camSlotsOf(progHid(tN)));
     f("he").textContent = progHid(tN);
     f("tuner").textContent = progNum(tN);
-    f("bitrate").textContent = (svc.br || 0).toFixed(1) + " " + t("Mbps");
-    f("sid").textContent = svc.sidOv || svc.id;
     f("edit").addEventListener("click", () => window.openServiceDetail(tN, svc.id));
     window.translatePage(row);
     return row;

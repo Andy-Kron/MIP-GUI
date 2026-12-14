@@ -217,7 +217,7 @@
 
       <!-- MPTS table: detail row under an open program, cloned by buildDetailRow().
            Lines hide at the width from which their value is a table column; from md
-           there is no detail row (bitrate and SID are in the Edit dialog). -->
+           there is no detail row. Bitrate and SID are only in the Edit dialog. -->
       <template id="program-detail-template">
         <tr class="tsp-detail-row md:hidden">
           <td>
@@ -234,10 +234,6 @@
               <div class="flex md:hidden flex-wrap items-center gap-x-6 gap-y-1">
                 <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="HE">HE</span><span data-f="he"></span></span>
                 <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="Tuner">Tuner</span><span data-f="tuner"></span></span>
-              </div>
-              <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
-                <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="Bitrate">Bitrate</span><span data-f="bitrate"></span></span>
-                <span class="flex items-center gap-2"><span class="text-base-content/60" data-i18n="SID">SID</span><span data-f="sid"></span></span>
               </div>
               <button type="button" class="btn btn-sm btn-outline btn-primary md:hidden" data-f="edit">
                 <span class="ico ico-edit ico-16"></span>
@@ -661,6 +657,6 @@
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.332" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.333" defer></script>
 </body>
 </html>
