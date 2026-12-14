@@ -792,7 +792,7 @@
       <td><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${sel ? " checked" : ""}
         aria-label="${escapeHtml(t("Select") + " " + svcName(svc))}"
         onclick="event.stopPropagation();pickRow(${tN},${svc.id},event)"></td>
-      <td class="${COL_MD}">${progHid(tN)}</td>
+      <td class="${COL_MD} whitespace-nowrap">${t("HE") + progHid(tN)}</td>
       <td class="${COL_MD}">${progNum(tN)}</td>
       <td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>
       <td class="tsp-c-name cursor-pointer text-base">${nameCellInner(svc, false)}
