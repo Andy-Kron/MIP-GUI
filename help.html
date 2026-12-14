@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.431">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.437">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -229,7 +229,7 @@ code {
 <p>When a filter or search matches nothing, the table shows a <strong>&ldquo;No services match the current filters&rdquo;</strong> message &mdash; use <em>Reset all</em> in the chip row above to clear every filter.</p>
 
 <h3>MPTS Modulator Panel</h3>
-<p><em>MPTS mode only.</em> It is a tile grid above the program table (8 per row, under 640&nbsp;px 4 per row and folded away until opened or until programs are selected). Each tile shows the modulator M{n} and its bitrate; fill against capacity shows in the bitrate's tooltip. The select in its head picks the headend the modulators belong to. Cross-multiplex assignment (any program to any modulator) is only allowed in <em>Cross Multiplex mode</em> (manual Network ID, see SI/PSI below); in <em>Remux mode</em> a click that doesn't match every selected program's own tuner is refused with an explainer instead of assigning.</p>
+<p><em>MPTS mode only.</em> From 1280&nbsp;px it sits to the right of the program table; below that the <em>MPTS</em> button in the row above the table (which stays in view while scrolling) opens it as a drawer, and a tile click closes it again. Each tile shows the modulator M{n}, its number of programs and its bitrate; fill against capacity shows in the bitrate's tooltip. The select in its head picks the headend the modulators belong to. Cross-multiplex assignment (any program to any modulator) is only allowed in <em>Cross Multiplex mode</em> (manual Network ID, see SI/PSI below); in <em>Remux mode</em> a click that doesn't match every selected program's own tuner is refused with an explainer instead of assigning.</p>
 <p>The panel is where you <strong>assign and filter</strong> &mdash; it does not configure output. <strong>With nothing selected</strong> a tile click filters the table to that modulator's programs (click again to clear); <strong>with programs selected</strong> the head shows the selection count plus <em>Clear</em> (drops the selection) and <em>Unassign</em> (resets its routing), and a tile click assigns the selection to that modulator. Modulator aliases, destination IP, port and protocol are set on the <em>Output</em> tab.</p>
 
 <h3>SI/PSI</h3>

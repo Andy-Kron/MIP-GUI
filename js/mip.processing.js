@@ -200,8 +200,6 @@
   // Active sub-section (mirrors ?sec=). Initialised from URL in init().
   let currentSec = "services";
 
-  // Below 40rem the modulator tiles are folded away until opened or needed.
-  let modBarOpen = false;
   // Programs whose detail row is open (selKey).
   const openRows = new Set();
 
@@ -1654,47 +1652,58 @@
   };
 
   // === MPTS modulator panel =========================================================
-  // One element (#mpts-inline-host): a tile grid above the table on all widths.
-  // It belongs to the headend chosen in its head
-  // (HID): a click assigns the selection, without one it filters by modulator.
-  window.toggleModBar = function () {
-    modBarOpen = !modBarOpen;
-    renderMpts();
+  // Beside the table from 80rem (#mpts-inline-host, 15rem); below that the same
+  // content opens in the right drawer from the MPTS button above the table. It
+  // belongs to the headend chosen in its head (HID): a click assigns the
+  // selection, without one it filters by modulator.
+  function fillMptsPanel(el) {
+    el.innerHTML = buildMptsBody(el.id === "mpts-inline-host");
+    const heHost = el.querySelector("[data-panel-he]");
+    if (heHost) window.renderHeadendSelect({ container: heHost, compact: true });
+  }
+  const drawerPanel = () => document.querySelector("#drawer-right [data-mpts-drawer]");
+  const closeModDrawer = () => { if (window.getDrawerContext() === "mpts") window.closeDrawer(); };
+
+  window.openModDrawer = function () {
+    window.openDrawer({ title: t("MPTS"), body: '<div class="-mx-4" data-mpts-drawer></div>', context: "mpts" });
+    if (window.getDrawerContext() === "mpts") fillMptsPanel(drawerPanel());
   };
 
   function renderMpts() {
     const host = document.getElementById("mpts-inline-host");
-    if (!host) return;
     const show = TSTYPE === "mpts" && currentSec === "services";
-    host.style.display = show ? "" : "none";
-    if (!show) return;
-    host.innerHTML = buildMptsBody();
-    const heHost = document.getElementById("tsp-panel-he");
-    if (heHost) window.renderHeadendSelect({ container: heHost, compact: true });
+    if (host) {
+      host.style.display = show ? "" : "none";
+      if (show) fillMptsPanel(host); else host.innerHTML = "";
+    }
+    if (window.getDrawerContext() === "mpts") fillMptsPanel(drawerPanel());
   }
 
-  function buildMptsBody() {
+  // `titled`: the side panel carries its own title, the drawer has one already.
+  function buildMptsBody(titled) {
     const br = mptsBitrates();
     const hasSel = selection.size > 0;
-    const open = modBarOpen || hasSel;
     const cap = 100;   // Mbit/s fill reference (renderCapacityBar's max on Output/Overview)
 
-    let h = '<div class="flex flex-col">';
-    h += '<div class="flex flex-wrap items-center gap-2 p-1">';
-    h += MULTI ? '<div id="tsp-panel-he" class="w-32"></div>'
-      : '<span class="hidden sm:block font-medium text-sm px-1">' + t("Modulators") + "</span>";
-    h += '<button type="button" class="btn el-compact btn-ghost text-sm ms-auto sm:hidden" aria-expanded="' + open +
-      '" onclick="toggleModBar()">' + t("Modulators") +
-      '<span class="ico ico-chevron-right ico-16 expand-chevron' + (open ? " rotate-90" : "") + '"></span></button>';
+    // Assigned-program count per modulator.
+    const cnt = {};
+    MPTS.forEach((m) => { cnt[m.id] = 0; });
+    TUNERS.forEach((tu) => (CFG.services[tu.n] || []).forEach((s) => { if (s.mpts) cnt[s.mpts] = (cnt[s.mpts] || 0) + 1; }));
+
+    let h = '<div class="flex flex-col gap-2 px-3 py-3 border-b border-divider">';
+    if (titled) h += '<h3 class="font-semibold">' + t("MPTS") + "</h3>";
+    h += '<p class="text-sm text-base-content/80">' + (hasSel
+      ? t("Click a modulator to route the selection")
+      : t("Click a modulator to filter the list or to assign selected programs.")) + "</p>";
+    if (MULTI) h += "<div data-panel-he></div>";
     if (hasSel) {
-      h += '<div class="flex flex-wrap items-center gap-1 w-full sm:w-auto sm:ms-auto">' +
-        '<span class="text-sm px-1">' + selection.size + " " + t("selected") + "</span>" +
+      h += '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-divider">' +
+        '<span class="text-sm font-medium w-full">' + selection.size + " " + t("selected") + "</span>" +
         '<button type="button" class="btn el-compact btn-ghost text-sm" onclick="clearSelectionUI()">' + t("Clear") + "</button>" +
-        '<button type="button" class="btn el-compact btn-outline btn-error text-sm" onclick="unassignSelection()">' + t("Unassign") + "</button>" +
+        '<button type="button" class="btn el-compact btn-outline btn-error grow text-sm" onclick="unassignSelection()">' + t("Unassign") + "</button>" +
         "</div>";
     }
-    h += "</div>";
-    h += '<div class="tsp-chip-list' + (open ? "" : " is-collapsed") + '">';
+    h += '</div><div class="tsp-chip-list">';
     MPTS.forEach((m) => {
       const mbit = br[m.id] || 0;
       // Fill vs the cap reference; percentage is NOT capped — an over-full mux
@@ -1714,10 +1723,12 @@
       h += '<button type="button" class="btn el-compact tsp-chip' + dim + '" aria-current="' + aria +
         '" data-mpts="' + m.id + '" title="' + clickTitle + '" onclick="onMuxClick(' + m.id + ')">' +
         '<span class="tsp-chip-id">M' + m.id + "</span>" +
+        "<span>" + (cnt[m.id] || 0) + "</span>" +
+        '<span class="opacity-55">·</span>' +
         '<span class="tsp-chip-br" title="' + brTitle + '">' + mbit.toFixed(1) + " " + t("Mbps") + "</span>" +
         "</button>";
     });
-    h += "</div></div>";
+    h += "</div>";
     return h;
   }
 
@@ -1743,6 +1754,7 @@
       const on = +outputFilter === muxId && (!MULTI || heFilter === HID);
       outputFilter = on ? "all" : String(muxId);
       if (MULTI) heFilter = on ? 0 : HID;
+      closeModDrawer();
       renderTable();
       return;
     }
@@ -1764,6 +1776,7 @@
     if (touched) mark();
     if (skipped) window.showToast(t("Modulators only take programs of their headend") + " (HE-" + HID + ")", { variant: "warning" });
     clearSelection();
+    closeModDrawer();
     renderTable();
   };
 
@@ -1880,7 +1893,8 @@
         '<span class="ico ico-sliders ico-16"></span>' +
         '<span data-i18n="Advanced settings">' + t("Advanced settings") + "</span></button>" +
         "</div>";
-      nitHtml = collapseSection(t("Transport Streams and Network"), nitInner);
+      nitHtml = collapseSection(t("Transport Streams and Network"),
+        '<div data-nit-he class="xl:hidden mb-4 empty:hidden"></div>' + nitInner);
     }
 
     // EIT / SDT (+ Unreferenced PIDs in MPTS) — collapsible cards inside the
@@ -3759,6 +3773,7 @@
   const sipsiBody = document.querySelector("[data-sipsi-body]");
   const nitHost = document.querySelector("[data-nit-host]");
   if (sipsiBody) renderSipsiPanel(nitHost, sipsiBody);
+  window.renderHeadendSelect({ container: nitHost?.querySelector("[data-nit-he]") });
   // Discard-on-close for the Advanced-settings modal — see openSipsiModal/
   // applySipsiModal/cancelSipsiModal above.
   document.getElementById("tsp-advanced-modal")?.addEventListener("close", () => {
@@ -3781,6 +3796,8 @@
   // and the detail rows' column span (40rem).
   const xlQuery = window.matchMedia("(min-width: 64rem)");
   const onXlChange = () => refreshActionBar();
+  // From 80rem the panel is beside the table, so an open drawer is redundant.
+  window.matchMedia("(min-width: 80rem)").addEventListener?.("change", (e) => { if (e.matches) closeModDrawer(); });
   if (typeof xlQuery.addEventListener === "function") xlQuery.addEventListener("change", onXlChange);
   else if (typeof xlQuery.addListener === "function") xlQuery.addListener(onXlChange);
   window.matchMedia("(min-width: 40rem)").addEventListener?.("change", () => { if (openRows.size) renderTable(); });

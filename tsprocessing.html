@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.431">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.437">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -125,12 +125,7 @@
            via CSS anchor positioning against whichever M-cell button was
            clicked). -->
 
-      <!-- MPTS modulators panel, filled by renderMpts(): a tile grid above the
-           table. Hidden via style.display outside MPTS mode. -->
-      <aside id="mpts-inline-host" aria-label="Modulators" data-i18n-aria-label="Modulators"
-             class="mb-4 bg-base-100 border border-divider rounded-box overflow-hidden"></aside>
-
-      <div>
+      <div class="xl:flex xl:items-start xl:gap-4">
 
         <!-- Services card. `overflow-clip` enforces the card's rounded corners
              on every child paint (sticky <th> backgrounds would otherwise paint
@@ -138,7 +133,7 @@
              clip but it establishes a scroll container per CSS spec, which
              re-anchors the sticky <th> to the card instead of the viewport
              and the header scrolls away. `clip` clips without that side-effect. -->
-        <section class="card bg-base-100 overflow-clip min-w-0">
+        <section class="card bg-base-100 overflow-clip min-w-0 xl:flex-1">
           <div class="card-body p-0 gap-0">
 
             <!-- Toolbar = first row of the table card: borderless search + the Filter
@@ -175,15 +170,22 @@
 
             <!-- MPTS only: (de)select all visible rows + assign each selected
                  program to the modulator with its tuner's number. -->
-            <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-3 py-1 border-b border-divider">
+            <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-3 py-1 border-b border-divider sticky top-0 z-10 bg-base-100">
               <label class="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-sm checkbox-primary"
                        onchange="tspSelectAllVisible(this.checked)">
                 <span data-i18n="Select all visible">Select all visible</span>
               </label>
               <span id="tsp-sel-count" class="text-sm text-base-content/70"></span>
-              <button type="button" id="tsp-own-mux" class="btn btn-sm btn-outline btn-primary ms-auto"
-                      onclick="assignOwnMux()" data-i18n="Assign to own M">Assign to own M</button>
+              <div class="flex gap-2 ms-auto">
+                <button type="button" id="tsp-own-mux" class="btn btn-sm btn-outline btn-primary"
+                        onclick="assignOwnMux()" data-i18n="Assign to own M">Assign to own M</button>
+                <button type="button" class="btn btn-sm btn-outline btn-primary xl:hidden" aria-haspopup="dialog"
+                        onclick="openModDrawer()">
+                  <span data-i18n="MPTS">MPTS</span>
+                  <span class="ico ico-chevron-right ico-16"></span>
+                </button>
+              </div>
             </div>
 
             <!-- SPTS: real <table> (filled by renderGrid()), routing-only —
@@ -198,6 +200,12 @@
 
           </div>
         </section>
+
+        <!-- MPTS modulators panel from 80rem, filled by renderMpts(). Below that
+             it opens in the drawer (openModDrawer). -->
+        <aside id="mpts-inline-host" aria-label="MPTS" data-i18n-aria-label="MPTS"
+               class="hidden xl:block w-60 shrink-0 sticky top-4 max-h-[calc(100vh-6rem)] overflow-y-auto
+                      bg-base-100 border border-divider rounded-box"></aside>
 
 
       </div>
@@ -644,6 +652,6 @@
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.342" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.347" defer></script>
 </body>
 </html>

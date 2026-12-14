@@ -407,6 +407,9 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 /* MPTS drawer (Processing's "MPTS output" overlay) is narrower than the
    19rem default — the SPTS detail drawer (Output) keeps the default. */
+.drawer-right[data-context="mpts"] {
+  width: 15rem;
+}
 .drawer-right[data-state="collapsed"] {
   transform: translateX(100%);
   /* Release hit-testing immediately when collapsed — the transform transition
@@ -1408,41 +1411,40 @@ header .join .btn:active {
 [data-mpts="15"] { --mpts-c: var(--mpts-indigo-400);  --mpts-fg: var(--mpts-indigo-950); }
 [data-mpts="16"] { --mpts-c: var(--mpts-indigo-500);  --mpts-fg: #000; }
 
-/* Tiles (ID above bitrate): 4 per row, 8 from 40rem. Below 40rem the list is
- * collapsible. */
+/* One per row, beside the table and in the drawer. */
 .tsp-chip-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.25rem;
-  padding: 0.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem;
   align-content: start;
 }
-.tsp-chip-list.is-collapsed { display: none; }
-/* A default .btn re-gridded into coloured ID block + bitrate. Buttons don't
- * inherit font-family, so set it explicitly or the ID digits lose the slashed
- * zero. */
+#mpts-inline-host { scrollbar-width: thin; }
+/* A default .btn re-gridded into four columns: coloured ID block | assigned-
+ * program count | dot | bitrate. Buttons don't inherit font-family, so set it
+ * explicitly or the ID digits lose the slashed zero. */
 .tsp-chip {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  grid-template-columns: 3rem 3ch 0.5rem minmax(0, 1fr);
+  gap: 0.5rem;
   align-items: stretch;
   overflow: hidden;
   white-space: nowrap;
   font-family: var(--font-sans);
   font-variant-numeric: slashed-zero tabular-nums;
-  font-size: var(--fs-sm);
+  font-size: 1rem;
 }
-/* .el-compact.btn sets padding and height at specificity 0-2-0 — match it so
- * the cells fill the button edge-to-edge. */
-.tsp-chip.el-compact { padding: 0; height: auto; }
-.tsp-chip > span { display: flex; align-items: center; justify-content: center; line-height: 1.5rem; }
+/* .el-compact.btn sets padding at specificity 0-2-0 — match it so the cells
+ * fill the button edge-to-edge. */
+.tsp-chip.el-compact { padding: 0; }
+.tsp-chip > span { display: flex; align-items: center; justify-content: center; }
+.tsp-chip > span:last-child { justify-content: flex-end; padding-inline-end: 0.5rem; }
 .tsp-chip-id {
   background: var(--mpts-c);
   color: var(--mpts-fg);
   font-weight: 700;
-}
-@media (min-width: 40rem) {
-  .tsp-chip-list, .tsp-chip-list.is-collapsed { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  border-start-start-radius: calc(var(--radius-field) - 1px);
+  border-end-start-radius: calc(var(--radius-field) - 1px);
 }
 /* Active (aria-current) = the Output filter is on this mux: pressed shadow on
  * the button AND the ID block (the opaque block would otherwise mask the inset

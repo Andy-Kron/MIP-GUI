@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.431">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.437">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -229,8 +229,8 @@ code {
 <p>Wenn ein Filter oder eine Suche nichts trifft, zeigt die Tabelle die Meldung <strong>&bdquo;Keine Programme passen zu den aktuellen Filtern&ldquo;</strong> &mdash; <em>Reset all</em> in der Chip-Zeile darüber leert alle Filter.</p>
 
 <h3>MPTS-Modulator-Panel</h3>
-<p><em>Nur im MPTS-Modus.</em> Es ist ein Kachelraster über der Programmtabelle (8 pro Reihe, unter 640&nbsp;px 4 pro Reihe und eingeklappt, bis man es öffnet oder Programme wählt). Jede Kachel zeigt den Modulator M{n} und seine Bitrate; die Auslastung gegen die Kapazität steht im Tooltip der Bitrate. Die Auswahl im Kopf legt fest, zu welcher Kopfstelle die Modulatoren gehören. Die multiplex-übergreifende Zuweisung (jedes Programm auf jeden Modulator) ist nur im <em>Cross-Multiplex-Modus</em> (manuelle Network ID, siehe SI/PSI unten) erlaubt; im <em>Remux-Modus</em> wird ein Klick, der nicht zum eigenen Tuner jedes gewählten Programms passt, mit einem Hinweis statt einer Zuweisung abgelehnt.</p>
-<p>Im Panel wird <strong>zugewiesen und gefiltert</strong> &mdash; die Ausgabe wird hier nicht konfiguriert. <strong>Ohne Auswahl</strong> filtert ein Kachel-Klick die Tabelle auf die Programme dieses Modulators (erneuter Klick hebt den Filter auf); <strong>mit gewählten Programmen</strong> zeigt der Kopf die Anzahl sowie <em>Leeren</em> (hebt die Auswahl auf) und <em>Entfernen</em> (setzt ihre Zuordnung zurück), und ein Kachel-Klick weist die Auswahl diesem Modulator zu. Modulator-Aliasse, Zieladresse, Port und Protokoll werden im <em>Ausgang</em>-Tab gesetzt.</p>
+<p><em>Nur im MPTS-Modus.</em> Ab 1280&nbsp;px sitzt es rechts neben der Programmtabelle; darunter öffnet der Button <em>MPTS</em> in der Zeile über der Tabelle (bleibt beim Scrollen sichtbar) es als Schublade, ein Kachel-Klick schließt sie wieder. Jede Kachel zeigt den Modulator M{n}, die Anzahl seiner Programme und seine Bitrate; die Auslastung gegen die Kapazität steht im Tooltip der Bitrate. Die Auswahl im Kopf legt fest, zu welcher Kopfstelle die Modulatoren gehören. Die multiplex-übergreifende Zuweisung (jedes Programm auf jeden Modulator) ist nur im <em>Cross-Multiplex-Modus</em> (manuelle Network ID, siehe SI/PSI unten) erlaubt; im <em>Remux-Modus</em> wird ein Klick, der nicht zum eigenen Tuner jedes gewählten Programms passt, mit einem Hinweis statt einer Zuweisung abgelehnt.</p>
+<p>Im Panel wird <strong>zugewiesen und gefiltert</strong> &mdash; die Ausgabe wird hier nicht konfiguriert. <strong>Ohne Auswahl</strong> filtert ein Kachel-Klick die Tabelle auf die Programme dieses Modulators (erneuter Klick hebt den Filter auf); <strong>mit gewählten Programmen</strong> zeigt der Kopf die Anzahl sowie <em>Leeren</em> (hebt die Auswahl auf) und <em>Zuweisung entfernen</em> (setzt ihre Zuordnung zurück), und ein Kachel-Klick weist die Auswahl diesem Modulator zu. Modulator-Aliasse, Zieladresse, Port und Protokoll werden im <em>Ausgang</em>-Tab gesetzt.</p>
 
 <h3>SI/PSI</h3>
 <p>Die SI/PSI-Konfiguration liegt auf dem <em>Programme</em>-Tab. Änderungen bleiben während der Arbeit im Arbeitsspeicher; nur <strong>Übernehmen</strong> persistiert alles in einem Vorgang, der offene Zustand zeigt sich an der Aktionsleiste.</p>

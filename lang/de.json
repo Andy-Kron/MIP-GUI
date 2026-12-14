@@ -1,4 +1,5 @@
 {
+  "Click a modulator to filter the list or to assign selected programs.": "Klicke auf einen Modulator, um die Liste zu filtern oder ausgewählte Programme zuzuweisen.",
   "Encrypt": "Verschl.",
   "Assign to own M": "Eigenem M zuweisen",
   "No programs — scan tuners in Input first": "Keine Programme — zuerst im Eingang die Tuner scannen",
@@ -36,7 +37,7 @@
   "v3": "v3",
   "Mixed": "Gemischt",
   "selected": "ausgewählt",
-  "Unassign": "Entfernen",
+  "Unassign": "Zuweisung entfernen",
   "Quick settings": "Schnelleinstellungen",
   "conflicts": "Konflikte",
   "Pick a target MPTS on the right": "Ziel-MPTS rechts wählen",
@@ -619,7 +620,7 @@
   "Assignment": "Vergabe",
   "Modulators": "Modulatoren",
   "Click a modulator to filter by output": "Modulator anklicken, um nach dessen Ausgang zu filtern",
-  "Click a modulator to route the selection": "Modulator anklicken, um die Auswahl dorthin zu leiten",
+  "Click a modulator to route the selection": "Klicke auf einen Modulator, um die Auswahl zuzuweisen.",
   "Select programs and assign to modulators": "Programme auswählen und Modulatoren zuweisen",
   "Select programs": "Programme auswählen",
   "Assign selection to": "Auswahl zuweisen an",
