@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-14** Bis zu 4 Kopfstellen in einer Oberfläche: Verwalten-Dialog, Daten je Kopfstelle (`mip-config-<h>`), LCN-Liste und Exporte anlagenweit
+  (alle Seiten, `mip.config.js`, Hilfe). Weitere Geräte sind bis zur echten API simuliert. Warum: Etappe 2 nach dem Input-Umbau.
 - **12-14** Seitenleiste (5 App-HTMLs): Overlay und Abdunkelung beginnen unter dem Header (`top-40 lg:top-24` statt `top-16`). Warum: Überlappung seit dem höheren Header.
 - **12-14** Input (`inputrf.html`, `mip.input.js`, `input.css`): Detail als `<template>`; ab 1024 px neben der Liste, darunter als Zeile unter dem Tuner.
   Nichts vorausgewählt, Schließen per Zeile / ✕ / Discard, Rückfrage bei Änderungen, Buttons im Detail-Fuß. Suchlauf unabhängig vom Formular. Warum: Tablet-Bedienung.

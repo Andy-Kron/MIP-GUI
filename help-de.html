@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.397">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.398">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -140,6 +140,16 @@ code {
   </ul>
   <p>CAM, LCN, SI/PSI und SAP sind optionale Schritte, die bei Bedarf übersprungen werden können.</p>
 </div>
+
+<h3 id="headends">Mehrere Kopfstellen</h3>
+<p>Eine Oberfläche verwaltet bis zu vier MIP 16-06 (64 Tuner). <strong>H1</strong> ist das Gerät, das die Oberfläche ausliefert.</p>
+<ul>
+  <li><strong>Hinzufügen und entfernen</strong> &mdash; Settings-Menü &rsaquo; <em>Kopfstellen verwalten</em>: ein im Netzwerk gefundenes Gerät übernehmen oder seine IP-Adresse eingeben. Entfernen löscht dessen Konfiguration in dieser Oberfläche; H1 bleibt immer.</li>
+  <li><strong>Übersicht, Input, Ausgang</strong> zeigen alle Kopfstellen; das Feld <em>Kopfstelle</em> filtert die Ansicht. Doppelte Ziele werden immer über alle Geräte geprüft.</li>
+  <li><strong>Verarbeitung &rsaquo; Programme</strong> und <strong>Wartung</strong> arbeiten auf einer gewählten Kopfstelle. Programme lassen sich nur den Modulatoren desselben Geräts zuweisen.</li>
+  <li><strong>LCN</strong> ist eine gemeinsame Kanalliste; die Nummern sind geräteübergreifend eindeutig. M3U, LCN- und Streams-CSV gelten für die ganze Anlage, ebenso Export und Import der Konfigurationsdatei. <em>Konfiguration löschen</em> betrifft nur die gewählte Kopfstelle.</li>
+  <li>SPTS/MPTS wird je Kopfstelle eingestellt.</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="overview">2. Übersicht</h2>
@@ -333,7 +343,7 @@ code {
 <p>SNMP-Agent: Aktivieren/Deaktivieren, Version, Lese- und Schreib-Community-Strings, Trap-Host + Port. Bei Agent=aus sind die abhängigen Felder deaktiviert (nicht nur schreibgeschützt), damit klar ist, dass sie keinen Effekt haben.</p>
 
 <h3>Nachbargeräte</h3>
-<p>Read-only-Tabelle erkannter Netzwerknachbarn. Keine Übernehmen-Schaltfläche auf dieser Card.</p>
+<p>Read-only-Tabelle erkannter Netzwerknachbarn. <em>Kopfstellen verwalten</em> öffnet den Dialog für <a href="#headends" class="link link-primary link-hover">mehrere Kopfstellen</a>.</p>
 
 <!-- ============================================ -->
 <h2 id="output-signal">8. Ausgangssignal</h2>

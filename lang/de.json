@@ -660,5 +660,19 @@
   "Assign modulator first": "Zuerst Modulator zuweisen",
   "Export device configuration": "Gerätekonfiguration exportieren",
   "Import device configuration": "Gerätekonfiguration importieren",
-  "Clear device configuration": "Gerätekonfiguration löschen"
+  "Clear device configuration": "Gerätekonfiguration löschen",
+  "Add by IP address": "Per IP-Adresse hinzufügen",
+  "All headends": "Alle Kopfstellen",
+  "Discard unsaved changes and switch the headend?": "Ungespeicherte Änderungen verwerfen und die Kopfstelle wechseln?",
+  "Enter a valid IP address": "Gültige IP-Adresse eingeben",
+  "Found on the network": "Im Netzwerk gefunden",
+  "Headend": "Kopfstelle",
+  "Its configuration and scan results are deleted in this interface.": "Ihre Konfiguration und Suchergebnisse werden in dieser Oberfläche gelöscht.",
+  "Manage headends": "Kopfstellen verwalten",
+  "No further MIP 16-06 found": "Keine weitere MIP 16-06 gefunden",
+  "Remove headend": "Kopfstelle entfernen",
+  "The headend could not be added": "Die Kopfstelle konnte nicht hinzugefügt werden",
+  "The list is full (4 headends).": "Die Liste ist voll (4 Kopfstellen).",
+  "This IP address is already in the list": "Diese IP-Adresse ist schon in der Liste",
+  "This device": "Dieses Gerät"
 }

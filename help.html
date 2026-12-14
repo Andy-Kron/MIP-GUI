@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.397">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.398">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -140,6 +140,16 @@ code {
   </ul>
   <p>CAM, LCN, SI/PSI, and SAP are optional steps that you can skip entirely if not needed.</p>
 </div>
+
+<h3 id="headends">Multiple headends</h3>
+<p>One interface manages up to four MIP 16-06 (64 tuners). <strong>H1</strong> is the device serving the interface.</p>
+<ul>
+  <li><strong>Add and remove</strong> &mdash; Settings menu &rsaquo; <em>Manage headends</em>: take over a device found on the network or enter its IP address. Removing deletes its configuration in this interface; H1 always stays.</li>
+  <li><strong>Overview, Input, Output</strong> show all headends; the <em>Headend</em> field filters the view. Duplicate destinations are always checked across all devices.</li>
+  <li><strong>Processing &rsaquo; Programs</strong> and <strong>Maintenance</strong> work on one selected headend. Programs can only be assigned to modulators of the same device.</li>
+  <li><strong>LCN</strong> is one shared channel list; numbers are unique across devices. M3U, LCN and stream CSV cover the whole installation, as do export and import of the configuration file. <em>Clear configuration</em> affects the selected headend only.</li>
+  <li>SPTS/MPTS is set per headend.</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="overview">2. Overview</h2>
@@ -333,7 +343,7 @@ code {
 <p>SNMP agent: enable/disable, version, read and read-write community strings, trap host + port. When the agent is off, the dependent fields are disabled (not just read-only) to make it clear they have no effect.</p>
 
 <h3>Neighbors</h3>
-<p>Read-only table of discovered network neighbors. No Apply button on this card.</p>
+<p>Read-only table of discovered network neighbors. <em>Manage headends</em> opens the dialog for <a href="#headends" class="link link-primary link-hover">multiple headends</a>.</p>
 
 <!-- ============================================ -->
 <h2 id="output-signal">8. Output signal</h2>
