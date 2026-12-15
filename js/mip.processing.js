@@ -2089,7 +2089,7 @@
   function saveLcnView() {
     const payload = JSON.stringify({
       sort: lcnSort, search: lcnNameSearch, lcnFilter: lcnLcnFilter,
-      type: lcnTypeFilter, crypt: lcnCryptFilter,
+      type: lcnTypeFilter, crypt: lcnCryptFilter, he: lcnHeFilter,
       dragMode: lcnDragMode,
     });
     if (typeof window.safeLocalStorageSet === "function") {
@@ -2127,6 +2127,8 @@
   // cryptFilter), but as LCN-local state.
   let lcnTypeFilter = ["all", "TV", "Radio", "Data"].indexOf(_lcnView.type) !== -1 ? _lcnView.type : "all";
   let lcnCryptFilter = ["all", "FTA", "CA"].indexOf(_lcnView.crypt) !== -1 ? _lcnView.crypt : "all";
+  // Device filter (several headends only): 0 = all devices; external entries belong to no device.
+  let lcnHeFilter = MULTI && HEADENDS.indexOf(+_lcnView.he) !== -1 ? +_lcnView.he : 0;
   // Drag mode for the LCN tbody Sortable. 'sort' = default insert-and-shift,
   // 'swap' = exchange two rows in place (Sortable.Swap plugin). Both mutate
   // cfg.lcnOrder; LCN-value mutation differs per mode (insert-and-shift vs
@@ -2607,6 +2609,11 @@
     saveLcnView();
     renderLcn();
   };
+  window.lcnFilterHeadend = function (v) {
+    lcnHeFilter = HEADENDS.indexOf(+v) !== -1 ? +v : 0;
+    saveLcnView();
+    renderLcn();
+  };
   window.lcnFilterCrypt = function (v) {
     lcnCryptFilter = v || "all";
     saveLcnView();
@@ -2808,6 +2815,7 @@
   function lcnActiveFilterCount() {
     let n = 0;
     if (lcnNameSearch) n++;
+    if (lcnHeFilter) n++;
     if (lcnTypeFilter !== "all") n++;
     if (lcnCryptFilter !== "all") n++;
     if (lcnLcnFilter !== "all") n++;
@@ -2853,6 +2861,14 @@
   // filter state. The modal has no Apply/Cancel — it's pure reflection of the
   // same state the filter bar/chip row read, refreshed on every render.
   function lcnSyncFilterModal(counts) {
+    const heWrap = document.getElementById("ov-lcn-fm-he-wrap");
+    if (heWrap) {
+      heWrap.classList.toggle("hidden", !MULTI);
+      const heSel = document.getElementById("ov-lcn-fm-he");
+      heSel.innerHTML = `<option value="0">${t("All devices")}</option>` +
+        HEADENDS.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}</option>`).join("");
+      heSel.value = String(lcnHeFilter);
+    }
     const syncJoin = window.syncFilterJoin;
     syncJoin("ov-lcn-fm-type", "data-lcn-type", lcnTypeFilter);
     syncJoin("ov-lcn-fm-crypt", "data-lcn-crypt", lcnCryptFilter);
@@ -2884,6 +2900,7 @@
 
     let chips = "";
     if (lcnNameSearch) chips += chip('"' + lcnNameSearch + '"', "search");
+    if (lcnHeFilter) chips += chip(window.headendTag(lcnHeFilter), "he");
     if (lcnTypeFilter !== "all") chips += chip(t(lcnTypeFilter), "type");
     if (lcnCryptFilter !== "all") chips += chip(t(lcnCryptFilter), "crypt");
     if (lcnLcnFilter === "with") chips += chip(t("With LCN"), "lf");
@@ -2903,7 +2920,8 @@
       lcnNameSearch = "";
       const el = document.getElementById("ov-lcn-search");
       if (el) el.value = "";
-    } else if (kind === "type") lcnTypeFilter = "all";
+    } else if (kind === "he") lcnHeFilter = 0;
+    else if (kind === "type") lcnTypeFilter = "all";
     else if (kind === "crypt") lcnCryptFilter = "all";
     else if (kind === "lf") lcnLcnFilter = "all";
     saveLcnView();
@@ -2913,7 +2931,7 @@
   // "Reset all" (chip row) — clears search + every LCN-tab filter.
   window.lcnResetFilters = function () {
     lcnNameSearch = ""; lcnTypeFilter = "all"; lcnCryptFilter = "all";
-    lcnLcnFilter = "all";
+    lcnLcnFilter = "all"; lcnHeFilter = 0;
     const el = document.getElementById("ov-lcn-search");
     if (el) el.value = "";
     saveLcnView();
@@ -3065,6 +3083,7 @@
     let flat = collectLcnEntries();
     const lcnTotalCount = flat.length;
     const dupLcns = lcnLcnFilter === "duplicates" ? lcnDuplicateSet() : null;
+    if (lcnHeFilter) flat = flat.filter((x) => x.kind === "int" && hidOf(x.tN) === lcnHeFilter);
     if (lcnTypeFilter !== "all") flat = flat.filter((x) => (x.svc.type || "TV") === lcnTypeFilter);
     if (lcnCryptFilter === "CA") flat = flat.filter((x) => x.svc.crypt === "CA");
     else if (lcnCryptFilter === "FTA") flat = flat.filter((x) => x.svc.crypt !== "CA");
@@ -3117,7 +3136,7 @@
 
     let html = "";
     if (flat.length === 0) {
-      const filtersActive = lcnTypeFilter !== "all" || lcnCryptFilter !== "all" ||
+      const filtersActive = lcnHeFilter !== 0 || lcnTypeFilter !== "all" || lcnCryptFilter !== "all" ||
         lcnLcnFilter !== "all" || !!lcnNameSearch;
       const msg = filtersActive
         ? t("No programs match")

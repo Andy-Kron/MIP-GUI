@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.467">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.468">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -312,9 +312,15 @@
            fires immediately via onchange, "Done" just closes. Controls are
            kept in sync by lcnSyncFilterModal() (see mip.processing.js). -->
       <dialog id="ov-lcn-filter-modal" class="modal">
-        <div class="modal-box max-w-sm">
+        <div class="modal-box max-w-md">
           <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
           <div class="flex flex-col gap-4">
+            <div id="ov-lcn-fm-he-wrap" class="hidden">
+              <label class="select w-full">
+                <span class="label" data-i18n="Device">Device</span>
+                <select id="ov-lcn-fm-he" onchange="lcnFilterHeadend(this.value)"></select>
+              </label>
+            </div>
             <div>
               <div class="fieldset-legend mb-1" data-i18n="Type">Type</div>
               <div id="ov-lcn-fm-type" class="join w-full">
@@ -653,6 +659,6 @@
   <script src="./js/axing.js?v=3.0.101" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.373" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.374" defer></script>
 </body>
 </html>
