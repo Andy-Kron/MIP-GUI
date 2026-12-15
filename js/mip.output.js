@@ -1709,13 +1709,11 @@
     container: document.getElementById("he-filter-host"), value: heFilter, all: true, onChange: setHeadendFilter,
   });
 
-  // SPTS row-pick — click on a program name toggles its selection (used to
-  // narrow Quick settings), Shift-click extends a range. Delegated on the
-  // tbody element itself (persists across renders — render() only replaces
-  // its innerHTML), mirrors Processing's wireRowPick(). Restricted to the
-  // name cell so it doesn't fight the row's editable fields/buttons.
+  // SPTS row-pick — a click on the program name (compact: anywhere on the row) toggles its
+  // selection, Shift-click extends a range; the chevron opens the details. Delegated on the tbody
+  // (render() only replaces its innerHTML). Restricted to the name cell in the wide table so it
+  // doesn't fight the row's editable fields/buttons.
   document.getElementById("ov-streams-tbody")?.addEventListener("click", (e) => {
-    // Compact view: the chevron opens the details, a click anywhere else on the row selects.
     const compactRow = e.target.closest("tr[data-compact]");
     if (compactRow) {
       if (e.target.closest("[data-open]")) toggleSptsOpen(compactRow.dataset.spts);

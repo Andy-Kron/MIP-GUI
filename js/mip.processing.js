@@ -371,10 +371,8 @@
   }
 
   // One-time delegated wiring on document — survives tbody re-renders. Click
-  // capture-phase so (a) it runs before the popovertarget default action
-  // (content/anchor must be set before the popover shows) and (b) the row's
-  // own [data-pick] selection handler (bubble phase) doesn't also fire when
-  // a trigger is clicked. Open/close/switch-row and outside-click/Escape
+  // capture-phase so it runs before the popovertarget default action
+  // (content/anchor must be set before the popover shows). Open/close/switch-row and outside-click/Escape
   // dismissal are all native (popover="auto" + popovertarget) — nothing to
   // wire up for those here.
   function wireMptsAssignPopover() {
@@ -552,19 +550,20 @@
     const checked = mpts ? isSelected(tN, svc.id) : !!svc.select;
     const open = openRows.has(key);
     const cls = (mpts && checked ? "bg-primary/10" : "") + (rowDirty(tN, svc.id) ? " tsp-row-dirty" : "");
-    // MPTS: click picks the row (wireRowPick); SPTS: it toggles the output flag.
+    // The checkbox is the only control: MPTS = transient selection (Shift = range), SPTS = output flag
+    // (pending until Apply). A click on the rest of the row does nothing.
     const onBox = mpts ? `pickRow(${tN},${svc.id},event)` : `setState(${tN},${svc.id},this.checked)`;
-    const onName = mpts ? "" : ` onclick="setState(${tN},${svc.id},${!checked})" title="${escapeHtml(t("Include in TS output"))}"`;
+    const boxLabel = (mpts ? t("Select") : t("Include in TS output")) + ": " + svcName(svc);
     const tm = window.svcTypeMeta(svc);
     const crypt = window.svcCryptMeta(svc).label;
-    return `<tr class="${cls}" data-key="${key}"${mpts ? " data-pick" : ""} data-tn="${tN}" data-sid="${svc.id}">
+    return `<tr class="${cls}" data-key="${key}" data-tn="${tN}" data-sid="${svc.id}">
       <td><input type="checkbox" class="checkbox checkbox-primary"${checked ? " checked" : ""}
-        aria-label="${escapeHtml(t("Select") + " " + svcName(svc))}"
-        onclick="event.stopPropagation();${onBox}"></td>
+        aria-label="${escapeHtml(boxLabel)}" title="${escapeHtml(boxLabel)}"
+        onclick="${onBox}"></td>
       ${MULTI ? `<td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>` : ""}
       <td class="${COL_MD}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
-      <td class="tsp-c-name cursor-pointer text-base"${onName}>${nameCellInner(svc, false)}
+      <td class="tsp-c-name text-base">${nameCellInner(svc, false)}
         <div class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_LG} ${tm.cls}">${tm.label}</td>
       <td class="${COL_LG}">${crypt}</td>
@@ -590,7 +589,7 @@
 
   function renderMgridHead() {
     return `<tr>
-      <th></th>
+      <th><span class="sr-only">${t(TSTYPE === "mpts" ? "Select" : "Include in TS output")}</span></th>
       ${MULTI ? `<th class="${COL_MD}">${t("Device")}</th>` : ""}
       <th class="${COL_MD}">${t("Tuner")}</th>
       ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
@@ -611,7 +610,7 @@
       wrap.innerHTML = total ? emptyStateHtml()
         : '<div class="py-10 text-center text-base-content/70">' + t("No programs — scan tuners in Input first") + "</div>";
     } else {
-      wrap.innerHTML = '<table class="table table-flat table-hover"><thead>' + renderMgridHead() +
+      wrap.innerHTML = '<table class="table table-flat"><thead>' + renderMgridHead() +
         "</thead><tbody>" + rows.map((x) => renderMgridRow(x.t, x.svc)).join("") + "</tbody></table>";
       rows.forEach((x) => {
         const key = selKey(x.t, x.svc.id);
@@ -635,7 +634,9 @@
     all.checked = rows.length > 0 && picked === rows.length;
     all.indeterminate = picked > 0 && picked < rows.length;
     all.disabled = !rows.length;
-    document.getElementById("tsp-sel-count").textContent = picked ? picked + " " + t("selected") : "";
+    // MPTS: transient selection for the assignment. SPTS: the checkbox is the output flag (pending until Apply).
+    document.getElementById("tsp-sel-all-label").textContent = t(mpts ? "Select all visible" : "Include all visible in output");
+    document.getElementById("tsp-sel-count").textContent = picked ? picked + " " + t(mpts ? "selected" : "in output") : "";
     document.getElementById("tsp-own-mux").disabled = !picked;
   }
 
@@ -909,7 +910,7 @@
     for (let i = lo; i <= hi; i++) selection.add(selKey(order[i].tN, order[i].sid));
   }
 
-  // Row / checkbox pick. Shift-click extends a range over the visible order.
+  // Checkbox pick. Shift-click extends a range over the visible order.
   window.pickRow = function (tN, sid, ev) {
     if (ev && ev.shiftKey && lastPick) selectRange(tN, sid);
     else { toggleSel(tN, sid); lastPick = { tN, sid }; }
@@ -917,28 +918,9 @@
     refreshActionBar();
   };
 
-  // One-time delegated row-pick wiring on document (survives tbody re-renders).
-  // A click anywhere on a [data-pick] grid row toggles its selection, except on
-  // interactive controls (they carry their own handlers / stopPropagation). Only
-  // the name cell picks; the other cells are dedicated action or info cells.
-  function wireRowPick() {
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("input,select,button,a,label")) return;
-      const row = e.target.closest("[data-pick]");
-      if (!row) return;
-      if (!e.target.closest(".tsp-c-name")) return;
-      window.pickRow(+row.dataset.tn, +row.dataset.sid, e);
-    });
-  }
-
-  // One-time delegated row-pick wiring for the LCN tab, mirrors wireRowPick()
-  // above. Restricted to the program-name cell (.ov-lcn-c-name) — same
-  // "dedicated action cells elsewhere in the row" reasoning the MPTS table
-  // uses to restrict itself to .tsp-c-name. Excludes the LCN
-  // input, the SortableJS drag handle, and the Details button — each owns
-  // its own click behaviour.
-  // The drag handle itself never starts a click-through drag here since
-  // Sortable is scoped to it via `handle: ".ov-lcn-handle"` (initLcnSortable).
+  // One-time delegated row-pick wiring for the LCN tab. A click on the program-name cell
+  // (.ov-lcn-c-name) selects the row (Shift = range); the LCN input, the SortableJS drag
+  // handle and the Details button own their clicks.
   function wireLcnRowPick() {
     document.addEventListener("click", (e) => {
       if (e.target.closest("input,select,button,a,label,.ov-lcn-handle")) return;
@@ -3043,7 +3025,7 @@
                  onblur="${onblurHandler}"
                  oninput="validateLcnInput(this)">
         </td>
-        <td class="ov-lcn-c-name">
+        <td class="ov-lcn-c-name cursor-pointer" title="${window.escapeHtml(t("Click to select — Shift-click to select a range"))}">
           <div class="flex items-center gap-2">
             <span class="ico ico-grip-vertical ico-16 ov-lcn-handle${dragDisabled ? " text-base-content/20 cursor-not-allowed" : " text-base-content/70 cursor-grab"}"
                   aria-label="${dragHandleLabel}" title="${dragHandleLabel}"></span>
@@ -3581,7 +3563,6 @@
       window.location.href = url.href;
     });
   }
-  wireRowPick();
   wireLcnRowPick();
   wireMptsAssignPopover();
   takeSnapshot();

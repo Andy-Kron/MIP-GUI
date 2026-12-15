@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.471">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.473">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -174,7 +174,7 @@
               <label class="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-primary"
                        onchange="tspSelectAllVisible(this.checked)">
-                <span data-i18n="Select all visible">Select all visible</span>
+                <span id="tsp-sel-all-label">Select all visible</span>
               </label>
               <span id="tsp-sel-count" class="text-sm text-base-content/70"></span>
               <div id="tsp-mpts-actions" class="flex gap-2 ms-auto">
@@ -664,6 +664,6 @@
   <script src="./js/axing.js?v=3.0.101" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.378" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.380" defer></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.471">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.473">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -285,7 +285,7 @@ code {
 <p>Eine echte Tabelle, eine Zeile pro Programm, das auf <em>Verarbeitung</em> &rsaquo; Programme per <strong>Auswahl</strong> aktiviert ist (nicht ausgewählte Programme erscheinen hier gar nicht &mdash; die Auswahl bleibt exklusiv Sache von Verarbeitung). Jede Zeile hat ihr eigenes Ziel und ihren eigenen An/Aus-Schalter, unabhängig von jeder anderen Zeile.</p>
 <p><strong>Unter 768&nbsp;px</strong> zeigt eine Zeile nur Name, Ziel und Ausgabemodus. Ein Tipp auf die Zeile wählt das Programm für die <em>Schnelleinstellungen</em> aus (Zeile hervorgehoben); der Chevron öffnet darunter die Felder, die Stream-Kennungen und den Link zur Verarbeitung, erneutes Tippen schließt. <strong>Verwerfen</strong> und <strong>Übernehmen</strong> sitzen im klebenden Fuß der Tabellenkarte. Ein abgelehnter (roter) Wert verfällt beim Schließen.</p>
 <ul>
-  <li><strong>Programmname</strong> &mdash; Ab 768&nbsp;px wählt ein Klick die Zeile aus (schränkt <em>Schnelleinstellungen</em> auf nur die ausgewählten Zeilen ein), <strong>Shift-Klick</strong> erweitert die Auswahl zu einem Bereich in der aktuellen Sortier-/Filterreihenfolge. Die Auswahl ist transient, unberührt von Übernehmen/Verwerfen; eine &bdquo;{n} ausgewählt&ldquo;-Pille erscheint in der Aktionsleiste (Klick löscht sie).</li>
+  <li><strong>Programmname</strong> &mdash; Ab 768&nbsp;px wählt ein Klick die Zeile aus (schränkt <em>Schnelleinstellungen</em> auf nur die ausgewählten Zeilen ein), <strong>Shift-Klick</strong> erweitert die Auswahl zu einem Bereich in der aktuellen Sortier-/Filterreihenfolge. Die Auswahl ist transient, unberührt von Übernehmen/Verwerfen; die Anzahl steht in der Auswahlzeile über der Tabelle.</li>
   <li><strong>Zieladresse / Zielport</strong> &mdash; Das Ziel des Streams (Unicast oder Multicast). Eine ungültige Adresse färbt rot und blockiert <em>Übernehmen</em>; ein doppeltes Ziel (geteilt mit einer anderen aktiven Zeile) wird nur amber markiert &mdash; doppelte Multicast-Adressen sind gültig und bleiben übernehmbar.</li>
   <li><strong>Ausgabemodus</strong> &mdash; Ein Select vereint Protokoll und An/Aus: <strong>Aus / UDP / RTP</strong>. Wechsel auf <em>Aus</em> schaltet nur den Stream ab &mdash; das zuletzt genutzte Protokoll bleibt für später gemerkt. UDP/RTP bleiben auch ohne gesetztes Ziel wählbar; <em>Übernehmen</em> deaktiviert Streams ohne Ziel automatisch (mit Warn-Toast).</li>
   <li><strong>Mbps</strong> &mdash; Die durchschnittliche Bitrate (nur Anzeige).</li>
