@@ -2798,6 +2798,8 @@
     set("ov-lcn-details-origin", entry.kind === "ext" ? t("External") : t("Internal"));
     set("ov-lcn-details-tuner", entry.kind === "int" ? tunerTag(entry.tN) : "—");
     set("ov-lcn-details-output", lcnOutputDisplay(entry));
+    // Mono only for an actual IP:port; "External" / "Unassigned" stay in Sans.
+    document.getElementById("ov-lcn-details-output")?.classList.toggle("font-mono", !!lcnSourceIpForEntry(entry));
     const removeBtn = document.getElementById("ov-lcn-details-remove");
     if (removeBtn) {
       removeBtn.classList.toggle("hidden", entry.kind !== "ext");
@@ -2973,7 +2975,7 @@
         <th class="th-sort hidden min-[48rem]:table-cell" onclick="lcnSortBy('type')">
           <span class="inline-flex items-center gap-1">${t("Type")}${window.sortIndicator(lcnSort, "type")}</span>
         </th>
-        <th class="hidden min-[48rem]:table-cell"><span class="ico ico-lock-filled" title="${t("Encryption")}" aria-label="${t("Encryption")}"></span></th>
+        <th class="hidden min-[48rem]:table-cell">${t("Encrypt")}</th>
         <th></th>
       </tr>`);
   }
@@ -3047,7 +3049,7 @@
             <span class="ico ico-grip-vertical ico-16 ov-lcn-handle${dragDisabled ? " text-base-content/20 cursor-not-allowed" : " text-base-content/70 cursor-grab"}"
                   aria-label="${dragHandleLabel}" title="${dragHandleLabel}"></span>
             ${headendBadge}
-            <span class="font-medium whitespace-nowrap">${window.escapeHtml(window.svcName(svc))}</span>
+            <span class="text-base font-medium whitespace-nowrap">${window.escapeHtml(window.svcName(svc))}</span>
           </div>
         </td>
         <td class="hidden min-[48rem]:table-cell">${typeCell}</td>
