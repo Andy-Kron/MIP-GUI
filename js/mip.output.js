@@ -795,7 +795,13 @@
           </div>
         </td>
         <td class="text-center"><span class="badge badge-soft whitespace-nowrap${badge}">${s.streamOn ? s.proto : t("Off")}</span></td>
-        <td class="text-end"><span class="row-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span></td>
+        <td class="text-end">
+          <button type="button" class="btn btn-ghost btn-sm btn-square" data-open
+                  aria-expanded="${key === sptsOpen}"
+                  aria-label="${t("Stream details")}" title="${t("Stream details")}">
+            <span class="row-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span>
+          </button>
+        </td>
       </tr>`;
   }
 
@@ -1723,11 +1729,11 @@
   // its innerHTML), mirrors Processing's wireRowPick(). Restricted to the
   // name cell so it doesn't fight the row's editable fields/buttons.
   document.getElementById("ov-streams-tbody")?.addEventListener("click", (e) => {
-    // Compact view: the checkbox selects, the rest of the row opens.
+    // Compact view: the chevron opens the details, a click anywhere else on the row selects.
     const compactRow = e.target.closest("tr[data-compact]");
     if (compactRow) {
-      if (e.target.closest("[data-sel]")) window.pickSptsRow(+compactRow.dataset.tn, +compactRow.dataset.sid, e);
-      else toggleSptsOpen(compactRow.dataset.spts);
+      if (e.target.closest("[data-open]")) toggleSptsOpen(compactRow.dataset.spts);
+      else window.pickSptsRow(+compactRow.dataset.tn, +compactRow.dataset.sid, e);
       return;
     }
     const open = e.target.closest("[data-open]");
