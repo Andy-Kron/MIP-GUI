@@ -1456,7 +1456,7 @@
   // is responsible for show/hide of the actual section bodies via the
   // onChange callback. ?sec=ID is the URL contract; history.pushState swaps
   // it without a page reload, popstate re-renders.
-  window.renderTabs = function ({ tabs, container, activeSec, onChange, tabClass, variant, size } = {}) {
+  window.renderTabs = function ({ tabs, container, activeSec, onChange, beforeChange, tabClass, variant, size } = {}) {
     if (!Array.isArray(tabs) || !tabs.length || !container) return null;
     const params = new URLSearchParams(window.location.search);
     let active = activeSec || params.get("sec") || tabs[0].id;
@@ -1513,12 +1513,14 @@
     render();
     container.appendChild(wrap);
 
-    wrap.addEventListener("click", (e) => {
+    // beforeChange(newSec) may veto a switch (return/resolve false), e.g. to warn about unsaved edits.
+    wrap.addEventListener("click", async (e) => {
       const tab = e.target.closest("[data-sec]");
       if (!tab) return;
       e.preventDefault();
       const newSec = tab.dataset.sec;
       if (newSec === active) return;
+      if (typeof beforeChange === "function" && !(await beforeChange(newSec))) return;
       active = newSec;
       const url = new URL(window.location.href);
       url.searchParams.set("sec", newSec);
@@ -1529,10 +1531,17 @@
       if (typeof onChange === "function") onChange(newSec);
     });
 
-    function onPopState() {
+    async function onPopState() {
       const p = new URLSearchParams(window.location.search);
       const newSec = p.get("sec") || tabs[0].id;
       if (newSec === active) return;
+      if (typeof beforeChange === "function" && !(await beforeChange(newSec))) {
+        // Vetoed: put the current tab back into the URL.
+        const url = new URL(window.location.href);
+        url.searchParams.set("sec", active);
+        window.history.pushState({ sec: active }, "", url);
+        return;
+      }
       active = newSec;
       render();
       if (typeof window.syncNav === "function") window.syncNav();

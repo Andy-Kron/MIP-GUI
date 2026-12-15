@@ -3512,7 +3512,24 @@
       { id: "services", label: "Programs" },
       { id: "lcn",      label: "LCN" },
     ];
-    subtabsCtl = window.renderTabs({ tabs: subTabs, container: subtabsHost, variant: "tabs-box", size: "tabs-lg", onChange: showSec });
+    // Programs and LCN are applied separately: leaving a tab with unapplied edits needs a decision.
+    const confirmSwitchSec = async (newSec) => {
+      if (newSec === currentSec) return true;
+      const lcn = currentSec === "lcn";
+      if (!(lcn ? changeCountLcn() > 0 : changeCountServices() > 0 || sipsiDirty())) return true;
+      const ok = await window.confirmDialog({
+        title: t("Unsaved changes"),
+        message: t(lcn ? "LCN has unsaved changes. Switching to Programs discards them."
+                       : "Programs have unsaved changes. Switching to LCN discards them."),
+        confirmText: t("Discard and switch"),
+        cancelText: t("Stay"),
+        variant: "warning",
+      });
+      if (!ok) return false;
+      if (lcn) resetLcn(); else resetServices();
+      return true;
+    };
+    subtabsCtl = window.renderTabs({ tabs: subTabs, container: subtabsHost, variant: "tabs-box", size: "tabs-lg", onChange: showSec, beforeChange: confirmSwitchSec });
   }
   if (subtabsCtl) currentSec = subtabsCtl.getActive();
 
