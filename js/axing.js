@@ -114,8 +114,6 @@ document.querySelectorAll('input[type="range"].range').forEach((r) => {
 // JS-driven toast notifications. Markup is created on the fly into #toast-host,
 // 4 variants (success/warning/error/info) get a colored left border via CSS.
 // Returns the toast element so callers can dismiss explicitly.
-const TOAST_ICON = { success: "check", warning: "triangle-warn", error: "circle-x", info: "circle-i" };
-
 function showToast(message, { variant = "info", duration = 4000 } = {}) {
   const host = document.getElementById("toast-host");
   if (!host) return null;
@@ -128,12 +126,10 @@ function showToast(message, { variant = "info", duration = 4000 } = {}) {
   // role="alert" is implicitly assertive+atomic; role="status" is implicitly
   // polite+atomic. Don't add an explicit aria-live — it conflicts with the role.
   toast.setAttribute("role", variant === "error" ? "alert" : "status");
-  toast.innerHTML = `
-    <span class="ico ico-${TOAST_ICON[variant]} ico-20"></span>
-    <span></span>
-  `;
+  // Status toasts carry no icon — the variant colour is enough.
+  toast.innerHTML = `<span data-toast-msg></span>`;
   // textContent on the message slot — avoid HTML injection from message string
-  toast.children[1].textContent = message;
+  toast.querySelector("[data-toast-msg]").textContent = message;
   // Only a toast that stays (duration 0) needs a close button.
   if (duration <= 0) {
     toast.insertAdjacentHTML("beforeend", `

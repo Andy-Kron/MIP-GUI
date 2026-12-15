@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.465">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.466">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -168,6 +168,12 @@
               <thead id="ov-streams-thead" class="bg-base-100"></thead>
               <tbody id="ov-streams-tbody" class="text-base"></tbody>
             </table>
+          </div>
+
+          <!-- Discard / Apply for the SPTS rows, sticky at the bottom of the card (like the detail foot on Input / MPTS). -->
+          <div id="ov-spts-foot" class="detail-actions">
+            <button type="button" data-action="discard" class="btn btn-ghost" data-i18n="Discard">Discard</button>
+            <button type="button" data-action="apply" class="btn btn-primary" data-i18n="Apply">Apply</button>
           </div>
         </div>
       </section>
@@ -359,7 +365,7 @@
   <script src="./js/mip.config.js?v=3.0.103" defer></script>
   <script src="./js/mip.shell.js?v=5.0.291" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
-  <script src="./js/axing.js?v=3.0.99" defer></script>
-  <script src="./js/mip.output.js?v=3.0.194" defer></script>
+  <script src="./js/axing.js?v=3.0.101" defer></script>
+  <script src="./js/mip.output.js?v=3.0.195" defer></script>
 </body>
 </html>

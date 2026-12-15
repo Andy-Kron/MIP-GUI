@@ -99,7 +99,7 @@
   function mark() {
     if (dirty) return;
     dirty = true;
-    if (actionBar) { actionBar.markDirty(); syncToolButtons(); }
+    if (actionBar) actionBar.markDirty();
   }
 
   function getService(tN, sid) {
@@ -1661,16 +1661,20 @@
     location.href = url;
   }
 
-  // === Mount action bar + init =====================================
-  actionBar = window.mountActionBar({
-    onDiscard: resetF,
-    onApply: applyF,
-  });
-  actionBar?.el.classList.add("max-w-screen-xl", "mx-auto!");
+  // === SPTS foot (Discard / Apply) + init ==========================
+  // Discard / Apply sit in the SPTS table card (#ov-spts-foot); this object only carries the dirty cue.
+  const sptsFoot = document.getElementById("ov-spts-foot");
+  sptsFoot.querySelector('[data-action="discard"]').addEventListener("click", resetF);
+  sptsFoot.querySelector('[data-action="apply"]').addEventListener("click", applyF);
+  actionBar = {
+    markDirty() { window.MIP_DIRTY = true; sptsFoot.classList.add("is-dirty"); },
+    clearDirty() { window.MIP_DIRTY = false; sptsFoot.classList.remove("is-dirty"); },
+  };
   // Prev/next step tile — Output is the last Config step, back-only.
-  if (window.renderStepNav && actionBar) {
+  if (window.renderStepNav) {
     const stepnavHost = document.createElement("div");
-    actionBar.el.insertAdjacentElement("afterend", stepnavHost);
+    stepnavHost.className = "mt-6";
+    document.getElementById("main-content").appendChild(stepnavHost);
     window.renderStepNav({
       container: stepnavHost,
       back: { label: "Configure programs", href: "tsprocessing.html" },
@@ -1679,12 +1683,6 @@
   // Quick settings act per mode (SPTS in its table card, MPTS in the rail card); with mixed headends in view both show.
   function syncToolButtons() {
     const both = hasSpts() && hasMpts();
-    if (actionBar) {
-      // Discard / Apply belong to the SPTS rows; a modulator has its own in the
-      // detail, whose sticky foot the bar must not cover.
-      actionBar.el.hidden = !hasSpts() && !dirty;
-      actionBar.el.classList.toggle("is-static", hasMpts());
-    }
     ["spts", "mpts"].forEach((mode) => {
       const btn = document.querySelector('[data-quick="' + mode + '"]');
       if (!btn) return;
@@ -1692,6 +1690,7 @@
       btn.querySelector("[data-quick-mode]").textContent = both ? " · " + mode.toUpperCase() : "";
     });
   }
+
   // Headend filter above the tables; edits of hidden headends stay in the model.
   async function setHeadendFilter(value) {
     const select = document.querySelector("#he-filter-host select");
