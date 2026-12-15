@@ -1553,6 +1553,10 @@ header .join .btn:active {
 /* Below 64rem: fixed columns that may shrink below daisyUI's max-content
    minimum, so long names truncate. */
 #ov-streams-table.table-fixed { min-width: 0; }
+/* Compact SPTS rows (below 48rem): airier cells, room for the 32px chevron button. */
+#ov-streams-tbody > tr[data-compact] > td { padding: 0.75rem 0.5rem; }
+#ov-streams-tbody > tr[data-compact] > td:first-child { padding-inline-start: 0.75rem; }
+#ov-streams-tbody > tr[data-compact] > td:last-child { padding-inline-end: 0.75rem; }
 
 /* === Maintenance — Network / Ethernet interfaces table =========================
  * .table-tight table with tighter rows: 0.25rem vertical

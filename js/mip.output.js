@@ -745,7 +745,7 @@
     const thead = document.getElementById("ov-streams-thead");
     const sort = (col, label) =>
       `<span class="th-sort inline-flex items-center gap-1" onclick="sortSpts('${col}')">${t(label)}${window.sortIndicator(sptsSort, col)}</span>`;
-    thead.innerHTML = `<tr><th class="w-12"></th><th><span class="flex flex-wrap gap-x-4">${sort("name", "Program name")}${sort("ip", "Destination IP")}</span></th><th class="w-20 text-center">${t("Mode")}</th><th class="w-10"></th></tr>`;
+    thead.innerHTML = `<tr><th class="w-14"></th><th><span class="flex flex-wrap gap-x-4">${sort("name", "Program name")}${sort("ip", "Destination IP")}</span></th><th class="w-24 text-center">${t("Mode")}</th><th class="w-16"></th></tr>`;
 
     const counts = {};
     sptsDestKeys().concat(mptsDestKeys()).forEach((k) => { counts[k] = (counts[k] || 0) + 1; });
