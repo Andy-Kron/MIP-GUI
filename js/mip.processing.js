@@ -2796,6 +2796,9 @@
     set("ov-lcn-details-tsid", svc.tsId || "—");
     set("ov-lcn-details-onid", svc.onId || "—");
     set("ov-lcn-details-origin", entry.kind === "ext" ? t("External") : t("Internal"));
+    // Device row (mirrors the table column that is hidden below md); only with several headends.
+    ["ov-lcn-details-device-dt", "ov-lcn-details-device"].forEach((id) => { document.getElementById(id).hidden = !MULTI; });
+    set("ov-lcn-details-device", entry.kind === "int" ? window.headendLabel(hidOf(entry.tN)) : "—");
     set("ov-lcn-details-tuner", entry.kind === "int" ? tunerTag(entry.tN) : "—");
     set("ov-lcn-details-output", lcnOutputDisplay(entry));
     // Mono only for an actual IP:port; "External" / "Unassigned" stay in Sans.
@@ -2960,6 +2963,7 @@
     if (!head) return;
     window.setInnerHTMLPreservingFocus(head, `
       <tr>
+        ${MULTI ? `<th class="${COL_MD}">${t("Device")}</th>` : ""}
         <th class="w-24">
           <span class="th-sort inline-flex items-center gap-1"
                 onclick="lcnSortBy('lcn')">
@@ -2972,10 +2976,10 @@
             ${t("Program name")}${window.sortIndicator(lcnSort, "name")}
           </span>
         </th>
-        <th class="th-sort hidden min-[48rem]:table-cell" onclick="lcnSortBy('type')">
+        <th class="th-sort ${COL_LG}" onclick="lcnSortBy('type')">
           <span class="inline-flex items-center gap-1">${t("Type")}${window.sortIndicator(lcnSort, "type")}</span>
         </th>
-        <th class="hidden min-[48rem]:table-cell">${t("Encrypt")}</th>
+        <th class="${COL_LG}">${t("Encrypt")}</th>
         <th></th>
       </tr>`);
   }
@@ -2997,8 +3001,8 @@
     const tm = window.svcTypeMeta(svc);
     const typeCell = `<span class="${tm.cls}">${tm.label}</span>`;
     const cryptCell = renderLockIcon(svc, isExt ? undefined : camSlotsOf(hidOf(entry.tN)));
-    const headendBadge = MULTI && !isExt
-      ? `<span class="badge badge-ghost badge-sm font-mono">${window.headendTag(hidOf(entry.tN))}</span>` : "";
+    // Device column only with more than one headend; external entries have none.
+    const deviceCell = MULTI ? `<td class="${COL_MD}">${isExt ? "" : window.deviceChip(hidOf(entry.tN))}</td>` : "";
     const onblurHandler = isExt
       ? `setLcnFromLcnTableExternal(${svc.uid},this,event)`
       : `setLcnFromLcnTable(${entry.tN},${svc.id},this,event)`;
@@ -3038,6 +3042,7 @@
     // flips to grabbing on :active via CSS.
     return `
       <tr data-lcn-key="${rowKey}"${isExt ? ' data-lcn-ext="1"' : ""}${inactiveAttr}${rowCls}>
+        ${deviceCell}
         <td>
           <input class="input w-16 ov-lcn-in" type="text" inputmode="numeric"
                  value="${svc.lcn || ""}"
@@ -3048,12 +3053,14 @@
           <div class="flex items-center gap-2">
             <span class="ico ico-grip-vertical ico-16 ov-lcn-handle${dragDisabled ? " text-base-content/20 cursor-not-allowed" : " text-base-content/70 cursor-grab"}"
                   aria-label="${dragHandleLabel}" title="${dragHandleLabel}"></span>
-            ${headendBadge}
-            <span class="text-base font-medium whitespace-nowrap">${window.escapeHtml(window.svcName(svc))}</span>
+            <div class="flex flex-col">
+              <span class="text-base font-medium whitespace-nowrap">${window.escapeHtml(window.svcName(svc))}</span>
+              <span class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span>${isExt ? "" : " · " + window.svcCryptMeta(svc).label}</span>
+            </div>
           </div>
         </td>
-        <td class="hidden min-[48rem]:table-cell">${typeCell}</td>
-        <td class="hidden min-[48rem]:table-cell">${cryptCell}</td>
+        <td class="${COL_LG}">${typeCell}</td>
+        <td class="${COL_LG}">${cryptCell}</td>
         <td>${detailsBtn}</td>
       </tr>`;
   }
@@ -3139,7 +3146,7 @@
       const msg = filtersActive
         ? t("No programs match")
         : t("No programs selected for output — select programs in the Programs tab first");
-      html = window.emptyRow(5, msg);
+      html = window.emptyRow(MULTI ? 6 : 5, msg);
     } else {
       flat.forEach((it) => { html += renderLcnRow(it); });
     }
