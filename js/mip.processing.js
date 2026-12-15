@@ -612,7 +612,7 @@
       wrap.innerHTML = total ? emptyStateHtml()
         : '<div class="py-10 text-center text-base-content/70">' + t("No programs — scan tuners in Input first") + "</div>";
     } else {
-      wrap.innerHTML = '<table class="table table-tight table-narrow table-hover"><thead>' + renderMgridHead() +
+      wrap.innerHTML = '<table class="table table-flat table-hover"><thead>' + renderMgridHead() +
         "</thead><tbody>" + rows.map((x) => renderMgridRow(x.t, x.svc)).join("") + "</tbody></table>";
       rows.forEach((x) => {
         const key = selKey(x.t, x.svc.id);
@@ -1095,43 +1095,8 @@
     const seg = document.getElementById("tsp-ab-selseg");
     const btnSegEl = document.getElementById("tsp-ab-mptsbtn");
     if (!seg) return;
-    // The "MPTS output" drawer button and the LCN hint are all TS-Processing
-    // concepts (program selection). SI/PSI has its own fields and no selection
-    // — clear the segment there instead of leaking e.g. the "MPTS output"
-    // button onto an unrelated tab. LCN has its own transient selection
-    // (lcnSelection) and gets its own segment below. Selection count + Clear /
-    // Clear LCNs live inside the "Number selected…" dialog now (mirrors the
-    // MPTS panel-head move in ee458ea) — the bar itself only ever shows the
-    // empty-selection hint or nothing.
-    if (currentSec === "lcn") {
-      const ln = lcnSelectionCount();
-      let lcnHtml = "";
-      // Hint fills the empty-selection state, shown from 64rem (1024px) up.
-      // Rebuilt on crossing via the shared onXlChange(64rem) listener below
-      // (already calls refreshActionBar() on that same breakpoint).
-      if (ln === 0 && window.matchMedia("(min-width: 64rem)").matches) {
-        lcnHtml += '<span class="text-sm text-base-content/70">' + t("Select services, then number them") + "</span>";
-      }
-      seg.innerHTML = lcnHtml;
-      // "Number selected…" lives in the second segment (btnSegEl), same spot
-      // the MPTS-output button uses on the Routing tab — it
-      // sits between seg and Discard/Apply, so once the bar wraps it flows
-      // onto the SAME row as Discard/Apply, not onto the selection row above.
-      // Icon→text swap at 40rem (640px) — narrower than the hint breakpoint,
-      // since the button alone has less width competition than hint+button.
-      if (btnSegEl) {
-        btnSegEl.innerHTML =
-          '<button type="button" class="btn btn-sm btn-outline btn-primary"' + (ln === 0 ? " disabled" : "") +
-          ' title="' + t("Number selected…") + '" aria-label="' + t("Number selected…") + '"' +
-          ' onclick="openLcnNumberSelectedDialog()">' +
-          '<span class="ico ico-list-ordered ico-16 min-[40rem]:hidden"></span>' +
-          '<span class="hidden min-[40rem]:inline">' + t("Number selected…") + '</span></button>';
-      }
-      // The bar is a single row — clear any stale wrap state.
-      if (actionBar) { actionBar.el.classList.remove("flex-wrap"); seg.classList.remove("basis-full"); }
-      return;
-    }
-    // Elsewhere the bar is just Discard / Apply.
+    // Selection controls (MPTS buttons, LCN select-all / Number selected…) sit in the
+    // table cards now; the bar is just Discard / Apply, so the segments stay empty.
     seg.innerHTML = "";
     if (btnSegEl) btnSegEl.innerHTML = "";
     if (actionBar) { actionBar.el.classList.remove("flex-wrap"); seg.classList.remove("basis-full"); }
@@ -3156,7 +3121,7 @@
     syncLcnHeadCheckbox(flat);
   }
 
-  // Tri-state sync for the Options-popover select-all checkbox — same
+  // Tri-state sync for the selbar select-all checkbox (+ count/hint and the Number selected… button) — same
   // pattern as the Programs-tab thead checkbox (indeterminate can't be set
   // via markup, only the DOM property). `flat` is the already filtered/
   // sorted visible list renderLcn() just rendered. The checkbox itself
@@ -3169,6 +3134,11 @@
     const n = flat.filter((e) => lcnSelection.has(e.key)).length;
     headCb.checked = flat.length > 0 && n === flat.length;
     headCb.indeterminate = n > 0 && n < flat.length;
+    headCb.disabled = !flat.length;
+    const total = lcnSelectionCount();
+    document.getElementById("ov-lcn-sel-count").textContent =
+      total ? total + " " + t("selected") : t("Select services, then number them");
+    document.getElementById("ov-lcn-numsel-btn").disabled = !total;
   }
 
   // Options-popover checkbox onchange — selects or deselects every currently

@@ -30,9 +30,10 @@ function setSidebarState(state, { persist = false } = {}) {
   // Backdrop belongs to the overlay only — force it collapsed under push so a
   // stale "open" backdrop can't linger after crossing the breakpoint.
   if (backdrop) backdrop.dataset.state = push ? "collapsed" : state;
-  // The hamburger icon never changes and is never marked active; open state
-  // is signalled only via aria-expanded for assistive tech.
+  // The hamburger icon never changes; the open state is marked with btn-active
+  // and signalled via aria-expanded for assistive tech.
   if (toggleBtn) {
+    toggleBtn.classList.toggle("btn-active", state === "open");
     toggleBtn.setAttribute("aria-expanded", state === "open" ? "true" : "false");
   }
   // Sync the toggle's hidden checkbox to the actual sidebar state so the next

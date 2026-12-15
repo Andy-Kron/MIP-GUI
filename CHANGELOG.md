@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-15** Header/Sidebar/Tabellen (alle Seiten, `input.css`, `axing.js`, `mip.shell.js`, `mip.processing.js`): Header 8 rem / ab `lg` 4 rem, Sidebar-Offset angepasst; Hamburger `btn-active` statt „Hide“-Button; Dark: `select-primary` bleibt teal.
+  Programs/LCN/Output-Tabellen nur `.table-flat`, Toolbars auf Spaltenkante; LCN mit Auswahlzeile (Select all · Count · Number selected…), Action-Bar nur Discard/Apply. Hilfe DE/EN und `CLAUDE.md` nachgezogen.
 - **12-15** Größen (`input.css`, alle Seiten, `mip.output.js`, `mip.processing.js`, `mip.shell.js`): Normalgröße 36 px statt 40 px (`--size-field` × 9, `*-sm` bleibt 32 px); `el-compact` entfernt, Tabellen-Padding als `.table-tight`.
   Hauptnav ohne `btn-lg`/`.mip-nav-btn`. Warum: eine Normalgröße statt drei Höhen, dichtere Oberfläche. `CLAUDE.md` §4/§7/§9 nachgezogen.
   Checkboxen ohne `-sm`. LCN-Tabelle (`mip.processing.js`): Device-Spalte ab `md`, Type/Encrypt unter dem Namen bis `lg`, Encrypt als Text. Output SPTS (`mip.output.js`): Device-Spalte ab `lg`, Chevron öffnet Details, Zeilenklick wählt aus, luftigere kompakte Zeilen, Spalte Mode erst ab `sm`.

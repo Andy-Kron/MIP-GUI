@@ -505,25 +505,11 @@
     // folding it keeps the drawer open).
     const sidebar = document.getElementById("sidebar");
     if (!sidebar) return;
-    // Sticky inner block: leaves some breathing room at the top, then an
-    // explicit "Hide" control above the nav menu. The whole block sticks so it
-    // stays visible as a long page scrolls (the push aside spans full height
-    // and has no backdrop to click, so this is its primary close affordance).
-    // Hide reuses the header toggle so every close path routes through
-    // axing.js' setSidebarState (state sync + persistence).
+    // Sticky inner block; closing goes through the active header hamburger
+    // (axing.js' setSidebarState owns state sync + persistence).
     sidebar.innerHTML = `
       <div class="sticky top-0 flex flex-col gap-1 min-w-48">
-        <div class="px-2 pt-4 pb-1">
-          <button type="button"
-                  class="btn btn-ghost btn-sm w-full justify-start gap-2"
-                  onclick="document.getElementById('sidebar-toggle')?.click()"
-                  data-i18n-title="Hide" title="Hide"
-                  data-i18n-aria-label="Hide" aria-label="Hide">
-            <span class="ico ico-layout-sidebar-left-collapse ico-16"></span>
-            <span data-i18n="Hide">Hide</span>
-          </button>
-        </div>
-        <ul class="menu p-2 gap-1">${renderSidebarNav()}</ul>
+        <ul class="menu p-2 pt-4 gap-1">${renderSidebarNav()}</ul>
       </div>`;
     // Tapping a sub-item closes the drawer after the link triggers
     // navigation (browser still follows the href; we just collapse the UI
