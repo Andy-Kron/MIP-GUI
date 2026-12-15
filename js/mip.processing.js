@@ -3138,7 +3138,7 @@
     headCb.disabled = !flat.length;
     const total = lcnSelectionCount();
     document.getElementById("ov-lcn-sel-count").textContent =
-      total ? total + " " + t("selected") : t("Select services, then number them");
+      total ? total + " " + t("selected") : "";
     document.getElementById("ov-lcn-numsel-btn").disabled = !total;
   }
 
