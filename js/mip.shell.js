@@ -293,7 +293,7 @@
   // header: second row below lg (a select below sm, join buttons from sm), top row from lg.
   function renderMainNav() {
     const activePage = currentPage();
-    const baseBtn = "btn mip-nav-btn join-item flex-1 min-w-0 md:flex-none md:w-44 btn-primary";
+    const baseBtn = "btn join-item flex-1 min-w-0 md:flex-none md:w-44 btn-primary";
     const buttons = [];
     const options = [];
     VISIBLE_NAV.filter((g) => g.items?.length).forEach((g) => {
@@ -827,7 +827,7 @@
     const t = window.t;
     const v = window.escapeHtml(value || "");
     return `<span class="relative" onclick="event.stopPropagation()">
-      <input type="text" class="input el-compact ${width} pr-6 text-xs font-normal"
+      <input type="text" class="input ${width} pr-6 text-xs font-normal"
              id="${id}" value="${v}"
              placeholder="${t("Search…")}" data-i18n-placeholder="Search…"
              oninput="${oninput}">
@@ -1325,7 +1325,7 @@
       .concat(window.MipConfig.headends().map((h) =>
         `<option value="${h}">${compact ? window.headendTag(h) : window.escapeHtml(window.headendLabel(h))}</option>`));
     const label = document.createElement("label");
-    label.className = compact ? "select select-primary el-compact w-full" : "select select-primary w-full sm:w-96";
+    label.className = compact ? "select select-primary w-full" : "select select-primary w-full sm:w-96";
     if (compact) label.title = window.headendLabel(current);
     label.innerHTML = (compact ? "" : `<span class="label">${window.t("Device")}</span>`) +
       `<select aria-label="${window.t("Device")}">${options.join("")}</select>`;

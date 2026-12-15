@@ -25,7 +25,7 @@ You are running a systematic audit of the MIP_v5 codebase. Goal: detect dead cod
 
    **Lane 2 — HTML cross-page consistency** (general-purpose agent)
    - Scope: all `*.html` at project root except `help*.html` (standalone, light-only).
-   - Find: card-width-cap drift, action-bar non-adoption, form-control sizing inconsistencies (`.input` vs `.input-sm` vs `.el-compact`), `.card-actions` gaps (§9 Konvention 13), tabs styling drift, file-input pattern leftovers, sticky-thead class misuse, empty-state markup variation, heading hierarchy, breadcrumb skeleton, inline `style=""` attributes, breakpoint inconsistency (`lg/xl/2xl`).
+   - Find: card-width-cap drift, action-bar non-adoption, form-control sizing inconsistencies (`.input` vs `.input-sm`), `.card-actions` gaps (§9 Konvention 13), tabs styling drift, file-input pattern leftovers, sticky-thead class misuse, empty-state markup variation, heading hierarchy, breadcrumb skeleton, inline `style=""` attributes, breakpoint inconsistency (`lg/xl/2xl`).
 
    **Lane 3 — JS module duplication** (general-purpose agent)
    - Scope: `js/*.js`

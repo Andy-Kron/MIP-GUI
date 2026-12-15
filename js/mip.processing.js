@@ -242,7 +242,7 @@
     for (let ci = 1; ci <= slots; ci++) {
       opts += '<option value="' + ci + '"' + (svc.decrypt === ci ? " selected" : "") + ">CI " + ci + "</option>";
     }
-    return '<select class="select el-compact"' + (assignable && slots ? "" : " disabled") + hint +
+    return '<select class="select"' + (assignable && slots ? "" : " disabled") + hint +
       ' onchange="setCam(' + tN + "," + svc.id + ',this.value)">' + opts + "</select>";
   }
 
@@ -271,8 +271,8 @@
   // safe with N triggers sharing one popover).
   function mgridMptsCell(tN, svc) {
     const label = svc.mpts ? "M" + svc.mpts : "—";
-    const cls = svc.mpts ? "btn el-compact w-full border-none tsp-mpts-swatch tsp-mpts-pressed"
-      : "btn btn-dash el-compact w-full";
+    const cls = svc.mpts ? "btn w-full border-none tsp-mpts-swatch tsp-mpts-pressed"
+      : "btn btn-dash w-full";
     const sty = svc.mpts ? ' data-mpts="' + svc.mpts + '"' : "";
     return '<button type="button" class="' + cls + '"' + sty + ' data-mpts-trig data-tn="' + tN +
       '" data-sid="' + svc.id + '" popovertarget="tsp-mpts-assign-pop" title="' + t("Assign to modulator") + '" ' +
@@ -612,7 +612,7 @@
       wrap.innerHTML = total ? emptyStateHtml()
         : '<div class="py-10 text-center text-base-content/70">' + t("No programs — scan tuners in Input first") + "</div>";
     } else {
-      wrap.innerHTML = '<table class="table el-compact table-narrow table-hover"><thead>' + renderMgridHead() +
+      wrap.innerHTML = '<table class="table table-tight table-narrow table-hover"><thead>' + renderMgridHead() +
         "</thead><tbody>" + rows.map((x) => renderMgridRow(x.t, x.svc)).join("") + "</tbody></table>";
       rows.forEach((x) => {
         const key = selKey(x.t, x.svc.id);
@@ -777,7 +777,7 @@
         let outOpts = `<option value="all">${t("All outputs")}</option>` +
           `<option value="unassigned">${t("Unassigned")}</option>`;
         for (let m = 1, mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount)); m <= mc; m++) outOpts += `<option value="${m}">M${m}</option>`;
-        fourthHost.innerHTML = `<label class="select el-compact w-full">
+        fourthHost.innerHTML = `<label class="select w-full">
             <span class="label">${t("Output")}</span>
             <select id="tsp-fm-output" onchange="filterOutput(this.value)">${outOpts}</select>
           </label>`;
@@ -1268,8 +1268,8 @@
       pidRows += `
         <tr>
           <td>${escapeHtml(p.type)}</td>
-          <td><input class="input el-compact font-mono w-20" type="text" value="${p.pid}" readonly></td>
-          <td><input class="input el-compact font-mono w-20" type="text" inputmode="numeric" data-pid-out
+          <td><input class="input font-mono w-20" type="text" value="${p.pid}" readonly></td>
+          <td><input class="input font-mono w-20" type="text" inputmode="numeric" data-pid-out
                      value="${p.out > 0 ? p.out : ""}" placeholder="${p.pid}"
                      onchange="svcDraftPid(${idx},'out',+this.value||0)"></td>
           <td class="text-center"><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${p.fixed ? " checked" : ""} onchange="svcDraftPid(${idx},'fixed',this.checked)"></td>
@@ -1286,16 +1286,16 @@
         <div class="flex flex-col gap-3">
           <fieldset class="fieldset">
             <legend class="fieldset-legend">${t("Name override")}</legend>
-            <input type="text" class="input el-compact w-full" maxlength="30" placeholder="${escapeHtml(svc.name)}"
+            <input type="text" class="input w-full" maxlength="30" placeholder="${escapeHtml(svc.name)}"
                    value="${escapeHtml(d.nameOv)}"
                    onchange="svcDraftSet('nameOv',this.value)">
           </fieldset>
           <fieldset class="fieldset">
             <legend class="fieldset-legend">${t("SID override")}</legend>
             <div class="join w-full">
-              <input type="number" class="input el-compact join-item flex-1 min-w-0"
+              <input type="number" class="input join-item flex-1 min-w-0"
                      value="${svc.id}" readonly aria-label="${t("SID")}">
-              <input type="number" class="input el-compact join-item flex-1 min-w-0" placeholder="${svc.id}"
+              <input type="number" class="input join-item flex-1 min-w-0" placeholder="${svc.id}"
                      value="${d.sidOv || ""}" min="1" max="65535" aria-label="${t("SID override")}"
                      onchange="svcDraftSet('sidOv',+this.value||0)">
             </div>
@@ -1456,8 +1456,8 @@
     if (hasSel) {
       h += '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-divider">' +
         '<span class="text-sm font-medium w-full">' + selection.size + " " + t("selected") + "</span>" +
-        '<button type="button" class="btn el-compact btn-ghost text-sm" onclick="clearSelectionUI()">' + t("Clear") + "</button>" +
-        '<button type="button" class="btn el-compact btn-outline btn-error grow text-sm" onclick="unassignSelection()">' + t("Unassign") + "</button>" +
+        '<button type="button" class="btn btn-ghost text-sm" onclick="clearSelectionUI()">' + t("Clear") + "</button>" +
+        '<button type="button" class="btn btn-outline btn-error grow text-sm" onclick="unassignSelection()">' + t("Unassign") + "</button>" +
         "</div>";
     }
     h += '</div><div class="tsp-chip-list">';
@@ -1477,7 +1477,7 @@
         : (filtering
             ? t("Filtering by") + " M" + m.id + " — " + t("click to clear")
             : t("Filter by") + " M" + m.id);
-      h += '<button type="button" class="btn el-compact tsp-chip' + dim + '" aria-current="' + aria +
+      h += '<button type="button" class="btn tsp-chip' + dim + '" aria-current="' + aria +
         '" data-mpts="' + m.id + '" title="' + clickTitle + '" onclick="onMuxClick(' + m.id + ')">' +
         '<span class="tsp-chip-id">M' + m.id + "</span>" +
         "<span>" + (cnt[m.id] || 0) + "</span>" +
@@ -1598,7 +1598,7 @@
       html +=
         '<div class="join" aria-label="' + t("Tuner") + ' ' + tn.n + '">' +
         '<span class="join-item w-20 flex-none px-1 flex items-center justify-center border border-base-300 bg-base-200 text-base-content text-sm font-semibold whitespace-nowrap">' + t("Tuner") + ' ' + tn.n + "</span>" +
-        '<input type="number" id="' + idPrefix + '-pid-' + tn.n + '" class="join-item input el-compact flex-1 min-w-16" value="' + val +
+        '<input type="number" id="' + idPrefix + '-pid-' + tn.n + '" class="join-item input flex-1 min-w-16" value="' + val +
         '" min="0" max="8190" onchange="mark()">' +
         "</div>";
     });
@@ -1632,13 +1632,13 @@
         '<legend class="fieldset-legend">' + t("Network ID") + "</legend>" +
         '<input type="checkbox" id="netid-manual" class="hidden">' +
         '<div class="join w-full">' +
-        '<button type="button" id="netid-mode-auto" class="btn el-compact join-item flex-1" onclick="setNetIdMode(false)" data-i18n="Auto">' + t("Auto") + "</button>" +
-        '<button type="button" id="netid-mode-manual" class="btn el-compact join-item flex-1" onclick="setNetIdMode(true)" data-i18n="Manual">' + t("Manual") + "</button>" +
-        '<input type="text" inputmode="numeric" id="netid-val" class="join-item input el-compact flex-1 basis-0 min-w-18" value="Auto" disabled oninput="validateNetId(this)" onchange="netIdChanged()">' +
+        '<button type="button" id="netid-mode-auto" class="btn join-item flex-1" onclick="setNetIdMode(false)" data-i18n="Auto">' + t("Auto") + "</button>" +
+        '<button type="button" id="netid-mode-manual" class="btn join-item flex-1" onclick="setNetIdMode(true)" data-i18n="Manual">' + t("Manual") + "</button>" +
+        '<input type="text" inputmode="numeric" id="netid-val" class="join-item input flex-1 basis-0 min-w-18" value="Auto" disabled oninput="validateNetId(this)" onchange="netIdChanged()">' +
         "</div></fieldset>" +
         '<fieldset class="fieldset min-[576px]:col-span-2">' +
         '<legend class="fieldset-legend">' + t("Network name") + "</legend>" +
-        '<input type="text" id="net-name" class="input el-compact w-full" maxlength="30" placeholder="' + t("(from signal)") + '" oninput="sanitizeNetName(this)" onchange="mark()"></fieldset>' +
+        '<input type="text" id="net-name" class="input w-full" maxlength="30" placeholder="' + t("(from signal)") + '" oninput="sanitizeNetName(this)" onchange="mark()"></fieldset>' +
         "</div>" +
         // Mode badge sits where the Advanced settings trigger used to sit;
         // the trigger moves to its own row below, right-aligned. The static
@@ -1674,7 +1674,7 @@
     let eitContent =
       '<fieldset class="fieldset mb-4 max-w-64">' +
       '<legend class="fieldset-legend">' + t("Tuner") + "</legend>" +
-      '<select id="eit-source" class="select el-compact w-full" onchange="onEitSourceChange()">' +
+      '<select id="eit-source" class="select w-full" onchange="onEitSourceChange()">' +
       eitSourceOpts + "</select></fieldset>" +
       '<p class="text-sm text-base-content/70 -mt-2 mb-4">' +
       t("Pick a tuner here only if its transponder carries EIT for the entire program lineup, not just its own services. Default relays each tuner's own EIT.") +
@@ -1691,7 +1691,7 @@
         '<div id="eit-mod-wrap" class="hidden">' +
         '<fieldset class="fieldset max-w-64">' +
         '<legend class="fieldset-legend">' + t("Modulator") + "</legend>" +
-        '<select id="eit-mod-override" class="select el-compact w-full" onchange="mark()">' +
+        '<select id="eit-mod-override" class="select w-full" onchange="mark()">' +
         eitModOpts + "</select></fieldset>" +
         "</div>";
     } else {
@@ -1711,12 +1711,12 @@
         '<div id="eit-combined-wrap" class="hidden grid grid-cols-1 min-[576px]:grid-cols-2 gap-4 md:gap-5 max-w-md">' +
         '<fieldset class="fieldset">' +
         '<legend class="fieldset-legend">' + t("Destination IP") + "</legend>" +
-        '<input type="text" id="eit-combined-ip" class="input el-compact w-full font-mono" maxlength="15" ' +
+        '<input type="text" id="eit-combined-ip" class="input w-full font-mono" maxlength="15" ' +
         'value="' + (cm.destIp || "") + '" placeholder="' + t("Destination IP") + '" data-i18n-placeholder="Destination IP" ' +
         'oninput="validateEitCombinedIp(this)" onchange="mark()"></fieldset>' +
         '<fieldset class="fieldset">' +
         '<legend class="fieldset-legend">' + t("Dest. Port") + "</legend>" +
-        '<input type="text" id="eit-combined-port" class="input el-compact w-full font-mono" inputmode="numeric" ' +
+        '<input type="text" id="eit-combined-port" class="input w-full font-mono" inputmode="numeric" ' +
         'maxlength="5" minlength="4" value="' + (cm.destPort || "") + '" placeholder="1234" ' +
         'oninput="validateEitCombinedPort(this)" onchange="mark()"></fieldset>' +
         "</div>";
@@ -1732,12 +1732,12 @@
     if (TSTYPE === "mpts") {
       const unrefContent =
         '<div class="flex items-center justify-end mb-2">' +
-        '<button class="btn btn-outline btn-primary el-compact" onclick="addUnrefPid()">' + t("+ Add") + "</button>" +
+        '<button class="btn btn-outline btn-primary" onclick="addUnrefPid()">' + t("+ Add") + "</button>" +
         "</div>" +
         '<p class="text-sm text-base-content/70 mb-2">' +
         t("PIDs not referenced in any PMT — forwarded directly to the specified MPTS output.") +
         "</p>" +
-        '<div class="max-h-72 overflow-auto"><table class="table el-compact" id="unref-tbl"><thead><tr>' +
+        '<div class="max-h-72 overflow-auto"><table class="table table-tight" id="unref-tbl"><thead><tr>' +
         "<th>" + t("Tuner") + "</th><th>" + t("Input PID") + "</th><th>" + t("Modulator") +
         "</th><th>" + t("Output PID") + "</th><th></th>" +
         '</tr></thead><tbody id="unref-tbody">' +
@@ -1787,9 +1787,9 @@
       html +=
         '<div class="join w-full" aria-label="' + t("TSID / ONID") + '">' +
         '<span class="join-item w-12 flex items-center justify-center border-none tsp-mpts-swatch text-sm font-semibold" data-mpts="' + m.id + '">M' + m.id + "</span>" +
-        '<input type="number" id="nit-tsid-val-' + m.id + '" class="join-item input el-compact flex-1 min-w-16" value="' + tsidVal +
+        '<input type="number" id="nit-tsid-val-' + m.id + '" class="join-item input flex-1 min-w-16" value="' + tsidVal +
           '" min="0" max="65535"' + (mode === "auto" ? " disabled" : "") + ' onchange="mark()">' +
-        '<input type="number" id="nit-onid-val-' + m.id + '" class="join-item input el-compact flex-1 min-w-16" value="' + onidVal +
+        '<input type="number" id="nit-onid-val-' + m.id + '" class="join-item input flex-1 min-w-16" value="' + onidVal +
           '" min="0" max="65535"' + (mode === "auto" ? " disabled" : "") + ' onchange="mark()">' +
         "</div>";
     });
@@ -2057,10 +2057,10 @@
     const tunerOpts = TUNERS.map((tn) => '<option value="' + tn.n + '">T' + tn.n + "</option>").join("");
     const mptsOpts = MPTS.map((m) => '<option value="' + m.id + '">M' + m.id + "</option>").join("");
     tr.innerHTML =
-      '<td><select class="select el-compact" onchange="mark()">' + tunerOpts + "</select></td>" +
-      '<td><input class="input el-compact font-mono w-24" type="number" placeholder="0" min="0" max="8190" onchange="mark()"></td>' +
-      '<td><select class="select el-compact" onchange="mark()">' + mptsOpts + "</select></td>" +
-      '<td><input class="input el-compact font-mono w-24" type="number" placeholder="0" min="0" max="8190" onchange="mark()"></td>' +
+      '<td><select class="select" onchange="mark()">' + tunerOpts + "</select></td>" +
+      '<td><input class="input font-mono w-24" type="number" placeholder="0" min="0" max="8190" onchange="mark()"></td>' +
+      '<td><select class="select" onchange="mark()">' + mptsOpts + "</select></td>" +
+      '<td><input class="input font-mono w-24" type="number" placeholder="0" min="0" max="8190" onchange="mark()"></td>' +
       '<td class="text-right"><button class="btn btn-ghost btn-xs btn-square text-error" aria-label="' + t("Remove") + '" title="' + t("Remove") +
       '" onclick="removeUnrefPid(' + id + ')"><span class="ico ico-trash ico-14"></span></button></td>';
     document.getElementById("unref-tbody").appendChild(tr);
@@ -3037,7 +3037,7 @@
     return `
       <tr data-lcn-key="${rowKey}"${isExt ? ' data-lcn-ext="1"' : ""}${inactiveAttr}${rowCls}>
         <td>
-          <input class="input el-compact w-16 ov-lcn-in" type="text" inputmode="numeric"
+          <input class="input w-16 ov-lcn-in" type="text" inputmode="numeric"
                  value="${svc.lcn || ""}"
                  onblur="${onblurHandler}"
                  oninput="validateLcnInput(this)">

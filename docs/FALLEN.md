@@ -10,7 +10,7 @@ IDs bleiben stabil, weil Code-Kommentare darauf verweisen.
   `overflow-x: auto` auf einem Ancestor bricht den Sticky-Anker; Card daher
   `overflow-clip` (kein Scroll-Container), Wrapper `md:`/`lg:overflow-visible`.
 - **S17** — 36-px-Form-Höhe via `:not()`-Kette außerhalb aller `@layer`; Varianten
-  (`btn-sm`, `el-compact`, …) sind ausgenommen und funktionieren normal weiter.
+  (`btn-xs`, `btn-sm`, …) sind ausgenommen und funktionieren normal weiter.
 - **S18** — Tailwind koppelt font-size und line-height in Paaren (`text-sm` = 20 px,
   nicht 21 px); `.tabs-box` hat 0.25 rem Padding rundum, sichtbare Höhe = `--tab-height` + 8 px.
 - **S19** — Display-Utilities auf einem Popover-Root schlagen DaisyUIs

@@ -674,21 +674,21 @@
           </div>
         </td>
         <td>
-          <input type="text" class="input el-compact w-40"
+          <input type="text" class="input w-40"
                  maxlength="15" data-ov-dest value="${s.ip || ""}"
                  placeholder="${t("Destination IP")}" data-i18n-placeholder="Destination IP"
                  oninput="ovValidateIp(this)"
                  onchange="setSvcStream(${s.tN},${s.sid},'ip',this.value)">
         </td>
         <td>
-          <input type="text" class="input el-compact w-20" inputmode="numeric"
+          <input type="text" class="input w-20" inputmode="numeric"
                  maxlength="5" minlength="4" data-ov-port value="${s.port || ""}"
                  placeholder="1234"
                  oninput="ovValidatePort(this)"
                  onchange="setSvcStream(${s.tN},${s.sid},'port',this.value)">
         </td>
         <td>
-          <select class="select el-compact w-24" data-ov-mode
+          <select class="select w-24" data-ov-mode
                   onchange="setSvcOutputMode(${s.tN},${s.sid},this.value)">
             <option value="off"${mode === "off" ? " selected" : ""}>${t("Off")}</option>
             <option value="UDP"${mode === "UDP" ? " selected" : ""}>UDP</option>
@@ -1287,13 +1287,13 @@
       '<fieldset class="fieldset' + (span2 ? " sm:col-span-2" : "") + '"><legend class="fieldset-legend">' +
       label + "</legend>" + inner + "</fieldset>";
     const bIn = (k, ph) =>
-      '<input type="text" class="input el-compact w-full" value="' + window.escapeHtml(batchVals[k]) +
+      '<input type="text" class="input w-full" value="' + window.escapeHtml(batchVals[k]) +
       '" placeholder="' + window.escapeHtml(ph) + '" oninput="batchInput(\'' + k + "',this.value)\">";
     const mode = (k) =>
-      "<select class=\"select el-compact w-full\" onchange=\"batchInput('" + k + "',this.value)\">" +
+      "<select class=\"select w-full\" onchange=\"batchInput('" + k + "',this.value)\">" +
       opt(k, "same", t("Same for all")) + opt(k, "seq", t("Sequential")) + "</select>";
     const outputModeSelect =
-      "<select class=\"select el-compact w-full\" onchange=\"batchInput('mode',this.value)\">" +
+      "<select class=\"select w-full\" onchange=\"batchInput('mode',this.value)\">" +
       opt("mode", "", "— " + t("unchanged")) + opt("mode", "off", t("Off")) +
       opt("mode", "UDP", "UDP") + opt("mode", "RTP", "RTP") + "</select>";
     return '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
@@ -1474,13 +1474,13 @@
       '<fieldset class="fieldset' + (span2 ? " sm:col-span-2" : "") + '"><legend class="fieldset-legend">' +
       label + "</legend>" + inner + "</fieldset>";
     const bIn = (k, ph) =>
-      '<input type="text" class="input el-compact w-full" value="' + window.escapeHtml(sptsBatchVals[k]) +
+      '<input type="text" class="input w-full" value="' + window.escapeHtml(sptsBatchVals[k]) +
       '" placeholder="' + window.escapeHtml(ph) + '" oninput="sptsBatchInput(\'' + k + "',this.value)\">";
     const mode = (k) =>
-      "<select class=\"select el-compact w-full\" onchange=\"sptsBatchInput('" + k + "',this.value)\">" +
+      "<select class=\"select w-full\" onchange=\"sptsBatchInput('" + k + "',this.value)\">" +
       opt(k, "same", t("Same for all")) + opt(k, "seq", t("Sequential")) + "</select>";
     const outputModeSelect =
-      "<select class=\"select el-compact w-full\" onchange=\"sptsBatchInput('mode',this.value)\">" +
+      "<select class=\"select w-full\" onchange=\"sptsBatchInput('mode',this.value)\">" +
       opt("mode", "", "— " + t("unchanged")) + opt("mode", "off", t("Off")) +
       opt("mode", "UDP", "UDP") + opt("mode", "RTP", "RTP") + "</select>";
     return '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.440">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.441">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -65,7 +65,7 @@
           <button type="button" class="btn btn-sm btn-ghost" data-col-filter="modulation" aria-pressed="false" data-i18n="Modulation details">Modulation details</button>
         </div>
         <div class="overflow-x-auto">
-          <table id="overview-tuner-table" class="table el-compact">
+          <table id="overview-tuner-table" class="table table-tight">
             <!-- Column set depends on tunerColFilters (switch/unicable/modulation
                  toggles) — thead is built in mip.overview.js. -->
             <thead id="overview-tuner-thead" class="bg-base-200"></thead>
@@ -83,7 +83,7 @@
           <span class="text-base-content/70 font-normal">(<span id="overview-streams-count">0 / 16</span>)</span>
         </h2>
         <div class="overflow-x-auto">
-          <table id="overview-streams-table" class="table el-compact">
+          <table id="overview-streams-table" class="table table-tight">
             <!-- Column set differs by TSTYPE (Name/SID are SPTS-only, Bitrate's
                  position differs too) — thead is built in mip.overview.js. -->
             <thead id="overview-streams-thead" class="bg-base-200"></thead>
@@ -127,7 +127,7 @@
        #drawer-right-close, [data-set-theme], …). All deferred, executing in
        document order after DOM parse. -->
   <script src="./js/mip.config.js?v=3.0.103" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.286" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.287" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <script src="./js/mip.overview.js?v=3.0.121" defer></script>

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.440">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.441">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -68,12 +68,12 @@
           <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
           <div class="flex flex-col gap-4">
             <div id="tsp-fm-he-wrap" class="hidden">
-              <label class="select el-compact w-full">
+              <label class="select w-full">
                 <span class="label" data-i18n="Device">Device</span>
                 <select id="tsp-fm-he" onchange="filterHeadend(this.value)"></select>
               </label>
             </div>
-            <label class="select el-compact w-full">
+            <label class="select w-full">
               <span class="label" data-i18n="Tuner">Tuner</span>
               <select id="tsp-fm-tuner" onchange="filterTuner(this.value)"></select>
             </label>
@@ -421,11 +421,11 @@
                move), populated by updateLcnNumberSelectedPreview(). -->
           <p id="lcn-numsel-count" class="text-sm text-base-content/70 mb-3"></p>
           <div class="flex flex-wrap gap-2 px-6 py-3 my-1 -mx-6 border-y border-divider">
-            <button type="button" class="btn el-compact btn-ghost text-sm"
+            <button type="button" class="btn btn-ghost text-sm"
                     onclick="clearLcnSelectionUI();document.getElementById('ov-lcn-numsel-modal').close()">
               <span data-i18n="Clear">Clear</span>
             </button>
-            <button type="button" class="btn el-compact btn-outline btn-error text-sm"
+            <button type="button" class="btn btn-outline btn-error text-sm"
                     onclick="clearSelectedLcns();document.getElementById('ov-lcn-numsel-modal').close()">
               <span class="ico ico-trash ico-16"></span>
               <span data-i18n="Clear LCNs">Clear LCNs</span>
@@ -468,17 +468,17 @@
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="LCN">LCN</legend>
               <input id="ov-ext-lcn" type="text" inputmode="numeric"
-                     class="input el-compact w-full font-mono"
+                     class="input w-full font-mono"
                      oninput="validateLcnInput(this)">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Program name">Program name</legend>
               <input id="ov-ext-name" type="text" maxlength="20"
-                     class="input el-compact w-full">
+                     class="input w-full">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Type">Type</legend>
-              <select id="ov-ext-type" class="select el-compact w-full">
+              <select id="ov-ext-type" class="select w-full">
                 <option value="1" data-i18n="SD TV">SD TV</option>
                 <option value="2" data-i18n="Radio">Radio</option>
                 <option value="12" data-i18n="Data">Data</option>
@@ -489,22 +489,22 @@
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="SID">SID</legend>
               <input id="ov-ext-sid" type="text" inputmode="numeric"
-                     class="input el-compact w-full font-mono">
+                     class="input w-full font-mono">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="TSID">TSID</legend>
               <input id="ov-ext-tsid" type="text" inputmode="numeric"
-                     class="input el-compact w-full font-mono">
+                     class="input w-full font-mono">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="ONID">ONID</legend>
               <input id="ov-ext-onid" type="text" inputmode="numeric"
-                     class="input el-compact w-full font-mono">
+                     class="input w-full font-mono">
             </fieldset>
             <fieldset class="fieldset sm:col-span-2">
               <legend class="fieldset-legend" data-i18n="Source">Source</legend>
               <input id="ov-ext-source" type="text"
-                     class="input el-compact w-full font-mono"
+                     class="input w-full font-mono"
                      placeholder="extern" data-i18n-placeholder="extern">
             </fieldset>
           </div>
@@ -608,7 +608,7 @@
           </div>
 
           <div class="overflow-x-auto">
-            <table id="ov-lcn-table" class="table el-compact">
+            <table id="ov-lcn-table" class="table table-tight">
               <thead id="ov-lcn-thead" class="bg-base-100"></thead>
               <tbody id="ov-lcn-tbody"></tbody>
             </table>
@@ -638,11 +638,11 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.103" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.286" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.287" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.353" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.354" defer></script>
 </body>
 </html>

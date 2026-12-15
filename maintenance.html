@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.440">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.441">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -294,7 +294,7 @@
             <p class="text-base-content/80 mb-4" data-i18n="Configure IP mode and addressing for ETH1 and ETH2 independently.">Configure IP mode and addressing for ETH1 and ETH2 independently.</p>
 
             <div class="overflow-x-auto">
-              <table id="net-eth-table" class="table el-compact">
+              <table id="net-eth-table" class="table table-tight">
                 <thead>
                   <tr>
                     <th></th>
@@ -550,27 +550,27 @@
             <p class="text-base-content/80 mb-4" data-i18n="Export overviews, lists and playlists of the current configuration.">Export overviews, lists and playlists of the current configuration.</p>
             <div class="grid gap-4 sm:grid-cols-[auto_1fr] sm:gap-x-4">
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-export-pdf" data-i18n="Open snapshot">Open snapshot</button>
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-export-pdf" data-i18n="Open snapshot">Open snapshot</button>
                 <p class="text-base-content/80" data-i18n="Printable overview of tuners, streams and LCN in a new tab. Save it as PDF via the print dialog.">Printable overview of tuners, streams and LCN in a new tab. Save it as PDF via the print dialog.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-export-json" data-i18n="Download configuration as JSON">Download configuration as JSON</button>
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-export-json" data-i18n="Download configuration as JSON">Download configuration as JSON</button>
                 <p class="text-base-content/80" data-i18n="Device configuration in JSON format for evaluation.">Device configuration in JSON format for evaluation.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-export-streams" data-i18n="Download stream list as CSV">Download stream list as CSV</button>
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-export-streams" data-i18n="Download stream list as CSV">Download stream list as CSV</button>
                 <p class="text-base-content/80" data-i18n="One row per output stream with destination IP, port, SID, TSID and ONID.">One row per output stream with destination IP, port, SID, TSID and ONID.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-export-lcn" data-i18n="Download LCN list as CSV">Download LCN list as CSV</button>
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-export-lcn" data-i18n="Download LCN list as CSV">Download LCN list as CSV</button>
                 <p class="text-base-content/80" data-i18n="Programs sorted by channel number (LCN) with destination IP, port and service IDs.">Programs sorted by channel number (LCN) with destination IP, port and service IDs.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-m3u-download" data-i18n="Download M3U playlist">Download M3U playlist</button>
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-m3u-download" data-i18n="Download M3U playlist">Download M3U playlist</button>
                 <p class="text-base-content/80" data-i18n="Playlist of the output streams, sorted by LCN, for IPTV players.">Playlist of the output streams, sorted by LCN, for IPTV players.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-10 py-1.5" id="btn-satip-download" data-i18n="Download SAT&gt;IP multicast list">Download SAT&gt;IP multicast list</button>
+                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-satip-download" data-i18n="Download SAT&gt;IP multicast list">Download SAT&gt;IP multicast list</button>
                 <p class="text-base-content/80" data-i18n="File satip_multicast.txt for SAT&gt;IP clients. Points to the playlist on the IPTV port.">File satip_multicast.txt for SAT&gt;IP clients. Points to the playlist on the IPTV port.</p>
               </div>
             </div>
@@ -633,7 +633,7 @@
             <div id="cam-svc-tabs"></div>
 
             <div class="overflow-x-auto lg:overflow-visible">
-              <table class="table el-compact sticky-thead-card-lg">
+              <table class="table table-tight sticky-thead-card-lg">
                 <thead>
                   <tr>
                     <th class="w-10"></th>
@@ -1031,7 +1031,7 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.103" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.286" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.287" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <script src="./js/mip.maintenance.js?v=1.0.60" defer></script>
