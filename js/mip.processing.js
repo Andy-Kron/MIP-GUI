@@ -3548,7 +3548,7 @@
   }
   if (subtabsCtl) currentSec = subtabsCtl.getActive();
 
-  // SPTS: Advanced settings belong to one headend, chosen next to the button.
+  // SPTS: Advanced settings belong to one headend, chosen at the top of the modal.
   if (TSTYPE === "spts") window.renderHeadendSelect({ container: document.getElementById("tsp-advanced-he") });
   wireRowPick();
   wireLcnRowPick();

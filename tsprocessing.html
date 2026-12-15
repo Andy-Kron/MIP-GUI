@@ -242,7 +242,6 @@
            Default button, left-aligned. Dirty state surfaces via the page-wide
            action bar, not a marker here. -->
       <div class="flex flex-wrap items-center gap-4 mt-4 lg:mt-6">
-        <div id="tsp-advanced-he" class="empty:hidden"></div>
         <button type="button" id="tsp-advanced-btn" class="btn" onclick="openSipsiModal()">
           <span class="ico ico-sliders ico-16"></span>
           <span data-i18n="Advanced settings">Advanced settings</span>
@@ -263,6 +262,8 @@
             </button>
           </form>
         </div>
+        <!-- SPTS with several devices: the device these settings belong to is chosen here. -->
+        <div id="tsp-advanced-he" class="empty:hidden mb-4"></div>
         <div data-sipsi-body class="flex flex-col gap-4"></div>
         <div class="modal-action">
           <button type="button" class="btn btn-ghost" onclick="cancelSipsiModal()" data-i18n="Cancel">Cancel</button>
@@ -659,6 +660,6 @@
   <script src="./js/axing.js?v=3.0.101" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.374" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.375" defer></script>
 </body>
 </html>
