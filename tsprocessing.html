@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.466">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.467">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -186,6 +186,12 @@
 
             <!-- Program table for both modes (renderMgrid()). -->
             <div id="tsp-mgrid-wrap" class="overflow-x-auto"></div>
+
+            <!-- Discard / Apply for the Programs tab (incl. SI/PSI), sticky at the bottom of the card. -->
+            <div id="tsp-foot-services" class="detail-actions">
+              <button type="button" data-action="discard" class="btn btn-ghost" data-i18n="Discard">Discard</button>
+              <button type="button" data-action="apply" class="btn btn-primary" data-i18n="Apply">Apply</button>
+            </div>
 
           </div>
         </section>
@@ -611,6 +617,12 @@
               <tbody id="ov-lcn-tbody"></tbody>
             </table>
           </div>
+
+          <!-- Discard / Apply for the LCN tab, sticky at the bottom of the card. -->
+          <div id="tsp-foot-lcn" class="detail-actions">
+            <button type="button" data-action="discard" class="btn btn-ghost" data-i18n="Discard">Discard</button>
+            <button type="button" data-action="apply" class="btn btn-primary" data-i18n="Apply">Apply</button>
+          </div>
         </div>
       </section>
 
@@ -641,6 +653,6 @@
   <script src="./js/axing.js?v=3.0.101" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.369" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.370" defer></script>
 </body>
 </html>

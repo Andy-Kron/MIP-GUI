@@ -883,7 +883,9 @@ body {
 }
 @media (min-width: 64rem) { .detail-actions { margin: 1.5rem -1.5rem -1.5rem; padding: 0.75rem 1.5rem; } }
 /* SPTS table card: foot flush with the card edge, 1rem like the table cells. */
-#ov-spts-card .detail-actions { margin: 0; padding: 0.75rem 1rem; }
+#ov-spts-card .detail-actions,
+#tsp-foot-services,
+#tsp-foot-lcn { margin: 0; padding: 0.75rem 1rem; }
 #tuner-list > tr:not(.inline-detail-row):hover,
 #tuner-list > tr[aria-current="true"],
 #ov-mrail-host > tr:not(.inline-detail-row):hover,

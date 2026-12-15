@@ -165,12 +165,10 @@
     return br;
   }
 
-  // Action-bar dirty marker — shared by every mutation entry point.
-  let actionBar = null;
-  // Dirty state is derived from the change snapshot (see changeCount). mark()
-  // just re-evaluates the action bar — refreshActionBar() computes changeCount
-  // and drives markDirty/clearDirty + Apply/Discard gating. Kept as mark() so the
-  // many existing mutation call sites keep working.
+  // Dirty state is derived from the change snapshot (see changeCountServices /
+  // changeCountLcn). mark() just re-evaluates the two table-card feet —
+  // refreshActionBar() drives their dirty cue. Kept as mark() so the many
+  // existing mutation call sites keep working.
   function mark() { refreshActionBar(); }
 
   // === Filter-bar handlers ===========================================================
@@ -976,6 +974,7 @@
     for (const tk in SVC) (SVC[tk] || []).forEach((s) => { _snap[selKey(+tk, s.id)] = svcSnap(s); });
     _snapExt = JSON.stringify(SITE.externalServices || []);
     _snapLcnOrder = JSON.stringify(SITE.lcnOrder || []);
+    _snapLcn = captureLcn();
   }
   function rowDirty(tN, sid) {
     if (!_snap) return false;
@@ -984,39 +983,63 @@
     const s = getService(tN, sid);
     return !!s && base !== svcSnap(s);
   }
-  function changeCount() {
-    if (!_snap) return 0;
-    let n = 0;
-    for (const tk in SVC) (SVC[tk] || []).forEach((s) => { if (rowDirty(+tk, s.id)) n++; });
-    if (sipsiDirty()) n++;
-    n += remoteLcnChanges();
-    if (_snapExt !== null && _snapExt !== JSON.stringify(SITE.externalServices || [])) n++;
-    if (_snapLcnOrder !== null && _snapLcnOrder !== JSON.stringify(SITE.lcnOrder || [])) n++;
-    return n;
-  }
-  function restoreSnapshot() {
-    if (!_snap) return;
-    for (const tk in SVC) (SVC[tk] || []).forEach((s) => {
-      const raw = _snap[selKey(+tk, s.id)]; if (!raw) return;
-      const o = JSON.parse(raw);
-      s.mpts = o.m; s.decrypt = o.d; s.select = o.sel;
-      s.ip = o.ip; s.port = o.po; s.proto = o.pr;
-      s.nameOv = o.no; s.sidOv = o.so; s.pids = o.pids;
-      s.lcn = o.lcn;
+  // Live LCN-scope state: the LCN number of every service of every headend, the
+  // external entries and the drag order. Everything else (Programs tab + SI/PSI)
+  // is the services scope; Apply / Discard work on one scope at a time.
+  let _snapLcn = null;
+  function captureLcn() {
+    const nums = {};
+    HEADENDS.forEach((h) => {
+      for (const tk in CFGS[h].services) {
+        (CFGS[h].services[tk] || []).forEach((s) => { nums["H" + h + "_T" + tk + "_" + s.id] = s.lcn || 0; });
+      }
     });
-    if (_snapExt !== null) SITE.externalServices = JSON.parse(_snapExt);
-    if (_snapLcnOrder !== null) SITE.lcnOrder = JSON.parse(_snapLcnOrder);
-    if (_snapLcnRemote) {
-      HEADENDS.filter((h) => h !== HID).forEach((h) => {
-        for (const tk in CFGS[h].services) {
-          (CFGS[h].services[tk] || []).forEach((s) => {
-            const key = "H" + h + "_T" + tk + "_" + s.id;
-            if (key in _snapLcnRemote) s.lcn = _snapLcnRemote[key];
-          });
-        }
-      });
+    return { nums, ext: JSON.stringify(SITE.externalServices || []), order: JSON.stringify(SITE.lcnOrder || []) };
+  }
+  function putLcn(st) {
+    HEADENDS.forEach((h) => {
+      for (const tk in CFGS[h].services) {
+        (CFGS[h].services[tk] || []).forEach((s) => {
+          const key = "H" + h + "_T" + tk + "_" + s.id;
+          if (key in st.nums) s.lcn = st.nums[key];
+        });
+      }
+    });
+    SITE.externalServices = JSON.parse(st.ext);
+    SITE.lcnOrder = JSON.parse(st.order);
+  }
+  // [live field, key in svcSnap()]
+  const SVC_FIELDS = [["mpts", "m"], ["decrypt", "d"], ["select", "sel"], ["ip", "ip"], ["port", "po"], ["proto", "pr"], ["nameOv", "no"], ["sidOv", "so"], ["pids", "pids"]];
+  // Live services-scope fields of every listed service, as JSON (undefined stays absent, as in svcSnap).
+  function captureSvcFields() {
+    const out = {};
+    for (const tk in SVC) (SVC[tk] || []).forEach((s) => {
+      out[selKey(+tk, s.id)] = JSON.stringify(Object.fromEntries(SVC_FIELDS.map(([f]) => [f, s[f]])));
+    });
+    return out;
+  }
+  function putSvcFields(st) {
+    for (const tk in SVC) (SVC[tk] || []).forEach((s) => {
+      const raw = st[selKey(+tk, s.id)]; if (!raw) return;
+      const o = JSON.parse(raw);
+      SVC_FIELDS.forEach(([f]) => { if (f in o) s[f] = o[f]; else delete s[f]; });
+    });
+  }
+  // The services-scope baseline in the same shape as captureSvcFields().
+  function baselineSvcFields() {
+    const out = {};
+    for (const k in _snap) {
+      const o = JSON.parse(_snap[k]);
+      out[k] = JSON.stringify(Object.fromEntries(SVC_FIELDS.filter(([, key]) => o[key] !== undefined).map(([f, key]) => [f, o[key]])));
     }
-    if (typeof renderLcn === "function") renderLcn();
+    return out;
+  }
+  function restoreServices() {
+    if (!_snap) return;
+    putSvcFields(baselineSvcFields());
+  }
+  function restoreLcn() {
+    if (_snapLcn) putLcn(_snapLcn);
   }
 
   // Section-scoped dirty check for a single service row — splits svcSnap's
@@ -1083,24 +1106,15 @@
   // only; SPTS has no bulk action left in Processing, destination edits live
   // on the Output tab). Called at the end of every renderTable(); uses t()
   // inline so it re-resolves per call.
+  // Dirty cue on the two table-card feet (Programs incl. SI/PSI · LCN), the sub-tab pips and the leave guard.
+  // Discard/Apply stay clickable regardless — no disabled-gating, same as Input/Output.
   function refreshActionBar() {
-    // Dirty tint from the change snapshot (a change reverted to its original
-    // value clears cleanly). markDirty's own guard keeps the pulse one-shot.
-    // Discard/Apply stay clickable regardless — same as Input/Output, no
-    // disabled-gating on either button.
-    if (actionBar) {
-      const dirtyNow = changeCount() > 0;
-      dirtyNow ? actionBar.markDirty() : actionBar.clearDirty();
-    }
+    const dirtyServices = changeCountServices() > 0 || sipsiDirty();
+    const dirtyLcn = changeCountLcn() > 0;
+    document.getElementById("tsp-foot-services")?.classList.toggle("is-dirty", dirtyServices);
+    document.getElementById("tsp-foot-lcn")?.classList.toggle("is-dirty", dirtyLcn);
+    window.MIP_DIRTY = dirtyServices || dirtyLcn;
     syncSubtabDirtyPips();
-    const seg = document.getElementById("tsp-ab-selseg");
-    const btnSegEl = document.getElementById("tsp-ab-mptsbtn");
-    if (!seg) return;
-    // Selection controls (MPTS buttons, LCN select-all / Number selected…) sit in the
-    // table cards now; the bar is just Discard / Apply, so the segments stay empty.
-    seg.innerHTML = "";
-    if (btnSegEl) btnSegEl.innerHTML = "";
-    if (actionBar) { actionBar.el.classList.remove("flex-wrap"); seg.classList.remove("basis-full"); }
   }
 
   window.clearSelectionUI = function () { clearSelection(); renderTable(); };
@@ -3317,19 +3331,16 @@
   // typeof check; making it explicit avoids surprise if the function is later
   // moved into a closure.)
 
-  // === Apply / Discard ==============================================================
-  function applyF() {
-    // SI/PSI is now an inline tab — the form is always in the DOM, so sync
-    // it into CFG before persisting. Safe to call even if the user never
-    // visited the sipsi tab (loadSipsiValues populated the form at init from
-    // the same CFG values, so the round-trip is a no-op).
+  // === Apply / Discard (per scope) ==================================================
+  // Programs (incl. SI/PSI) and LCN are applied and discarded independently. Saving a
+  // scope persists the whole config, so the other scope's pending edits are put back to
+  // their baseline for the write and re-applied afterwards.
+  function applyServices() {
+    // The SI/PSI form is always in the DOM — sync it into CFG before persisting.
     saveSipsiToConfig();
-    // No output-field hygiene here in either mode anymore: TS-Processing is
-    // selection/assignment-only, so destination IP/Port/Protocol/on-off
-    // (SPTS) and modulator destinations (MPTS) are owned and validated
-    // exclusively on the Output tab — except the Combined-EIT-multicast
-    // destination, which lives here (it isn't a program). Same "empty/invalid
-    // destination silently disables" convention as SPTS output (CLAUDE.md §9.15).
+    // TS-Processing is selection/assignment-only: destinations are owned by the Output
+    // tab — except the Combined-EIT-multicast destination, which lives here. An
+    // invalid one silently disables it (CLAUDE.md §9.15).
     const cm = CFG.sipsi && CFG.sipsi.eit && CFG.sipsi.eit.combinedMulticast;
     if (cm && cm.enabled && (!window.isValidDestIp(cm.destIp) || !window.isValidPort(cm.destPort))) {
       cm.enabled = false;
@@ -3338,40 +3349,74 @@
         window.showToast(t("Combined EIT multicast needs a valid destination — disabled"), { variant: "warning" });
       }
     }
+    const pendingLcn = captureLcn();
+    restoreLcn();
     const ok = saveConfig();
-    // On success reset the change baseline + clear the working selection, so the
-    // row-dirty accents clear and Apply/Discard disable on the next render.
-    if (ok) { takeSnapshot(); takeSipsiSnapshot(); clearSelection(); clearLcnSelection(); }
-    // Re-render so nameOv / sidOv edits made in the detail modal become
-    // visible in the service rows (the program name may have changed).
+    putLcn(pendingLcn);
+    if (ok) {
+      // Services baseline = current fields; the LCN part of each snapshot stays untouched.
+      for (const k in _snap) {
+        const o = JSON.parse(_snap[k]);
+        const [tk, sid] = k.split("_");
+        const s = getService(+tk.slice(1), +sid);
+        if (s) { const n = JSON.parse(svcSnap(s)); n.lcn = o.lcn; _snap[k] = JSON.stringify(n); }
+      }
+      takeSipsiSnapshot();
+      clearSelection();
+    }
+    afterScopeChange(ok, "Processing configuration applied", "Processing config saved by admin");
+  }
+
+  function applyLcn() {
+    const pendingSvc = captureSvcFields();
+    restoreServices();
+    const ok = saveConfig();
+    putSvcFields(pendingSvc);
+    if (ok) {
+      for (const k in _snap) {
+        const o = JSON.parse(_snap[k]);
+        const [tk, sid] = k.split("_");
+        const s = getService(+tk.slice(1), +sid);
+        if (s) { o.lcn = s.lcn || 0; _snap[k] = JSON.stringify(o); }
+      }
+      _snapLcn = captureLcn();
+      _snapLcnRemote = remoteLcns();
+      _snapExt = JSON.stringify(SITE.externalServices || []);
+      _snapLcnOrder = JSON.stringify(SITE.lcnOrder || []);
+      clearLcnSelection();
+    }
+    afterScopeChange(ok, "LCN configuration applied", "LCN config saved by admin");
+  }
+
+  function afterScopeChange(ok, toastKey, logKey) {
+    // Re-render so nameOv / sidOv / LCN edits show up in the rows.
     renderTable();
     renderMpts();
     if (typeof renderLcn === "function") renderLcn();
+    refreshActionBar();
     if (!ok) return;
-    if (typeof window.showToast === "function") {
-      window.showToast(t("Processing configuration applied"), { variant: "success" });
-    }
-    if (typeof window.addLog === "function") window.addLog("info", t("Processing config saved by admin"));
-    dirty = false;
-    if (actionBar) actionBar.clearDirty();
+    if (typeof window.showToast === "function") window.showToast(t(toastKey), { variant: "success" });
+    if (typeof window.addLog === "function") window.addLog("info", t(logKey));
   }
-  // Expose so the Apply button inside the service-detail modal can call the
-  // same code path as the sticky action-bar button.
-  window.applyF = applyF;
 
-  function resetF() {
-    // Discard = restore the load/apply snapshot in place (no reload). Preserves
-    // the current filter/tab; clears the working selection and closes the detail
-    // dialog. changeCount → 0 afterwards, so the next render's refreshActionBar
-    // clears the dirty state (and MIP_DIRTY via clearDirty).
-    restoreSnapshot();
+  // Discard = restore that scope's baseline in place (no reload), keeping filter and tab.
+  function resetServices() {
+    restoreServices();
     restoreSipsiSnapshot();
     clearSelection();
-    clearLcnSelection();
     document.getElementById("tsp-svc-modal")?.close();
     renderTable();
     renderMpts();
     if (typeof renderLcn === "function") renderLcn();
+    refreshActionBar();
+  }
+  function resetLcn() {
+    restoreLcn();
+    clearLcnSelection();
+    renderTable();
+    renderMpts();
+    if (typeof renderLcn === "function") renderLcn();
+    refreshActionBar();
   }
 
   // === Init =========================================================================
@@ -3385,38 +3430,19 @@
     }
   })();
 
-  // Append directly to <main> (default container) — a wrapper div would size
-  // to the bar's height and break position: sticky on the bar.
-  actionBar = window.mountActionBar({
-    onDiscard: resetF,
-    onApply: applyF,
+  // Discard / Apply sit in the foot of each table card (#tsp-foot-services / #tsp-foot-lcn).
+  [["services", resetServices, applyServices], ["lcn", resetLcn, applyLcn]].forEach(([id, onDiscard, onApply]) => {
+    const foot = document.getElementById("tsp-foot-" + id);
+    foot.querySelector('[data-action="discard"]').addEventListener("click", onDiscard);
+    foot.querySelector('[data-action="apply"]').addEventListener("click", onApply);
   });
-  actionBar?.el.classList.add("max-w-screen-xl", "mx-auto!");
-  if (actionBar) {
-    // The MPTS modulator panel is permanently visible from 64rem (no toggle),
-    // scroll-top was dropped, and Streams-as-CSV / LCN-as-CSV live in Config › Documentation.
-    // Only the dynamic selection segment (LCN selection pill · hint on the LCN
-    // tab; empty for MPTS/SPTS) sits before the right-aligned Discard/Apply
-    // group; refreshActionBar() fills it.
-    const selSeg = document.createElement("div");
-    selSeg.id = "tsp-ab-selseg";
-    // gap-4 (1rem) between whatever controls the active tab puts here.
-    selSeg.className = "flex items-center gap-4 flex-wrap";
-    actionBar.el.querySelector(".ms-auto")?.before(selSeg);
-    // Second segment for the "MPTS output" button. Sits between selSeg and the
-    // Discard/Apply group so, once the bar wraps, it flows onto the same (second)
-    // row as Discard/Apply while the selection controls occupy the row above.
-    const mptsBtnSeg = document.createElement("div");
-    mptsBtnSeg.id = "tsp-ab-mptsbtn";
-    mptsBtnSeg.className = "flex items-center gap-2";
-    actionBar.el.querySelector(".ms-auto")?.before(mptsBtnSeg);
-  }
 
-  // Prev/next step tiles below the action bar (renderStepNav, mip.shell.js) —
+  // Prev/next step tiles at the end of the page (renderStepNav, mip.shell.js) —
   // content depends on which sub-tab is active, so it's rebuilt on every
   // onEnter() below rather than rendered once here.
   const stepnavHost = document.createElement("div");
-  actionBar?.el.insertAdjacentElement("afterend", stepnavHost);
+  stepnavHost.className = "mt-6";
+  document.getElementById("main-content").appendChild(stepnavHost);
   function updateStepNav() {
     stepnavHost.innerHTML = "";
     if (!window.renderStepNav) return;
