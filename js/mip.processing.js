@@ -1070,7 +1070,7 @@
       let pip = a.querySelector(".tsp-subtab-dirty-pip");
       if (want && !pip) {
         pip = document.createElement("span");
-        pip.className = "pip pip-warning tsp-subtab-dirty-pip ms-2";
+        pip.className = "pip pip-warning tsp-subtab-dirty-pip absolute top-0 end-0 translate-x-1/2 -translate-y-1/2";
         pip.title = t("Unsaved changes in this section");
         a.appendChild(pip);
       } else if (!want && pip) {
