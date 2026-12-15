@@ -868,12 +868,12 @@ body {
   .inline-detail-row :is(#detail-close, .detail-close) { display: none; }
   .inline-detail-row .rail-detail-panel .detail-actions { margin-inline: -0.75rem; padding-inline: 0.75rem; }
 }
-/* The Output SPTS list keeps that compact block only below 48rem (table from there). */
-@media not all and (min-width: 48rem) {
-  #ov-streams-tbody > tr[aria-current="true"] { outline: 0; border-bottom: 0; }
-  #ov-streams-tbody > tr[aria-current="true"] > td:first-child,
-  #ov-streams-tbody > .inline-detail-row > td { box-shadow: inset 3px 0 0 var(--color-primary); }
-}
+/* Output SPTS list, every width: the open row and its detail are one block marked by
+   a single primary bar on the left (same as the compact lists above), no frame. */
+#ov-streams-tbody > tr[aria-current="true"] { outline: 0; border-bottom: 0; }
+#ov-streams-tbody > tr[aria-current="true"] > td:first-child,
+#ov-streams-tbody .inline-detail-row .rail-detail-panel { box-shadow: inset 3px 0 0 var(--color-primary); }
+#ov-streams-tbody .inline-detail-row .rail-detail-panel { border: 0; border-radius: 0; padding-inline: 1rem; }
 .detail-actions {
   position: sticky; bottom: 0; z-index: 10;
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem;
@@ -1542,7 +1542,7 @@ header .join .btn:active {
 /* Compact SPTS rows (below 48rem): airier cells, room for the 32px chevron button. */
 #ov-streams-tbody > tr[data-compact] > td { padding: 0.5rem; }
 #ov-streams-tbody > tr[data-compact] > td:nth-child(2) { padding-block: 0.25rem 0.75rem; }
-#ov-streams-tbody > tr[data-compact] > td:first-child { padding-inline-start: 0.75rem; }
+#ov-streams-tbody > tr[data-compact] > td:first-child { padding-inline-start: 1rem; }
 #ov-streams-tbody > tr[data-compact] > td:last-child { padding-inline-end: 0.75rem; }
 
 /* === Maintenance — Network / Ethernet interfaces table =========================

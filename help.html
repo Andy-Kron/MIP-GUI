@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.460">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.464">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -283,7 +283,7 @@ code {
 
 <h3>Output (SPTS)</h3>
 <p>A real table, one row per program that's <strong>Select</strong>ed on <em>Processing &rsaquo; Programs</em> (programs you haven't selected there don't appear here at all &mdash; selection stays exclusively Processing's job). Each row has its own destination and its own on/off switch, independent of any other row's.</p>
-<p><strong>Below 768&nbsp;px</strong> a row shows only a checkbox (picks the program for <em>Quick settings</em>), name, destination and output mode. A tap on the row opens the fields, the stream identifiers and the link to Processing underneath; tap again to close. <strong>Discard</strong> and <strong>Apply</strong> stay in the action bar. A rejected (red) value is dropped when the program is closed.</p>
+<p><strong>Below 768&nbsp;px</strong> a row shows only name, destination and output mode. A tap on the row picks the program for <em>Quick settings</em> (highlighted row); the chevron opens the fields, the stream identifiers and the link to Processing underneath, tap again to close. <strong>Discard</strong> and <strong>Apply</strong> stay in the action bar. A rejected (red) value is dropped when the program is closed.</p>
 <ul>
   <li><strong>Program name</strong> &mdash; From 768&nbsp;px, click it to pick the row (narrows <em>Quick settings</em> to just the picked rows), <strong>Shift-click</strong> extends a range in the current sort/filter order. Picking is transient, untouched by Apply/Discard; a &ldquo;{n} selected&rdquo; pill appears in the action bar (click to clear).</li>
   <li><strong>Destination IP / Dest. Port</strong> &mdash; The stream's destination (unicast or multicast). An out-of-range address turns red and blocks <em>Apply</em>; a duplicate destination (shared with another active row) is only flagged amber &mdash; duplicate multicast addresses are valid and stay applyable.</li>

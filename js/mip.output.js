@@ -614,7 +614,7 @@
         </th>
         <th class="max-lg:w-28">${t("Dest. Port")}</th>
         <th class="max-lg:w-32">${t("Output mode")}</th>
-        <th class="max-lg:w-16" data-i18n="Mbps">${t("Mbps")}</th>
+        <th class="hidden lg:table-cell" data-i18n="Mbps">${t("Mbps")}</th>
         <th class="w-16"></th>
       </tr>`;
 
@@ -697,7 +697,7 @@
             <option value="RTP"${mode === "RTP" ? " selected" : ""}>RTP</option>
           </select>
         </td>
-        <td>${(effOn ? s.br : 0).toFixed(1)}</td>
+        <td class="hidden lg:table-cell">${(effOn ? s.br : 0).toFixed(1)}</td>
         <td>
           <button type="button" class="btn btn-ghost btn-sm btn-square" data-open
                   aria-expanded="${s.tN + "_" + s.sid === sptsOpen}"
@@ -728,7 +728,7 @@
         <td>${window.escapeHtml(cm.destIp || "—")}</td>
         <td>${cm.destPort || "—"}</td>
         <td>UDP</td>
-        <td>—</td>
+        <td class="hidden lg:table-cell">—</td>
         <td>
           <a href="tsprocessing.html?he=${h}&sec=services&advanced=eit" class="btn btn-ghost btn-sm btn-square"
              aria-label="${t("Open in Processing")}" title="${t("Open in Processing")}">
@@ -746,7 +746,7 @@
     const thead = document.getElementById("ov-streams-thead");
     const sort = (col, label) =>
       `<span class="th-sort inline-flex items-center gap-1" onclick="sortSpts('${col}')">${t(label)}${window.sortIndicator(sptsSort, col)}</span>`;
-    thead.innerHTML = `<tr><th class="w-14"></th><th><span class="flex flex-wrap gap-x-4">${sort("name", "Program name")}${sort("ip", "Destination IP")}</span></th><th class="w-24 text-center hidden sm:table-cell">${t("Mode")}</th><th class="w-16"></th></tr>`;
+    thead.innerHTML = `<tr><th><span class="flex flex-wrap gap-x-4">${sort("name", "Program name")}${sort("ip", "Destination IP")}</span></th><th class="w-24 text-center hidden sm:table-cell">${t("Mode")}</th><th class="w-16"></th></tr>`;
 
     const counts = {};
     sptsDestKeys().concat(mptsDestKeys()).forEach((k) => { counts[k] = (counts[k] || 0) + 1; });
@@ -762,7 +762,7 @@
       sptsDetail?.remove();
       const eit = HEADENDS.filter((h) => inView(h) && modeOfHeadend(h) === "spts")
         .map(renderCombinedEitCompactRow).join("");
-      tbody.innerHTML = html.join("") + eit || window.emptyRow(4, ovActiveFilterCount() > 0
+      tbody.innerHTML = html.join("") + eit || window.emptyRow(3, ovActiveFilterCount() > 0
         ? t("No programs match") : t("No streams") + " — " + t("select programs in Processing first"));
     }
     placeSptsDetail(list);
@@ -784,8 +784,6 @@
     return `
       <tr data-spts="${key}" data-compact data-tn="${s.tN}" data-sid="${s.sid}" aria-current="${key === sptsOpen}"
           class="cursor-pointer ${rowClasses}">
-        <td><input type="checkbox" class="checkbox checkbox-primary" data-sel${picked ? " checked" : ""}
-                   aria-label="${window.escapeHtml(s.name)}"></td>
         <td>
           <div class="flex items-center gap-1 min-w-0">
             <span class="truncate${on ? " font-semibold" : " text-base-content/80"}">${window.escapeHtml(s.name)}</span>
@@ -811,9 +809,8 @@
     if (!cm || !cm.enabled) return "";
     return `
       <tr class="bg-base-200/40">
-        <td><span class="badge badge-sm badge-ghost">EIT</span></td>
         <td>
-          <div class="flex items-center gap-1 min-w-0">${headendBadge(h)}<span class="italic text-base-content/80 truncate">${t("Combined EIT")}</span></div>
+          <div class="flex items-center gap-1 min-w-0"><span class="badge badge-sm badge-ghost">EIT</span>${headendBadge(h)}<span class="italic text-base-content/80 truncate">${t("Combined EIT")}</span></div>
           <div class="min-w-0 truncate text-sm text-base-content/70">${window.escapeHtml(cm.destIp || "—")}:${cm.destPort || "—"}</div>
         </td>
         <td class="text-center hidden sm:table-cell"><span class="badge badge-soft">UDP</span></td>
@@ -891,7 +888,9 @@
       paint(f("port"), s.port || "");
       f("mode").value = s.streamOn ? s.proto : "off";
     }
-    const ids = { type: t(s.type || ""), sid: s.sidShown, tsid: s.tsId, onid: s.onId };
+    const emitting = s.streamOn && !!s.ip && !!s.port;
+    const ids = { type: t(s.type || ""), sid: s.sidShown, tsid: s.tsId, onid: s.onId,
+      bitrate: (emitting ? s.br : 0).toFixed(1) + " " + t("Mbps") };
     for (const name in ids) sptsDetail.querySelector(`[data-slot="${name}"]`).textContent = ids[name];
     sptsDetail.querySelector('[data-slot="device"]').textContent = window.headendLabel(hidOf(s.tN));
     syncSptsDeviceRow();
