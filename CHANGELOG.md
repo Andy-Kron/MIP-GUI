@@ -10,7 +10,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 - **12-15** Größen (`input.css`, alle Seiten, `mip.output.js`, `mip.processing.js`, `mip.shell.js`): Normalgröße 36 px statt 40 px (`--size-field` × 9, `*-sm` bleibt 32 px); `el-compact` entfernt, Tabellen-Padding als `.table-tight`.
   Hauptnav ohne `btn-lg`/`.mip-nav-btn`. Warum: eine Normalgröße statt drei Höhen, dichtere Oberfläche. `CLAUDE.md` §4/§7/§9 nachgezogen.
-  Checkboxen ohne `-sm`. LCN-Tabelle (`mip.processing.js`): Device-Spalte ab `md`, Type/Encrypt unter dem Namen bis `lg`, Encrypt als Text. Output SPTS (`mip.output.js`): Device-Spalte ab `lg`, Chevron öffnet Details, Zeilenklick wählt aus, luftigere kompakte Zeilen.
+  Checkboxen ohne `-sm`. LCN-Tabelle (`mip.processing.js`): Device-Spalte ab `md`, Type/Encrypt unter dem Namen bis `lg`, Encrypt als Text. Output SPTS (`mip.output.js`): Device-Spalte ab `lg`, Chevron öffnet Details, Zeilenklick wählt aus, luftigere kompakte Zeilen, Spalte Mode erst ab `sm`.
 - **12-15** Gerätetypen (`mip.config.js`, `mip.shell.js`, Overview/Input/Processing/Maintenance): MIP 8-00 (8 Tuner, 8 Modulatoren, kein CI) als simuliertes Gerät unter 192.168.0.41.
   Tuner-/Modulator-/CI-Zahl je Kopfstelle statt global; ohne CI kein CAM (Overview-Karte, CAM-Select, CAM-Bereich). Hilfe DE/EN und `CLAUDE.md`. Warum: besserer Überblick bei gemischten Geräten.
 - **12-14** Processing Programs (SPTS + MPTS): eine flache Tabelle über alle Geräte des Ausgabetyps, responsive Spalten mit Aufklapp-Zeile, Type/Encrypt ab `lg` (`mip.processing.js`, `tsprocessing.html`). Warum: Seite war zu unruhig.
