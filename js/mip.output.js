@@ -396,10 +396,8 @@
   // Selected programs (as rendered on the Output tab), filtered by the filter
   // bar (Tuner/Type/Output mode/Destination status) + search and sorted — the
   // single source of truth for both the table body and the Quick Settings
-  // batch targets. sptsBatchTargets() narrows this to the picked rows when
-  // sptsSelection is non-empty, otherwise every row here is a target (same
-  // "act on the whole relevant set, no separate picking step" fallback the
-  // MPTS batch uses for its fixed 16 modulators).
+  // batch targets. sptsBatchTargets() narrows this to the picked rows —
+  // Quick settings only ever act on the selection.
   function sptsRows() {
     let list = [];
     TUNERS.forEach((tu) => {
@@ -464,20 +462,23 @@
     render();
   };
   window.clearSptsSelection = function () { sptsSelection.clear(); render(); };
-  // Rebuild the action-bar selection pill (own segment, next to Quick
-  // settings). Called at the end of every renderSpts().
+  // Select-all checkbox (tri-state) + selection count in the table card's selection row.
+  // Called at the end of every renderSpts().
   function refreshSptsSelectionBar() {
-    const seg = document.getElementById("ov-ab-selseg");
-    if (!seg) return;
-    const n = sptsSelection.size;
-    if (n === 0) { seg.innerHTML = ""; return; }
-    seg.innerHTML =
-      '<button type="button" class="btn btn-sm btn-info rounded-full" ' +
-      'title="' + n + " " + t("selected") + '" aria-label="' + n + " " + t("selected") + '" ' +
-      'onclick="clearSptsSelection()">' + n +
-      '<span class="hidden min-[36rem]:inline">&nbsp;' + t("selected") + '</span>' +
-      ' <span class="ico ico-close ico-14"></span></button>';
+    const all = document.getElementById("ov-spts-sel-all");
+    if (!all) return;
+    const rows = sptsRows();
+    const n = rows.filter((r) => isSptsSelected(r.tN, r.sid)).length;
+    all.checked = rows.length > 0 && n === rows.length;
+    all.indeterminate = n > 0 && n < rows.length;
+    all.disabled = !rows.length;
+    document.getElementById("ov-spts-sel-count").textContent = sptsSelection.size ? sptsSelection.size + " " + t("selected") : "";
+    document.querySelector('#ov-spts-card [data-quick="spts"]').disabled = n === 0;
   }
+  window.sptsSelectAllVisible = function (on) {
+    sptsRows().forEach((r) => sptsSelection[on ? "add" : "delete"](sptsSelKey(r.tN, r.sid)));
+    render();
+  };
 
   // === SPTS filter bar ================================================
   // Tuner/Type/Output-mode/Destination-status, mirrors TS-Processing's
@@ -608,13 +609,13 @@
         <th class="th-sort" onclick="sortSpts('name')">
           <span class="inline-flex items-center gap-1">${t("Program name")}${window.sortIndicator(sptsSort, "name")}</span>
         </th>
-        <th class="th-sort max-lg:w-44" onclick="sortSpts('ip')">
+        <th class="th-sort max-lg:w-48" onclick="sortSpts('ip')">
           <span class="inline-flex items-center gap-1">${t("Destination IP")}${window.sortIndicator(sptsSort, "ip")}</span>
         </th>
-        <th class="max-lg:w-24">${t("Dest. Port")}</th>
-        <th class="max-lg:w-28">${t("Output mode")}</th>
+        <th class="max-lg:w-28">${t("Dest. Port")}</th>
+        <th class="max-lg:w-32">${t("Output mode")}</th>
         <th class="max-lg:w-16" data-i18n="Mbps">${t("Mbps")}</th>
-        <th class="w-10 max-lg:w-12"></th>
+        <th class="w-16"></th>
       </tr>`;
 
     // Body — the Combined-EIT-multicast row (configured on Processing's EIT
@@ -901,9 +902,18 @@
     const detailRow = document.createElement("tr");
     detailRow.className = "inline-detail-row";
     const cell = detailRow.insertCell();
-    cell.colSpan = row.cells.length;
     cell.appendChild(sptsDetail);
     row.after(detailRow);
+    fitSptsDetailSpan();
+  }
+  // The detail cell spans the columns that are actually shown. Counting hidden
+  // cells (e.g. Mode below 40rem, Device below 64rem) would add a phantom column
+  // to the fixed-layout table and shift it sideways.
+  function fitSptsDetailSpan() {
+    const row = sptsDetail?.closest("tr")?.previousElementSibling;
+    const cell = sptsDetail?.closest("td");
+    if (!row || !cell) return;
+    cell.colSpan = [...row.cells].filter((c) => getComputedStyle(c).display !== "none").length;
   }
 
   // === MPTS ========================================================
@@ -1434,10 +1444,7 @@
 
   function sptsBatchTargets() {
     const rows = sptsRows();
-    if (sptsSelection.size > 0) {
-      return rows.filter((r) => isSptsSelected(r.tN, r.sid)).map((r) => r.svc);
-    }
-    return rows.map((r) => r.svc);
+    return rows.filter((r) => isSptsSelected(r.tN, r.sid)).map((r) => r.svc);
   }
 
   // Intended new {ip,port,proto,on} for target i (index in the target list).
@@ -1543,14 +1550,14 @@
 
   window.sptsBatchInput = function (k, v) { sptsBatchVals[k] = v; window.refreshSptsBatchPreview(); };
 
-  // Build the modal shell once, fill fields + preview, show it. No-op with no
-  // visible rows (the trigger button lives in the action bar regardless of
-  // filter state, so guard here instead of disabling it).
+  // Build the modal shell once, fill fields + preview, show it. No-op without
+  // a selection (the trigger is disabled then, this is just a guard).
   window.openSptsBatch = function () {
+    const n = sptsBatchTargets().length;
+    if (!n) return;
     const dlg = ensureSptsBatchModal();
     const box = document.getElementById("ov-spts-batch-box");
-    const n = sptsBatchTargets().length;
-    const scopeHint = sptsSelection.size > 0 ? " · " + t("selected") : "";
+    const scopeHint = " · " + t("selected");
     box.innerHTML =
       '<h3 class="font-semibold text-lg mb-1">' + t("Quick settings") + "</h3>" +
       '<p class="text-sm text-base-content/70 mb-4">' + n + " " + t("programs") + scopeHint + "</p>" +
@@ -1687,12 +1694,6 @@
     });
   }
   if (actionBar) {
-    // Selection pill (SPTS only) — narrows the Quick settings target set to
-    // the picked rows. Empty until pickSptsRow() fills it.
-    const selSeg = document.createElement("div");
-    selSeg.id = "ov-ab-selseg";
-    selSeg.className = "flex items-center gap-2";
-    actionBar.el.querySelector(".ms-auto")?.before(selSeg);
     const toolSeg = document.createElement("div");
     toolSeg.className = "flex items-center gap-2";
     const button = (mode, handler) => `
@@ -1701,7 +1702,7 @@
         <span class="ico ico-sliders ico-16"></span>
         <span class="hidden min-[36rem]:inline"><span data-i18n="Quick settings">${t("Quick settings")}</span><span data-quick-mode></span></span>
       </button>`;
-    toolSeg.innerHTML = button("spts", "openSptsBatch()") + button("mpts", "openMptsBatch()");
+    toolSeg.innerHTML = button("mpts", "openMptsBatch()");
     actionBar.el.querySelector(".ms-auto")?.before(toolSeg);
   }
 
@@ -1756,6 +1757,8 @@
     document.getElementById("ov-streams-table").classList.toggle("table-fixed", !wide.matches);
     syncSptsDeviceRow();
   });
+  ["(min-width: 40rem)", "(min-width: 64rem)"].forEach((q) =>
+    window.matchMedia(q).addEventListener("change", fitSptsDetailSpan));
   sptsWide.addEventListener("change", () => {
     closeSptsDetail();
     if (hasSpts()) renderSpts();

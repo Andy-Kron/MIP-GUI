@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.458">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.460">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -294,7 +294,7 @@ code {
 <p>Ist der <strong>Combined EIT stream</strong> unter <em>Verarbeitung &rsaquo; Programme &rsaquo; Advanced settings</em> aktiv, hängt eine read-only <strong>EIT</strong>-Zeile unten an dieser Tabelle an (Zieladresse/Zielport, fest UDP, keine Eingabefelder) &mdash; das Link-Icon springt direkt zurück zu dieser Einstellung.</p>
 <p>Nur <strong>Programmname</strong> und <strong>Zieladresse</strong> sind sortierbar (Klick auf den Spaltenkopf); Zielport und Ausgabemodus nicht.</p>
 <p><strong>Filter &amp; Suche</strong> &mdash; Die erste Zeile der Tabellenkarte spiegelt die Leiste aus Verarbeitung: ein Programmnamen-Suchfeld plus ein einzelner <em>Filter</em>-Button (Badge = Anzahl aktiver Filter) öffnet ein Modal mit <strong>Tuner</strong> (alle oder ein Tuner, bei mehreren Geräten je Gerät), <strong>Type</strong> (Alle / TV / Radio / Daten), <strong>Ausgabemodus</strong> (Alle / Aus / UDP / RTP) und <strong>Ziel-Status</strong> (Alle / Kein Ziel / Duplikat &mdash; findet Programme ohne Ziel oder mit geteiltem Ziel). Aktive Filter (inkl. Suche) erscheinen als Chip-Zeile darunter mit einem &bdquo;{sichtbar} of {gesamt}&ldquo;-Zähler; Klick auf einen Chip löscht nur diesen Filter, <em>Alles zurücksetzen</em> löscht alle.</p>
-<p><strong>Schnelleinstellungen</strong> in der Aktionsleiste öffnet einen Sammelbearbeitungs-Dialog für die ausgewählten Zeilen (oder alle gefilterten Zeilen, wenn nichts ausgewählt ist): Zieladresse / Zielport (gleich oder fortlaufend) und ein einzelnes <strong>Ausgabemodus</strong>-Select (unverändert / Aus / UDP / RTP). Leere Felder bleiben unverändert; eine Live-Vorschau listet die resultierende IP:Port &middot; Modus je Programm und markiert doppelte Ziele mit der Option <em>Kollidierende überspringen</em>. Ein Übernehmen schreibt nur echte Änderungen.</p>
+<p><strong>Schnelleinstellungen</strong> in der Auswahlzeile über der Tabelle (mit der Checkbox <em>Alle sichtbaren auswählen</em> und der Anzahl der Auswahl) öffnet einen Sammelbearbeitungs-Dialog nur für die ausgewählten Zeilen (der Button ist ohne Auswahl deaktiviert): Zieladresse / Zielport (gleich oder fortlaufend) und ein einzelnes <strong>Ausgabemodus</strong>-Select (unverändert / Aus / UDP / RTP). Leere Felder bleiben unverändert; eine Live-Vorschau listet die resultierende IP:Port &middot; Modus je Programm und markiert doppelte Ziele mit der Option <em>Kollidierende überspringen</em>. Ein Übernehmen schreibt nur echte Änderungen.</p>
 
 <h3>Ausgang (MPTS)</h3>
 <p>Dieser Tab ist die einzige Stelle zur Konfiguration der Modulator-Ausgabe und zum An-/Ausschalten der Modulatoren; <em>Verarbeitung</em> &rsaquo; Programme weist nur Programme den Modulatoren zu. Alle 16 Modulatoren werden aufgelistet und sind einzeln aktivierbar &mdash; auch solche ohne zugewiesene Programme: ein aktiver Modulator ohne Programme zählt weiterhin als gültiger aktiver Ausgang (er sendet dann einen leeren Transportstrom).</p>

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.458">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.460">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -147,6 +147,20 @@
                       data-i18n="Reset all">Reset all</button>
               <span id="ov-chip-count" class="ms-auto tabular-nums text-sm text-base-content/70"></span>
             </div>
+          </div>
+
+          <!-- (De)select all visible rows · selection count · Quick settings (acts on the selection) -->
+          <div class="flex flex-wrap items-center gap-2 px-4 py-1 min-h-12 border-b border-divider sticky top-0 z-10 bg-base-100">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="ov-spts-sel-all" class="checkbox checkbox-primary"
+                     onchange="sptsSelectAllVisible(this.checked)">
+              <span data-i18n="Select all visible">Select all visible</span>
+            </label>
+            <span id="ov-spts-sel-count" class="text-sm text-base-content/70"></span>
+            <button type="button" class="btn btn-sm btn-outline btn-primary ms-auto" data-quick="spts"
+                    onclick="openSptsBatch()">
+              <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
+            </button>
           </div>
 
           <div id="ov-streams-table-wrap" class="overflow-x-auto">
@@ -341,6 +355,6 @@
   <script src="./js/mip.shell.js?v=5.0.291" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.99" defer></script>
-  <script src="./js/mip.output.js?v=3.0.186" defer></script>
+  <script src="./js/mip.output.js?v=3.0.190" defer></script>
 </body>
 </html>
