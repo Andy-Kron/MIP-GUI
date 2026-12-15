@@ -3027,10 +3027,10 @@
         </td>
         <td class="ov-lcn-c-name cursor-pointer" title="${window.escapeHtml(t("Click to select — Shift-click to select a range"))}">
           <div class="flex items-center gap-2">
-            <span class="ico ico-grip-vertical ico-16 ov-lcn-handle${dragDisabled ? " text-base-content/20 cursor-not-allowed" : " text-base-content/70 cursor-grab"}"
+            <span class="ico ico-grip-vertical ico-16 shrink-0 ov-lcn-handle${dragDisabled ? " text-base-content/20 cursor-not-allowed" : " text-base-content/70 cursor-grab"}"
                   aria-label="${dragHandleLabel}" title="${dragHandleLabel}"></span>
-            <div class="flex flex-col">
-              <span class="text-base font-medium whitespace-nowrap">${window.escapeHtml(window.svcName(svc))}</span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-base font-medium truncate max-w-80">${window.escapeHtml(window.svcName(svc))}</span>
               <span class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span>${isExt ? "" : " · " + window.svcCryptMeta(svc).label}</span>
             </div>
           </div>

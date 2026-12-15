@@ -1513,6 +1513,11 @@ header .join .btn:active {
 
 #tsp-mgrid-wrap > .table { min-width: 0; }
 #tsp-mgrid-wrap td.tsp-c-name { width: 100%; max-width: 0; }
+/* LCN table: the name column soaks up the free width like the Programs table; the other columns
+ * shrink to their content. The name text itself ends at 20rem with an ellipsis (names have at most
+ * 30 characters, about 290 px at 1rem). */
+#ov-lcn-table { min-width: 0; }
+#ov-lcn-table td.ov-lcn-c-name { width: 100%; max-width: 0; }
 
 .tsp-c-decrypt { display: flex; align-items: center; gap: 0.5rem; }
 /* CI select pinned (like the MPTS decrypt cell) so it + the lock icon don't
