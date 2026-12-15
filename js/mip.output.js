@@ -604,6 +604,7 @@
     const thead = document.getElementById("ov-streams-thead");
     thead.innerHTML = `
       <tr>
+        ${MULTI ? `<th class="hidden lg:table-cell">${t("Device")}</th>` : ""}
         <th class="th-sort" onclick="sortSpts('name')">
           <span class="inline-flex items-center gap-1">${t("Program name")}${window.sortIndicator(sptsSort, "name")}</span>
         </th>
@@ -627,7 +628,7 @@
       const msg = (ovNameSearch || ovActiveFilterCount() > 0)
         ? t("No programs match")
         : t("No streams") + " — " + t("select programs in Processing first");
-      html = window.emptyRow(6, msg);
+      html = window.emptyRow(MULTI ? 7 : 6, msg);
     } else {
       list.forEach((s) => { html += renderSptsRow(s, dupSvcs); });
       html += combinedRow;
@@ -665,10 +666,10 @@
     return `
       <tr data-spts="${s.tN}_${s.sid}" data-pick data-tn="${s.tN}" data-sid="${s.sid}"
           aria-current="${s.tN + "_" + s.sid === sptsOpen}"${rowCls}>
+        ${MULTI ? `<td class="hidden lg:table-cell">${window.deviceChip(hidOf(s.tN))}</td>` : ""}
         <td class="max-w-72 cursor-pointer${dimmed}" data-ov-namecell
             title="${t("Click to select — Shift-click to select a range")}">
           <div class="flex items-center gap-1">
-            ${headendBadge(hidOf(s.tN))}
             <span class="truncate${effOn ? " font-semibold" : ""}" title="${window.escapeHtml(s.name)}">${window.escapeHtml(s.name)}</span>
             ${svcDupBadge}
           </div>
@@ -715,10 +716,11 @@
     if (!cm || !cm.enabled) return "";
     return `
       <tr class="bg-base-200/40">
+        ${MULTI ? `<td class="hidden lg:table-cell">${window.deviceChip(h)}</td>` : ""}
         <td class="max-w-72">
           <div class="flex items-center gap-2">
             <span class="badge badge-sm badge-ghost">EIT</span>
-            ${headendBadge(h)}
+            <span class="lg:hidden">${headendBadge(h)}</span>
             <span class="truncate italic text-base-content/80">${t("Combined EIT")}</span>
           </div>
         </td>
@@ -785,7 +787,6 @@
                    aria-label="${window.escapeHtml(s.name)}"></td>
         <td>
           <div class="flex items-center gap-1 min-w-0">
-            ${headendBadge(hidOf(s.tN))}
             <span class="truncate${on ? " font-semibold" : " text-base-content/80"}">${window.escapeHtml(s.name)}</span>
             ${svcDupBadge}
           </div>
@@ -863,6 +864,11 @@
     return node;
   }
 
+  // Device is a table column from 64rem, so the detail shows it only below that.
+  function syncSptsDeviceRow() {
+    sptsDetail?.querySelectorAll('[data-slot="device-dt"], [data-slot="device"]').forEach((e) => { e.hidden = !MULTI || wide.matches; });
+  }
+
   function placeSptsDetail(list) {
     if (!sptsOpen) return;
     const s = list.find((x) => x.tN + "_" + x.sid === sptsOpen);
@@ -880,6 +886,8 @@
     }
     const ids = { type: t(s.type || ""), sid: s.sidShown, tsid: s.tsId, onid: s.onId };
     for (const name in ids) sptsDetail.querySelector(`[data-slot="${name}"]`).textContent = ids[name];
+    sptsDetail.querySelector('[data-slot="device"]').textContent = window.headendLabel(hidOf(s.tN));
+    syncSptsDeviceRow();
 
     const row = document.querySelector(`#ov-streams-tbody tr[data-spts="${sptsOpen}"]`);
     if (row.nextElementSibling?.contains(sptsDetail)) return;
@@ -1740,6 +1748,7 @@
   wide.addEventListener("change", () => {
     if (detail) { placeMptsDetail(); syncDetailState(); }
     document.getElementById("ov-streams-table").classList.toggle("table-fixed", !wide.matches);
+    syncSptsDeviceRow();
   });
   sptsWide.addEventListener("change", () => {
     closeSptsDetail();
