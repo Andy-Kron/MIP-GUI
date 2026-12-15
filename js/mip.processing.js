@@ -3548,8 +3548,39 @@
   }
   if (subtabsCtl) currentSec = subtabsCtl.getActive();
 
-  // SPTS: Advanced settings belong to one headend, chosen at the top of the modal.
-  if (TSTYPE === "spts") window.renderHeadendSelect({ container: document.getElementById("tsp-advanced-he") });
+  // Page-level device select. A device of the other output type switches the whole view
+  // (MPTS ↔ SPTS), so the type is part of the label when the types are mixed.
+  const heSelect = window.renderHeadendSelect({ container: document.getElementById("he-host") });
+  if (heSelect && HEADENDS.some((h) => CFGS[h].output.tstype !== TSTYPE)) {
+    [...heSelect.options].forEach((o) => { o.textContent += " · " + CFGS[+o.value].output.tstype.toUpperCase(); });
+  }
+
+  // SPTS: Advanced settings belong to one headend, chosen with the tabs at the top of the modal.
+  // The SI/PSI form works on the page's current device, so a tab switch reloads the page with
+  // ?advanced=1, which opens the modal again.
+  const advancedHeHost = document.getElementById("tsp-advanced-he");
+  if (TSTYPE === "spts" && MULTI && advancedHeHost) {
+    const active = "tab-active text-primary-content! [--tab-bg:var(--color-primary)] [--tab-border-color:var(--color-primary)]";
+    advancedHeHost.innerHTML = '<div role="tablist" class="tabs tabs-lift w-full">' + HEADENDS.map((h) =>
+      `<a role="tab" class="tab flex-1${h === HID ? " " + active : ""}" data-he="${h}" aria-selected="${h === HID}"` +
+      ` title="${escapeHtml(window.headendLabel(h))}">${escapeHtml(window.headendLabel(h).split(" · ").slice(0, 2).join(" · "))}</a>`).join("") + "</div>";
+    advancedHeHost.addEventListener("click", async (e) => {
+      const tab = e.target.closest("[data-he]");
+      if (!tab || +tab.dataset.he === HID) return;
+      if (window.MIP_DIRTY && !(await window.confirmDialog({
+        title: t("Unsaved changes"),
+        message: t("Discard unsaved changes and switch the device?"),
+        confirmText: t("Discard"),
+        variant: "warning",
+      }))) return;
+      window.MIP_DIRTY = false;
+      const url = new URL(window.location.href);
+      url.searchParams.set("he", tab.dataset.he);
+      url.searchParams.set("advanced", "1");
+      ["tuner", "svc", "slot"].forEach((k) => url.searchParams.delete(k));
+      window.location.href = url.href;
+    });
+  }
   wireRowPick();
   wireLcnRowPick();
   wireMptsAssignPopover();
@@ -3635,6 +3666,16 @@
       const cb = card?.querySelector('input[type="checkbox"]');
       if (cb) cb.checked = true;
       card?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  }
+
+  // ?advanced=1 — set by the device tabs inside the modal: open it again after the reload.
+  if (_params.get("advanced") === "1") {
+    setTimeout(() => {
+      window.openSipsiModal?.();
+      const url = new URL(window.location.href);
+      url.searchParams.delete("advanced");
+      window.history.replaceState(null, "", url);
     }, 100);
   }
 

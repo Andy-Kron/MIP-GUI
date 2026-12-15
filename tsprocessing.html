@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.469">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.471">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -39,6 +39,10 @@
       <!-- Shared configuration tab strip (renderConfigTabs). -->
       <div data-tabs-host></div>
     </div>
+
+    <!-- Device the page works on (several devices only): its output type decides between the
+         MPTS and the SPTS view, so it is chosen up front like on Maintenance. -->
+    <div id="he-host" class="mb-6 max-w-screen-xl mx-auto empty:hidden"></div>
 
     <!-- TS Processing's own sub-nav: Programs / LCN (renderTabs,
          variant "tabs-box", wired in mip.processing.js). mb-6 = 1.5rem gap
@@ -660,6 +664,6 @@
   <script src="./js/axing.js?v=3.0.101" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.375" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.378" defer></script>
 </body>
 </html>
