@@ -781,7 +781,7 @@
     return `
       <tr data-spts="${key}" data-compact data-tn="${s.tN}" data-sid="${s.sid}" aria-current="${key === sptsOpen}"
           class="cursor-pointer ${rowClasses}">
-        <td><input type="checkbox" class="checkbox checkbox-sm checkbox-primary" data-sel${picked ? " checked" : ""}
+        <td><input type="checkbox" class="checkbox checkbox-primary" data-sel${picked ? " checked" : ""}
                    aria-label="${window.escapeHtml(s.name)}"></td>
         <td>
           <div class="flex items-center gap-1 min-w-0">
@@ -1335,7 +1335,7 @@
       html += '<div class="mt-2 text-sm text-warning">' + collide + "/" + targets.length + " " +
         t("collide with an existing destination") + "</div>" +
         '<label class="flex items-center gap-2 cursor-pointer text-sm mt-1">' +
-        '<input type="checkbox" class="checkbox checkbox-sm checkbox-primary"' + (batchVals.skip ? " checked" : "") +
+        '<input type="checkbox" class="checkbox checkbox-primary"' + (batchVals.skip ? " checked" : "") +
         " onchange=\"batchInput('skip',this.checked)\">" + t("Skip colliding services") + "</label>";
     }
     box.innerHTML = html;
@@ -1521,7 +1521,7 @@
       html += '<div class="mt-2 text-sm text-warning">' + collide + "/" + targets.length + " " +
         t("collide with an existing destination") + "</div>" +
         '<label class="flex items-center gap-2 cursor-pointer text-sm mt-1">' +
-        '<input type="checkbox" class="checkbox checkbox-sm checkbox-primary"' + (sptsBatchVals.skip ? " checked" : "") +
+        '<input type="checkbox" class="checkbox checkbox-primary"' + (sptsBatchVals.skip ? " checked" : "") +
         " onchange=\"sptsBatchInput('skip',this.checked)\">" + t("Skip colliding services") + "</label>";
     }
     box.innerHTML = html;

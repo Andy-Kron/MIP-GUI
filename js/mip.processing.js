@@ -559,7 +559,7 @@
     const tm = window.svcTypeMeta(svc);
     const crypt = window.svcCryptMeta(svc).label;
     return `<tr class="${cls}" data-key="${key}"${mpts ? " data-pick" : ""} data-tn="${tN}" data-sid="${svc.id}">
-      <td><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${checked ? " checked" : ""}
+      <td><input type="checkbox" class="checkbox checkbox-primary"${checked ? " checked" : ""}
         aria-label="${escapeHtml(t("Select") + " " + svcName(svc))}"
         onclick="event.stopPropagation();${onBox}"></td>
       <td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>
@@ -1272,8 +1272,8 @@
           <td><input class="input font-mono w-20" type="text" inputmode="numeric" data-pid-out
                      value="${p.out > 0 ? p.out : ""}" placeholder="${p.pid}"
                      onchange="svcDraftPid(${idx},'out',+this.value||0)"></td>
-          <td class="text-center"><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${p.fixed ? " checked" : ""} onchange="svcDraftPid(${idx},'fixed',this.checked)"></td>
-          <td class="text-center"><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${p.block ? " checked" : ""} onchange="svcDraftPid(${idx},'block',this.checked)"></td>
+          <td class="text-center"><input type="checkbox" class="checkbox checkbox-primary"${p.fixed ? " checked" : ""} onchange="svcDraftPid(${idx},'fixed',this.checked)"></td>
+          <td class="text-center"><input type="checkbox" class="checkbox checkbox-primary"${p.block ? " checked" : ""} onchange="svcDraftPid(${idx},'block',this.checked)"></td>
         </tr>`;
     });
 
@@ -1703,7 +1703,7 @@
       eitContent +=
         '<div class="divider my-4"></div>' +
         '<label class="label cursor-pointer justify-start gap-3 mb-2">' +
-        '<input type="checkbox" id="eit-combined-enabled" class="checkbox checkbox-sm checkbox-primary" onchange="onEitCombinedToggle()">' +
+        '<input type="checkbox" id="eit-combined-enabled" class="checkbox checkbox-primary" onchange="onEitCombinedToggle()">' +
         '<span class="text-sm font-semibold">' + t("Send combined EIT as separate multicast") + "</span></label>" +
         '<p class="text-sm text-base-content/70 mb-4">' +
         t("Merges the EIT of every program currently selected for output into one dedicated UDP stream.") +

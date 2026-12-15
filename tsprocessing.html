@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.441">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.442">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -166,9 +166,9 @@
             </div>
 
             <!-- (De)select all visible rows. MPTS: "Assign to own M" + the panel button. -->
-            <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-3 py-1 border-b border-divider sticky top-0 z-10 bg-base-100">
+            <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-3 py-1 min-h-10 border-b border-divider sticky top-0 z-10 bg-base-100">
               <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-sm checkbox-primary"
+                <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-primary"
                        onchange="tspSelectAllVisible(this.checked)">
                 <span data-i18n="Select all visible">Select all visible</span>
               </label>
@@ -285,7 +285,7 @@
               <div class="text-base-content/80 uppercase mb-2 tracking-wider"
                    data-i18n="Selection">Selection</div>
               <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-head-sel"
+                <input type="checkbox" class="checkbox checkbox-primary" id="ov-lcn-head-sel"
                        data-i18n-title="Select all visible" title="Select all visible"
                        onchange="lcnHeadSelectToggle(this.checked)">
                 <span data-i18n="Select all visible">Select all visible</span>
@@ -374,7 +374,7 @@
               <div class="fieldset-legend" data-i18n="LCN status">LCN status</div>
               <label class="flex items-center justify-between gap-2 cursor-pointer">
                 <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-dup"
+                  <input type="checkbox" class="checkbox checkbox-primary" id="ov-lcn-fm-dup"
                          onchange="lcnToggleLcnStatus('duplicates', this.checked)">
                   <span data-i18n="Duplicates">Duplicates</span>
                 </span>
@@ -382,7 +382,7 @@
               </label>
               <label class="flex items-center justify-between gap-2 cursor-pointer">
                 <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-external"
+                  <input type="checkbox" class="checkbox checkbox-primary" id="ov-lcn-fm-external"
                          onchange="lcnToggleLcnStatus('external', this.checked)">
                   <span data-i18n="External">External</span>
                 </span>
@@ -390,7 +390,7 @@
               </label>
               <label class="flex items-center justify-between gap-2 cursor-pointer">
                 <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-unassigned"
+                  <input type="checkbox" class="checkbox checkbox-primary" id="ov-lcn-fm-unassigned"
                          onchange="lcnToggleLcnStatus('unassigned', this.checked)">
                   <span data-i18n="Unassigned">Unassigned</span>
                 </span>
@@ -643,6 +643,6 @@
   <script src="./js/axing.js?v=3.0.98" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.354" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.355" defer></script>
 </body>
 </html>
