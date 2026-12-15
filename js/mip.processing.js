@@ -2385,16 +2385,16 @@
     return (SITE.externalServices || []).find((e) => e.uid === uid);
   }
 
+  // A shared LCN is allowed — the field is only marked as a warning, not as an error.
   function markAllLcnDups() {
     const counts = {};
     document.querySelectorAll(".ov-lcn-in").forEach((inp) => {
       const v = parseInt(inp.value, 10);
       if (v) counts[v] = (counts[v] || 0) + 1;
-      inp.classList.remove("input-error");
     });
     document.querySelectorAll(".ov-lcn-in").forEach((inp) => {
       const v = parseInt(inp.value, 10);
-      if (v && counts[v] > 1) inp.classList.add("input-error");
+      inp.classList.toggle("input-warning", !!v && counts[v] > 1);
     });
   }
 
@@ -2670,15 +2670,11 @@
       return;
     }
 
-    // LCN must be unique across the whole channel list (internal + external).
-    const usedLcns = getAllLcns(null);
-    if (usedLcns.indexOf(lcn) !== -1) {
-      lcnInp.classList.add("input-error");
-      if (typeof window.showToast === "function") {
-        window.showToast(t("LCN") + " " + lcn + " " + t("is already in use."),
-          { variant: "warning", duration: 4000 });
-      }
-      return;
+    // A shared LCN is allowed: the entry is added, a warning toast says so, and the
+    // LCN table marks the duplicate fields.
+    if (getAllLcns(null).indexOf(lcn) !== -1 && typeof window.showToast === "function") {
+      window.showToast(t("LCN") + " " + lcn + " " + t("is already in use."),
+        { variant: "warning", duration: 4000 });
     }
 
     if (!SITE.externalServices) SITE.externalServices = [];
