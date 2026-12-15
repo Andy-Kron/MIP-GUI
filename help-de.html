@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.464">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.465">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -306,7 +306,7 @@ code {
   <li><strong>Ausgabefelder</strong> &mdash; Die sechs editierbaren Felder: <strong>Ausgabemodus</strong> (Aus&nbsp;/&nbsp;UDP&nbsp;/&nbsp;RTP &mdash; ein Select vereint Protokoll und An/Aus, wie beim SPTS-Ausgang; Wechsel auf Aus schaltet nur den Stream ab, das zuletzt genutzte Protokoll bleibt gemerkt), <strong>Zieladresse</strong> (Unicast oder Multicast), <strong>Zielport</strong>, <strong>Quellport</strong> (1000&ndash;65535, Default 1000), <strong>Rate</strong> (VBR / CBR&nbsp;auto / CBR) und <strong>Mbps</strong> (deaktiviert, außer bei Rate&nbsp;=&nbsp;CBR).</li>
   <li><strong>Auslastung</strong> &mdash; Der Füllraten-Balken mit seinem Wert in Mbps, unter den Ausgabefeldern.</li>
   <li><strong>Programme&nbsp;(n)</strong> &mdash; Nach dem zweiten Divider eine Tabelle (Programmname / Typ / CA / SID, gleiches Styling wie die Programme-Tabelle der Tuner-Eingänge) mit einem zusätzlichen Link-Symbol pro Zeile zurück zum Programm auf <em>Verarbeitung</em> &rsaquo; Programme am zugehörigen Tuner. Leere Modulatoren zeigen &bdquo;Keine Programme zugewiesen&ldquo;.</li>
-  <li><strong>Schnelleinstellungen</strong> &mdash; Der Button in der Aktionsleiste öffnet einen Dialog, der alle sichtbaren Modulatoren auf einmal bearbeitet (der Filter <em>Gerät</em> grenzt sie ein): Zieladresse und Zielport (gleich oder fortlaufend) und ein Ausgabemodus-Select (unverändert / Aus / UDP / RTP). Leere Felder bleiben unangetastet; eine Vorschau listet die resultierende IP:Port &middot; Modus und markiert doppelte Ziele, mit <em>Kollidierende überspringen</em>. Sein <em>Übernehmen</em> speichert sofort.</li>
+  <li><strong>Schnelleinstellungen</strong> &mdash; Der Button im Kopf der Karte <em>Ausgänge</em> öffnet einen Dialog, der alle sichtbaren Modulatoren auf einmal bearbeitet (der Filter <em>Gerät</em> grenzt sie ein): Zieladresse und Zielport (gleich oder fortlaufend) und ein Ausgabemodus-Select (unverändert / Aus / UDP / RTP). Leere Felder bleiben unangetastet; eine Vorschau listet die resultierende IP:Port &middot; Modus und markiert doppelte Ziele, mit <em>Kollidierende überspringen</em>. Sein <em>Übernehmen</em> speichert sofort.</li>
   <li><strong>Übernehmen</strong> (im Detail) prüft diesen Modulator: eine ungültige Zieladresse, ein ungültiger Ziel- oder Quellport bleibt rot und wird nicht gespeichert; fehlt IP oder Port, wird der Ausgang abgeschaltet. Eine doppelte Zieladresse wird nur amber markiert.</li>
 </ul>
 

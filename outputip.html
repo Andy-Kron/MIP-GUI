@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.464">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.465">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -185,8 +185,12 @@
           <!-- Rail (master) card — one table row per output, same pattern as the
                Input tuner rail. renderMpts() fills #ov-mrail-host. -->
           <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Output selector" aria-label="Output selector">
-            <div class="rail-detail-head">
+            <div class="rail-detail-head flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-xl font-semibold text-base-content" data-i18n="Outputs">Outputs</h3>
+              <button type="button" class="btn btn-sm btn-outline btn-primary" data-quick="mpts"
+                      onclick="openMptsBatch()">
+                <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
+              </button>
             </div>
             <div class="rail-detail-body">
               <table class="table w-full" id="mpts-table">
@@ -356,6 +360,6 @@
   <script src="./js/mip.shell.js?v=5.0.291" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.99" defer></script>
-  <script src="./js/mip.output.js?v=3.0.193" defer></script>
+  <script src="./js/mip.output.js?v=3.0.194" defer></script>
 </body>
 </html>

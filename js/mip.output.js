@@ -99,7 +99,7 @@
   function mark() {
     if (dirty) return;
     dirty = true;
-    if (actionBar) actionBar.markDirty();
+    if (actionBar) { actionBar.markDirty(); syncToolButtons(); }
   }
 
   function getService(tN, sid) {
@@ -1676,13 +1676,13 @@
       back: { label: "Configure programs", href: "tsprocessing.html" },
     });
   }
-  // Quick settings act per mode; with mixed headends in view both buttons show.
+  // Quick settings act per mode (SPTS in its table card, MPTS in the rail card); with mixed headends in view both show.
   function syncToolButtons() {
     const both = hasSpts() && hasMpts();
     if (actionBar) {
       // Discard / Apply belong to the SPTS rows; a modulator has its own in the
       // detail, whose sticky foot the bar must not cover.
-      actionBar.el.querySelector(".ms-auto").hidden = !hasSpts() && !dirty;
+      actionBar.el.hidden = !hasSpts() && !dirty;
       actionBar.el.classList.toggle("is-static", hasMpts());
     }
     ["spts", "mpts"].forEach((mode) => {
@@ -1692,19 +1692,6 @@
       btn.querySelector("[data-quick-mode]").textContent = both ? " · " + mode.toUpperCase() : "";
     });
   }
-  if (actionBar) {
-    const toolSeg = document.createElement("div");
-    toolSeg.className = "flex items-center gap-2";
-    const button = (mode, handler) => `
-      <button type="button" class="btn btn-outline btn-primary" data-quick="${mode}" onclick="${handler}"
-              title="${t("Quick settings")}" aria-label="${t("Quick settings")}">
-        <span class="ico ico-sliders ico-16"></span>
-        <span class="hidden min-[36rem]:inline"><span data-i18n="Quick settings">${t("Quick settings")}</span><span data-quick-mode></span></span>
-      </button>`;
-    toolSeg.innerHTML = button("mpts", "openMptsBatch()");
-    actionBar.el.querySelector(".ms-auto")?.before(toolSeg);
-  }
-
   // Headend filter above the tables; edits of hidden headends stay in the model.
   async function setHeadendFilter(value) {
     const select = document.querySelector("#he-filter-host select");
