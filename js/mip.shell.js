@@ -32,7 +32,8 @@
   const FEATURES = [
     { id: "portal",     label: "SMARTPortal",   active: true  },
     { id: "pid-filter", label: "PID filtering", active: false },
-    { id: "cam",        label: "CAM",           active: true  },
+    // CI slots are a model trait: only a device with slots has CAM.
+    { id: "cam",        label: "CAM",           get active() { return MipConfig.ciSlots(MipConfig.current()) > 0; } },
     { id: "simulcrypt", label: "Simulcrypt",    active: true  },
   ];
   const featureActive = (id) => FEATURES.some((f) => f.id === id && f.active);
@@ -1293,14 +1294,7 @@
   // === Headends ===================================================================
   // Devices found on the subnet (demo data until the real API exists). Read by
   // the Neighbor devices card and the Manage-headends dialog.
-  window.MIP_NEIGHBORS = [
-    { ip: "192.168.0.30", device: "MK 16-06I", inputs: 16 },
-    { ip: "192.168.0.34", device: "MIE 16-00", inputs: 16 },
-    { ip: "192.168.0.35", device: "MIE 3-02N", inputs: 3 },
-    { ip: "192.168.0.41", device: "MIP 16-06", inputs: 16 },
-    { ip: "192.168.0.42", device: "MIP 16-06", inputs: 16 },
-    { ip: "192.168.0.43", device: "MIP 16-06", inputs: 16 },
-  ];
+  window.MIP_NEIGHBORS = window.MipConfig.NEIGHBORS;
 
   window.hasMultipleHeadends = () => window.MipConfig.headends().length > 1;
 
@@ -1368,7 +1362,7 @@
     const ids = M.headends();
     const full = ids.length >= M.MAX_HEADENDS;
     const used = ids.map((h) => M.info(h).ip);
-    const found = window.MIP_NEIGHBORS.filter((n) => n.device === "MIP 16-06" && !used.includes(n.ip));
+    const found = window.MIP_NEIGHBORS.filter((n) => window.MipConfig.MODELS[n.device] && !used.includes(n.ip));
     $("he-list").innerHTML = ids.map((h) => {
       const i = M.info(h);
       const last = h === M.HOST
@@ -1379,7 +1373,7 @@
     $("he-found").innerHTML = found.length
       ? found.map((n) => `<tr><td>${esc(n.device)}</td><td class="font-mono">${esc(n.ip)}</td>
           <td class="text-end"><button type="button" class="btn btn-sm btn-outline btn-primary" data-he-add="${esc(n.ip)}"${full ? " disabled" : ""}>${t("Add")}</button></td></tr>`).join("")
-      : `<tr><td colspan="3" class="text-base-content/70">${t("No further MIP 16-06 found")}</td></tr>`;
+      : `<tr><td colspan="3" class="text-base-content/70">${t("No further MIP found")}</td></tr>`;
     $("he-ip").disabled = full;
     $("he-ip-add").disabled = full;
     $("he-full").hidden = !full;
@@ -1711,7 +1705,7 @@
     const cfg = d.cfg, tstype = d.tstype;
     const mptsById = {};
     (cfg.mpts || []).forEach((m) => { mptsById[m.id] = m; });
-    for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+    for (let ti = 1; ti <= MipConfig.tunerCount(d.h); ti++) {
       (cfg.services[ti] || []).forEach((s) => {
         if (!s.select) return;
         const ids = d.scanIds(ti);
@@ -1778,7 +1772,7 @@
     bundle.headends.forEach((d) => {
       const mptsById = {};
       (d.cfg.mpts || []).forEach((m) => { mptsById[m.id] = m; });
-      for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+      for (let ti = 1; ti <= MipConfig.tunerCount(d.h); ti++) {
         (d.cfg.services[ti] || []).forEach((s) => {
           if (!s.lcn || !s.select) return;
           entries.push({ s, h: d.h, m: d.tstype === "mpts" && s.mpts ? mptsById[s.mpts] : null });
@@ -1820,7 +1814,7 @@
       const cfg = d.cfg;
       const headendCol = bundle.multi ? [window.headendTag(d.h)] : [];
       if (d.tstype === "spts") {
-        for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+        for (let ti = 1; ti <= MipConfig.tunerCount(d.h); ti++) {
           (cfg.services[ti] || []).forEach((s) => {
             if (!s.select || !s.ip || s.streamOn === false) return;
             idx++;
@@ -1831,7 +1825,7 @@
         (cfg.mpts || []).forEach((m) => {
           if (m.active === false) return;
           let cnt = 0;
-          for (let tj = 1; tj <= MipConfig.TUNER_COUNT; tj++) {
+          for (let tj = 1; tj <= MipConfig.tunerCount(d.h); tj++) {
             (cfg.services[tj] || []).forEach((s) => { if (s.select && s.mpts === m.id) cnt++; });
           }
           if (cnt === 0) return;
@@ -2110,7 +2104,7 @@
     // Worst state across all headends.
     window.MipConfig.headends().forEach((h) => {
       const cfg = window.MipConfig.load(h);
-      for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+      for (let ti = 1; ti <= MipConfig.tunerCount(h); ti++) {
         const tc = cfg.tuners[String(ti)] || null;
         if (!tc || tc.inputSignal === "off") continue;
         const scanRaw = localStorage.getItem(MipConfig.scanKey(h, ti));

@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-15** Gerätetypen (`mip.config.js`, `mip.shell.js`, Overview/Input/Processing/Maintenance): MIP 8-00 (8 Tuner, 8 Modulatoren, kein CI) als simuliertes Gerät unter 192.168.0.41.
+  Tuner-/Modulator-/CI-Zahl je Kopfstelle statt global; ohne CI kein CAM (Overview-Karte, CAM-Select, CAM-Bereich). Hilfe DE/EN und `CLAUDE.md`. Warum: besserer Überblick bei gemischten Geräten.
 - **12-14** Processing Programs (SPTS + MPTS): eine flache Tabelle über alle Geräte des Ausgabetyps, responsive Spalten mit Aufklapp-Zeile, Type/Encrypt ab `lg` (`mip.processing.js`, `tsprocessing.html`). Warum: Seite war zu unruhig.
   MPTS-Panel (M · Programmzahl · Bitrate) ab `xl` rechts, darunter Drawer per „MPTS“-Button; Zuweisen an eigenes M, Action-Bar nur Discard/Apply. Suche/Filter/Chips als erste Zeile der Tabellenkarte (Programs, LCN, Output).
   Alle Seiten: „Gerät“/„Device“ mit Kürzel KS-1/HE-1, Geräte-Auswahl `select-primary`, Filter wählt auch Geräte des anderen Ausgabetyps. Warum: einheitliche Benennung.

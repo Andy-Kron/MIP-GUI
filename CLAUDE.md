@@ -196,9 +196,10 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 ### 6.1 `MipConfig` (`js/mip.config.js`)
 
 Single-Source-of-Truth für bis zu 4 Kopfstellen (`MAX_HEADENDS`; HE-1 = `HOST`, das ausliefernde Gerät, nicht entfernbar).
+**Gerätetypen** (`MODELS`: MIP 16-06 = 16 Tuner/16 Modulatoren/6 CI, MIP 8-00 = 8/8/0): HE-1 ist stets 16-06, eine weitere Kopfstelle hat den Typ, den `NEIGHBORS` zu ihrer Control-IP meldet (derzeit 192.168.0.41 = 8-00). Schleifen über eine Kopfstelle nutzen `tunerCount(h)` / `mptsCount(h)` / `ciSlots(h)`; `TUNER_COUNT`/`MPTS_COUNT` (16) sind nur die Blockbreite der laufenden ID und die Standardform. Ohne CI-Slots gibt es kein CAM (Feature `cam` folgt der gewählten Kopfstelle, Overview-Karte und CAM-Select entfallen).
 Gespeicherter Stand je Kopfstelle = `deepMerge(DEFAULTS, gespeichert)`, ohne Versionsnummer und ohne Migration.
 `load(h)` hängt `cfg.hid` an; `save(cfg)` und alle Helfer mit `cfg` nutzen es (wird nicht gespeichert).
-Dimensions-Konstanten `TUNER_COUNT = 16` / `MPTS_COUNT = 16` — nie 16 hardcoden.
+Nie 16 oder 6 hardcoden — Zahlen kommen aus `tunerCount(h)` / `mptsCount(h)` / `ciSlots(h)`.
 
 API: `load` · `save` (mtime-Race-Check je Kopfstelle) · `headends` · `current` (`?he=` / zuletzt gewählt) · `info` ·
 `addHeadend` · `removeHeadend` · `loadSite`/`saveSite` · `scanKey`/`noLockKey`/`camKey` · `exportJson` / `importJson` /

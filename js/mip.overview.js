@@ -59,7 +59,7 @@
 
   function buildSptsStreams(mipCfg) {
     const streams = [];
-    for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+    for (let ti = 1; ti <= MipConfig.tunerCount(mipCfg.hid); ti++) {
       (mipCfg.services[ti] || []).forEach((s) => {
         // Selected + a destination is enough to list the row — including ones
         // whose Output mode is Off, so the table doubles as a full routing
@@ -88,7 +88,7 @@
     return { ip: cm.destIp || "", port: cm.destPort || "" };
   }
 
-  // MPTS_COUNT is a fixed 16 hardware outputs — mirror SPTS' "list everything,
+  // A model has a fixed number of hardware outputs (mptsCount) — mirror SPTS' "list everything,
   // dim what's off" so the table doubles as a full routing overview here too.
   // An output counts as ON when toggled on (active !== false) with a valid
   // destination IP + port + protocol; empty modulators (cnt === 0) still
@@ -96,7 +96,7 @@
   function buildMptsStreams(mipCfg) {
     const streams = [];
     const mptsBr = {}, mptsSvcCount = {};
-    for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+    for (let ti = 1; ti <= MipConfig.tunerCount(mipCfg.hid); ti++) {
       (mipCfg.services[ti] || []).forEach((s) => {
         if (!s.select || !s.mpts) return;
         mptsBr[s.mpts] = (mptsBr[s.mpts] || 0) + (s.br || 0);
@@ -131,7 +131,7 @@
       const streams = isSpts ? buildSptsStreams(cfg) : buildMptsStreams(cfg);
       streams.forEach((s) => { if (s.ip) ipCount[s.ip] = (ipCount[s.ip] || 0) + 1; });
       if (!inView(h)) return;
-      for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+      for (let ti = 1; ti <= MipConfig.tunerCount(h); ti++) {
         tuners.push(loadTunerView(h, ti, cfg.tuners[String(ti)] || null));
       }
       (isSpts ? spts : mpts).push(...streams);
@@ -159,7 +159,10 @@
   function renderCamModules(cfgs) {
     const el = $("overview-cam-grid");
     if (!el) return;
-    el.innerHTML = cfgs.map((cfg) => {
+    // Devices without CI slots have no CAM modules; no CI anywhere hides the card.
+    const withCi = cfgs.filter((cfg) => MipConfig.ciSlots(cfg.hid) > 0);
+    el.closest("section").hidden = withCi.length === 0;
+    el.innerHTML = withCi.map((cfg) => {
       const title = multi()
         ? `<div class="fieldset-legend">${window.escapeHtml(window.headendLabel(cfg.hid))}</div>` : "";
       return `<div>${title}<div class="grid grid-cols-1 sm:grid-cols-3 sm:grid-rows-2 sm:grid-flow-col gap-3">${camButtons(cfg)}</div></div>`;
@@ -174,7 +177,7 @@
     // Orphan-decrypt count per slot: decrypt-assigned services that are
     // deselected or sit on a disabled tuner. Surfaced as a warning tint.
     const orphans = {};
-    for (let ct = 1; ct <= MipConfig.TUNER_COUNT; ct++) {
+    for (let ct = 1; ct <= MipConfig.tunerCount(h_); ct++) {
       const tEnabled = window.MipConfig.isTunerEnabled(ct, h_);
       (mipCfg.services[String(ct)] || []).forEach((s) => {
         if (!s.decrypt) return;
@@ -183,7 +186,7 @@
     }
 
     let h = "";
-    for (let ci = 1; ci <= 6; ci++) {
+    for (let ci = 1; ci <= MipConfig.ciSlots(h_); ci++) {
       const slot = camObj && camObj.slots && camObj.slots[String(ci)];
       const isEmpty = !slot || slot.status === "empty";
       const isErr = slot && slot.status === "error";

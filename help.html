@@ -142,7 +142,7 @@ code {
 </div>
 
 <h3 id="headends">Multiple devices</h3>
-<p>One interface manages up to four MIP 16-06 (64 tuners). <strong>HE-1</strong> is the device serving the interface.</p>
+<p>One interface manages up to four devices of the types MIP 16-06 (16 tuners, 16 modulators, 6 CI slots) and MIP 8-00 (8 tuners, 8 modulators, no CI). <strong>HE-1</strong> is the device serving the interface. Lists, selections and the CAM views follow the type of each device; a device without CI slots has no CAM modules.</p>
 <ul>
   <li><strong>Add and remove</strong> &mdash; Settings menu &rsaquo; <em>Manage devices</em>: take over a device found on the network or enter its IP address. Removing deletes its configuration in this interface; H1 always stays.</li>
   <li><strong>Overview, Input, Output</strong> show all devices; the <em>Device</em> field filters the view. Duplicate destinations are always checked across all devices.</li>
@@ -413,7 +413,7 @@ code {
 
 <!-- ============================================ -->
 <h2 id="licenses">14. Licenses</h2>
-<p>Lists every feature of the device &mdash; software licenses and hardware-bound features alike: SMARTPortal, PID filtering, CAM and Simulcrypt. Each shows <em>Permanent</em> or <em>Not activated</em>. CAM is permanent on the MIP 16-06 because the device has CI slots. The <em>CAM</em> and <em>CAS</em> areas appear only while their feature (CAM or Simulcrypt) is permanent. Below the list, a file picker applies a license file.</p>
+<p>Lists every feature of the device &mdash; software licenses and hardware-bound features alike: SMARTPortal, PID filtering, CAM and Simulcrypt. Each shows <em>Permanent</em> or <em>Not activated</em>. CAM is permanent on a device with CI slots (MIP 16-06) and not activated on one without (MIP 8-00). The <em>CAM</em> and <em>CAS</em> areas appear only while their feature (CAM or Simulcrypt) is permanent. Below the list, a file picker applies a license file.</p>
 
 <!-- ============================================ -->
 <h2 id="logs">15. Logs</h2>

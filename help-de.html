@@ -142,7 +142,7 @@ code {
 </div>
 
 <h3 id="headends">Mehrere Geräte</h3>
-<p>Eine Oberfläche verwaltet bis zu vier MIP 16-06 (64 Tuner). <strong>KS-1</strong> ist das Gerät, das die Oberfläche ausliefert.</p>
+<p>Eine Oberfläche verwaltet bis zu vier Geräte der Typen MIP 16-06 (16 Tuner, 16 Modulatoren, 6 CI-Slots) und MIP 8-00 (8 Tuner, 8 Modulatoren, kein CI). <strong>KS-1</strong> ist das Gerät, das die Oberfläche ausliefert. Listen, Auswahlen und CAM-Ansichten richten sich nach dem Typ des jeweiligen Geräts; ein Gerät ohne CI-Slots hat keine CAM-Module.</p>
 <ul>
   <li><strong>Hinzufügen und entfernen</strong> &mdash; Settings-Menü &rsaquo; <em>Geräte verwalten</em>: ein im Netzwerk gefundenes Gerät übernehmen oder seine IP-Adresse eingeben. Entfernen löscht dessen Konfiguration in dieser Oberfläche; H1 bleibt immer.</li>
   <li><strong>Übersicht, Input, Ausgang</strong> zeigen alle Geräte; das Feld <em>Gerät</em> filtert die Ansicht. Doppelte Ziele werden immer über alle Geräte geprüft.</li>
@@ -413,7 +413,7 @@ code {
 
 <!-- ============================================ -->
 <h2 id="licenses">14. Lizenzen</h2>
-<p>Listet alle Funktionen des Geräts &mdash; Software-Lizenzen ebenso wie hardwareabhängige Funktionen: SMARTPortal, PID-Filterung, CAM und Simulcrypt. Jede zeigt <em>Permanent</em> oder <em>Nicht aktiviert</em>. CAM ist beim MIP 16-06 permanent, weil das Gerät CI-Steckplätze hat. Die Bereiche <em>CAM</em> und <em>CAS</em> erscheinen nur, solange ihre Funktion (CAM bzw. Simulcrypt) permanent ist. Unter der Liste wendet ein File-Picker eine Lizenzdatei an.</p>
+<p>Listet alle Funktionen des Geräts &mdash; Software-Lizenzen ebenso wie hardwareabhängige Funktionen: SMARTPortal, PID-Filterung, CAM und Simulcrypt. Jede zeigt <em>Permanent</em> oder <em>Nicht aktiviert</em>. CAM ist bei einem Gerät mit CI-Steckplätzen (MIP 16-06) permanent, ohne (MIP 8-00) nicht aktiviert. Die Bereiche <em>CAM</em> und <em>CAS</em> erscheinen nur, solange ihre Funktion (CAM bzw. Simulcrypt) permanent ist. Unter der Liste wendet ein File-Picker eine Lizenzdatei an.</p>
 
 <!-- ============================================ -->
 <h2 id="logs">15. Log</h2>

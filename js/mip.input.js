@@ -36,7 +36,7 @@
   // Rail filter: "all" or a headend id.
   let filter = +localStorage.getItem("mip-headend-filter") || "all";
   if (filter !== "all" && HEADENDS.indexOf(filter) === -1) filter = "all";
-  const allIds = () => HEADENDS.flatMap((h) => Array.from({ length: TC }, (_, i) => tunerId(h, i + 1)));
+  const allIds = () => HEADENDS.flatMap((h) => Array.from({ length: window.MipConfig.tunerCount(h) }, (_, i) => tunerId(h, i + 1)));
   const visibleIds = () => allIds().filter((id) => filter === "all" || hidOf(id) === filter);
   const tunerConfigs = {};
   let activeTuner = null;   // no tuner selected on load
@@ -1323,7 +1323,7 @@
     wireEvents();
     // Deep link ?he=H&tuner=N (he defaults to the last used headend).
     const urlTuner = parseInt(new URLSearchParams(window.location.search).get("tuner"), 10);
-    if (urlTuner >= 1 && urlTuner <= TC) {
+    if (urlTuner >= 1 && urlTuner <= window.MipConfig.tunerCount(window.MipConfig.current())) {
       const id = tunerId(window.MipConfig.current(), urlTuner);
       if (!visibleIds().includes(id)) filter = "all", renderTunerList();
       openDetail(id);

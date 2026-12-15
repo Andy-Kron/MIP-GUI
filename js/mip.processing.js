@@ -29,9 +29,9 @@
   const TUNERS = MipConfig.loadTuners(HID);
   const MPTS = CFG.mpts;
 
-  // All 16 tuner slots of the current headend, for the SI/PSI tuner grids.
+  // All tuner slots of the current headend, for the SI/PSI tuner grids.
   const ALL_TUNERS = [];
-  for (let _n = 1; _n <= MipConfig.TUNER_COUNT; _n++) {
+  for (let _n = 1; _n <= MipConfig.tunerCount(HID); _n++) {
     const _tc = CFG.tuners[String(_n)];
     ALL_TUNERS.push({ n: _n, enabled: !(!_tc || _tc.inputSignal === "off") });
   }
@@ -235,12 +235,14 @@
     // MPTS: explain the disabled state (no modulator assigned yet) — SPTS's
     // "not selected" case is self-evident from the row's own Selected checkbox
     // right next to it, so no hint needed there.
-    const hint = (TSTYPE === "mpts" && !assignable) ? ' title="' + t("Assign modulator first") + '"' : "";
+    const slots = MipConfig.ciSlots(hidOf(tN));
+    const hint = !slots ? ' title="' + t("No CI slots") + '"'
+      : (TSTYPE === "mpts" && !assignable) ? ' title="' + t("Assign modulator first") + '"' : "";
     let opts = '<option value="0"' + (!svc.decrypt ? " selected" : "") + ">—</option>";
-    for (let ci = 1; ci <= 6; ci++) {
+    for (let ci = 1; ci <= slots; ci++) {
       opts += '<option value="' + ci + '"' + (svc.decrypt === ci ? " selected" : "") + ">CI " + ci + "</option>";
     }
-    return '<select class="select el-compact"' + (assignable ? "" : " disabled") + hint +
+    return '<select class="select el-compact"' + (assignable && slots ? "" : " disabled") + hint +
       ' onchange="setCam(' + tN + "," + svc.id + ',this.value)">' + opts + "</select>";
   }
 
@@ -355,7 +357,7 @@
     // dead button.
     const locked = !crossMultiplexFor(hidOf(tN));
     let grid = '<div class="grid grid-cols-4 gap-2 w-44">';
-    for (let m = 1; m <= MipConfig.MPTS_COUNT; m++) {
+    for (let m = 1; m <= MipConfig.mptsCount(hidOf(tN)); m++) {
       const active = m === current;
       const dimmed = locked && !active && m !== numOf(tN);
       const cls = "btn btn-sm border-none transition-opacity tsp-mpts-swatch" +
@@ -753,7 +755,8 @@
     }
     const tunerSel = document.getElementById("tsp-fm-tuner");
     if (tunerSel) {
-      const TC = MipConfig.TUNER_COUNT;
+      // The filtered headend's tuners, else the largest headend's.
+      const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
       let opts = `<option value="0">${t("All tuners")}</option>`;
       for (let i = 1; i <= TC; i++) {
         opts += `<option value="${i}">${t("Tuner")} ${i}</option>`;
@@ -773,7 +776,7 @@
       if (TSTYPE === "mpts") {
         let outOpts = `<option value="all">${t("All outputs")}</option>` +
           `<option value="unassigned">${t("Unassigned")}</option>`;
-        for (let m = 1; m <= MipConfig.MPTS_COUNT; m++) outOpts += `<option value="${m}">M${m}</option>`;
+        for (let m = 1, mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount)); m <= mc; m++) outOpts += `<option value="${m}">M${m}</option>`;
         fourthHost.innerHTML = `<label class="select el-compact w-full">
             <span class="label">${t("Output")}</span>
             <select id="tsp-fm-output" onchange="filterOutput(this.value)">${outOpts}</select>
@@ -3396,7 +3399,7 @@
     const params = new URLSearchParams(window.location.search);
     if (params.get("hefilter") && LIST_HES.length > 1) heFilter = HID;
     const tuner = parseInt(params.get("tuner"), 10);
-    if (tuner >= 1 && tuner <= MipConfig.TUNER_COUNT) {
+    if (tuner >= 1 && tuner <= MipConfig.tunerCount(HID)) {
       currentFilter = tuner;
       if (MULTI) heFilter = HID;
     }
@@ -3574,7 +3577,7 @@
   // primary tint (auto-removed), consistent with the app's deep-link cue.
   const _params = new URLSearchParams(window.location.search);
   const _svcId = parseInt(_params.get("svc"), 10);
-  if (_svcId && currentFilter >= 1 && currentFilter <= MipConfig.TUNER_COUNT) {
+  if (_svcId && currentFilter >= 1 && currentFilter <= MipConfig.tunerCount(HID)) {
     const _key = "T" + ownId(currentFilter) + "_" + _svcId;
     const row = document.querySelector('#tsp-mgrid-wrap [data-key="' + _key + '"]');
     if (row) {

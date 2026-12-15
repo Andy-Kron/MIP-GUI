@@ -30,11 +30,28 @@ var MipConfig = (function() {
     try { localStorage.setItem(key, str); return true; } catch (e) { return false; }
   }
 
-  /* Device dimensions — MIP 16-06 (16 tuner inputs, 16 MPTS modulators,
-     6 CI/CAM slots). Every tuner/modulator loop references these instead of
-     a bare literal, so a future variant is a one-line change here. */
+  /* Device models. TUNER_COUNT / MPTS_COUNT are the largest model's sizes: the
+     width of a headend's block in running IDs ((h-1)*TUNER_COUNT+n) and the
+     default shape. Loops over one headend use tunerCount(h) / mptsCount(h);
+     CI/CAM exists only where ciSlots(h) > 0. */
+  var MODELS = {
+    'MIP 16-06': { tuners: 16, mpts: 16, ci: 6 },
+    'MIP 8-00':  { tuners: 8,  mpts: 8,  ci: 0 }
+  };
+  var DEFAULT_MODEL = 'MIP 16-06';
   var TUNER_COUNT = 16;
   var MPTS_COUNT = 16;
+
+  /* Devices found on the subnet (demo data until the real API exists). The
+     discovered type decides the model of a headend added under that IP. */
+  var NEIGHBORS = [
+    { ip: '192.168.0.30', device: 'MK 16-06I', inputs: 16 },
+    { ip: '192.168.0.34', device: 'MIE 16-00', inputs: 16 },
+    { ip: '192.168.0.35', device: 'MIE 3-02N', inputs: 3 },
+    { ip: '192.168.0.41', device: 'MIP 8-00', inputs: 8 },
+    { ip: '192.168.0.42', device: 'MIP 16-06', inputs: 16 },
+    { ip: '192.168.0.43', device: 'MIP 16-06', inputs: 16 }
+  ];
 
   /* Two-tab race detection: track the mtime this tab last loaded/saved, per
      headend. If another tab writes in between, save() warns but proceeds —
@@ -162,6 +179,19 @@ var MipConfig = (function() {
   function saveSite(site) { return write(SITE_KEY, site, 'site data'); }
   function headends() { return loadSite().headends; }
 
+  /* Model of a headend: the host is a MIP 16-06; a further headend is whatever
+     the neighbor list reports for its control IP. */
+  function model(h) {
+    if (!h || h === HOST) return DEFAULT_MODEL;
+    var c = readJson(cfgKey(h)) || {};
+    var ip = c.network && c.network.eth1 && c.network.eth1.ip;
+    var n = NEIGHBORS.filter(function(x) { return x.ip === ip; })[0];
+    return n && MODELS[n.device] ? n.device : DEFAULT_MODEL;
+  }
+  function tunerCount(h) { return MODELS[model(h)].tuners; }
+  function mptsCount(h) { return MODELS[model(h)].mpts; }
+  function ciSlots(h) { return MODELS[model(h)].ci; }
+
   /* The headend that device-bound pages work on: ?he= wins and is remembered. */
   function current() {
     var list = headends();
@@ -179,7 +209,7 @@ var MipConfig = (function() {
     var c = readJson(cfgKey(h)) || {};
     return {
       id: h,
-      name: (c.device && c.device.name) || DEFAULTS.device.name,
+      name: (c.device && c.device.name && c.device.name !== DEFAULTS.device.name) ? c.device.name : model(h),
       ip: (c.network && c.network.eth1 && c.network.eth1.ip) || DEFAULTS.network.eth1.ip
     };
   }
@@ -252,7 +282,7 @@ var MipConfig = (function() {
   /* Default multicast groups differ per headend (239.1.<h>.<n>). */
   function initMpts(h) {
     var arr = [];
-    for (var i = 1; i <= MPTS_COUNT; i++) arr.push({id:i, ip:'239.1.'+(h || HOST)+'.'+i, port:1234, proto:'UDP', rate:'CBR auto', cbr:38, srcPort:1000, active:false, alias:''});
+    for (var i = 1; i <= mptsCount(h); i++) arr.push({id:i, ip:'239.1.'+(h || HOST)+'.'+i, port:1234, proto:'UDP', rate:'CBR auto', cbr:38, srcPort:1000, active:false, alias:''});
     return arr;
   }
 
@@ -306,12 +336,23 @@ var MipConfig = (function() {
     // Fresh copy: deepMerge hands out base objects by reference, and several
     // headends are loaded side by side.
     var cfg = deepMerge(JSON.parse(JSON.stringify(DEFAULTS)), stored || {});
+    var tc = tunerCount(h);
     if (!cfg.mpts || !cfg.mpts.length) cfg.mpts = initMpts(h);
+    cfg.mpts = cfg.mpts.slice(0, mptsCount(h));
+    cfg.device.name = cfg.device.name === DEFAULTS.device.name ? model(h) : cfg.device.name;
     for (var t = 1; t <= TUNER_COUNT; t++) {
       var k = String(t);
+      if (t > tc) {
+        delete cfg.services[k];
+        delete cfg.tuners[k];
+        delete cfg.sipsi.eit.tunerPids[k];
+        delete cfg.sipsi.sdt.tunerPids[k];
+        continue;
+      }
       if (!cfg.services[k]) cfg.services[k] = [];
       if (!cfg.tuners[k]) cfg.tuners[k] = JSON.parse(JSON.stringify(TUNER_EMPTY));
     }
+    for (var sk in cfg.services) if (+sk > tc) delete cfg.services[sk];
     // Merge spts into services for in-memory use
     cfg = mergeSpts(cfg);
     cfg.hid = h;
@@ -347,7 +388,7 @@ var MipConfig = (function() {
      per-modulator manual overrides from cfg.sipsi.nit.modulators. */
   function resolveMptsIds(cfg, mptsId) {
     var base = {tsId: 0, onId: 0};
-    for (var t = 1; t <= TUNER_COUNT; t++) {
+    for (var t = 1; t <= tunerCount(cfg.hid); t++) {
       var svcs = cfg.services[String(t)] || cfg.services[t] || [];
       if (svcs.some(function(s) { return s.select && s.mpts === mptsId; })) {
         base = getTunerScanIds(t, cfg);
@@ -533,7 +574,8 @@ var MipConfig = (function() {
     function nextBr(type) { var arr = BITRATES[type] || BITRATES.Data; var i = brIdx[type] || 0; brIdx[type] = i + 1; return arr[i % arr.length]; }
 
     var scans = {};
-    for (var t = 1; t <= TUNER_COUNT; t++) {
+    var tcnt = tunerCount(cfg.hid);
+    for (var t = 1; t <= tcnt; t++) {
       var k = String(t);
       var tc = cfg.tuners[k];
       if (!tc || tc.inputSignal === 'off') { cfg.services[k] = []; continue; }
@@ -545,7 +587,7 @@ var MipConfig = (function() {
     }
 
     var scanIds = {};
-    for (var ti = 1; ti <= TUNER_COUNT; ti++) {
+    for (var ti = 1; ti <= tcnt; ti++) {
       if (scans[ti]) scanIds[ti] = {tsId: scans[ti].tsId || 0, onId: scans[ti].onId || 0};
     }
 
@@ -554,7 +596,7 @@ var MipConfig = (function() {
     // via the Batch Assignment modal). Existing services keep whatever was
     // previously stored (ip/port preserved across re-scans).
 
-    for (var t2 = 1; t2 <= TUNER_COUNT; t2++) {
+    for (var t2 = 1; t2 <= tcnt; t2++) {
       var k2 = String(t2);
       if (!scans[t2]) continue;
       var existing = {};
@@ -619,7 +661,7 @@ var MipConfig = (function() {
   function loadTuners(h) {
     var cfg = load(h);
     var tuners = [];
-    for (var t = 1; t <= TUNER_COUNT; t++) {
+    for (var t = 1; t <= tunerCount(h); t++) {
       var tc = cfg.tuners[String(t)];
       if (!tc || tc.inputSignal === 'off') continue;
       var raw = localStorage.getItem(scanKey(cfg.hid, t));
@@ -681,10 +723,20 @@ var MipConfig = (function() {
      already loaded and window.safeLocalStorageSet is available. */
   function ensureCamSeed(h) {
     h = h || HOST;
-    if (localStorage.getItem(camKey(h))) return;
+    var stored = readJson(camKey(h));
+    if (stored) {
+      // A headend of a model with fewer CI slots keeps none of the extra ones.
+      var trimmed = false;
+      for (var sk in (stored.slots || {})) {
+        if (+sk > ciSlots(h)) { delete stored.slots[sk]; trimmed = true; }
+      }
+      if (trimmed) write(camKey(h), stored, 'CAM defaults');
+      return;
+    }
     var seed = JSON.parse(JSON.stringify(CAM_DEFAULTS));
-    if (h !== HOST) {
-      for (var slot in seed.slots) seed.slots[slot] = JSON.parse(JSON.stringify(CAM_DEFAULTS.slots['3']));
+    for (var slot in seed.slots) {
+      if (+slot > ciSlots(h)) delete seed.slots[slot];
+      else if (h !== HOST) seed.slots[slot] = JSON.parse(JSON.stringify(CAM_DEFAULTS.slots['3']));
     }
     write(camKey(h), seed, 'CAM defaults');
   }
@@ -719,6 +771,12 @@ var MipConfig = (function() {
     CAM_DEFAULTS: CAM_DEFAULTS,
     ensureCamSeed: ensureCamSeed,
     TUNER_COUNT: TUNER_COUNT,
+    MODELS: MODELS,
+    NEIGHBORS: NEIGHBORS,
+    model: model,
+    tunerCount: tunerCount,
+    mptsCount: mptsCount,
+    ciSlots: ciSlots,
     MPTS_COUNT: MPTS_COUNT,
     MAX_HEADENDS: MAX_HEADENDS,
     HOST: HOST

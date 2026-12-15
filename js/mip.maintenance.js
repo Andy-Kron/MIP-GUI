@@ -41,7 +41,7 @@
     const tstype = cfg.output.tstype;
     let total = 0;
     if (tstype === "spts") {
-      for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+      for (let ti = 1; ti <= MipConfig.tunerCount(HID); ti++) {
         (cfg.services[ti] || []).forEach((s) => {
           if (!s.select || !s.ip || s.streamOn === false) return;
           total += (s.br || 0);
@@ -49,7 +49,7 @@
       }
     } else {
       const mptsBr = {}, mptsSvcCount = {};
-      for (let ti = 1; ti <= MipConfig.TUNER_COUNT; ti++) {
+      for (let ti = 1; ti <= MipConfig.tunerCount(HID); ti++) {
         (cfg.services[ti] || []).forEach((s) => {
           if (!s.select || !s.mpts) return;
           mptsBr[s.mpts] = (mptsBr[s.mpts] || 0) + (s.br || 0);
@@ -82,14 +82,14 @@
     function clear() { dirty = false; }
 
     function loadForm() {
-      setVal("dev-name-setting", (_devCfg.device && _devCfg.device.name) || "MIP 16-06");
+      setVal("dev-name-setting", (_devCfg.device && _devCfg.device.name) || MipConfig.model(HID));
       setVal("tstype-sel",       _devCfg.output.tstype || "spts");
       setVal("tsip-sel",         _devCfg.output.tsip   || 7);
       setVal("cooling-sel",      (_devCfg.device && _devCfg.device.cooling) || "standard");
     }
 
     function applyF() {
-      const name = (getVal("dev-name-setting") || "").trim() || "MIP 16-06";
+      const name = (getVal("dev-name-setting") || "").trim() || MipConfig.model(HID);
       if (!_devCfg.device) _devCfg.device = {};
       _devCfg.device.name = name;
 
@@ -221,7 +221,7 @@
 
     function refreshTunerCount() {
       const el = $("dev-tuner-count");
-      if (el) el.textContent = String(MipConfig.TUNER_COUNT);
+      if (el) el.textContent = String(MipConfig.tunerCount(HID));
     }
 
     function refreshIpOutputBitrate() {
@@ -442,7 +442,7 @@
     function doExportSnapshot() {
       let cfg = MipConfig.load(HID);
       cfg = MipConfig.buildServicesFromScan(cfg);
-      const productType = "MIP 16-06";
+      const productType = MipConfig.model(HID);
       const customName = (cfg.device && cfg.device.name && cfg.device.name !== productType) ? cfg.device.name : "";
       const deviceName = (window.hasMultipleHeadends() ? window.headendTag(HID) + " " : "") + (customName || productType);
       const escapeHtml = window.escapeHtml;
@@ -467,7 +467,7 @@
 
       const tunerData = [];
       let hasUnicable = false;
-      for (let i = 1; i <= MipConfig.TUNER_COUNT; i++) {
+      for (let i = 1; i <= MipConfig.tunerCount(HID); i++) {
         const tc = cfg.tuners[String(i)] || null;
         let sc = null;
         try { sc = JSON.parse(localStorage.getItem(MipConfig.scanKey(HID, i))); } catch (e) {}
@@ -521,7 +521,7 @@
       if (TSTYPE === "spts") {
         streamCols = 9;
         const rows = [];
-        for (let t2 = 1; t2 <= MipConfig.TUNER_COUNT; t2++) {
+        for (let t2 = 1; t2 <= MipConfig.tunerCount(HID); t2++) {
           (cfg.services[t2] || []).forEach((s) => {
             if (!s.select || !s.ip) return;
             rows.push({
@@ -545,7 +545,7 @@
       } else {
         streamCols = 7;
         const mptsBr = {};
-        for (let t3 = 1; t3 <= MipConfig.TUNER_COUNT; t3++) {
+        for (let t3 = 1; t3 <= MipConfig.tunerCount(HID); t3++) {
           (cfg.services[t3] || []).forEach((s) => {
             if (!s.select || !s.mpts) return;
             mptsBr[s.mpts] = (mptsBr[s.mpts] || 0) + (s.br || 0);
@@ -567,7 +567,7 @@
       const mptsById = {};
       (cfg.mpts || []).forEach((m) => { mptsById[m.id] = m; });
       const lcnEntries = [];
-      for (let t4 = 1; t4 <= MipConfig.TUNER_COUNT; t4++) {
+      for (let t4 = 1; t4 <= MipConfig.tunerCount(HID); t4++) {
         (cfg.services[t4] || []).forEach((s) => {
           if (!s.lcn || !s.select) return;
           lcnEntries.push(s);
@@ -658,7 +658,7 @@
           + "<tbody>" + lcnRows + "</tbody></table>";
       }
 
-      html += '<div class="footer">AXING MIP 16-06 · IPTV Streamer · ' + escapeHtml(t("Firmware")) + " "
+      html += '<div class="footer">AXING ' + escapeHtml(MipConfig.model(HID)) + ' · IPTV Streamer · ' + escapeHtml(t("Firmware")) + " "
         + firmware + "</div>"
         + "</" + "body></" + "html>";
 
@@ -967,7 +967,7 @@
       let cfg = MipConfig.load(HID);
       cfg = MipConfig.buildServicesFromScan(cfg);
       const out = [];
-      for (let tn = 1; tn <= MipConfig.TUNER_COUNT; tn++) {
+      for (let tn = 1; tn <= MipConfig.tunerCount(HID); tn++) {
         const enabled = MipConfig.isTunerEnabled(tn, HID);
         const svcs = cfg.services[String(tn)] || [];
         svcs.forEach((s) => {
