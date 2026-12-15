@@ -8,7 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-15** Header/Sidebar/Tabellen (alle Seiten, `input.css`, `axing.js`, `mip.shell.js`, `mip.processing.js`): Header 8 rem / ab `lg` 4 rem, Sidebar-Offset angepasst; Hamburger `btn-active` statt „Hide“-Button; Dark: `select-primary` bleibt teal.
+- **12-15** Header/Sidebar/Tabellen (alle Seiten, `input.css`, `axing.js`, `mip.shell.js`, `mip.processing.js`): Header 8 rem / ab `lg` 4 rem, Sidebar-Offset angepasst; Hamburger `btn-active` statt „Hide“-Button; Dark: `select-primary` bleibt teal. Maintenance (`mip.maintenance.js`): CAM-Init nur bei Geräten mit CI-Slots (MIP 8-00 zeigte eine leere Seite).
   Programs/LCN/Output-Tabellen nur `.table-flat`, Toolbars auf Spaltenkante; LCN mit Auswahlzeile (Select all · Count · Number selected…), Action-Bar nur Discard/Apply. Hilfe DE/EN und `CLAUDE.md` nachgezogen.
   Programs: Spalte Device nur bei mehreren Kopfstellen; Sub-Tab-Änderungs-Pip oben rechts in der Tab-Ecke (`mip.processing.js`); LCN-Auswahlzeile ohne Hinweis und Button-Icon.
   Toolbars (`mip.shell.js`, `tsprocessing.html`): Filter-Button unter `md` Icon, ab `md` mit Text, ohne Zähler-Badge; LCN: Optionen und „Externes Programm hinzufügen“ als Icon-Buttons.

@@ -1412,7 +1412,7 @@
     initNetwork();
     initConfig();
     initM3u();
-    initCam();
+    if (MipConfig.ciSlots(HID) > 0) initCam();   // devices without CI slots have no CAM area
     initReboot();
     initLogs();
 
