@@ -1641,7 +1641,7 @@
       btn.className = "btn btn-sm flex-1 join-item" + (active ? " btn-primary" : " btn-ghost");
     });
   };
-  // Mount the standardized Filter button (+ active-count badge) right after a
+  // Mount the standardized Filter button right after a
   // filter bar's search input, replacing any previous one. Returns false when
   // the search input isn't on the page so callers can short-circuit their
   // modal-sync/chip-row work exactly as before.
@@ -1650,12 +1650,14 @@
     const searchLabel = search && search.closest("label");
     if (!searchLabel) return false;
     searchLabel.parentElement.querySelectorAll("[data-qfilter]").forEach((el) => el.remove());
+    // Icon-only square button below md, icon + label from md; active filters show as btn-active + solid icon.
+    const label = window.escapeHtml(window.t("Filter"));
     searchLabel.insertAdjacentHTML("afterend",
-      `<button type="button" data-qfilter class="btn btn-outline btn-primary${activeCount ? " btn-active" : ""}"
+      `<button type="button" data-qfilter class="btn btn-outline btn-primary max-md:btn-square${activeCount ? " btn-active" : ""}"
+          title="${label}" aria-label="${label}"
           onclick="document.getElementById('${modalId}').showModal()">
         <span class="ico ${activeCount ? "ico-filter-solid" : "ico-filter"} ico-16"></span>
-        <span data-i18n="Filter">${window.t("Filter")}</span>
-        ${activeCount ? `<span class="badge badge-xs badge-primary">${activeCount}</span>` : ""}
+        <span class="max-md:hidden" data-i18n="Filter">${label}</span>
       </button>`);
     return true;
   };

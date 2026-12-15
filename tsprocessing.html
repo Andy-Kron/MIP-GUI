@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.456">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.458">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -271,12 +271,8 @@
          attribute (Tailwind utilities layer wins over preflight, see S21). -->
     <section data-sec="lcn" class="max-w-screen-xl mx-auto" hidden>
 
-      <!-- Options (gear) modal: select-all (visible/filtered set) +
-             drag-mode preference (Insert/Swap) + the Add-external-program
-             trigger. Static markup — no filter-count badge, so no
-             rebuild-on-render needed; the select-all checkbox's tri-state
-             and the join buttons are kept in sync by syncLcnHeadCheckbox()
-             / syncLcnGearMenu() (mip.processing.js). -->
+      <!-- Options (gear) modal: drag-mode preference (Insert/Swap). Static
+             markup, kept in sync by syncLcnGearMenu() (mip.processing.js). -->
       <dialog id="ov-lcn-gear-modal" class="modal">
         <div class="modal-box max-w-sm">
           <h3 class="card-title mb-4" data-i18n="Options">Options</h3>
@@ -295,16 +291,6 @@
                 Insert shifts the rows in between by one place. Swap only exchanges two numbers.
               </p>
             </div>
-            <div class="divider my-0"></div>
-            <!-- Add-external-program trigger; external entries come from other
-                 headends and join the LCN list alongside the scanned services.
-                 Required: LCN + Name + SID. Type defaults to SDTV (service_type=1);
-                 TSID, ONID, Source IP optional. Modal defined below. -->
-            <button type="button" class="btn btn-outline btn-primary btn-sm w-full"
-                    onclick="document.getElementById('ov-lcn-gear-modal').close();document.getElementById('ov-ext-modal').showModal()">
-              <span class="ico ico-plus ico-16"></span>
-              <span data-i18n="Add external program">Add external program</span>
-            </button>
           </div>
           <div class="modal-action justify-end">
             <form method="dialog" class="contents">
@@ -568,12 +554,21 @@
                 <span class="ico ico-close ico-16 text-base-content/60"></span>
               </button>
             </label>
-            <button type="button" id="ov-lcn-gear-btn" class="btn btn-outline btn-primary"
+            <button type="button" id="ov-lcn-gear-btn" class="btn btn-outline btn-primary btn-square"
                     onclick="document.getElementById('ov-lcn-gear-modal').showModal()"
                     data-i18n-aria-label="Options" aria-label="Options"
                     data-i18n-title="Options" title="Options">
               <span class="ico ico-gear ico-16"></span>
-              <span data-i18n="Options">Options</span>
+            </button>
+            <!-- Add-external-program trigger; external entries come from other
+                 headends and join the LCN list alongside the scanned services.
+                 Required: LCN + Name + SID. Type defaults to SDTV (service_type=1);
+                 TSID, ONID, Source IP optional. Modal defined below. -->
+            <button type="button" class="btn btn-outline btn-primary btn-square"
+                    onclick="document.getElementById('ov-ext-modal').showModal()"
+                    data-i18n-aria-label="Add external program" aria-label="Add external program"
+                    data-i18n-title="Add external program" title="Add external program">
+              <span class="ico ico-plus ico-16"></span>
             </button>
 
             <!-- Persistent total-program counter — always visible, independent of
@@ -641,7 +636,7 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.103" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.288" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.291" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.99" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
