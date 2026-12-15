@@ -745,7 +745,7 @@
     const thead = document.getElementById("ov-streams-thead");
     const sort = (col, label) =>
       `<span class="th-sort inline-flex items-center gap-1" onclick="sortSpts('${col}')">${t(label)}${window.sortIndicator(sptsSort, col)}</span>`;
-    thead.innerHTML = `<tr><th class="w-14"></th><th><span class="flex flex-wrap gap-x-4">${sort("name", "Program name")}${sort("ip", "Destination IP")}</span></th><th class="w-24 text-center">${t("Mode")}</th><th class="w-16"></th></tr>`;
+    thead.innerHTML = `<tr><th class="w-14"></th><th><span class="flex flex-wrap gap-x-4">${sort("name", "Program name")}${sort("ip", "Destination IP")}</span></th><th class="w-24 text-center hidden sm:table-cell">${t("Mode")}</th><th class="w-16"></th></tr>`;
 
     const counts = {};
     sptsDestKeys().concat(mptsDestKeys()).forEach((k) => { counts[k] = (counts[k] || 0) + 1; });
@@ -794,7 +794,7 @@
             <span class="truncate">${dest}</span>${warn}
           </div>
         </td>
-        <td class="text-center"><span class="badge badge-soft whitespace-nowrap${badge}">${s.streamOn ? s.proto : t("Off")}</span></td>
+        <td class="text-center hidden sm:table-cell"><span class="badge badge-soft whitespace-nowrap${badge}">${s.streamOn ? s.proto : t("Off")}</span></td>
         <td class="text-end">
           <button type="button" class="btn btn-ghost btn-sm btn-square" data-open
                   aria-expanded="${key === sptsOpen}"
@@ -815,7 +815,7 @@
           <div class="flex items-center gap-1 min-w-0">${headendBadge(h)}<span class="italic text-base-content/80 truncate">${t("Combined EIT")}</span></div>
           <div class="min-w-0 truncate text-sm text-base-content/70">${window.escapeHtml(cm.destIp || "—")}:${cm.destPort || "—"}</div>
         </td>
-        <td class="text-center"><span class="badge badge-soft">UDP</span></td>
+        <td class="text-center hidden sm:table-cell"><span class="badge badge-soft">UDP</span></td>
         <td class="text-end">
           <a href="tsprocessing.html?he=${h}&sec=services&advanced=eit" class="btn btn-ghost btn-sm btn-square"
              aria-label="${t("Open in Processing")}" title="${t("Open in Processing")}">
