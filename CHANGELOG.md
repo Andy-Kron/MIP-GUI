@@ -9,6 +9,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 ## 2026-12
 
 - **12-15** Tabellen-Interaktion (`mip.processing.js`, `input.css`, `tsprocessing.html`): Programmtabelle ohne Zeilenklick und Hover, Checkbox als Zuweisung (SPTS „In den Ausgang“); LCN und Output behalten die Auswahl per Klick auf die Namenszelle; LCN-Namensspalte wie in Programme als Schwamm, Text bis 20 rem mit Ellipse.
+  Programmtabelle: Filterzeile unter dem Spaltenkopf ab `lg` (Selects je Spalte inkl. neuem CAM-Filter, Namenssuche, SPTS Dreiwege-Haken), gleicher Filterzustand wie Modal und Chips.
   Master-Detail-Listen (Tuner-/MPTS-Rail): aktive Zeile als Primary-Balken statt Rahmen. Warum: Klick hatte je Tabelle eine andere Bedeutung. Regel 24 in `CLAUDE.md` §9, Hilfe DE/EN nachgezogen.
 - **12-15** Header/Sidebar/Tabellen (alle Seiten, `input.css`, `axing.js`, `mip.shell.js`, `mip.processing.js`): Header 8 rem / ab `lg` 4 rem, Sidebar-Offset angepasst; Hamburger `btn-active` statt „Hide“-Button; Dark: `select-primary` bleibt teal. Maintenance (`mip.maintenance.js`): CAM-Init nur bei Geräten mit CI-Slots (MIP 8-00 zeigte eine leere Seite).
   Programs/LCN/Output-Tabellen nur `.table-flat`, Toolbars auf Spaltenkante; LCN mit Auswahlzeile (Select all · Count · Number selected…), Action-Bar nur Discard/Apply. Hilfe DE/EN und `CLAUDE.md` nachgezogen.

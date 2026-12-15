@@ -140,6 +140,7 @@
   let rowFilter = "all"; // SPTS selection filter: 'all' | 'active' (selected) | 'inactive' (not selected)
   let typeFilter = "all"; // 'all' | 'TV' | 'Radio' | 'Data'
   let cryptFilter = "all"; // 'all' | 'FTA' | 'CA'
+  let camFilter = "all"; // 'all' | 'any' (assigned to some CI) | 'none' (assigned to no CI) | CI slot number
   let outputFilter = "all"; // 'all' | 'unassigned' | modulator id (MPTS mode only)
   let dirty = false;
 
@@ -177,6 +178,7 @@
   // ('all' | 'active' | 'inactive'): active = selected for TS output.
   window.filterType = function (v) { typeFilter = v || "all"; renderTable(); };
   window.filterCrypt = function (v) { cryptFilter = v || "all"; renderTable(); };
+  window.filterCam = function (v) { camFilter = v || "all"; renderTable(); };
   window.filterOutput = function (v) { outputFilter = v || "all"; renderTable(); };
   window.filterSelection = function (v) {
     rowFilter = (v === "active" || v === "inactive") ? v : "all";
@@ -449,6 +451,10 @@
     if (typeFilter !== "all") arr = arr.filter((x) => (getSvc(x).type || "TV") === typeFilter);
     if (cryptFilter === "CA") arr = arr.filter((x) => getSvc(x).crypt === "CA");
     else if (cryptFilter === "FTA") arr = arr.filter((x) => getSvc(x).crypt !== "CA");
+    if (camFilter !== "all") {
+      arr = arr.filter((x) => camFilter === "any" ? !!getSvc(x).decrypt
+        : camFilter === "none" ? !getSvc(x).decrypt : +getSvc(x).decrypt === +camFilter);
+    }
     if (TSTYPE === "mpts" && outputFilter !== "all") {
       if (outputFilter === "unassigned") arr = arr.filter((x) => !getSvc(x).mpts);
       else arr = arr.filter((x) => +getSvc(x).mpts === +outputFilter);
@@ -478,7 +484,7 @@
   // Clear the program search + every filter (tuner, type, crypt, selection, MPTS
   // output/filter) and re-render.
   window.resetTsFilters = function () {
-    nameSearch = ""; rowFilter = "all"; typeFilter = "all"; cryptFilter = "all";
+    nameSearch = ""; rowFilter = "all"; typeFilter = "all"; cryptFilter = "all"; camFilter = "all";
     outputFilter = "all"; currentFilter = 0; heFilter = 0;
     const box = document.getElementById("tsp-ab-search");
     if (box) { box.value = ""; box.closest(".input")?.classList.remove("tsp-search-warn"); }
@@ -599,23 +605,93 @@
       ${sortTh("cam", COL_SM, t("CAM"))}
       <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
       <th class="md:hidden"><span class="sr-only">${t("Details")}</span></th>
+    </tr>${renderMgridFilterRow()}`;
+  }
+
+  // Filter row under the column heads (from 64rem): the same filters as the Filter modal, one
+  // control per column. Below 64rem the modal is the only way. Name stays with the toolbar search.
+  const SELECTION_FILTER_LABEL = {
+    all: "Filter: all programs",
+    active: "Filter: only selected",
+    inactive: "Filter: only not selected",
+  };
+  function renderMgridFilterRow() {
+    const mpts = TSTYPE === "mpts";
+    const HANDLER = { he: "filterHeadend", tuner: "filterTuner", out: "filterOutput", type: "filterType", crypt: "filterCrypt", cam: "filterCam" };
+    // The current value is set after the table is in the DOM (see renderMgrid).
+    const sel = (col, label, cls, opts, value, active) =>
+      `<select class="select${active ? " select-warning" : ""} ${cls}" data-fcol="${col}" data-value="${value}"` +
+      ` aria-label="${escapeHtml(label)}" onchange="${HANDLER[col]}(this.value)">${opts}</select>`;
+    const he = MULTI ? tspDeviceOptions(true) : null;
+    // SPTS: a plain (not primary) tri-state box: empty = none selected, indeterminate = all,
+    // ticked = only selected; MPTS has no selection filter.
+    const flagCell = mpts ? "" :
+      `<input type="checkbox" class="checkbox" data-fcol="sel" data-state="${rowFilter}"` +
+      ` aria-label="${escapeHtml(t(SELECTION_FILTER_LABEL[rowFilter]))}" title="${escapeHtml(t(SELECTION_FILTER_LABEL[rowFilter]))}"` +
+      ` onclick="cycleSelectionFilter()">`;
+    return `<tr class="hidden lg:table-row tsp-filter-row">
+      <th>${flagCell}</th>
+      ${MULTI ? `<th class="${COL_MD}">${sel("he", t("Device"), "w-24", he.html, he.value, heFilter !== 0)}</th>` : ""}
+      <th class="${COL_MD}">${sel("tuner", t("Tuner"), "w-20", tspTunerOptions(true), currentFilter, currentFilter !== 0)}</th>
+      ${mpts ? `<th class="${COL_SM}">${sel("out", t("MPTS"), "w-28", tspOutputOptions(true), outputFilter, outputFilter !== "all")}</th>` : ""}
+      <th><label class="input w-full max-w-80${nameSearch ? " tsp-search-warn" : ""}">
+        <span class="ico ico-search ico-16 text-base-content/60"></span>
+        <input type="text" data-fcol="search" value="${escapeHtml(nameSearch)}" placeholder="${escapeHtml(t("Search program…"))}"
+               aria-label="${escapeHtml(t("Search program…"))}" oninput="searchFromFilterRow(this.value)">
+      </label></th>
+      <th class="${COL_LG}">${sel("type", t("Type"), "w-24", `<option value="all">${t("All")}</option><option value="TV">${t("TV")}</option><option value="Radio">${t("Radio")}</option><option value="Data">${t("Data")}</option>`, typeFilter, typeFilter !== "all")}</th>
+      <th class="${COL_LG}">${sel("crypt", t("Encrypt"), "w-20", `<option value="all">${t("All")}</option><option value="FTA">${t("FTA")}</option><option value="CA">${t("CA")}</option>`, cryptFilter, cryptFilter !== "all")}</th>
+      <th class="${COL_SM}">${tspMaxCi() ? sel("cam", t("CAM"), "w-28", tspCamOptions(), camFilter, camFilter !== "all") : ""}</th>
+      <th class="${COL_MD}"></th>
+      <th class="md:hidden"></th>
     </tr>`;
   }
+  // The search box in the filter row and the toolbar one share nameSearch; typing here
+  // updates the toolbar field with the raw text.
+  window.searchFromFilterRow = function (v) {
+    const box = document.getElementById("tsp-ab-search");
+    if (box && box !== document.activeElement) box.value = v;
+    window.setNameSearch(v);
+  };
+  window.cycleSelectionFilter = function () {
+    rowFilter = rowFilter === "all" ? "active" : rowFilter === "active" ? "inactive" : "all";
+    renderTable();
+  };
 
   function renderMgrid() {
     const rows = progRows();
     const total = tspTotalCount();
     const wrap = document.getElementById("tsp-mgrid-wrap");
-    if (!rows.length) {
-      wrap.innerHTML = total ? emptyStateHtml()
-        : '<div class="py-10 text-center text-base-content/70">' + t("No programs — scan tuners in Input first") + "</div>";
+    // The render rebuilds the table: give the keyboard focus back to the filter control just used.
+    const active = document.activeElement?.closest?.("#tsp-mgrid-wrap") ? document.activeElement : null;
+    const focusedFilter = active ? active.dataset?.fcol : null;
+    const typed = focusedFilter === "search" ? { v: active.value, s: active.selectionStart, e: active.selectionEnd } : null;
+    if (!total) {
+      wrap.innerHTML = '<div class="py-10 text-center text-base-content/70">' + t("No programs — scan tuners in Input first") + "</div>";
     } else {
-      wrap.innerHTML = '<table class="table table-flat"><thead>' + renderMgridHead() +
-        "</thead><tbody>" + rows.map((x) => renderMgridRow(x.t, x.svc)).join("") + "</tbody></table>";
+      // With no match the head (and its filter row) stays so the filters can be changed again.
+      const body = rows.length ? rows.map((x) => renderMgridRow(x.t, x.svc)).join("")
+        : '<tr class="tsp-grid-empty"><td colspan="20" class="py-10 text-center text-base-content/70">' + t("No services match the current filters") + "</td></tr>";
+      wrap.innerHTML = '<table class="table table-flat"><thead>' + renderMgridHead() + "</thead><tbody>" + body + "</tbody></table>";
       rows.forEach((x) => {
         const key = selKey(x.t, x.svc.id);
         if (openRows.has(key)) wrap.querySelector('tr[data-key="' + key + '"]').after(buildDetailRow(x.t, x.svc));
       });
+      wrap.querySelectorAll("select[data-fcol]").forEach((el) => { el.value = el.dataset.value; });
+      const triBox = wrap.querySelector('[data-fcol="sel"]');
+      if (triBox) { triBox.indeterminate = rowFilter === "all"; triBox.checked = rowFilter === "active"; }
+      if (!rows.length) {
+        const cell = wrap.querySelector(".tsp-grid-empty td");
+        cell.colSpan = [...wrap.querySelector("thead tr").cells].filter((c) => getComputedStyle(c).display !== "none").length;
+      }
+      if (focusedFilter) {
+        const el = wrap.querySelector('[data-fcol="' + focusedFilter + '"]');
+        if (el) {
+          // Keep the raw text and caret of the search box while the table is rebuilt.
+          if (typed && typed.v.toLowerCase() === nameSearch) { el.value = typed.v; el.focus({ preventScroll: true }); el.setSelectionRange(typed.s, typed.e); }
+          else el.focus({ preventScroll: true });
+        }
+      }
     }
     updateTspFilterCounts(rows.length, total);
   }
@@ -730,6 +806,7 @@
     if (heFilter !== 0) n++;
     if (typeFilter !== "all") n++;
     if (cryptFilter !== "all") n++;
+    if (camFilter !== "all") n++;
     if (TSTYPE === "mpts" ? outputFilter !== "all" : rowFilter !== "all") n++;
     return n;
   }
@@ -738,31 +815,65 @@
   // buttons, mode-dependent 4th block) to the current filter state. The
   // modal has no Apply/Cancel — it's pure reflection of the same state the
   // filter bar/chip row read, refreshed on every render.
+  // Option lists shared by the filter modal and the filter row under the table head.
+  // `compact` = short labels for the narrow table cells.
+  function tspDeviceOptions(compact) {
+    // Every headend is offered; with mixed output types the labels say which
+    // (another type means another table, see filterHeadend).
+    const mixed = LIST_HES.length < HEADENDS.length;
+    // With only one headend of this type, "all" would just be that one.
+    const single = mixed && LIST_HES.length === 1;
+    const label = (h) => compact ? window.headendTag(h) + (mixed ? " · " + CFGS[h].output.tstype.toUpperCase() : "")
+      : window.headendLabel(h) + (mixed ? " · " + CFGS[h].output.tstype.toUpperCase() : "");
+    const all = compact ? t("All") : t("All devices") + (mixed ? " (" + TSTYPE.toUpperCase() + ")" : "");
+    return {
+      html: (single ? "" : `<option value="0">${all}</option>`) +
+        HEADENDS.map((h) => `<option value="${h}">${escapeHtml(label(h))}</option>`).join(""),
+      value: String(heFilter || (single ? LIST_HES[0] : 0)),
+    };
+  }
+  function tspTunerOptions(compact) {
+    // The filtered headend's tuners, else the largest headend's.
+    const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
+    let opts = `<option value="0">${compact ? t("All") : t("All tuners")}</option>`;
+    for (let i = 1; i <= TC; i++) opts += `<option value="${i}">${compact ? i : t("Tuner") + " " + i}</option>`;
+    return opts;
+  }
+  // CI slots to offer (largest headend); 0 = no CAM hardware, the CAM filter is hidden.
+  const tspMaxCi = () => Math.max(...HEADENDS.map(MipConfig.ciSlots));
+  function tspCamOptions() {
+    let opts = `<option value="all">${t("All")}</option><option value="any">${t("Any")}</option><option value="none">${t("None")}</option>`;
+    for (let i = 1; i <= tspMaxCi(); i++) opts += `<option value="${i}">CI ${i}</option>`;
+    return opts;
+  }
+  function tspOutputOptions(compact) {
+    let opts = `<option value="all">${compact ? t("All") : t("All outputs")}</option>` +
+      `<option value="unassigned">${t("Unassigned")}</option>`;
+    for (let m = 1, mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount)); m <= mc; m++) opts += `<option value="${m}">M${m}</option>`;
+    return opts;
+  }
+
   function syncTspFilterModal() {
     const heWrap = document.getElementById("tsp-fm-he-wrap");
     if (heWrap) {
-      // Every headend is offered; with mixed output types the labels say which
-      // (another type means another table, see filterHeadend).
       heWrap.classList.toggle("hidden", !MULTI);
       const heSel = document.getElementById("tsp-fm-he");
-      const mixed = LIST_HES.length < HEADENDS.length;
-      const typeOf = (h) => CFGS[h].output.tstype.toUpperCase();
-      // With only one headend of this type, "all" would just be that one.
-      const single = mixed && LIST_HES.length === 1;
-      heSel.innerHTML = (single ? "" : `<option value="0">${t("All devices")}${mixed ? " (" + TSTYPE.toUpperCase() + ")" : ""}</option>`) +
-        HEADENDS.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}${mixed ? " · " + typeOf(h) : ""}</option>`).join("");
-      heSel.value = String(heFilter || (single ? LIST_HES[0] : 0));
+      const he = tspDeviceOptions(false);
+      heSel.innerHTML = he.html;
+      heSel.value = he.value;
     }
     const tunerSel = document.getElementById("tsp-fm-tuner");
     if (tunerSel) {
-      // The filtered headend's tuners, else the largest headend's.
-      const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
-      let opts = `<option value="0">${t("All tuners")}</option>`;
-      for (let i = 1; i <= TC; i++) {
-        opts += `<option value="${i}">${t("Tuner")} ${i}</option>`;
-      }
-      tunerSel.innerHTML = opts;
+      tunerSel.innerHTML = tspTunerOptions(false);
       tunerSel.value = String(currentFilter);
+    }
+
+    const camWrap = document.getElementById("tsp-fm-cam-wrap");
+    if (camWrap) {
+      camWrap.classList.toggle("hidden", tspMaxCi() === 0);
+      const camSel = document.getElementById("tsp-fm-cam");
+      camSel.innerHTML = tspCamOptions();
+      camSel.value = camFilter;
     }
 
     const syncJoin = window.syncFilterJoin;
@@ -774,12 +885,9 @@
     const fourthHost = document.getElementById("tsp-fm-fourth");
     if (fourthHost) {
       if (TSTYPE === "mpts") {
-        let outOpts = `<option value="all">${t("All outputs")}</option>` +
-          `<option value="unassigned">${t("Unassigned")}</option>`;
-        for (let m = 1, mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount)); m <= mc; m++) outOpts += `<option value="${m}">M${m}</option>`;
         fourthHost.innerHTML = `<label class="select w-full">
             <span class="label">${t("Output")}</span>
-            <select id="tsp-fm-output" onchange="filterOutput(this.value)">${outOpts}</select>
+            <select id="tsp-fm-output" onchange="filterOutput(this.value)">${tspOutputOptions(false)}</select>
           </label>`;
         document.getElementById("tsp-fm-output").value = String(outputFilter);
       } else {
@@ -815,6 +923,9 @@
     if (currentFilter !== 0) chips += chip(t("Tuner") + " " + currentFilter, "tuner");
     if (typeFilter !== "all") chips += chip(t(typeFilter), "type");
     if (cryptFilter !== "all") chips += chip(t(cryptFilter), "crypt");
+    if (camFilter !== "all") {
+      chips += chip(camFilter === "any" ? t("CAM") + ": " + t("Any") : camFilter === "none" ? t("CAM") + ": " + t("None") : "CI " + camFilter, "cam");
+    }
     if (TSTYPE === "mpts") {
       if (outputFilter === "unassigned") chips += chip(t("Unassigned"), "fourth");
       else if (outputFilter !== "all") chips += chip("M" + outputFilter, "fourth");
@@ -848,6 +959,7 @@
     else if (kind === "he") heFilter = 0;
     else if (kind === "type") typeFilter = "all";
     else if (kind === "crypt") cryptFilter = "all";
+    else if (kind === "cam") camFilter = "all";
     else if (kind === "fourth") { if (TSTYPE === "mpts") outputFilter = "all"; else rowFilter = "all"; }
     renderTable();
   };

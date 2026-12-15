@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.475">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.478">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -105,6 +105,10 @@
                         onclick="filterCrypt('CA')" data-i18n="CA">CA</button>
               </div>
             </div>
+            <label id="tsp-fm-cam-wrap" class="select w-full hidden">
+              <span class="label" data-i18n="CAM">CAM</span>
+              <select id="tsp-fm-cam" onchange="filterCam(this.value)"></select>
+            </label>
             <!-- Mode-dependent 4th block — filled by syncTspFilterModal():
                  MPTS gets an Output <select> (All/Unassigned/M1…M16), SPTS a
                  3-button Selection join (All/Active only/Not active). -->
@@ -664,6 +668,6 @@
   <script src="./js/axing.js?v=3.0.101" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.381" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.387" defer></script>
 </body>
 </html>
