@@ -1214,9 +1214,9 @@
     }
     async function clearCamLog() {
       const ok = await window.confirmDialog({
-        title:       window.t("Clear CAM log"),
-        message:     window.t("Clear the CAM log? This cannot be undone."),
-        confirmText: window.t("Clear"),
+        title:       window.t("Delete CAM log"),
+        message:     window.t("Delete the CAM log? This cannot be undone."),
+        confirmText: window.t("Delete"),
         variant:     "error",
       });
       if (!ok) return;
@@ -1370,9 +1370,9 @@
 
     async function clearLogLocal() {
       const ok = await window.confirmDialog({
-        title:       window.t("Clear log"),
-        message:     window.t("Clear the log? This cannot be undone."),
-        confirmText: window.t("Clear"),
+        title:       window.t("Delete log"),
+        message:     window.t("Delete the log? This cannot be undone."),
+        confirmText: window.t("Delete"),
         variant:     "error",
       });
       if (!ok) return;

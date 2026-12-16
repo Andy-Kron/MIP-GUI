@@ -382,13 +382,13 @@
       </label>
 
       <!-- "a" mark below sm, wordmark from sm; the theme shows the matching wordmark (kit classes) -->
-      <span class="inline-flex items-center">
+      <a href="index.html" class="inline-flex items-center rounded-field" title="Overview" data-i18n-title="Overview">
         <img src="./logos/axing-logo-a.png" alt="AXING" class="h-4 w-auto sm:hidden">
         <span class="hidden sm:contents">
           <img src="./logos/axing-logo-i-black.svg" alt="AXING" width="276" height="68" class="axing-logo-on-light h-8 w-auto">
           <img src="./logos/axing-logo-i-white.svg" alt="AXING" width="276" height="68" class="axing-logo-on-dark h-8 w-auto">
         </span>
-      </span>
+      </a>
 
       <div class="hidden lg:block flex-1"></div>
       ${renderMainNav()}

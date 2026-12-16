@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.586">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.589">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -80,22 +80,52 @@ code {
 
 <div class="mb-10">
   <h1 class="text-2xl font-semibold mb-2">AXING MIP 16-06 &mdash; Benutzerhandbuch</h1>
-  <p class="text-base-content leading-relaxed">Die MIP 16-06 ist eine IPTV-Streamer-Kopfstelle mit 16 Multi-Tuner-Eingängen (DVB-S/S2/S2X, DVB-T/T2, DVB-C), 6 CI-Modulsteckplätzen für Pay-TV-Entschlüsselung und IP-Ausgang an Unicast- oder Multicast-Ziele (SPTS oder MPTS). Dieses Handbuch beschreibt alle Konfigurations- und Überwachungsmöglichkeiten der Weboberfläche.</p>
+  <p class="text-base-content leading-relaxed">Die MIP 16-06 empfängt TV- und Radioprogramme und gibt sie als IP-Stream ins Netzwerk. Sie hat 16 Tuner (DVB-S/S2/S2X, DVB-T/T2, DVB-C) und 6 Steckplätze für CI-Module (Pay-TV). Dieses Handbuch erklärt die Weboberfläche.</p>
 </div>
 
 <details class="collapse collapse-arrow bg-base-100 border border-divider rounded-lg mb-5">
   <summary class="collapse-title text-lg font-semibold">Oberfläche &mdash; Grundlagen</summary>
   <div class="collapse-content">
-  <ul class="space-y-3">
-    <li><strong>Navigation</strong> &mdash; Die Hauptnavigation steht als drei Buttons in der Kopfzeile (unterhalb des großen Breakpoints auf schmalen Bildschirmen in einer zweiten Reihe, ab dem großen Breakpoint neben dem Logo): <em>Overview</em>, <em>Configuration</em>, <em>Maintenance</em>. Jeder ist ein einzelner Link, der direkt zur ersten Seite der Gruppe springt (z.&nbsp;B. <em>Configuration</em> &rarr; Input, <em>Maintenance</em> &rarr; Device); die Auswahl der Seite innerhalb der Gruppe lebt auf den Seiten selbst (die gemeinsame Configuration-Tab-Leiste; das Maintenance-Bereichs-Menü &mdash; siehe unten). Eine <strong>Hamburger-Schaltfläche</strong> links in der Kopfzeile ist auf jeder Breite sichtbar und öffnet die Seitenleiste mit den drei Gruppen. Unter 1280&nbsp;px liegt sie über dem Inhalt (abgedunkelter Hintergrund, schließt beim Klick auf einen Link, den Hintergrund oder mit Escape); ab 1280&nbsp;px steht sie neben dem Inhalt und bleibt offen, bis du die Schaltfläche erneut drückst.</li>
-    <li><strong>Kopfzeilen-Layout</strong> &mdash; Links: Hamburger (immer sichtbar) + AXING-Logo, ab 640&nbsp;px gefolgt vom Gerätetyp. Rechts: ein Status-Pip (verlinkt auf die Logs-Seite, Farbe spiegelt den Headend-Status), das Nutzer-Menü mit Live-Session-Countdown und das Einstellungen-Menü (&middot;&middot;&middot;-Schaltfläche &mdash; öffnet Hilfe, Sprache, Theme).</li>
-    <li><strong>Übernehmen / Verwerfen</strong> &mdash; In einer angedockten <strong>Action-Bar</strong> am unteren Rand jeder editierbaren Seite. Eine 2&nbsp;px breite warnfarbene Umrandung erscheint um die Bar, sobald es ungespeicherte Änderungen gibt. <em>Verwerfen</em> lädt den Zustand aus der gespeicherten Konfiguration neu; <em>Übernehmen</em> persistiert die Änderungen. Beim Versuch, eine Configuration-Seite (Input / Processing / Output) mit anstehenden Änderungen zu verlassen, öffnet sich ein <em>"Ungespeicherte Änderungen &mdash; Seite verlassen?"</em>-Bestätigungsdialog; Reload und Tab-Schließen lösen den nativen Browser-Hinweis aus.</li>
-    <li><strong>Configuration-Tabs</strong> &mdash; Input, Verarbeitung und Ausgang teilen sich eine Konfigurations-Tableiste direkt unter der Kopfzeile: <strong>1 Input</strong>, <strong>2 Verarbeitung</strong> und <strong>3 Ausgang</strong>, jeder Tab mit Nummern-Badge, Titel und einzeiliger Kurzbeschreibung; die Karten sind nummeriert und durch Pfeile verbunden, die Karte der aktuellen Seite ist ausgefüllt. Auf schmalen Bildschirmen stapeln sich die Karten. Im <strong>SPTS-Modus</strong> ändern sich die Beschreibungen von <em>Verarbeitung</em> und <em>Ausgang</em>. Die aktive Seite wird in der URL als <code>?sec=&hellip;</code> persistiert, sodass Deep-Links und Browser-Zurück wieder genau dorthin führen. Klick auf einen Tab einer anderen Seite (z.&nbsp;B. <em>Verarbeitung</em> &rarr; <em>Ausgang</em>) navigiert dorthin, vorbehaltlich des Ungespeicherte-Änderungen-Dialogs bei offenen Edits. Input, Verarbeitung und Ausgang zeigen außerdem je eine schlanke <em>Zurück&nbsp;/&nbsp;Weiter</em>-Kachelleiste unterhalb ihrer Aktionsleiste, beim Input unter Liste und Detail (unter 768&nbsp;px ausgeblendet), die durch den Konfigurationsablauf führt &mdash; Input &rarr; Verarbeitung, Verarbeitung &harr; Input/LCN/Ausgang je nach aktivem Sub-Tab, Ausgang &rarr; Verarbeitung. <em>Verarbeitung</em> trägt eine eigene zweite Tab-Ebene (siehe <a href="#processing">4. Verarbeitung</a>) mit <em>Programme &middot; LCN</em>; die SI/PSI-Konfiguration ist kein Unter-Tab, sondern liegt auf dem <em>Programme</em>-Tab (Transport Streams and Network-Karte + <em>Advanced settings</em>-Modal).</li>
-    <li><strong>Maintenance-Seite</strong> &mdash; Eine Seite mit bis zu 10 Bereichen in einer flachen Liste: <em>Gerät</em>, <em>Netzwerk</em>, <em>Ausgangssignal</em>, <em>Daten</em>, <em>CAM</em>, <em>CAS</em>, <em>SMARTPortal</em>, <em>Konfigurationsdatei</em>, <em>Lizenzen</em>, <em>Log</em>. <em>CAM</em> erscheint nur bei Geräten mit CI-Steckplätzen, <em>CAS</em> nur mit der Funktion Simulcrypt (siehe Lizenzen). Links ersetzt eine <strong>Seitenspalte</strong>, angeordnet wie die Seitenleiste, eine Tab-Leiste; unterhalb von 1024&nbsp;px steht darüber ein Button <em>Wartung: …</em>, der das Menü aufklappt (1 oder 2 Spalten). Bereichswechsel tauscht den Inhalt in-place (kein Seiten-Reload). Der Inhalt jedes Bereichs besteht aus einer oder mehreren Karten, jede mit eigenem Titel und Kurzbeschreibung direkt darin &mdash; keine eigene Seitenüberschrift. Gerät, Netzwerk, Ausgangssignal und Daten sammeln mehrere Karten einspaltig untereinander; CAM trägt eine zweite Tab-Ebene für seine 3 Artikel (immer nur einer sichtbar); Konfigurationsdatei zeigt drei Karten in einem responsiven Grid (zwei Spalten ab 1280&nbsp;px); die übrigen Bereiche zeigen eine einzelne Karte.</li>
-    <li><strong>Systemzustand</strong> &mdash; Ein Status-Pip in der Kopfzeile (neben <em>admin</em>) spiegelt den Gesamtzustand des Geräts wider: grün = ok, amber = Warnungen (verwaistes CAM-Programm), rot pulsierend = Fehler (kein Lock, CAM-Slot-Error).</li>
-    <li><strong>Theme / Sprache / Hilfe</strong> &mdash; Alle im Einstellungen-Menü oben rechts (&middot;&middot;&middot;-Schaltfläche). Theme-Wahl: Hell / System / Dunkel.</li>
-    <li><strong>App-Breite</strong> &mdash; Auf Viewports breiter als 80&nbsp;rem (1280&nbsp;px) ist die gesamte App (Kopfzeilen-Inhalt, Hauptbereich, Fußzeile) auf 80&nbsp;rem gecapt und horizontal zentriert &mdash; gleichmäßige Gutter an beiden Seiten.</li>
-  </ul>
+  <div class="space-y-4">
+    <section>
+      <h3 class="font-semibold mb-1">Navigation</h3>
+      <ul class="list-disc ps-5 space-y-1">
+        <li>Oben stehen <em>Übersicht</em>, <em>Konfiguration</em> und <em>Wartung</em>.</li>
+        <li>Das <strong>Menü-Symbol</strong> links öffnet die Seitenleiste.</li>
+        <li>Ein Klick auf das Logo führt zur Übersicht.</li>
+      </ul>
+    </section>
+    <section>
+      <h3 class="font-semibold mb-1">Kopfzeile rechts</h3>
+      <ul class="list-disc ps-5 space-y-1">
+        <li><strong>Statuspunkt:</strong> grün = alles in Ordnung, gelb = Warnung, rot blinkend = Fehler. Ein Klick öffnet das Log.</li>
+        <li><strong>Benutzermenü:</strong> Abmelden und restliche Sitzungszeit.</li>
+        <li><strong>Einstellungen</strong> (&middot;&middot;&middot;): Hilfe, Sprache und Darstellung (Hell, System, Dunkel).</li>
+      </ul>
+    </section>
+    <section>
+      <h3 class="font-semibold mb-1">Speichern und Verwerfen</h3>
+      <ul class="list-disc ps-5 space-y-1">
+        <li><em>Speichern</em> übernimmt deine Änderungen. <em>Verwerfen</em> stellt den gespeicherten Stand wieder her.</li>
+        <li>Ein gelber Rand zeigt: Es gibt ungespeicherte Änderungen.</li>
+        <li>Verlässt du die Seite vorher, wirst du gefragt.</li>
+      </ul>
+    </section>
+    <section>
+      <h3 class="font-semibold mb-1">Konfiguration</h3>
+      <ul class="list-disc ps-5 space-y-1">
+        <li>Drei Schritte: <strong>1 Eingang</strong> (Tuner), <strong>2 Verarbeitung</strong> (Programme, LCN), <strong>3 Ausgang</strong> (Ziele).</li>
+        <li>Du wechselst über die Karten oben oder die Buttons <em>Zurück</em> / <em>Weiter</em> unten.</li>
+      </ul>
+    </section>
+    <section>
+      <h3 class="font-semibold mb-1">Wartung</h3>
+      <ul class="list-disc ps-5 space-y-1">
+        <li>Die Bereiche stehen links. Auf kleinen Bildschirmen öffnest du sie über den Button <em>Wartung</em>.</li>
+        <li><em>CAM</em> erscheint nur bei Geräten mit CI-Steckplätzen, <em>CAS</em> nur mit der Funktion Simulcrypt.</li>
+      </ul>
+    </section>
+  </div>
   </div>
 </details>
 
@@ -122,309 +152,231 @@ code {
 
 <!-- ============================================ -->
 <h2 id="workflow">1. Typischer Arbeitsablauf</h2>
-<p>Die Einrichtung folgt der Configuration-Tab-Leiste (Input &rsaquo; Verarbeitung &rsaquo; Ausgang) von links nach rechts, mit einer abschließenden Kontrolle auf der Übersicht. LCN ist ein Unter-Tab innerhalb von Verarbeitung, und die SI/PSI-Konfiguration liegt auf dessen Programme-Tab &mdash; keines ist eine eigene Top-Level-Station:</p>
-<ol>
-  <li><strong>Input</strong> &mdash; Eingangssignal pro Tuner wählen, Transponder-Parameter eingeben und einen Scan starten, um Programme zu empfangen.</li>
-  <li><strong>Verarbeitung &rsaquo; Programme</strong> &mdash; Festlegen, welche Programme rausgehen: im SPTS-Modus die Checkbox <em>Auswahl</em> jedes Programms setzen; im MPTS-Modus jedes Programm über das Modulator-Panel einem Modulator zuweisen. Optional CAM-Steckplätze zur Entschlüsselung zuweisen.</li>
-  <li><strong>Verarbeitung &rsaquo; Programme</strong> &mdash; Optional SI/PSI konfigurieren: die Transport Streams and Network-Karte (nur MPTS) oberhalb der Suchleiste und SDT / EIT über den <em>Advanced settings</em>-Button (unterhalb dieser Karte in MPTS, in SPTS unterhalb der Programmtabelle).</li>
-  <li><strong>Verarbeitung &rsaquo; LCN</strong> &mdash; Logische Kanalnummern für die Kanalliste vergeben.</li>
-  <li><strong>Ausgang</strong> &mdash; Die eigentlichen Streams konfigurieren: im SPTS-Modus Zieladresse / Port / Protokoll jedes ausgewählten Programms plus dessen eigener An/Aus-Schalter; im MPTS-Modus der Ausgang jedes Modulators (Zieladresse, Port, Protokoll) plus dessen An/Aus-Schalter. Verarbeitung legt nur fest, was ausgewählt/zugewiesen ist &mdash; die gesamte Ziel-Konfiguration lebt hier.</li>
-  <li><strong>Übersicht</strong> &mdash; Prüfen, ob alle Tuner Empfang haben, Programme gestreamt werden und keine Alarme aktiv sind.</li>
+<ol class="list-decimal">
+  <li><strong>Eingang</strong>: Tuner einstellen und Suchlauf starten.</li>
+  <li><strong>Verarbeitung</strong>: Programme auswählen. Bei Bedarf CAM, Kanalnummern (LCN) und weitere Einstellungen festlegen.</li>
+  <li><strong>Ausgang</strong>: Ziele eingeben und Streams einschalten.</li>
+  <li><strong>Übersicht</strong>: Prüfen, ob alles läuft.</li>
 </ol>
-
-<div class="card bg-base-100 border border-divider px-5 py-4 mt-3 mb-5 space-y-1.5">
-  <p><strong>Einfache Einrichtung:</strong> Ohne CAM-Entschlüsselung, LCN-Kanalnummerierung oder sonstige TS-Bearbeitung ist der Ablauf kurz:</p>
-  <ul>
-    <li><strong>SPTS-Modus</strong> &mdash; Unter <em>Verarbeitung</em> für die gewünschten Programme <em>Auswahl</em> setzen, dann im <em>Ausgang</em>-Tab Zieladresse / Port / Protokoll jedes Programms eingeben, einschalten und Übernehmen klicken. Jedes aktive Programm erhält einen eigenen Stream.</li>
-    <li><strong>MPTS-Modus</strong> &mdash; Unter <em>Verarbeitung</em> die Programme auswählen (Klick auf den Programmnamen) und im <strong>Modulator-Panel</strong> einen Ziel-Modulator anklicken, um sie zuzuweisen, dann im <em>Ausgang</em>-Tab dessen Zieladresse / Port / Protokoll setzen und einschalten, und Übernehmen klicken.</li>
-  </ul>
-  <p>CAM, LCN, SI/PSI und SAP sind optionale Schritte, die bei Bedarf übersprungen werden können.</p>
+<p>Es gibt zwei Ausgangstypen:</p>
+<ul class="list-disc">
+  <li><strong>SPTS</strong>: Jedes Programm bekommt einen eigenen Stream.</li>
+  <li><strong>MPTS</strong>: Mehrere Programme teilen sich einen Stream (Modulator M1–M16).</li>
+</ul>
+<div class="card bg-base-100 border border-divider px-5 py-4 mt-3 mb-5">
+  <p><strong>Kurzweg:</strong> CAM, LCN und SAP sind optional. Ohne sie reichen Suchlauf, Programme auswählen und Ziele eingeben.</p>
 </div>
 
 <h3 id="headends">Mehrere Geräte</h3>
-<p>Eine Oberfläche verwaltet bis zu vier Geräte der Typen MIP 16-06 (16 Tuner, 16 Modulatoren, 6 CI-Slots) und MIP 8-00 (8 Tuner, 8 Modulatoren, kein CI). <strong>KS-1</strong> ist das Gerät, das die Oberfläche ausliefert. Listen, Auswahlen und CAM-Ansichten richten sich nach dem Typ des jeweiligen Geräts; ein Gerät ohne CI-Slots hat keine CAM-Module.</p>
-<ul>
-  <li><strong>Hinzufügen und entfernen</strong> &mdash; Settings-Menü &rsaquo; <em>Geräte verwalten</em>: ein im Netzwerk gefundenes Gerät übernehmen oder seine IP-Adresse eingeben. Entfernen löscht dessen Konfiguration in dieser Oberfläche; H1 bleibt immer.</li>
-  <li><strong>Übersicht, Input, Ausgang</strong> zeigen alle Geräte; das Feld <em>Gerät</em> filtert die Ansicht. Doppelte Ziele werden immer über alle Geräte geprüft.</li>
-  <li><strong>Verarbeitung &rsaquo; Programme</strong> und <strong>Wartung</strong> arbeiten auf einem gewählten Gerät. Programme lassen sich nur den Modulatoren desselben Geräts zuweisen.</li>
-  <li><strong>LCN</strong> ist eine gemeinsame Kanalliste; die Nummern sind geräteübergreifend eindeutig. M3U, LCN- und Streams-CSV gelten für die ganze Anlage, ebenso Export und Import der Konfigurationsdatei. <em>Konfiguration löschen</em> betrifft nur das gewählte Gerät.</li>
-  <li>SPTS/MPTS wird je Gerät eingestellt.</li>
+<ul class="list-disc">
+  <li>Eine Oberfläche verwaltet bis zu vier Geräte (MIP 16-06 oder MIP 8-00). KS-1 ist das Gerät, mit dem du verbunden bist.</li>
+  <li>Geräte hinzufügen oder entfernen: Einstellungen › <em>Geräte verwalten</em>.</li>
+  <li>Übersicht, Eingang und Ausgang zeigen alle Geräte. Du kannst nach Gerät filtern.</li>
+  <li>Die LCN-Liste gilt für alle Geräte gemeinsam.</li>
+  <li>SPTS oder MPTS wird je Gerät eingestellt.</li>
 </ul>
 
 <!-- ============================================ -->
 <h2 id="overview">2. Übersicht</h2>
-<p>Die Übersicht ist eine reine Monitoring-Seite. Sie zeigt Live-Daten basierend auf der laufenden Konfiguration.</p>
-<ul>
-  <li><strong>CAM-Module</strong> &mdash; Ein Button je CI-Steckplatz, nach Status gefärbt und mit Status-Wort (grün = aktiv, rot = Fehler, amber = verwaiste Entschlüsselungs-Zuordnung); leere Steckplätze sind ausgegraut und nicht klickbar. Klick auf einen Steckplatz wechselt zu CAM &rsaquo; Programme mit diesem Steckplatz vorgefiltert.</li>
-  <li><strong>Tuner-Eingänge-Tabelle</strong> &mdash; Signalqualität pro Tuner: System (S2/S2X/C/T2), Frequenz, Polarisation, Pegel, MER, BER stets sichtbar; Switch-Typ, SAT-System, UB, UB-Frequenz, SR und Modulation sind standardmäßig ausgeblendet und werden über die drei Buttons unter dem Kartentitel zugeschaltet (Switch details, Unicable details, Modulation details — beliebig kombinierbar). Der Kartentitel zeigt aktive/gesamt. Ein Status-Pip in der ersten Spalte signalisiert den Lock-Zustand (grün = Lock, rot = aktiviert ohne Lock, gedämpftes Grau bei deaktivierten Tunern); Tuner-ID und Wertzellen erscheinen in Standardfarbe. Klick auf den Tuner-Link wechselt zum Eingang dieses Tuners.</li>
-  <li><strong>Ausgangs-Streams-Tabelle</strong> &mdash; Listet jeden konfigurierten Ausgang, ID/Ausgabemodus/Zieladresse/Zielport stehen immer vorne. SPTS ergänzt Name, Bitrate, SID (Quelle S1&hellip;); MPTS ergänzt Bitrate (die Ausgangsrate wie das Mbps-Feld am Ausgang; Quelle M1&hellip;16 &mdash; alle 16 Modulatoren jedes MPTS-Geräts werden aufgeführt). Ausgänge, die aus sind (SPTS: Ausgabemodus Off) oder inaktiv/fehlkonfiguriert (MPTS: deaktiviert oder ohne gültiges Ziel), erscheinen ebenfalls, gedämpft dargestellt, Ausgabemodus zeigt „Off" und Bitrate 0. Ein mehrfach verwendetes Ziel (gleiche IP und gleicher Port, nur eingeschaltete Ausgänge) erscheint amber. Ist der SPTS-only <strong>Combined EIT stream</strong> (siehe Verarbeitung &rsaquo; SI/PSI unten) aktiv, hängt eine zusätzliche read-only <strong>EIT</strong>-Zeile an, die direkt zu dieser Einstellung verlinkt.</li>
+<p>Die Übersicht zeigt den aktuellen Zustand. Hier wird nichts eingestellt.</p>
+<ul class="list-disc">
+  <li><strong>CAM-Module:</strong> Farbe und Text zeigen den Zustand. Ein Klick öffnet den Steckplatz.</li>
+  <li><strong>Tuner-Eingänge:</strong> Empfangswerte je Tuner. Grüner Punkt = Empfang, rot = kein Empfang. Weitere Spalten blendest du über die Buttons ein.</li>
+  <li><strong>Ausgänge:</strong> Alle Streams mit Ziel und Datenrate. Ausgeschaltete sind blass, doppelte Ziele gelb.</li>
 </ul>
-<p>Die Übersicht aktualisiert sich automatisch, sobald Änderungen auf anderen Seiten übernommen werden &mdash; auch aus einem anderen Browser-Tab.</p>
 
 <!-- ============================================ -->
 <h2 id="input">3. Eingang</h2>
-<p>Konfiguration der 16 unabhängigen Tuner-Eingänge. Jeder Tuner kann einen anderen Transponder aus jedem unterstützten Standard empfangen. Die Seite ist ein <strong>Master-Detail-Layout</strong> aus zwei getrennten Karten: links eine sticky Tuner-Rail (Master), rechts das Detail des gewählten Tuners. Unter 1024&nbsp;px öffnet sich das Detail direkt unter der angetippten Zeile.</p>
+<p>Links steht die Liste der Tuner. Ein Klick auf einen Tuner öffnet seine Einstellungen. Am Handy erscheinen sie direkt darunter.</p>
 
-<h3>Tuner-Rail</h3>
-<p>Beim Laden ist kein Tuner gewählt. Ein Klick auf eine Zeile (mit Chevron) öffnet den Tuner, ein zweiter Klick schließt ihn. Die Rail ist eine Tabelle mit den Spalten <em>Gerät</em> (KS-1, KS-2 …, Name und IP im Tooltip; nur bei mehreren Geräten), <em>Tuner</em>, <em>Freq. (MHz)</em>, <em>Pol.</em> (nur Satellit) und <em>Status</em> (Badge: grün = Lock, rot = kein Empfang, grau = aus); die geöffnete Zeile ist umrahmt. Ein Klick auf einen Spaltenkopf sortiert die Liste: aufsteigend, absteigend, ursprüngliche Reihenfolge. <em>Status</em> sortiert nach Dringlichkeit (kein Empfang, Empfang, aus); Zeilen ohne Frequenz oder Polarisation bleiben unten. Der Button <em>Filter</em> neben der Überschrift öffnet die Filter in einem Dialog: <em>Gerät</em> (nur bei mehreren Geräten), <em>Tuner</em>, Frequenz (Vergleich ab der ersten Ziffer), Polarisation <em>H</em>/<em>V</em> und <em>Status</em>. Die Filter wirken gemeinsam, der geöffnete Tuner bleibt sichtbar. Bei aktivem Filter zeigt eine eingefärbte Zeile unter der Überschrift, wie viele Tuner angezeigt werden, und bietet <em>Zurücksetzen</em> an. Nur die Gerätewahl wird gemerkt. Ab 1024&nbsp;px steht das Detail rechts neben der Rail (eine schmale Liste, etwa am Handy, zeigt die Spalte <em>Gerät</em> nicht), auf schmaleren Bildschirmen direkt unter der Zeile. Nur <strong>Speichern &amp; Suchlauf</strong> speichert; beim Schließen oder Wechseln mit ungespeicherten Änderungen wird nachgefragt.</p>
-
-<h3>Detail-Kopfzeile</h3>
-<p>Das Detail beginnt mit einer Kopfzeile aus Tunername, <strong>&times;</strong> zum Schließen und der Checkbox <strong>Aktiviert</strong> und dem Select <strong>Eingangssignal</strong> in einer zweiten Zeile darunter &mdash; Status und Frequenz/Polarisation stehen bereits in der Rail und werden hier nicht dupliziert. Darunter ist das Detail durch Trennlinien in <em>Tuner-Einstellungen</em> (die die Transponder-/Kanal-Parameter mit einschließen) und einen Bereich <em>Signal-Parameter&nbsp;/&nbsp;Programme</em> gegliedert.</p>
-<p><strong>Eingangssignal</strong>: DVB-S/S2/S2X, DVB-T/T2 oder DVB-C (nur wählbar, solange der Tuner <em>On</em> ist). Schaltet man den Tuner <em>Off</em>, bleibt der gewählte Typ erhalten, und die Felder in Tuner-Einstellungen/Transponder werden deaktiviert (statt ausgeblendet), weiterhin sichtbar mit den Werten des zuletzt konkret gewählten Typs (nur der Auto-Erkennungs-Hinweis verschwindet ganz). Wird ein Off-Tuner übernommen, werden die Signal-Parameter geleert; Programme zeigt stattdessen weiter den letzten Scan, gedimmt und als nicht mehr live markiert.</p>
-
-<h3>Tuner-Einstellungen</h3>
-<p>Die Felder liegen in einem Raster, das der Breite der Detailkarte statt dem Fenster folgt: 1 Spalte, ab 29&nbsp;rem Kartenbreite 2 Spalten, ab 46&nbsp;rem (nur im Detail unter der Zeile) 3 Spalten, in dieser Reihenfolge: Frequenz, Polarisation, LOF Tief/Hoch, LNB-Spannung, ISI, PLS-Modus/-Code, PLP-ID, Switch-Typ, SAT-System, User-Band/Frequenz, dann die SAT-DB-Suche als letzte, volle Zeile. Felder erscheinen oder verschwinden je Eingangssignal &mdash; Ausblenden statt Ausgrauen ist die Regel:</p>
-<ul>
-  <li><strong>Frequenz</strong> &mdash; sichtbar sobald ein Signaltyp gewählt ist (nur bei Off ausgeblendet). Bei Kabel/Terrestrisch ist sie das einzige Feld neben <strong>PLP-ID</strong> (nur DVB-T/T2); ein Hinweis erklärt, dass die übrigen Parameter beim Scan automatisch ermittelt werden.</li>
-  <li><strong>Polarisation, LOF Tief/Hoch, LNB-Spannung, ISI, PLS-Modus/-Code, SAT-System, User-Band/Frequenz</strong> (nur Satellit) &mdash; LOF Tief/Hoch sind die Oszillatorfrequenzen des LNB als zusammengefasstes Feldpaar, immer editierbar (Default 9750/10600). ISI erscheint immer bei DVB-S/S2/S2X, unabhängig vom PLS-Modus; der PLS-Code bleibt deaktiviert solange Modus = None.</li>
-  <li><strong>Switch-Typ</strong> (Satellit) &mdash; Legacy (LNB), DiSEqC (blendet <em>SAT-System</em> ein) oder eine von vier Unicable-Varianten (blenden das zusammengefasste Feld <em>User-Band / Frequenz</em> ein): <em>Unicable 1 (AXING)</em> (8 UB) und <em>Unicable 2 (AXING)</em> (24 UB) errechnen die Frequenz schreibgeschützt als 975&nbsp;+&nbsp;(UB&minus;1)&times;50&nbsp;MHz; <em>Unicable 2 (Sky Italia)</em> (16 UB) liest die Frequenz schreibgeschützt aus einer festen, nicht-linearen Tabelle; <em>Unicable (custom)</em> (bis zu 32 UB) füllt die Frequenz bei jedem User-Band-Wechsel aus Invertos Default-UB-Tabelle vor, lässt sie aber für andere Multischalter-Zuordnungen frei editierbar.</li>
+<h3>Tuner-Liste</h3>
+<ul class="list-disc">
+  <li><strong>Status:</strong> Empfang (grün), Kein Empfang (rot) oder Aus (grau).</li>
+  <li><strong>Sortieren:</strong> Klick auf eine Spaltenüberschrift.</li>
+  <li><strong>Filter:</strong> Button neben der Überschrift. <em>Zurücksetzen</em> zeigt wieder alle Tuner.</li>
 </ul>
 
-<h3>SAT-DB-Suche</h3>
-<p>Für Satelliteneingänge ermöglicht die SAT-DB-Suche &mdash; die letzte Zeile des Einstellungs-Rasters, über die volle Breite &mdash; das Durchsuchen der SAT-Datenbank. Ein mit dem Suchfeld verbundenes Auswahlfeld legt das Suchfeld fest: <em>Program</em> (Default, matcht Name an beliebiger Stelle oder SID ab Beginn) oder <em>Transponder</em> (matcht Frequenz oder Alias/Transponder-Name an beliebiger Stelle). Program-Suche listet Programme (Name/SID als Hauptzeile, der zugehörige Transponder als Unterzeile); Transponder-Suche listet stattdessen Transponder in einer Zeile. Die Treffer sind im Dropdown darunter nach Satellit gruppiert. Bei Auswahl werden Frequenz und Polarisation automatisch ausgefüllt und <strong>keine</strong> Validierungsmarkierung ausgelöst (der Fehler-Tint erscheint nur bei Nutzereingabe); ein kurzer Hinweis unter dem Suchfeld erklärt das.</p>
-
-<h3>Signal-Parameter &amp; Programme</h3>
-<p>Unter den Parametern stapeln sich <em>Signal-Parameter</em> und <em>Programme</em> immer mit einem Divider dazwischen:</p>
-<ul>
-  <li><strong>Signal-Parameter</strong> &mdash; Zwei Tabellen: Pegel/MER/BER mit Balken, dazu eine zweite Tabelle mit den übrigen Zeilen (Freq, SR, Modulation, TSID, ONID, TS-Rate). Sie stapeln sich standardmäßig und stehen nebeneinander (3&nbsp;fr&nbsp;/&nbsp;2&nbsp;fr), sobald die Detailkarte mindestens 36&nbsp;rem breit ist.</li>
-  <li><strong>Programme (n)</strong> &mdash; Eine Tabelle aller empfangenen Programme: Programmname, Typ, Verschl., SID, mit farbcodierter <em>Typ</em>-Spalte (TV / Radio / Daten) und einer Spalte <em>Verschl.</em> mit <em>CA</em> oder <em>FTA</em>, wie in der Verarbeitung-Tabelle.</li>
+<h3>Tuner einstellen</h3>
+<ul class="list-disc">
+  <li><strong>Aktiviert:</strong> schaltet den Tuner ein oder aus.</li>
+  <li><strong>Eingangssignal:</strong> DVB-S/S2/S2X, DVB-T/T2 oder DVB-C.</li>
+  <li>Es erscheinen nur die Felder, die zum Signal passen.</li>
+  <li><strong>Switch-Typ</strong> (Satellit): LNB, DiSEqC oder Unicable.</li>
+  <li><strong>SAT-DB-Suche</strong> (Satellit): Programm oder Transponder wählen. Frequenz und Polarisation werden ausgefüllt.</li>
+  <li><strong>Speichern &amp; Suchlauf</strong> übernimmt die Werte und sucht Programme.</li>
 </ul>
-<p>Während eines Scans erscheint darunter ein Fortschritts-Streifen mit dem aktuellen Schritt. <strong>Verwerfen</strong> (setzt zurück und schließt; unter 1024&nbsp;px heißt die Taste ohne Änderungen <strong>Schließen</strong> und ersetzt das &times;) und <strong>Speichern &amp; Suchlauf</strong> stehen im Fuß des Details und bleiben beim Scrollen sichtbar. Ein laufender Suchlauf geht weiter, wenn man das Detail schließt oder einen anderen Tuner öffnet.</p>
+
+<h3>Ergebnis</h3>
+<ul class="list-disc">
+  <li><strong>Signal-Parameter:</strong> Pegel, MER, BER und Angaben zum Transponder.</li>
+  <li><strong>Programme:</strong> alle gefundenen Programme mit Typ und Verschlüsselung (FTA = frei, CA = verschlüsselt).</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="processing">4. Verarbeitung</h2>
-<p>Die Verarbeitungs-Seite ist ein Eintrag in der gemeinsamen Configuration-Leiste; sie trägt darunter eine eigene Unter-Tab-Leiste (direkt unter der gemeinsamen Leiste):</p>
-<ul>
-  <li><strong>Programme</strong> &mdash; Die zentrale Programmtabelle zum Auswählen der gestreamten Programme und zum Zuweisen von CAM / MPTS. Sie beherbergt auch die SI/PSI-Konfiguration (siehe unten): die Transport Streams and Network-Karte oberhalb der Suchleiste (nur MPTS) plus ein <em>Advanced settings</em>-Modal, geöffnet über einen Button unterhalb dieser Karte in MPTS, in SPTS unterhalb der Programmtabelle.</li>
-  <li><strong>LCN</strong> &mdash; Kanallisten-weite LCN-Vergabe, inklusive externer Programme anderer Geräte. Immer sichtbar, sowohl im SPTS- als auch im MPTS-Modus.</li>
+<p>Hier legst du fest, welche Programme ausgegeben werden. Die Seite hat zwei Reiter: <em>Programme</em> und <em>LCN</em>.</p>
+
+<h3>Programme auswählen</h3>
+<ul class="list-disc">
+  <li><strong>SPTS:</strong> Haken in der ersten Spalte setzen.</li>
+  <li><strong>MPTS:</strong> Auf das Feld in der Spalte <em>MPTS</em> klicken und einen Modulator wählen.</li>
+  <li><strong>Mehrere auf einmal (MPTS):</strong> Programme am Namen anklicken (Umschalt-Taste für einen Bereich). Dann rechts auf einen Modulator klicken oder <em>Eigenem M zuweisen</em>.</li>
+  <li><strong>CAM:</strong> Steckplatz zum Entschlüsseln wählen. Der Punkt daneben zeigt: gelb = kein CAM, grün = wird entschlüsselt, rot = Fehler.</li>
+  <li><strong>Stift-Symbol:</strong> Name, Programmnummer (SID) und PIDs ändern.</li>
 </ul>
 
-<h3>Programmtabelle</h3>
-<p>Beide Ausgabetypen nutzen dieselbe flache Tabelle über alle Geräte des jeweiligen Typs. Im SPTS-Modus geht es nur ums Routing (Ziele stehen auf <em>Ausgang</em>): Die Checkbox ist das echte Ausgabe-Flag, es gibt keine MPTS-Spalte, und <em>Programmname</em> ist sortierbar. Der MPTS-Modus ist eine flache Tabelle über <strong>alle MPTS-Geräte</strong> (ohne Checkbox-Spalte; Spalten <em>Gerät, Tuner, MPTS, Programmname, Typ, Verschl., CAM, Bearbeiten</em>; unter 1024&nbsp;px stehen Typ und CA/FTA als zweite Zeile unter dem Namen) mit einer <strong>flüchtigen Arbeitsauswahl</strong>: Klick auf den Programmnamen togglet eine Zeile (gewählte Zeilen sind getönt), <strong>Shift-Klick</strong> wählt einen Bereich in der Sichtreihenfolge; diese Auswahl wird nie gespeichert und ist von Übernehmen / Verwerfen unberührt, sie speist nur die Zuweisungs-Aktionen. In der Zeile über der Tabelle stehen <em>Alle sichtbaren auswählen</em> und <em>Eigenem M zuweisen</em>; Letzteres legt jedes gewählte Programm auf den Modulator mit der Nummer seines Tuners (und nimmt sie wieder herunter, wenn alle schon dort liegen). Das Modulator-Panel gehört zu dem oben gewählten Gerät und nimmt nur deren Programme. Unter 768&nbsp;px wandern Gerät, Tuner und Bearbeiten in eine Aufklappzeile (Chevron), unter 640&nbsp;px auch MPTS und CAM. Bitrate und SID stehen im <em>Bearbeiten</em>-Dialog.</p>
-<ul>
-  <li><strong>Auswahl</strong> (&#9745;) &mdash; <em>SPTS-Modus.</em> Das echte Ausgabe-Flag &mdash; wird es gesetzt, kommt das Programm tatsächlich in die Ausgabe (Ziel + An/Aus werden dann im <em>Ausgang</em>-Tab konfiguriert). Im MPTS-Modus treibt die Checkbox-Spalte stattdessen die oben beschriebene flüchtige Auswahl.</li>
-  <li><strong>Programmname</strong> &mdash; Nur der Name; im MPTS-Modus steht die MPTS-Zuweisungs-Spalte vor dem Namen.</li>
-  <li><strong>Typ</strong> / <strong>Verschl.</strong> &mdash; <em>Typ</em> ist farbcodiert (TV = Slate, Radio = Stahlblau, Daten = violett, Unbekannt = grau); <em>Verschl.</em> zeigt <em>CA</em> oder <em>FTA</em>. Ab 1024&nbsp;px eigene Spalten, darunter eine zweite Zeile unter dem Namen.</li>
-  <li><strong>MPTS-Zelle</strong> &mdash; <em>Nur im MPTS-Modus.</em> Der zugewiesene Modulator als gefüllter <strong>M{n}</strong>-Button (oder <em>&mdash;</em> wenn nicht zugewiesen). <strong>Ein Klick öffnet ein 4&times;4-Popover</strong> mit M1&hellip;M16 &mdash; einen Modulator wählen zum Zuweisen, oder den aktuell zugewiesenen (hervorgehoben, wird beim Überfahren rot) anklicken zum Entfernen. Im <em>Remux-Modus</em> (siehe SI/PSI unten) ist jedes M außer der eigenen Tuner-Nummer der Zeile abgedunkelt &mdash; ein Klick darauf öffnet stattdessen den Hinweis <em>Cross Multiplex required</em> statt zuzuweisen. Zuweisung ist auch als Sammelaktion über das Modulator-Panel möglich (siehe unten). Eine Zuweisung nimmt das Programm automatisch in die Ausgabe auf, ein Entfernen nimmt es heraus.</li>
-  <li><strong>CAM</strong> &mdash; Auswahl pro Zeile (&mdash;, CI&nbsp;1&hellip;CI&nbsp;6). Deaktiviert, bis das Programm am Ausgang ankommt &mdash; im SPTS-Modus bis <em>Auswahl</em> gesetzt ist, im MPTS-Modus bis es einem Modulator zugewiesen ist (beim Überfahren erscheint der Tooltip <em>„Assign modulator first"</em>). Eine zuvor gewählte CAM bleibt beim Abschalten erhalten (nur das Steuerelement wird gesperrt).</li>
-  <li><strong>CAM-Statuspunkt</strong> &mdash; Neben der CAM-Auswahl: keiner (FTA), amber (verschlüsselt, kein CAM), grün (wird entschlüsselt), rot (CAM zugewiesen, aber kein Erfolg).</li>
-  <li><strong>Bearbeiten</strong> (&#9998;) &mdash; Der Stift öffnet einen Detail-<em>Dialog</em> mit einem lokalen <strong>Draft</strong>: der <strong>Durchschnittlichen Bitrate</strong> (nur Anzeige), einem <strong>Name-Override</strong>, einem <strong>SID-Override</strong> (schreibgeschützte Quell-SID + editierbarer Override, 1&ndash;65535) und einer persistierten PID-Tabelle (<em>PID out</em> 32&ndash;8190, <em>Fixiert</em>, <em>Sperren</em>). <strong>Abbrechen verwirft</strong> den Draft; <strong>Übernehmen</strong> committet ihn als ausstehende Änderung (die Aktionsleiste persistiert). Eine doppelte PID-out innerhalb eines Modulators oder ein Wert außerhalb des Bereichs färbt das Feld rot und blockiert das Übernehmen im Dialog.</li>
+<h3>Suchen und filtern</h3>
+<ul class="list-disc">
+  <li>Die Suche steht über der Tabelle.</li>
+  <li>Filtern kannst du nach Gerät, Tuner, MPTS, Typ, Verschlüsselung und CAM. Bei wenig Platz liegen die Filter hinter dem Button <em>Filter</em>.</li>
+  <li>Aktive Filter erscheinen darunter. Ein Klick entfernt sie.</li>
 </ul>
 
-
-<h3>Übernehmen / Verwerfen &amp; Auswahl</h3>
-<p><strong>Übernehmen</strong> / <strong>Verwerfen</strong> sitzen im klebenden Fuß jeder Tabellenkarte und gelten <em>je Tab</em>: Die Karte <em>Programme</em> (inkl. SI/PSI) und die Karte <em>LCN</em> werden unabhängig voneinander übernommen und verworfen. Sie sind immer klickbar, unabhängig davon, ob sich etwas geändert hat &mdash; der <strong>Dirty-Pip</strong> am Tab und eine amberfarbene Outline am Fuß signalisieren ausstehende Änderungen, und <em>Verwerfen</em> stellt den zuletzt übernommenen Stand dieses Tabs an Ort und Stelle wieder her (kein Reload). Geänderte Zeilen tragen links einen <strong>amberfarbenen Akzent</strong>. Beim Wechsel zwischen <em>Programme</em> und <em>LCN</em> mit nicht übernommenen Änderungen erscheint eine Warnung: <em>Bleiben</em> setzt die Bearbeitung fort, <em>Verwerfen und wechseln</em> verwirft die Änderungen dieses Tabs.</p>
-
-<h3>Filter &amp; Suche</h3>
-<p>Die erste Zeile der Tabellenkarte ist die Filterleiste: ein Suchfeld (Lupen-Icon + Platzhalter <em>Programm suchen&hellip;</em>) plus ein einzelner <em>Filter</em>-Button (unter 768&nbsp;px nur Icon, gefüllt, solange Filter aktiv sind). Er öffnet ein Modal. Ist die Tabellenkarte breit genug (etwa 58&nbsp;rem; eine offene Seitenleiste oder das MPTS-Panel verengt sie), ersetzen <strong>Selects in der Toolbar</strong> neben der Suche den Filter-Button: <em>Gerät</em> (mehrere Geräte), <em>Tuner</em>, <em>MPTS</em> (<em>Nicht zugewiesen</em> / <em>Zugewiesen</em> / M1&ndash;M16) bzw. im SPTS <em>Auswahl</em>, <em>Typ</em> (Umschalt-Buttons <em>TV</em> | <em>Radio</em> | <em>Daten</em>), <em>Verschl.</em> (Umschalt-Buttons <em>FTA</em> | <em>CA</em>; erneuter Klick auf den gedrückten hebt den Filter auf) und <em>CAM</em> (Mit CI / Ohne CI / CI n). Das geschlossene Select nennt immer seinen Filter (&bdquo;Tuner&ldquo;, &bdquo;Tuner 2&ldquo;) und hat einen Warnrand, solange es filtert. Beide Wege teilen einen Zustand, Chips und Modal zeigen also immer dieselben Filter.</p>
-<ul>
-  <li><strong>Gerät</strong> (bei mehreren Geräten) &mdash; filtert die Liste auf ein Gerät. Ein Gerät mit dem anderen Ausgabetyp wechselt die Seite dorthin (bei ungespeicherten Änderungen mit Rückfrage).</li>
-  <li><strong>Tuner</strong> &mdash; <em>Alle Tuner</em> oder Tuner&nbsp;1&hellip;16 (deaktivierte Tuner sind gelistet, aber nicht w&auml;hlbar).</li>
-  <li><strong>Typ</strong> &mdash; Button-Gruppe <em>Alle</em> / TV / Radio / Data.</li>
-  <li><strong>Verschl&uuml;sselung</strong> &mdash; Button-Gruppe <em>Alle</em> / FTA / CA.</li>
-  <li><strong>Ausgang</strong> (MPTS-Modus) &mdash; ein Select für <em>Alle Ausg&auml;nge</em> / <em>Nicht zugewiesen</em> / M1&hellip;M16. Im SPTS-Modus bietet dieser Platz stattdessen eine Button-Gruppe <em>Alle</em> / <em>Ausgewählt</em> / <em>Nicht ausgewählt</em>.</li>
-</ul>
-<p>Aktive Filter (inkl. Suche) erscheinen als Chip-Zeile unter der Toolbar &mdash; Klick auf einen Chip löscht nur diesen Filter, <em>Reset all</em> löscht alle; die Zeile trägt zusätzlich einen <em>„{sichtbar} of {gesamt}"</em>-Zähler.</p>
-<p><strong>Sortieren</strong> (nur SPTS) &mdash; Klick auf den Spaltenkopf <em>Programmname</em> wechselt aufsteigend &rarr; absteigend &rarr; Standard. Der MPTS-Modus zeigt die nach Tuner gruppierte Ansicht ohne freie Sortierung.</p>
-<p>Wenn ein Filter oder eine Suche nichts trifft, zeigt die Tabelle die Meldung <strong>&bdquo;Keine Programme passen zu den aktuellen Filtern&ldquo;</strong> &mdash; <em>Reset all</em> in der Chip-Zeile darüber leert alle Filter.</p>
-
-<h3>MPTS-Modulator-Panel</h3>
-<p><em>Nur im MPTS-Modus.</em> Ab 1280&nbsp;px sitzt es rechts neben der Programmtabelle; darunter öffnet der Button <em>MPTS</em> in der Zeile über der Tabelle (bleibt beim Scrollen sichtbar) es als Schublade, ein Kachel-Klick schließt sie wieder. Jede Kachel zeigt den Modulator M{n}, die Anzahl seiner Programme und seine Bitrate; die Auslastung gegen die Kapazität steht im Tooltip der Bitrate. Die Auswahl im Kopf legt fest, zu welchem Gerät die Modulatoren gehören. Die multiplex-übergreifende Zuweisung (jedes Programm auf jeden Modulator) ist nur im <em>Cross-Multiplex-Modus</em> (manuelle Network ID, siehe SI/PSI unten) erlaubt; im <em>Remux-Modus</em> wird ein Klick, der nicht zum eigenen Tuner jedes gewählten Programms passt, mit einem Hinweis statt einer Zuweisung abgelehnt.</p>
-<p>Im Panel wird <strong>zugewiesen und gefiltert</strong> &mdash; die Ausgabe wird hier nicht konfiguriert. <strong>Ohne Auswahl</strong> filtert ein Kachel-Klick die Tabelle auf die Programme dieses Modulators (erneuter Klick hebt den Filter auf); <strong>mit gewählten Programmen</strong> zeigt der Kopf die Anzahl sowie <em>Leeren</em> (hebt die Auswahl auf) und <em>Zuweisung entfernen</em> (setzt ihre Zuordnung zurück), und ein Kachel-Klick weist die Auswahl diesem Modulator zu. Modulator-Aliasse, Zieladresse, Port und Protokoll werden im <em>Ausgang</em>-Tab gesetzt.</p>
-
-<h3>SI/PSI</h3>
-<p>Die SI/PSI-Konfiguration liegt auf dem <em>Programme</em>-Tab. Änderungen bleiben während der Arbeit im Arbeitsspeicher; nur <strong>Übernehmen</strong> persistiert alles in einem Vorgang, der offene Zustand zeigt sich am Fuß der Karte <em>Programme</em>.</p>
-<ul>
-  <li><strong>Transport Streams and Network</strong> &mdash; Eine aufklappbare Karte direkt oberhalb der Suchleiste (<em>nur im MPTS-Modus</em>): zuerst die TSID/ONID-Tabelle pro Modulator, darunter ein <strong>Network ID</strong>-<em>Auto</em>&nbsp;/&nbsp;<em>Manual</em>-Segmented-Join plus ein Netzwerkname-Feld. <em>Auto</em> (das Feld zeigt „Auto") ist der <strong>Remux-Modus</strong>: jeder Tuner routet nur auf seinen eigenen Modulator M{n}, TSID/ONID werden direkt vom gescannten Transponder dieses Tuners übernommen (0, wenn keiner konfiguriert ist). <em>Manual</em> (1&ndash;65535) ist der <strong>Cross-Multiplex-Modus</strong>: freie Tuner-zu-Modulator-Zuweisung, TSID/ONID pro Modulator manuell eingegeben. Ein Badge zeigt den aktiven Modus; eine NIT-Tabellenversion gibt es nicht mehr (bei IP-Ausgang nicht nötig).</li>
-  <li><strong>Advanced settings</strong> &mdash; Ein Button unterhalb dieser Zeile (rechtsbündig, unter 640&nbsp;px volle Breite), der ein Modal mit unabhängig aufklappbaren Karten öffnet; in SPTS sitzt er stattdessen unterhalb der Programmtabelle. <strong>Cancel</strong> (oder ein anderweitiges Schließen des Modals) verwirft die darin vorgenommenen Änderungen, <strong>Apply</strong> übernimmt sie &mdash; bleibt bis zum seitenweiten <strong>Apply</strong> ausstehend:
-    <ul>
-      <li><strong>EIT</strong> &mdash; Eine Tuner-Auswahl (in beiden Modi gleich) sitzt oberhalb eines Pro-Tuner-PID-Umleitungs-Grids (Custom EIT, Standardwert PID&nbsp;18, Bereich 0&ndash;8190): bei <em>Standard</em> sendet jeder Tuner seine eigene EIT, im Grid umleitbar; bei Auswahl eines konkreten Tuners wird dessen EIT-Schedule weitergereicht &mdash; im <em>MPTS-Modus</em> an einen gewählten Modulator (<em>Standard</em> oder M1&ndash;M16), im <em>SPTS-Modus</em> implizit an alle aktuell für den Ausgang ausgewählten Programme (kein Modulator zu wählen). Ein Hinweis unter der Auswahl erklärt, dass das nur sinnvoll ist, wenn dieser Tuner-Transponder tatsächlich das EIT für das gesamte Programmangebot trägt, nicht nur für seine eigenen Programme. Der <em>SPTS-Modus</em> ergänzt darunter eine <strong>Combined EIT stream</strong>-Checkbox: aktiviert bündelt sie das EIT aller für den Ausgang ausgewählten Programme in einem eigenen UDP-Multicast, mit eigener Zieladresse/Zielport direkt dort; <em>Übernehmen</em> deaktiviert sie still wieder, falls dieses Ziel fehlt oder ungültig ist. Eine passende read-only Zeile erscheint danach auf <em>Ausgang</em> und <em>Übersicht</em>.</li>
-      <li><strong>SDT</strong> &mdash; Pro-Tuner-PID-Umleitungs-Grid (Custom SDT PID), Standardwert PID&nbsp;17, Bereich 0&ndash;8190. Beide Modi.</li>
-      <li><strong>Nicht referenzierte PIDs</strong> &mdash; PIDs, die von keinem ausgewählten Programm referenziert werden, pro Zeile weitergeleitet via Quell-Tuner + Eingangs-PID &rarr; Ziel-Modulator + Ausgangs-PID. <em>Nur im MPTS-Modus.</em></li>
-    </ul>
-  </li>
+<h3>Speichern</h3>
+<ul class="list-disc">
+  <li><em>Speichern</em> und <em>Verwerfen</em> stehen unter der Tabelle. Programme und LCN werden getrennt gespeichert.</li>
+  <li>Geänderte Zeilen sind links gelb markiert.</li>
 </ul>
 
-<h3>LCN</h3>
-<p>Spalten: LCN, Programmname (mit Drag-Handle), Typ, Verschlüsselung, Details.</p>
-<ul>
-  <li>Die Tabelle listet alle ausgewählten Programme plus alle Programme, die noch eine LCN &gt; 0 tragen, obwohl sie nicht mehr senden (deaktiviert) &mdash; diese Zeilen sind amber getönt als Hinweis ("dieser Slot war einmal belegt").</li>
-  <li><strong>Drag &amp; Drop Reorder</strong> &mdash; Links neben dem Programmnamen sitzt ein Greif-Icon, das selbst der Drag-Handle ist (nur das Icon, nicht die ganze Zelle). Damit (Maus oder Touch) lässt sich das Programm an eine neue Position ziehen. Die visuelle Reihenfolge persistiert in der gemeinsamen LCN-Liste. Bei Drag-Start wird ein aktiver Spalten-Sort automatisch gecleart &mdash; manuelles Reordern unter aktiver Sortierung ergibt keinen Sinn. Ein <em>Einfügen</em>/<em>Tauschen</em>-Umschalter im <em>Optionen</em>-Menü (Zahnrad) schaltet zwischen zwei Verhalten:
-    <ul>
-      <li><em>Einfügen</em> (Default) &mdash; Insert-and-Shift. Haben sowohl gezogener Eintrag als auch Drop-Target eine LCN&nbsp;&gt;&nbsp;0, übernimmt der gezogene Eintrag den LCN-Slot des Ziels; die dazwischen liegenden Einträge shiften um &plusmn;1. Hat eine Seite keine LCN, ändert sich nur die Position; LCN-Vergabe später.</li>
-      <li><em>Tauschen</em> &mdash; zwei Zeilen tauschen an Ort und Stelle. Haben beide Partner eine LCN&nbsp;&gt;&nbsp;0, werden auch die LCN-Werte getauscht; ist eine Seite leer, wechseln nur die Positionen (keine LCN-Mutation). Die Ziel-Zeile bekommt während des Drags eine info-getönte Hervorhebung, sodass sichtbar ist welche Zeile den Platz tauscht.</li>
-    </ul>
-  </li>
-  <li><strong>LCN bearbeiten</strong> &mdash; Neue Nummer eintippen; bei Duplikaten erscheint <em>Behalten / Einfügen &amp; andere verschieben / Erste freie verwenden / Abbrechen</em>. Eine LCN auf 0 zu setzen entfernt sie ohne Rückfrage.</li>
-  <li><strong>Filterleiste</strong>, die erste Zeile der Tabellenkarte, (<em>Tuner</em>, <em>MPTS</em>, <em>CAM</em> und der LCN-Status öffnen statt einer Auswahlliste Buttons) &mdash; Ist die Tabellenkarte breit genug (etwa 58&nbsp;rem), stehen die Filter direkt in der Leiste als Selects und Umschalt-Buttons (<em>Gerät</em>, <em>Typ</em>, <em>Verschl.</em>, <em>LCN</em>-Status) statt des Filter-Buttons; Suche plus ein einzelner <em>Filter</em>-Button (unter 768&nbsp;px nur Icon, gefüllt, solange Filter aktiv sind). Er öffnet ein Modal: ein <em>Gerät</em>-Select (nur bei mehreren Geräten), <em>Type</em>- und <em>Scrambled</em>-Button-Gruppe, eine <em>LCN</em>-Button-Gruppe (<em>All</em> / <em>With LCN</em> / <em>Without LCN</em>), dann eine unabhängige Checkbox-Gruppe &mdash; <em>LCN status</em> (<em>Duplicates</em> / <em>External</em> / <em>Not in output</em>), jede mit Live-Anzahl neben dem Label. <em>Without LCN</em> zeigt Einträge ohne Nummer; <em>Duplicates</em> zeigt Einträge, deren LCN mit einer anderen kollidiert; <em>External</em> zeigt Einträge aus <em>Add external program</em>; <em>Not in output</em> zeigt interne Einträge, die aktuell nicht vom Gerät ausgespielt werden (MPTS: keinem Modulator zugewiesen; SPTS: Output auf Off) &mdash; die Status-Prüfungen laufen über die vollständige, ungefilterte Liste, sodass ein kollidierendes Paar oder eine Anzahl auch dann stimmt, wenn ein anderer Filter sonst einen Teil davon ausblenden würde. Aktive Filter (inkl. Suche) erscheinen als Chip-Zeile unter der Toolbar &mdash; Klick auf einen Chip löscht nur diesen Filter, <em>Reset all</em> löscht alle; die Zeile trägt zusätzlich einen <em>„{sichtbar} of {gesamt}"</em>-Zähler. Der Tuner steht pro Zeile stattdessen in <em>Details</em> (siehe unten).</li>
-  <li><strong>Verschlüsselung</strong> &mdash; ein Status-Pip spiegelt den CAM-bewussten Lock-Indikator der Programme-Tabelle (leer bei FTA, amber bei verschlüsselt ohne zugewiesenes CAM, grün während der Entschlüsselung, rot bei einem CAM-Fehler). Externe Einträge haben keine gespeicherte Verschlüsselungsangabe und zeigen standardmäßig FTA.</li>
-  <li><strong>Details</strong> &mdash; Der Punkte-Button öffnet ein schreibgeschütztes Infofenster: Typ, Verschlüsselung, SID, TSID, ONID, Origin (Internal / External), Tuner ("&mdash;" bei externen Einträgen) und Output (Zieladresse:Port; „Nicht zugewiesen" bei einem internen Eintrag ohne Ziel, „Extern" bei einem externen Eintrag ohne konfigurierte Source-IP). Externe Einträge tragen darin einen <strong>Entfernen</strong>-Button &mdash; ihr einziger Löschweg, da sie sonst nirgendwo in der App eine eigene Zeile haben.</li>
-  <li><strong>Zeilen auswählen &amp; Massennummerierung</strong> &mdash; Klick auf eine Zeile (außer LCN-Feld, Ziehgriff oder Details-Button) schaltet sie in eine transiente Auswahl; Shift-Klick erweitert einen Bereich seit dem letzten Klick, entlang der aktuell angezeigten Tabellenreihenfolge (Filterleiste und Sortierung/Drag-Reihenfolge gelten mit). Die Auswahlzeile über der Tabelle enthält die Checkbox <strong>Alle sichtbaren auswählen</strong> (der schnelle Weg, alles aktuell Angezeigte zu greifen; Tri-State: leer / alle gewählt / unbestimmt bei Teilauswahl), die Anzahl der Auswahl und den Button <em>Auswahl nummerieren&hellip;</em> (disabled ohne Auswahl). <strong>Verwerfen</strong> / <strong>Übernehmen</strong> für LCN sitzen im Fuß dieser Karte. Beim Öffnen zeigt der Dialog die Anzahl der Auswahl plus:
-    <ul>
-      <li><em>Clear</em> &mdash; leert die Auswahl und schließt den Dialog, keine LCN-Änderung.</li>
-      <li><em>LCNs leeren</em> &mdash; leert die LCN aller ausgewählten Einträge (keine Rückfrage, über Discard vollständig rücknehmbar) und schließt den Dialog; die Programme selbst bleiben im Ausgang.</li>
-      <li>Ein Feld <em>Start bei</em> mit Live-Vorschau „Result" der zu vergebenden Folge (z.&nbsp;B. „401" bei einem Programm, „401 &middot; 402 &hellip; 412" bei mehreren) sowie &mdash; falls Werte bereits außerhalb der Auswahl vergeben sind &mdash; einen roten Hinweis „{k} of {n} collide with numbers already in use". Rein informativ, blockiert <em>Renumber</em> nicht.</li>
-    </ul>
-  </li>
+<h3>Transportströme und Netzwerk (MPTS)</h3>
+<ul class="list-disc">
+  <li><strong>TSID / ONID:</strong> Kennungen je Modulator.</li>
+  <li><strong>Network ID automatisch:</strong> Jeder Tuner gehört fest zu seinem Modulator (Tuner 1 zu M1).</li>
+  <li><strong>Network ID manuell:</strong> Programme lassen sich frei auf die Modulatoren verteilen.</li>
 </ul>
 
-<p>Die Toolbar-Zeile (Suche, Filter-Button, ein <em>Optionen</em>-Zahnrad-Button und ein <em>+</em>-Button für externe Programme) trägt rechts zusätzlich einen dauerhaften <em>„{gesamt} Programme"</em>-Zähler. Der <em>Optionen</em>-Button öffnet ein Modal mit dem <em>Einfügen</em>/<em>Tauschen</em>-Umschalter (<strong>Ziehen</strong>, siehe Drag &amp; Drop Reorder oben). Der <em>+</em>-Button öffnet:</p>
-<ul>
-  <li><strong>Externes Programm hinzufügen</strong> &mdash; Modal zum Erfassen von Programmen anderer Geräte (LCN + Name + Typ + SID + TSID + ONID + optionale Quell-IP). Diese persistieren in der gemeinsamen LCN-Liste und reihen sich in Sortierung, Drag-Reorder und Duplikat-Prüfung neben den internen Programmen ein.</li>
+<h3>Erweiterte Einstellungen</h3>
+<ul class="list-disc">
+  <li><strong>EIT</strong> (Programmzeitschrift): Quelle wählen. Bei SPTS ist auch ein gemeinsamer EIT-Stream möglich.</li>
+  <li><strong>SDT:</strong> PID ändern.</li>
+  <li><strong>Nicht referenzierte PIDs</strong> (MPTS): zusätzliche Daten weiterleiten.</li>
 </ul>
 
-<div class="card bg-base-100 border border-divider px-5 py-4 mt-3 mb-5">
-  <p><strong>Tipp:</strong> Änderungen auf der Verarbeitungs-Seite (Programmauswahl, SI/PSI und LCN gemeinsam) werden erst durch Klick auf <strong>Übernehmen</strong> gespeichert. <strong>Verwerfen</strong> macht alle ungespeicherten Änderungen rückgängig. Beim Tab-Wechsel ohne Übernehmen bleiben deine Eingaben erhalten, bis du es tust.</p>
-</div>
+<h3>LCN (Kanalnummern)</h3>
+<ul class="list-disc">
+  <li>Die Liste enthält alle ausgewählten Programme.</li>
+  <li><strong>Nummer ändern:</strong> ins Feld tippen. Ist sie belegt, fragt die Oberfläche nach.</li>
+  <li><strong>Reihenfolge ändern:</strong> am Griff-Symbol ziehen. Unter <em>Optionen</em> wählst du Einfügen oder Tauschen.</li>
+  <li><strong>Viele auf einmal:</strong> Programme anklicken, dann <em>Auswahl nummerieren…</em>.</li>
+  <li><strong>Fremde Programme:</strong> mit <strong>+</strong> hinzufügen.</li>
+  <li><strong>Filter:</strong> unter anderem nach Programmen ohne Nummer oder doppelten Nummern.</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="output">5. Ausgang</h2>
-<p>Jetzt in beiden Modi Teil der Tab-Leiste &mdash; Verarbeitung legt nur fest, was ausgewählt/zugewiesen ist, diese Seite konfiguriert die eigentlichen Streams.</p>
+<p>Hier stellst du die Ziele der Streams ein. Neben der Überschrift steht der Ausgangstyp (SPTS oder MPTS).</p>
 
-<h3>Ausgang (SPTS)</h3>
-<p>Eine echte Tabelle, eine Zeile pro Programm, das auf <em>Verarbeitung</em> &rsaquo; Programme per <strong>Auswahl</strong> aktiviert ist (nicht ausgewählte Programme erscheinen hier gar nicht &mdash; die Auswahl bleibt exklusiv Sache von Verarbeitung). Jede Zeile hat ihr eigenes Ziel und ihren eigenen An/Aus-Schalter, unabhängig von jeder anderen Zeile.</p>
-<p><strong>Unter 768&nbsp;px</strong> zeigt eine Zeile nur Name, Ziel und Ausgabemodus. Ein Tipp auf die Zeile wählt das Programm für die <em>Schnelleinstellungen</em> aus (Zeile hervorgehoben); der Chevron öffnet darunter die Felder, die Stream-Kennungen und den Link zur Verarbeitung, erneutes Tippen schließt. <strong>Verwerfen</strong> und <strong>Übernehmen</strong> sitzen im klebenden Fuß der Tabellenkarte. Ein abgelehnter (roter) Wert verfällt beim Schließen.</p>
-<ul>
-  <li><strong>Programmname</strong> &mdash; Ab 768&nbsp;px wählt ein Klick die Zeile aus (schränkt <em>Schnelleinstellungen</em> auf nur die ausgewählten Zeilen ein), <strong>Shift-Klick</strong> erweitert die Auswahl zu einem Bereich in der aktuellen Sortier-/Filterreihenfolge. Die Auswahl ist transient, unberührt von Übernehmen/Verwerfen; die Anzahl steht in der Auswahlzeile über der Tabelle.</li>
-  <li><strong>Zieladresse / Zielport</strong> &mdash; Das Ziel des Streams (Unicast oder Multicast). Eine ungültige Adresse färbt rot und blockiert <em>Übernehmen</em>; ein doppeltes Ziel (geteilt mit einer anderen aktiven Zeile) wird nur amber markiert &mdash; doppelte Multicast-Adressen sind gültig und bleiben übernehmbar.</li>
-  <li><strong>Ausgabemodus</strong> &mdash; Ein Select vereint Protokoll und An/Aus: <strong>Aus / UDP / RTP</strong>. Wechsel auf <em>Aus</em> schaltet nur den Stream ab &mdash; das zuletzt genutzte Protokoll bleibt für später gemerkt. UDP/RTP bleiben auch ohne gesetztes Ziel wählbar; <em>Übernehmen</em> deaktiviert Streams ohne Ziel automatisch (mit Warn-Toast).</li>
-  <li><strong>Mbps</strong> &mdash; Die durchschnittliche Bitrate (nur Anzeige).</li>
-  <li><strong>Details</strong> (Pfeil) &mdash; Öffnet unter der Zeile einen Bereich mit SID / TSID / ONID des Streams und einem Link zurück zum Programm auf <em>Verarbeitung</em>.</li>
+<h3>SPTS: ein Stream je Programm</h3>
+<ul class="list-disc">
+  <li>Je Programm <strong>Zieladresse</strong>, <strong>Zielport</strong> und <strong>Ausgabemodus</strong> (Aus, UDP, RTP) eingeben.</li>
+  <li>Am Handy öffnet der Pfeil die Felder.</li>
+  <li><strong>Mehrere auf einmal:</strong> Programme anklicken, dann <em>Schnelleinstellungen</em>.</li>
+  <li>Filter: fehlende Adresse, Ausgabemodus, doppelte Namen oder Adressen, Typ.</li>
 </ul>
-<p>Ist der <strong>Combined EIT stream</strong> unter <em>Verarbeitung &rsaquo; Programme &rsaquo; Advanced settings</em> aktiv, hängt eine read-only <strong>EIT</strong>-Zeile unten an dieser Tabelle an (Zieladresse/Zielport, fest UDP, keine Eingabefelder) &mdash; das Link-Icon springt direkt zurück zu dieser Einstellung.</p>
-<p>Nur <strong>Programmname</strong> und <strong>Zieladresse</strong> sind sortierbar (Klick auf den Spaltenkopf); Zielport und Ausgabemodus nicht.</p>
-<p><strong>Filter &amp; Suche</strong> &mdash; Die erste Zeile der Tabellenkarte spiegelt die Leiste aus Verarbeitung: ein Programmnamen-Suchfeld. Ist die Tabellenkarte breit genug (etwa 69&nbsp;rem), stehen die Filter direkt in der Leiste: Umschalt-Buttons für <em>Ausgang</em> (<em>Ohne Adresse</em>: Zieladresse oder Port fehlt; <em>Aus</em>, <em>UDP</em>, <em>RTP</em>; immer nur einer), <em>Doppelt</em> (<em>Name</em>: Programmname kommt mehrfach vor, gleiche stehen untereinander; <em>Adresse</em>: Zieladresse und Port mehrfach vergeben) und <em>Typ</em> (ein zweiter Klick hebt den Filter auf). Darunter öffnet ein einzelner <em>Filter</em>-Button (unter 640&nbsp;px nur Icon, gefüllt, solange Filter aktiv sind) ein Modal mit <strong>Type</strong> (Alle / TV / Radio / Daten), <strong>Ausgang</strong> (Ohne Adresse / Aus / UDP / RTP) und <strong>Duplikate</strong> (Name / Adresse). Aktive Filter (inkl. Suche) erscheinen als Chip-Zeile darunter mit einem &bdquo;{sichtbar} of {gesamt}&ldquo;-Zähler; Klick auf einen Chip löscht nur diesen Filter, <em>Alles zurücksetzen</em> löscht alle.</p>
-<p><strong>Schnelleinstellungen</strong> in der Auswahlzeile über der Tabelle (mit der Checkbox <em>Alle sichtbaren auswählen</em> und der Anzahl der Auswahl) öffnet einen Sammelbearbeitungs-Dialog nur für die ausgewählten Zeilen (der Button ist ohne Auswahl deaktiviert): Zieladresse / Zielport (gleich oder fortlaufend) und ein einzelnes <strong>Ausgabemodus</strong>-Select (unverändert / Aus / UDP / RTP). Leere Felder bleiben unverändert; eine Live-Vorschau listet die resultierende IP:Port &middot; Modus je Programm und markiert doppelte Ziele mit der Option <em>Kollidierende überspringen</em>. Ein Übernehmen schreibt nur echte Änderungen.</p>
 
-<h3>Ausgang (MPTS)</h3>
-<p>Dieser Tab ist die einzige Stelle zur Konfiguration der Modulator-Ausgabe und zum An-/Ausschalten der Modulatoren; <em>Verarbeitung</em> &rsaquo; Programme weist nur Programme den Modulatoren zu. Alle 16 Modulatoren werden aufgelistet und sind einzeln aktivierbar &mdash; auch solche ohne zugewiesene Programme: ein aktiver Modulator ohne Programme zählt weiterhin als gültiger aktiver Ausgang (er sendet dann einen leeren Transportstrom).</p>
-<p>Die Ansicht ist ein <strong>Master-Detail-Layout aus zwei Karten</strong> &mdash; wie bei den Tuner-Eingängen: links die Liste aller sechzehn Modulatoren, rechts die <strong>Detail</strong>-Karte des gewählten. Beim Laden ist nichts gewählt. Klick auf eine Zeile (mit Pfeil) öffnet den Modulator, erneuter Klick (oder &times;) schließt ihn. Ab 1024&nbsp;px steht das Detail rechts neben der Liste; die Liste bleibt beim Scrollen stehen. Auf schmaleren Bildschirmen öffnet es direkt unter der angeklickten Zeile. <strong>Verwerfen</strong> und <strong>Übernehmen</strong> sitzen im Fuß des Details und wirken nur auf diesen Modulator (unter 1024&nbsp;px heißt Verwerfen ohne Änderungen <strong>Schließen</strong>); Wechseln oder Schließen mit ungespeicherten Änderungen fragt nach. Die <em>Schnelleinstellungen</em> speichern sofort.</p>
-<ul>
-  <li><strong>Rail-Zeile</strong> &mdash; <em>Gerät</em> (nur bei mehreren Geräten), <em>Ausgang</em> (M1&ndash;M16), <em>Zieladresse</em>, <em>Zielport</em> und <em>Ausgabemodus</em>. Die Liste ist reine Anzeige, bearbeitet wird im Detail. Unter 640&nbsp;px zeigt die Zeile nur <em>Gerät</em>, <em>Ausgang</em> mit <em>Zieladresse:Port</em> in einer zweiten Zeile und den Modus. Modus als Badge: grün = aktiv und gültig, gelb = aktiv, aber Ziel ungültig oder doppelt, grau = aus.</li>
-  <li><strong>Detail-Kopf</strong> &mdash; Der Titel <em>M{id}</em> (bei mehreren Geräten <em>KS-2 &middot; M3</em>) und &times;; darunter stehen <strong>Einstellungen</strong>, Auslastung und Programme linear untereinander.</li>
-  <li><strong>Alias</strong> &mdash; Randloses Eingabefeld direkt unter dem Titel, gestaltet als dezenter Untertitel statt als Formularfeld (max. 20 Zeichen) &mdash; die editierbare Unterstreichung erscheint erst bei Fokus/Klick.</li>
-  <li><strong>Ausgabefelder</strong> &mdash; Die editierbaren Felder: <strong>Ausgabemodus</strong> (Aus&nbsp;/&nbsp;UDP&nbsp;/&nbsp;RTP &mdash; eine Button-Gruppe vereint Protokoll und An/Aus; Wechsel auf Aus schaltet nur den Stream ab, das zuletzt genutzte Protokoll bleibt gemerkt), <strong>Zieladresse IP : Port</strong> als verbundenes Feld (Unicast oder Multicast), <strong>Quellport</strong> (1000&ndash;65535, Default 1000), und <strong>Rate (Mbps)</strong> als verbundenes Feld aus Auswahl (VBR / CBR&nbsp;auto / CBR) und Wert (deaktiviert, außer bei CBR).</li>
-  <li><strong>Auslastung</strong> &mdash; Der Füllraten-Balken mit seinem Wert in Mbps, unter den Ausgabefeldern.</li>
-  <li><strong>Programme&nbsp;(n)</strong> &mdash; Nach dem zweiten Divider eine Tabelle (Programmname / Typ / CA / SID, gleiches Styling wie die Programme-Tabelle der Tuner-Eingänge) mit allen Programmen (unter 1024&nbsp;px etwa zehn Zeilen sichtbar, der Rest scrollt) und einem zusätzlichen Link-Symbol pro Zeile zurück zum Programm auf <em>Verarbeitung</em> &rsaquo; Programme am zugehörigen Tuner. Leere Modulatoren zeigen &bdquo;Keine Programme zugewiesen&ldquo;.</li>
-  <li><strong>Schnelleinstellungen</strong> &mdash; Der Button im Kopf der Karte <em>Ausgänge</em> öffnet einen Dialog, der alle sichtbaren Modulatoren auf einmal bearbeitet (der Filter <em>Gerät</em> grenzt sie ein): Zieladresse und Zielport (gleich oder fortlaufend) und ein Ausgabemodus-Select (unverändert / Aus / UDP / RTP). Leere Felder bleiben unangetastet; eine Vorschau listet die resultierende IP:Port &middot; Modus und markiert doppelte Ziele, mit <em>Kollidierende überspringen</em>. Sein <em>Übernehmen</em> speichert sofort.</li>
-  <li><strong>Übernehmen</strong> (im Detail) prüft diesen Modulator: eine ungültige Zieladresse, ein ungültiger Ziel- oder Quellport bleibt rot und blockiert das Speichern; fehlt IP oder Port, wird der Ausgang abgeschaltet. Ein doppeltes Ziel (gleiche IP und gleicher Port) wird nur amber markiert.</li>
+<h3>MPTS: ein Stream je Modulator</h3>
+<ul class="list-disc">
+  <li>Modulator in der Liste anklicken.</li>
+  <li>Ausgabemodus, Zieladresse, Ports und Datenrate einstellen. Ein Alias ist möglich.</li>
+  <li>Darunter stehen die Auslastung und die Programme.</li>
+  <li><em>Schnelleinstellungen</em> ändert alle Modulatoren auf einmal und speichert sofort.</li>
+</ul>
+
+<h3>Gut zu wissen</h3>
+<ul class="list-disc">
+  <li>Ohne Adresse oder Port wird ein Stream beim Speichern ausgeschaltet.</li>
+  <li>Doppelte Ziele sind erlaubt, werden aber gelb markiert.</li>
 </ul>
 
 <!-- ============================================ -->
 <h2 id="device">6. Gerät</h2>
-<p>Hardware-Identität und hardwarenahe Aktionen. Ein Bereich mit sechs untereinander gestapelten Karten in dieser Reihenfolge: Geräteinfo, Update, Gerätename, Belüftung, Passwort, Neustart.</p>
-
-<h3>Geräteinfo</h3>
-<p>Eine Karte, eine Tabelle mit Zeilenlinien (auf schmalen Bildschirmen Label über Wert): read-only Identität (Gerätename/Produkt-Typ, Hardware-Version, Seriennummer, Firmware-Version, Build-Datum, Port-Anzahl) gefolgt von Live-Telemetrie (Uptime, CPU- und Board-Temperatur, Spannungen und Temperaturen PSU&nbsp;1 / PSU&nbsp;2, <strong>IP-Ausgangsbitrate</strong> live aus den aktiven Ausgangs-Streams berechnet, IP-Ausgangsauslastung als Prozentsatz einer fest angenommenen 1000-Mbps-Leitung). Keine Übernehmen-Schaltfläche &mdash; alles hier ist nur Anzeige; der Bitratenwert spiegelt den Zustand zum Zeitpunkt des Seitenaufrufs wider. Hervorgehoben werden nur Abweichungen (Warnfarbe und Tooltip), z.&nbsp;B. CPU-Temperatur ab 70&nbsp;&deg;C (maximal 80&nbsp;&deg;C); normale Werte bleiben neutral.</p>
-
-<h3>Update</h3>
-<p>Aktuelle Firmware-Version und Build-Datum sowie File-Picker für das Firmware-Image. Ein Warnhinweis zwischen File-Picker und Button sagt, dass das Gerät nach erfolgreichem Installieren automatisch neu startet &mdash; alle aktiven Streams werden kurz unterbrochen. <em>Hochladen &amp; installieren</em> (Warnfarbe) wird aktiv, sobald eine Datei gewählt ist.</p>
-
-<h3>Gerätename (benutzerdefiniert)</h3>
-<p>Editierbarer Custom-Name für das Gerät, getrennt vom read-only Produkt-Typ-Feld im Info-Bereich. Der Custom-Name erscheint im Footer ("CustomName &middot; MIP 16&#8209;06 &middot; Firmware") sowie im Snapshot-Header neben dem Produkt-Typ. Inline-<em>Übernehmen</em> persistiert den Namen.</p>
-
-<h3>Belüftung</h3>
-<p>Lüftermodus-Auswahl: <em>Standard</em>, <em>Hoch</em> oder <em>Maximum</em>. Übernehmen persistiert die Wahl (kein Reboot nötig).</p>
-
-<h3>Passwort</h3>
-<p>Drei Felder (Aktuell / Neu / Bestätigen) mit Auge-Toggle pro Feld. Mindestens 8 Zeichen; Neu und Bestätigen müssen übereinstimmen. Submit löst Toast und Log-Eintrag aus; die echte gerätseitige Persistenz folgt mit der API-Integration.</p>
-
-<h3>Neustart</h3>
-<p>Ein einzelner <em>Jetzt neustarten</em>-Button (Warnfarbe). Rückfrage erforderlich &mdash; ein 10-Sekunden-Fortschrittsoverlay begleitet den Restart, danach lädt der Browser auf Overview zurück.</p>
+<ul class="list-disc">
+  <li><strong>Geräteinfo:</strong> Versionen, Temperaturen, Spannungen, Datenrate. Gelb = auffälliger Wert.</li>
+  <li><strong>Update:</strong> Firmware-Datei wählen und <em>Hochladen &amp; installieren</em>. Das Gerät startet neu.</li>
+  <li><strong>Gerätename:</strong> eigener Name, erscheint unten auf jeder Seite.</li>
+  <li><strong>Belüftung:</strong> Standard, Hoch oder Maximum.</li>
+  <li><strong>Passwort:</strong> mindestens 8 Zeichen.</li>
+  <li><strong>Neustart:</strong> dauert kurz. Alle Streams werden unterbrochen.</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="network">7. Netzwerk</h2>
-<p>Ein Bereich mit drei untereinander gestapelten Karten: <em>Ethernet-Schnittstellen</em>, <em>SNMP</em> und <em>Nachbargeräte</em>. <em>Nachbargeräte</em> ist nur Anzeige; die anderen Karten tragen einen eigenen inline <em>Übernehmen</em>-Button am Ende. Es gibt keine seitenweite Action-Bar &mdash; Speichern ist immer auf eine Karte beschränkt.</p>
-
-<h3>Ethernet</h3>
-<p>Pro Schnittstelle (ETH1 / ETH2): Rolle, IP-Modus (DHCP / statisch), IP, Maske, Gateway, DNS&nbsp;1, DNS&nbsp;2, MAC. Bei DHCP=ein werden die statischen IP-Felder schreibgeschützt und dezent ausgegraut.</p>
-
-<h3>SNMP</h3>
-<p>SNMP-Agent: Aktivieren/Deaktivieren, Version, Lese- und Schreib-Community-Strings, Trap-Host + Port. Bei Agent=aus sind die abhängigen Felder deaktiviert (nicht nur schreibgeschützt), damit klar ist, dass sie keinen Effekt haben.</p>
-
-<h3>Nachbargeräte</h3>
-<p>Read-only-Tabelle erkannter Netzwerknachbarn. <em>Geräte verwalten</em> öffnet den Dialog für <a href="#headends" class="link link-primary link-hover">mehrere Geräte</a>.</p>
+<p>Jede Karte hat ihren eigenen Speichern-Button.</p>
+<ul class="list-disc">
+  <li><strong>Ethernet:</strong> Adressen für ETH1 und ETH2, automatisch (DHCP) oder fest.</li>
+  <li><strong>SNMP:</strong> Zugang für Überwachungssoftware.</li>
+  <li><strong>Nachbargeräte:</strong> im Netzwerk gefundene Geräte.</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="output-signal">8. Ausgangssignal</h2>
-<p>Ein Bereich mit zwei untereinander gestapelten Karten: <em>Ausgangstyp</em> und <em>SAP</em>.</p>
-
-<h3>Ausgangstyp</h3>
-<p>Zwei Einstellungen: TS-Typ (SPTS / MPTS) und TS-Pakete-pro-IP-Frame (1&nbsp;&ndash;&nbsp;7). Beide Einstellungen erfordern einen Geräte-Neustart, deshalb ist <em>Übernehmen und neustarten</em> (Warnfarbe) der einzige CTA und immer sichtbar. Ohne Änderung zeigt ein Klick nur &bdquo;Keine Änderungen&ldquo;; mit Änderung listet die Rückfrage jede Änderung (alt &rarr; neu) und die Folge.</p>
-
-<h3>SAP</h3>
-<p>Eigener inline <em>Übernehmen</em>-Button. Session-Announcement-Protocol-Ankündigungen: ein/aus + Ankündigungsintervall (10&nbsp;&ndash;&nbsp;3600&nbsp;Sekunden). SAP ermöglicht IPTV-Clients die automatische Erkennung der vom Gerät gesendeten Streams.</p>
+<ul class="list-disc">
+  <li><strong>Ausgangstyp:</strong> SPTS oder MPTS und TS-Pakete je IP-Paket. Danach startet das Gerät neu.</li>
+  <li><strong>SAP:</strong> Damit finden IPTV-Empfänger die Streams selbst.</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="data">9. Daten</h2>
-<p>Ein Bereich mit zwei untereinander gestapelten Karten: <em>Dokumentation</em> und <em>SAT-Datenbank</em>.</p>
 
 <h3>Dokumentation</h3>
-<p>Exporte aus der aktuellen Konfiguration, je eine Zeile: ein Button, der die Aktion benennt, und daneben eine kurze Beschreibung (auf schmalen Bildschirmen darunter). Alle Buttons sind gleich breit.</p>
-<ul>
-  <li><strong>Snapshot öffnen</strong> &mdash; Erzeugt ein self-contained HTML-Dokument und öffnet es in einem neuen Tab, vollständig lokalisiert in der aktuellen UI-Sprache (Englisch oder Deutsch). Der Kopfbereich zeigt Produkt-Typ und (falls gesetzt) den Custom-Gerätenamen durch einen Punkt getrennt, dazu 8 Info-Kacheln (Device, Firmware, Serial number, IP, Board temperature, Fan mode, SMARTPortal, Total bitrate). Darunter: Tuner-Eingänge, die Output-streams-Tabelle (gleiche Spalten/Reihenfolge/Sortierung wie auf der Overview-Seite &mdash; Off-/inaktive Ausgänge werden mit aufgeführt, gedämpft) sowie die LCN-Liste. Eine schwebende <em>Drucken</em>-Schaltfläche oben rechts öffnet den Browser-Druckdialog (auch zum Speichern als PDF); die Schaltfläche blendet sich im Druck via <code>@media print</code> selbst aus.</li>
-  <li><strong>Konfiguration als JSON herunterladen</strong> &mdash; Gerätekonfiguration im JSON-Format zur Auswertung und maschinellen Weiterverarbeitung. Sie enthält viele, aber nicht alle Einstellungen und ist nicht die Konfigurationsdatei (siehe <a href="#config" class="link link-primary link-hover">13. Konfigurationsdatei</a>).</li>
-  <li><strong>Stream-Liste als CSV herunterladen</strong> &mdash; Eine Zeile je Ausgangsstream (SPTS) bzw. aktivem MPTS mit Ziel-IP, Port, SID, TSID und ONID; alle Geräte, bei mehreren mit Spalte Gerät.</li>
-  <li><strong>LCN-Liste als CSV herunterladen</strong> &mdash; Eine Zeile pro LCN-Eintrag, aufsteigend nach LCN sortiert; alle Geräte.</li>
-  <li><strong>M3U-Playlist herunterladen</strong> &mdash; Die Kanal-Playlist im AXING-MIP-Format. Header <code>#EXTM3U</code>; pro Kanal eine <code>#EXTINF:0,&lt;lcn&gt;. &lt;name&gt;</code>-Zeile gefolgt von <code>&lt;proto&gt;://@&lt;ip&gt;:&lt;port&gt;?stype=&hellip;&amp;onid=&hellip;&amp;tsid=&hellip;&amp;svcid=&hellip;</code>. Aufsteigend nach LCN sortiert; LCN&nbsp;=&nbsp;0-Einträge erscheinen am Ende ohne LCN-Präfix.</li>
-  <li><strong>SAT&gt;IP-Multicast-Liste herunterladen</strong> &mdash; Fünf-Zeilen-Datei, die auf die IPTV-Port-IP (ETH2) für SAT&gt;IP-Clients verweist. Body: <code>#EXTM3U_DOWNLOAD</code> / <code>#EXTUPDATE: On</code> / <code>#EXTUSE_NIT_LCN: Off</code> / <code>#EXTUSE_SDT_NAME: Off</code> / <code>http://&lt;ip&gt;/satip.m3u</code>.</li>
+<ul class="list-disc">
+  <li><strong>Snapshot öffnen:</strong> Übersicht zum Drucken oder als PDF.</li>
+  <li><strong>Konfiguration als JSON:</strong> zur Auswertung. Sie lässt sich nicht importieren.</li>
+  <li><strong>Stream-Liste (CSV):</strong> alle Streams mit Zielen.</li>
+  <li><strong>LCN-Liste (CSV):</strong> alle Kanalnummern.</li>
+  <li><strong>M3U-Playlist:</strong> Senderliste für Abspielgeräte.</li>
+  <li><strong>SAT&gt;IP-Liste:</strong> für SAT&gt;IP-Empfänger.</li>
 </ul>
 
 <h3>SAT-Datenbank</h3>
-<p>Statistik (Datum, Satelliten- / Transponder- / Programmzahl) plus die Aktion <em>Update von AXING</em> &mdash; ein Live-Fetch von <code>satdb.axing.com</code>, der die aktuellste komprimierte Datenbank herunterlädt. (Das Hochladen einer eigenen SAT-DB-Datei wurde entfernt; das AXING-gehostete Update ist der kanonische Weg.)</p>
+<ul class="list-disc">
+  <li><em>Von AXING aktualisieren</em> lädt die neueste Senderdatenbank.</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="cam">10. CAM</h2>
-<p>Verwaltung der 6 CI-Modulsteckplätze (Common Interface) zur Entschlüsselung verschlüsselter Pay-TV-Programme. Eigener Maintenance-Bereich, nur bei Geräten mit CI-Steckplätzen sichtbar (Funktion <em>CAM</em> unter Lizenzen). CAM hat drei Artikel als Tabs: <em>Programme</em>, <em>CI-Menü</em>, <em>Log</em>.</p>
-
-<h3>Programme</h3>
-<p>Listet alle Programme auf, die CAM-Steckplätzen zugewiesen sind. Ein Slot-Filter-Dropdown oben (<em>Alle Steckplätze</em> + CI&nbsp;1&hellip;CI&nbsp;6, wie das Filtermuster auf der Processing-Seite) &mdash; leere Steckplätze sind gelistet, aber deaktiviert. Jede Zeile lässt sich aufklappen für die PID-Entschlüsselungseinstellungen:</p>
-<ul>
-  <li><strong>Entschlüsseln</strong> &mdash; Die PID wird vom Modul entschlüsselt (Standard).</li>
-  <li><strong>Durchleiten</strong> &mdash; Die PID wird ohne Entschlüsselung weitergegeben.</li>
-  <li><strong>Sperren</strong> &mdash; Die PID wird aus dem Stream entfernt. Nicht verfügbar für ECM-PIDs.</li>
+<p>CI-Module entschlüsseln Pay-TV. Den Bereich gibt es nur bei Geräten mit Steckplätzen.</p>
+<ul class="list-disc">
+  <li><strong>Programme:</strong> alle Programme mit CAM. Je PID wählst du: Entschlüsseln, Durchleiten oder Sperren. Die Änderung gilt sofort.</li>
+  <li><strong>CI-Menü:</strong> Menü des Moduls, zum Beispiel für Abo-Informationen.</li>
+  <li><strong>Log:</strong> Ereignisse der Module.</li>
 </ul>
-<p>PID-Modus-Änderungen werden sofort persistiert (kein Übernehmen erforderlich) &mdash; eine Zeile, ein Save. Programme, die einem CAM zugewiesen sind, deren Tuner aber deaktiviert oder deren Auswahl abgeschaltet wurde, erscheinen mit dem roten Status "Nicht aktiv" (verwaist).</p>
-
-<h3>CI-Menü</h3>
-<p>Interaktives Menü des CI-Moduls: Modulinformationen, CA-Systemdetails, Abonnementstatus und modulspezifische Einstellungen. Steckplatz über das Dropdown wählen (leere Steckplätze sind deaktiviert). Unter-Seiten navigiert man über Chevron-Zeilen und eine <em>Zurück</em>-Schaltfläche.</p>
-
-<h3>Log</h3>
-<p>CAM-spezifisches Ereignis-Log. Nach Steckplatz (Alle / CI&nbsp;1&hellip;CI&nbsp;6) und Schweregrad (Alle / Info / Warnung / Fehler) filtern. Als <code>mip-16-06-cam.log</code> herunterladen. <em>Leeren</em> entfernt den Puffer nach einem Bestätigungs-Dialog (Fehlerfarbe &mdash; das Log ist danach weg). Filter stehen links, Aktionen rechts; bei wenig Platz bekommt jede Gruppe eine eigene Zeile und füllt sie aus.</p>
 
 <!-- ============================================ -->
 <h2 id="cas">11. CAS</h2>
-<p>Platzhalter-Bereich für die Conditional-Access-System-Konfiguration, nur sichtbar, wenn die Funktion <em>Simulcrypt</em> aktiviert ist (siehe <a href="#licenses" class="link link-primary link-hover">14. Lizenzen</a>). Kommt in einer späteren Version.</p>
+<ul class="list-disc">
+  <li>Nur sichtbar mit der Funktion Simulcrypt. Folgt in einer späteren Version.</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="portal">12. SMARTPortal</h2>
-<p>Zugangsdaten für die AXING-SMARTPortal-Fernverwaltungsplattform: Benutzername, Key, Standort, Land, Ort, PLZ, plus eine <em>Support</em>-Checkbox. Das Key-Feld hat ein Auge-Toggle, um den Wert kurz zur Verifikation anzuzeigen. Eigener inline <em>Übernehmen</em>-Button.</p>
+<ul class="list-disc">
+  <li>Zugangsdaten für die Fernverwaltung von AXING.</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="config">13. Konfigurationsdatei</h2>
-<p>Drei Karten: Gerätekonfiguration exportieren, importieren und löschen (eine Spalte per Default, zwei ab 1280&nbsp;px).</p>
-
-<ul>
-  <li><strong>Gerätekonfiguration exportieren</strong> &mdash; Lädt die ganze Anlage (alle Geräte und die LCN-Liste) als JSON-Datei herunter, die sich wieder importieren lässt.</li>
-  <li><strong>Gerätekonfiguration importieren</strong> &mdash; Eine zuvor exportierte JSON hochladen und bestätigen; sie ersetzt alle Geräte, danach werden die aktiven Tuner neu gesucht. Die Rückfrage (Warnfarbe) nennt, dass alle aktuellen Einstellungen überschrieben und alle aktiven Streams unterbrochen werden.</li>
-  <li><strong>Gerätekonfiguration löschen</strong> &mdash; Setzt Tuner, Scans, Programme und Zuweisungen des <em>gewählten Geräts</em> auf Werkseinstellungen zurück. Ihre Netzwerkeinstellungen, der CAM-Hardware-Status sowie Theme/Sprache bleiben erhalten. Rückfrage erforderlich.</li>
+<ul class="list-disc">
+  <li><strong>Exportieren:</strong> sichert alle Geräte und die LCN-Liste in einer Datei.</li>
+  <li><strong>Importieren:</strong> stellt diese Datei wieder her. Alle Einstellungen werden überschrieben.</li>
+  <li><strong>Löschen:</strong> setzt Eingänge und Ausgänge des gewählten Geräts zurück. Netzwerk, Sprache und Darstellung bleiben.</li>
 </ul>
 
 <!-- ============================================ -->
 <h2 id="licenses">14. Lizenzen</h2>
-<p>Listet alle Funktionen des Geräts &mdash; Software-Lizenzen ebenso wie hardwareabhängige Funktionen: SMARTPortal, PID-Filterung, CAM und Simulcrypt. Jede zeigt <em>Permanent</em> oder <em>Nicht aktiviert</em>. CAM ist bei einem Gerät mit CI-Steckplätzen (MIP 16-06) permanent, ohne (MIP 8-00) nicht aktiviert. Die Bereiche <em>CAM</em> und <em>CAS</em> erscheinen nur, solange ihre Funktion (CAM bzw. Simulcrypt) permanent ist. Unter der Liste wendet ein File-Picker eine Lizenzdatei an.</p>
+<ul class="list-disc">
+  <li>Zeigt, welche Funktionen aktiviert sind.</li>
+  <li>Neue Funktionen schaltest du mit einer Lizenzdatei frei.</li>
+</ul>
 
 <!-- ============================================ -->
 <h2 id="logs">15. Log</h2>
-<p>Eigener Maintenance-Bereich. Liest das System-Log des Geräts:</p>
-<ul>
-  <li><strong>Modus</strong> &mdash; System / Status (Modus-Wechsel kommt mit der API-Integration).</li>
-  <li><strong>Level-Filter</strong> &mdash; Alle / Info / Warnung / Fehler (Warnung umfasst auch Fehler).</li>
-  <li><strong>Leeren</strong> &mdash; Leert den lokal gepufferten Log.</li>
-  <li><strong>Herunterladen</strong> &mdash; Speichert das aktuelle Log als <code>mip-16-06-system.log</code>.</li>
+<ul class="list-disc">
+  <li><strong>Quelle:</strong> System oder Status.</li>
+  <li><strong>Stufe:</strong> Alle, Info, Warnung (mit Fehlern) oder Fehler.</li>
+  <li><strong>Herunterladen</strong> speichert das Log als Datei.</li>
+  <li><strong>Löschen</strong> entfernt es nach Rückfrage.</li>
 </ul>
-<p>Filter stehen links, Aktionen rechts; bei wenig Platz bekommt jede Gruppe eine eigene Zeile und füllt sie aus. <em>Leeren</em> fragt vorher nach (Fehlerfarbe).</p>
-<p>Die Seite aktualisiert sich automatisch, wenn andere Browser-Tabs einen Log-Eintrag schreiben (via Storage-Event).</p>
 
 <hr class="border-0 border-t border-divider my-10">
 <p class="text-center text-base-content text-sm mt-6">AXING MIP 16-06 &middot; IPTV Streamer &middot; <a href="https://axing.com/" target="_blank" rel="noopener" class="link link-primary link-hover">axing.com</a></p>

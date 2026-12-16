@@ -8,6 +8,10 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** System- und CAM-Log: „Leeren“ heißt jetzt „Löschen“ (Button, Rückfrage, Hilfe).
+- **12-17** Hilfe (DE/EN): alle Kapitel neu geschrieben – kurz, Stichpunkte, ohne Fachjargon, auf dem heutigen Stand.
+- **12-17** Hilfe „Oberfläche — Grundlagen“ (DE/EN): gekürzt, Stichpunkte, ohne Fachjargon, veraltete Angaben (Action-Bar, Gerätetyp im Kopf) korrigiert.
+- **12-17** Klick auf das Logo im Header führt zur Übersicht.
 - **12-17** Angezeigte Firmware-Version 5.02 (Fußzeile, Übersicht, Geräteinfo, Ausdruck, Demo-Log).
 - **12-17** Ausgang: Badge hinter dem Titel zeigt den Ausgangstyp (SPTS/MPTS), bei gemischten Geräten beide.
 - **12-17** UI-Kit 3.3.0: gedrückte Buttons in Umschalt-Gruppen sind im Dark Mode deutlich heller (Regel jetzt im Kit); deaktivierte farbige Outline-Buttons sind gedämpft (Kit 3.2.1).
