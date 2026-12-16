@@ -737,8 +737,8 @@
     const searchLabel = document.getElementById("tsp-ab-search").closest("label");
     // -sm like the rest of the bar; once the table card is wide enough the selects replace it (container query,
     // so an open side nav or the MPTS panel narrowing the card switches back to the button instead of wrapping).
-    // Needs (measured): 52.3rem, +8rem with the Device select.
-    const bp = MULTI ? BAR_BP[62] : BAR_BP[54];
+    // Needs (measured, search at its 12rem minimum): 56.3rem, +8rem with the Device select, plus some air.
+    const bp = MULTI ? BAR_BP[66] : BAR_BP[58];
     searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
     renderTspToolbarSelects(searchLabel, bp);
     syncTspFilterModal();
@@ -753,10 +753,10 @@
   // Container-query breakpoints per card width (rem): hideBar hides the controls below it, showButton hides the
   // Filter button from it on. Literal class names, so Tailwind generates them.
   const BAR_BP = {
-    52: { hideBar: "@max-[52rem]:hidden", showButton: "@min-[52rem]:hidden" },
-    54: { hideBar: "@max-[54rem]:hidden", showButton: "@min-[54rem]:hidden" },
-    60: { hideBar: "@max-[60rem]:hidden", showButton: "@min-[60rem]:hidden" },
-    62: { hideBar: "@max-[62rem]:hidden", showButton: "@min-[62rem]:hidden" },
+    56: { hideBar: "@max-[56rem]:hidden", showButton: "@min-[56rem]:hidden" },
+    58: { hideBar: "@max-[58rem]:hidden", showButton: "@min-[58rem]:hidden" },
+    64: { hideBar: "@max-[64rem]:hidden", showButton: "@min-[64rem]:hidden" },
+    66: { hideBar: "@max-[66rem]:hidden", showButton: "@min-[66rem]:hidden" },
   };
   const barOpt = (v, text) => `<option value="${v}">${escapeHtml(text)}</option>`;
   // First entry = no filter (named after the column), followed by a disabled "No filter" hint and a rule,
@@ -2927,8 +2927,8 @@
       searchId: "ov-lcn-search", modalId: "ov-lcn-filter-modal", activeCount: lcnActiveFilterCount(), textFrom: "sm",
     })) return;
     const searchLabel = document.getElementById("ov-lcn-search").closest("label");
-    // Needs (measured): 49.6rem, +8rem with the Device select; see renderTspFilterBar.
-    const bp = MULTI ? BAR_BP[60] : BAR_BP[52];
+    // Needs (measured, search at its 12rem minimum): 53.6rem, +8rem with the Device select, plus some air; see renderTspFilterBar.
+    const bp = MULTI ? BAR_BP[64] : BAR_BP[56];
     searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
     renderLcnToolbarFilters(searchLabel, bp);
     lcnSyncFilterModal(lcnStatusCounts());

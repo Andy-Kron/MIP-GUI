@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.499">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.500">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -147,7 +147,7 @@
                  label. Static markup so typing focus survives table re-renders. -->
             <div class="flex flex-wrap items-center gap-2 py-2 ps-1 pe-4 border-b border-divider">
               <!-- Program-name search; twin of #ov-lcn-search, keep in sync by hand. -->
-              <label class="input input-ghost input-sm flex-1 min-w-[8rem]">
+              <label class="input input-ghost input-sm flex-1 min-w-[12rem]">
                 <span class="ico ico-search ico-16 text-base-content/60"></span>
                 <input type="text" id="tsp-ab-search" placeholder="Search program…"
                        data-i18n-placeholder="Search program…" oninput="setNameSearch(this.value)">
@@ -568,7 +568,7 @@
                (inserted by renderLcnFilterBar()) · Options · total counter. -->
           <div class="flex flex-wrap items-center gap-2 py-2 ps-1 pe-4 border-b border-divider">
             <!-- Twin of #tsp-ab-search, keep in sync by hand. -->
-            <label class="input input-ghost input-sm flex-1 min-w-[8rem]">
+            <label class="input input-ghost input-sm flex-1 min-w-[12rem]">
               <span class="ico ico-search ico-16 text-base-content/60"></span>
               <input type="text" id="ov-lcn-search" placeholder="Search program…"
                      data-i18n-placeholder="Search program…" oninput="lcnSearch(this.value)">
@@ -672,6 +672,6 @@
   <script src="./js/axing.js?v=3.0.101" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.425" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.426" defer></script>
 </body>
 </html>
