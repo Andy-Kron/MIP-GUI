@@ -735,7 +735,11 @@
       searchId: "tsp-ab-search", modalId: "tsp-filter-modal", activeCount: tspActiveFilterCount(),
     })) return;
     const searchLabel = document.getElementById("tsp-ab-search").closest("label");
-    searchLabel.nextElementSibling?.classList.add("lg:hidden", "btn-sm");   // -sm like the rest of the bar; from 64rem the selects replace it
+    // -sm like the rest of the bar; icon + text from 40rem (the shared button switches at 48rem); from 64rem the selects replace it.
+    const qf = searchLabel.nextElementSibling;
+    qf?.classList.add("lg:hidden", "btn-sm");
+    qf?.classList.replace("max-md:btn-square", "max-sm:btn-square");
+    qf?.querySelector("[data-i18n]")?.classList.replace("max-md:hidden", "max-sm:hidden");
     renderTspToolbarSelects(searchLabel);
     syncTspFilterModal();
     renderTspChipRow();
