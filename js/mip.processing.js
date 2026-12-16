@@ -744,7 +744,9 @@
   // carries the column name ("Tuner") and the other entries prefix it ("Tuner 2"), so the closed
   // select always says which filter it is. Below 64rem the Filter button and its modal do the job.
   function renderTspToolbarSelects(searchLabel) {
-    const focused = document.activeElement?.matches?.("[data-tsp-bar]") ? document.activeElement.dataset.fcol : null;
+    const ae = document.activeElement;
+    const focused = ae?.matches?.("[data-tsp-bar]") ? ae.dataset.fcol : null;
+    const focusedBtn = ae?.matches?.("[data-tsp-btn]") ? ae.dataset.fcol + ":" + ae.dataset.v : null;
     searchLabel.parentElement.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
     const mpts = TSTYPE === "mpts";
     const opt = (v, text) => `<option value="${v}">${escapeHtml(text)}</option>`;
@@ -767,7 +769,7 @@
       add("sel", t("Selection"), "w-40", opt("all", t("Selection")) + opt("active", t("Selected")) + opt("inactive", t("Not selected")), rowFilter, "filterSelection");
     }
     add("type", t("Type"), "w-28", opt("all", t("Type")) + ["TV", "Radio", "Data"].map((v) => opt(v, t("Type") + " " + t(v))).join(""), typeFilter, "filterType");
-    add("crypt", t("Encrypt"), "w-40", opt("all", t("Encrypt")) + ["FTA", "CA"].map((v) => opt(v, t("Encrypt") + " " + t(v))).join(""), cryptFilter, "filterCrypt");
+    add("crypt", t("Encrypt"), "", "", cryptFilter, "filterCrypt");   // two toggle buttons, see below
     if (tspMaxCi()) {
       let cams = opt("all", t("CAM")) + opt("any", t("CAM") + " " + t("Any")) + opt("none", t("CAM") + " " + t("None"));
       for (let i = 1; i <= tspMaxCi(); i++) cams += opt(i, "CI " + i);
@@ -775,11 +777,16 @@
     }
     const active = { he: heFilter !== 0, tuner: currentFilter !== 0, out: outputFilter !== "all", sel: rowFilter !== "all",
       type: typeFilter !== "all", crypt: cryptFilter !== "all", cam: camFilter !== "all" };
-    searchLabel.insertAdjacentHTML("afterend", sels.map((x) =>
+    // Encrypt is a join of two toggle buttons (FTA | CA); a click on the pressed one clears the filter.
+    const joinHtml = (x) => `<div class="join max-lg:hidden" data-tsp-bar role="group" aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}">` +
+      ["FTA", "CA"].map((v) => `<button type="button" class="btn join-item${x.value === v ? " btn-active border-warning" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
+        ` aria-pressed="${x.value === v}" onclick="${x.handler}('${x.value === v ? "all" : v}')">${escapeHtml(t(v))}</button>`).join("") + "</div>";
+    searchLabel.insertAdjacentHTML("afterend", sels.map((x) => x.col === "crypt" ? joinHtml(x) :
       `<select class="select max-lg:hidden ${x.cls}${active[x.col] ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
       ` aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
-    sels.forEach((x) => { searchLabel.parentElement.querySelector(`[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
-    if (focused) searchLabel.parentElement.querySelector(`[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
+    sels.filter((x) => x.col !== "crypt").forEach((x) => { searchLabel.parentElement.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
+    if (focused) searchLabel.parentElement.querySelector(`select[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
+    if (focusedBtn) { const [c, v] = focusedBtn.split(":"); searchLabel.parentElement.querySelector(`[data-tsp-btn][data-fcol="${c}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
   }
 
   // Number of active Programs-tab filters (search counts too, matching the
