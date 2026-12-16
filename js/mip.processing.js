@@ -1565,7 +1565,8 @@
     const host = document.getElementById("mpts-inline-host");
     const show = TSTYPE === "mpts" && currentSec === "services";
     if (host) {
-      host.style.display = show ? "" : "none";
+      // The wrapper carries the divider line, so it hides with the panel.
+      host.parentElement.style.display = show ? "" : "none";
       if (show) fillMptsPanel(host); else host.innerHTML = "";
     }
     if (window.getDrawerContext() === "mpts") fillMptsPanel(drawerPanel());
