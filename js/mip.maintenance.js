@@ -454,7 +454,7 @@
         + String(now.getMinutes()).padStart(2, "0");
       const TSTYPE = cfg.output.tstype || "spts";
 
-      const firmware = "4.05 (MIP)";
+      const firmware = "5.02 (MIP)";
       const serial = "8689350";
       const ip = (cfg.network && cfg.network.eth1 && cfg.network.eth1.ip) || "192.168.0.31";
       // Same demo placeholder as the live Device info card (no real sensor

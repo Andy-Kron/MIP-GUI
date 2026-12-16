@@ -1735,6 +1735,22 @@
     });
   }
 
+  // Output signal type behind the page title. Two badges when "All devices" shows SPTS and MPTS ones.
+  function paintTypeBadge() {
+    const h1 = document.querySelector("#main-content h1");
+    if (!h1) return;
+    if (!h1.parentElement.matches("[data-title-row]")) {
+      const row = document.createElement("div");
+      row.className = "flex flex-wrap items-center gap-3";
+      row.setAttribute("data-title-row", "");
+      h1.before(row);
+      row.append(h1);
+    }
+    h1.parentElement.querySelectorAll(".badge").forEach((b) => b.remove());
+    const types = [...new Set(HEADENDS.filter(inView).map((h) => (modeOfHeadend(h) === "mpts" ? "MPTS" : "SPTS")))];
+    h1.parentElement.insertAdjacentHTML("beforeend", types.map((type) => `<span class="badge badge-soft badge-info">${type}</span>`).join(""));
+  }
+
   // Headend filter above the tables; edits of hidden headends stay in the model.
   async function setHeadendFilter(value) {
     const select = document.querySelector("#he-filter-host select");
@@ -1746,8 +1762,10 @@
     localStorage.setItem("mip-headend-filter", String(value));
     if (select) select.value = String(value);
     sptsSelection.clear();
+    paintTypeBadge();
     render();
   }
+  paintTypeBadge();
   window.renderHeadendSelect({
     container: document.getElementById("he-filter-host"), value: heFilter, all: true, onChange: setHeadendFilter,
   });

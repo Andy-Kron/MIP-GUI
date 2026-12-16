@@ -604,7 +604,7 @@
     // isn't loaded for some reason.
     footer.innerHTML = `
       <div class="w-full max-w-screen-xl mx-auto flex items-center justify-between gap-3 px-4">
-        <span data-device-info>MIP 16-06 <span class="opacity-60">·</span> <span data-firmware>v4.05</span></span>
+        <span data-device-info>MIP 16-06 <span class="opacity-60">·</span> <span data-firmware>v5.02</span></span>
         <a href="https://axing.com/" target="_blank" rel="noopener"
            class="hover:text-primary inline-flex items-center gap-1">
           <span aria-hidden="true">©</span>
@@ -2272,7 +2272,7 @@
     const cfg = window.MipConfig.load(window.MipConfig.HOST);   // the device serving the UI
     const DEVICE_TYPE = "MIP 16-06";
     const customName = cfg.device?.name || DEVICE_TYPE;
-    const FW = "v4.05";  // static until Phase 6 wires the real firmware string
+    const FW = "v5.02";  // static until Phase 6 wires the real firmware string
 
     // Header breadcrumb: always the device type, never the custom name.
     document.querySelectorAll("[data-device-name]").forEach((el) => {

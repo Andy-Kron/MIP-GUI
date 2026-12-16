@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** Angezeigte Firmware-Version 5.02 (Fußzeile, Übersicht, Geräteinfo, Ausdruck, Demo-Log).
+- **12-17** Ausgang: Badge hinter dem Titel zeigt den Ausgangstyp (SPTS/MPTS), bei gemischten Geräten beide.
 - **12-17** UI-Kit 3.3.0: gedrückte Buttons in Umschalt-Gruppen sind im Dark Mode deutlich heller (Regel jetzt im Kit); deaktivierte farbige Outline-Buttons sind gedämpft (Kit 3.2.1).
 - **12-17** Wartung → Log: Quelle und Stufe als Button-Gruppen statt Selects.
 - **12-17** Wartung: Konfiguration „löschen“ heißt jetzt auch im Bestätigungs-Button „Löschen“ (EN „Delete“); Bestätigungsdialoge zeigen „Abbrechen“ statt „Cancel“.
