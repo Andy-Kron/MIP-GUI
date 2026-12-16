@@ -1310,7 +1310,7 @@
     dlg.id = "ov-batch-modal";
     dlg.className = "modal";
     dlg.innerHTML =
-      '<div class="modal-box max-w-[30rem] max-h-[96vh]" id="ov-batch-box"></div>' +
+      '<div class="modal-box max-w-[30rem] max-h-[calc(100dvh-2rem)]" id="ov-batch-box"></div>' +
       '<form method="dialog" class="modal-backdrop"><button>close</button></form>';
     document.body.appendChild(dlg);
     return dlg;
@@ -1436,7 +1436,7 @@
       '<p class="text-sm text-base-content/70 mb-4">' + n + " " + t("Modulators") + "</p>" +
       '<div id="ov-batch-fields"></div>' +
       '<div id="ov-batch-preview"></div>' +
-      '<div class="modal-action">' +
+      '<div class="modal-action sticky -bottom-6 -mx-6 -mb-6 border-t border-divider bg-base-100 px-6 py-3">' +
         '<button type="button" class="btn btn-ghost" ' +
           "onclick=\"document.getElementById('ov-batch-modal').close()\">" + t("Close") + "</button>" +
         '<button type="button" class="btn btn-primary px-8" onclick="applyMptsBatch()">' + t("Apply") + "</button>" +
@@ -1492,7 +1492,7 @@
     dlg.id = "ov-spts-batch-modal";
     dlg.className = "modal";
     dlg.innerHTML =
-      '<div class="modal-box max-w-[30rem] max-h-[96vh]" id="ov-spts-batch-box"></div>' +
+      '<div class="modal-box max-w-[30rem] max-h-[calc(100dvh-2rem)]" id="ov-spts-batch-box"></div>' +
       '<form method="dialog" class="modal-backdrop"><button>close</button></form>';
     document.body.appendChild(dlg);
     return dlg;
@@ -1619,7 +1619,7 @@
       '<p class="text-sm text-base-content/70 mb-4">' + n + " " + t("programs") + scopeHint + "</p>" +
       '<div id="ov-spts-batch-fields"></div>' +
       '<div id="ov-spts-batch-preview"></div>' +
-      '<div class="modal-action">' +
+      '<div class="modal-action sticky -bottom-6 -mx-6 -mb-6 border-t border-divider bg-base-100 px-6 py-3">' +
         '<button type="button" class="btn btn-ghost" ' +
           "onclick=\"document.getElementById('ov-spts-batch-modal').close()\">" + t("Close") + "</button>" +
         '<button type="button" class="btn btn-primary px-8" onclick="applySptsBatch()">' + t("Apply") + "</button>" +

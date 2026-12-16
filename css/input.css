@@ -785,12 +785,17 @@ body {
    viewport: 1 column, 2 columns from 30rem of card content — never 3. */
 :is([data-page="input"], [data-page="output"]) .rail-detail-panel { container-type: inline-size; }
 :is([data-page="input"], [data-page="output"]) .rail-detail-field-grid { grid-template-columns: minmax(0, 1fr); }
-@container (min-width: 30rem) {
-  :is([data-page="input"], [data-page="output"]) .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 29rem) {
+  [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Output has five short fields: three columns (two rows) once the card allows. */
-@container (min-width: 40rem) {
-  [data-page="output"] .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Tuner detail: three columns only where the card is really wide (under the
+   list row below 64rem); beside the list it never gets this far. */
+@container (min-width: 46rem) {
+  [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Output a bit later: "IP : Port" shares one column. */
+@container (min-width: 32rem) {
+  [data-page="output"] .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Signal parameters: the two tables sit side by side (3fr/2fr) only when the
    card itself has 36rem of content width; otherwise stacked. Programs is
@@ -835,10 +840,8 @@ body {
   [data-page="output"] .rail-detail-body { padding-inline: 0.5rem; }
 }
 @media (min-width: 64rem) {
-  /* Narrower than the tuner list: the programs table in the detail has one
-     column more (link to Processing). */
-  [data-page="output"] .rail-detail-rail { width: 30rem; flex-basis: 30rem; }
-  [data-page="output"] .rail-detail-rail:has(.multi-headend) { width: 32rem; flex-basis: 32rem; }
+  /* Same width as the tuner list on Input. */
+  [data-page="output"] .rail-detail-rail { width: 34rem; flex-basis: 34rem; }
   [data-page="output"] .rail-detail-body { overflow: auto; padding-inline: 1rem; }
   [data-page="output"] .rail-detail-head { padding-inline: 1rem; }
 }

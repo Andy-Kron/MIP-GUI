@@ -270,6 +270,7 @@
   "Input PID": "Eingangs-PID",
   "Output PID": "Ausgangs-PID",
   "Description": "Beschreibung",
+  "Destination IP : Port": "Zieladresse IP : Port",
   "Destination IP": "Zieladresse",
   "Dest. IP": "Ziel-IP",
   "Dest. Port": "Zielport",

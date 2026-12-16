@@ -118,18 +118,22 @@
     return streams;
   }
 
+  // Same rule as Output: a destination is IP and port, and only streams that are
+  // on can collide.
+  const destKey = (s) => s.ip + ":" + (+s.port || 1234);
+
   // Tuners and streams of every headend in view; duplicate destinations are
   // determined over all headends, filtered or not.
   function loadOverviewData() {
     const headends = window.MipConfig.headends();
     const cfgs = headends.map((h) => window.MipConfig.buildServicesFromScan(window.MipConfig.load(h)));
     const inView = (h) => heFilter === "all" || heFilter === h;
-    const tuners = [], spts = [], mpts = [], combinedEit = [], ipCount = {};
+    const tuners = [], spts = [], mpts = [], combinedEit = [], destCount = {};
     cfgs.forEach((cfg) => {
       const h = cfg.hid;
       const isSpts = cfg.output.tstype === "spts";
       const streams = isSpts ? buildSptsStreams(cfg) : buildMptsStreams(cfg);
-      streams.forEach((s) => { if (s.ip) ipCount[s.ip] = (ipCount[s.ip] || 0) + 1; });
+      streams.forEach((s) => { if (s.on && s.ip) destCount[destKey(s)] = (destCount[destKey(s)] || 0) + 1; });
       if (!inView(h)) return;
       for (let ti = 1; ti <= MipConfig.tunerCount(h); ti++) {
         tuners.push(loadTunerView(h, ti, cfg.tuners[String(ti)] || null));
@@ -144,12 +148,12 @@
     });
     spts.forEach((s, i) => { s.t = "S" + (i + 1); });
     const streams = spts.concat(mpts);
-    const dupIps = {};
-    for (const ip in ipCount) if (ipCount[ip] > 1) dupIps[ip] = true;
+    const dupDests = {};
+    for (const key in destCount) if (destCount[key] > 1) dupDests[key] = true;
     // Columns follow SPTS as soon as one SPTS headend is in view.
     const mode = cfgs.some((c) => inView(c.hid) && c.output.tstype === "spts") ? "spts" : "mpts";
     return {
-      cfgs: cfgs.filter((c) => inView(c.hid)), mode, tuners, streams, dupIps, combinedEit,
+      cfgs: cfgs.filter((c) => inView(c.hid)), mode, tuners, streams, dupDests, combinedEit,
       activeStreamCount: streams.filter((s) => s.on).length,
     };
   }
@@ -327,7 +331,7 @@
     thead.innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>`;
   }
 
-  function renderStreamRow(s, TSTYPE, dupIps) {
+  function renderStreamRow(s, TSTYPE, dupDests) {
     // Both modes land on the Output tab (editable there) — deep-link with a
     // highlight so the target row flashes, same effect Output's own
     // "Open in Processing" link uses. mip.output.js already parses
@@ -346,7 +350,7 @@
     const idCell = `<td><a class="link font-mono" href="${href}" title="${label}">${s.t}</a></td>`;
     const modeCell = `<td>${modeLabel}</td>`;
     // Duplicate destination: warning colour plus icon + tooltip (never colour alone)
-    const ipCell = dupIps[s.ip]
+    const ipCell = !off && dupDests[destKey(s)]
       ? `<td class="text-warning" title="${t("Duplicate destination")}"><span class="inline-flex items-center gap-1.5">${s.ip}<span class="ico ico-triangle-warn" role="img" aria-label="${t("Duplicate destination")}"></span></span></td>`
       : `<td>${s.ip}</td>`;
     const portCell = `<td>${s.port}</td>`;
@@ -379,7 +383,7 @@
       </tr>`;
   }
 
-  function renderStreamsTable({ streams, mode, dupIps, activeStreamCount, combinedEit }) {
+  function renderStreamsTable({ streams, mode, dupDests, activeStreamCount, combinedEit }) {
     const tbody = $("overview-streams-tbody");
     const countEl = $("overview-streams-count");
     if (!tbody) return;
@@ -391,9 +395,9 @@
       tbody.innerHTML = window.emptyRow(colspan, `${t("No output streams")} — ${t("scan tuners in Input first")}`);
     } else {
       // Off MPTS outputs may have no destination at all (empty string); those
-      // never enter dupIps. EIT rows are monitoring-only and excluded from the
+      // never enter dupDests. EIT rows are monitoring-only and excluded from the
       // "{active} / {total}" count — same convention as the Output tab.
-      tbody.innerHTML = streams.map((s) => renderStreamRow(s, mode, dupIps)).join("")
+      tbody.innerHTML = streams.map((s) => renderStreamRow(s, mode, dupDests)).join("")
         + combinedEit.map(renderCombinedEitOverviewRow).join("");
     }
     // Active/total hint mirrors the Tuner inputs card ("N / M").

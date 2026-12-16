@@ -126,3 +126,9 @@ IDs bleiben stabil, weil Code-Kommentare darauf verweisen.
   nur an den betroffenen Zeilen ändern (`syncRows`); wo neu gebaut werden muss, hält der
   Wrapper währenddessen per `min-height` seine Höhe (diese Absicherung ist noch nicht am
   Gerät geprüft). Messen: [IOS_TEST.md](IOS_TEST.md).
+- **S47** — Ein Flex-Item mit `margin-inline: auto` (`.shell-row` im Body) schrumpft ohne Breite
+  auf seinen Inhalt. Die Shell sitzt dann je nach Seiteninhalt anders (auf Maintenance 6 px
+  Versatz zwischen offener und geschlossener Sidebar). Fix: `width: 100%` dazu.
+- **S48** — Safari gibt einem angeklickten Button keinen Fokus. Das zuletzt benutzte Feld bleibt
+  `document.activeElement`, und ein Neuzeichnen, das das aktive Feld schont, lässt den alten Wert
+  stehen (nach Apply/Discard). Fix: vor dem Neuzeichnen `blur()`.
