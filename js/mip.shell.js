@@ -226,12 +226,14 @@
   function helpHref() {
     return currentLang() === "de" ? "help-de.html" : "help.html";
   }
+  // The language file takes over this script's ?v=, so a release that bumps it also fetches fresh texts.
+  const assetVersion = document.currentScript ? new URL(document.currentScript.src).search : "";
   (function loadLang() {
     const lang = currentLang();
     if (lang === "en") return;
     try {
       const xhr = new XMLHttpRequest();
-      xhr.open("GET", "lang/" + lang + ".json", false);
+      xhr.open("GET", "lang/" + lang + ".json" + assetVersion, false);
       xhr.send();
       if (xhr.status === 200) _LANG = JSON.parse(xhr.responseText);
     } catch (e) { /* missing file or file:// — render English as fallback */ }
@@ -2191,6 +2193,9 @@
     document.getElementById("sidebar-toggle")?.click();
   });
 
+  // A scan result counts as received unless it says otherwise: Locked / Not locked are the only two.
+  window.isLocked = (status) => !!status && status !== "Not locked";
+
   // === System status indicator ====================================================
   // Computes overall device health from tuner scan + CAM hardware state and
   // paints data-sys onto the sidebar entry tagged [data-sys-target] (the
@@ -2199,7 +2204,7 @@
   //
   // Three states:
   //   err  — any enabled tuner without a Locked scan, or any CAM slot in error
-  //   warn — any tuner reporting "Weak signal", or any CAM-decrypt service
+  //   warn — any CAM-decrypt service
   //          that isn't actually selected/enabled (orphan)
   //   ok   — everything green, or no enabled tuners yet
   window.updateSystemStatus = function () {
@@ -2216,9 +2221,7 @@
         try {
           const scan = JSON.parse(scanRaw);
           const st = scan.signal && scan.signal.status;
-          if (st === "Locked") { /* ok */ }
-          else if (st === "Weak signal") hasWarn = true;
-          else hasErr = true;
+          if (!window.isLocked(st)) hasErr = true;
         } catch (e) { hasErr = true; }
       }
       try {

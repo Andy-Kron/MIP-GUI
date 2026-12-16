@@ -473,8 +473,8 @@
         try { sc = JSON.parse(localStorage.getItem(MipConfig.scanKey(HID, i))); } catch (e) {}
         const en = tc ? tc.inputSignal !== "off" : false;
         const sig = sc ? sc.signal : null;
-        const locked = sig ? sig.status === "Locked" : false;
-        let status = en ? (locked ? t("Locked") : t("No lock")) : t("Disabled");
+        const locked = window.isLocked(sig && sig.status);
+        let status = en ? (locked ? t("Locked") : t("Not locked")) : t("Disabled");
         let statusClr = locked ? "#2dce89" : "#e85d6f";
         if (!en) statusClr = "#565e68";
         const lnbMode = tc ? tc.lnbMode || "legacy" : "legacy";

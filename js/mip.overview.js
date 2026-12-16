@@ -248,13 +248,11 @@
     }
 
     // Pip color mirrors Input page's tuner-sidebar logic: Locked → success,
-    // Weak signal → warning, anything else (incl. no scan) → error.
+    // anything else (incl. no scan) → error.
     // Disabled tuners short-circuited above with an empty pip cell.
     const hasSignal = tu.sig && tu.sig.status;
-    const pipCls =
-      hasSignal && tu.sig.status === "Locked"      ? "pip-success" :
-      hasSignal && tu.sig.status === "Weak signal" ? "pip-warning" :
-                                                     "pip-error";
+    const locked = window.isLocked(hasSignal);
+    const pipCls = locked ? "pip-success" : "pip-error";
     const isSat = tu.inputSignal === "DVB-S/S2/S2X";
     const isTer = tu.inputSignal === "DVB-T/T2";
 
@@ -288,8 +286,8 @@
     return `
       <tr class="row-hover">
         <td><span class="pip ${pipCls}" role="img"
-                  aria-label="${hasSignal ? tu.sig.status : t("Not scanned")}"
-                  title="${hasSignal ? tu.sig.status : t("Not scanned")}"></span></td>
+                  aria-label="${hasSignal ? t(locked ? "Locked" : "Not locked") : t("Not scanned")}"
+                  title="${hasSignal ? t(locked ? "Locked" : "Not locked") : t("Not scanned")}"></span></td>
         ${headendCell(tu.hid)}
         <td><a class="link font-mono" href="inputrf.html?he=${tu.hid}&tuner=${tu.n}">T${tu.n}</a></td>
         <td>${systemLabel}</td>

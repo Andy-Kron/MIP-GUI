@@ -37,7 +37,21 @@
   let filter = +localStorage.getItem("mip-headend-filter") || "all";
   if (filter !== "all" && HEADENDS.indexOf(filter) === -1) filter = "all";
   const allIds = () => HEADENDS.flatMap((h) => Array.from({ length: window.MipConfig.tunerCount(h) }, (_, i) => tunerId(h, i + 1)));
-  const visibleIds = () => allIds().filter((id) => filter === "all" || hidOf(id) === filter);
+  // Column filters (not persisted); "" = off. status is a railStatus rank.
+  const NO_FILTERS = { tuner: "", freq: "", pol: "", status: "" };
+  let colFilter = { ...NO_FILTERS };
+  const filtersOn = () => filter !== "all" || Object.values(colFilter).some((v) => v !== "");
+  function matchesFilters(id) {
+    const cfg = tunerConfigs[id];
+    const { tuner, freq, pol, status } = colFilter;
+    return (filter === "all" || hidOf(id) === filter)
+      && (!tuner || numOf(id) === +tuner)
+      && (!freq || String(railFreq(cfg)).startsWith(freq))
+      && (!pol || railPol(cfg) === pol)
+      && (status === "" || railStatus(id).rank === +status);
+  }
+  // The open tuner stays listed even when it no longer matches, so its input survives.
+  const visibleIds = () => allIds().filter((id) => id === activeTuner || matchesFilters(id));
   const tunerConfigs = {};
   let activeTuner = null;   // no tuner selected on load
   let detail = null;        // the mounted template clone, or null
@@ -257,15 +271,14 @@
   const railFreq = (cfg) => cfg && cfg.inputSignal !== "off" && cfg.freq ? cfg.freq : "";
   const railPol = (cfg) => railFreq(cfg) && cfg.inputSignal === "DVB-S/S2/S2X" ? cfg.pol : "";
 
-  // rank = sort order by urgency: No lock, Weak signal, Locked, Off.
+  // rank = sort order by urgency: Not locked, Locked, Off.
   function railStatus(tunerNum) {
-    if (tunerConfigs[tunerNum]?.inputSignal === "off") return { rank: 3, cls: "", label: "Off" };
+    if (tunerConfigs[tunerNum]?.inputSignal === "off") return { rank: 2, cls: "", label: "Off" };
     let status;
     try { status = JSON.parse(localStorage.getItem(scanKeyOf(tunerNum)))?.signal?.status; }
-    catch (e) { /* unreadable scan counts as no lock */ }
-    if (status === "Locked") return { rank: 2, cls: "badge-success", label: "Locked" };
-    if (status === "Weak signal") return { rank: 1, cls: "badge-warning", label: "Weak signal" };
-    return { rank: 0, cls: "badge-error", label: "No lock" };
+    catch (e) { /* unreadable scan counts as not locked */ }
+    if (window.isLocked(status)) return { rank: 1, cls: "badge-success", label: "Locked" };
+    return { rank: 0, cls: "badge-error", label: "Not locked" };
   }
 
   // Visible ids in the chosen column order; dashes stay at the bottom both ways.
@@ -312,8 +325,9 @@
           </tr>
         `;
       });
-      tb.innerHTML = h;
+      tb.innerHTML = h || window.emptyRow(6, t("No matches"));
     }
+    paintFilters();
     visibleIds().forEach(updateRailRow);
     paintSortHeads();
     markActiveTuner();
@@ -337,10 +351,10 @@
     freqEl.textContent = railFreq(cfg) || "—";
     polEl.textContent = railPol(cfg) || "—";
 
-    // Badge color: disabled = neutral, scanned-Locked = success, Weak = warning,
+    // Badge color: disabled = neutral, scanned-Locked = success,
     // anything else = error (enabled tuner without a lock is an error state).
     const { cls, label } = railStatus(tunerNum);
-    badge.classList.remove("badge-success", "badge-warning", "badge-error");
+    badge.classList.remove("badge-success", "badge-error");
     if (cls) badge.classList.add(cls);
     badge.textContent = t(label);
   }
@@ -368,10 +382,12 @@
   }
 
   function closeDetails() {
+    const listed = activeTuner == null || matchesFilters(activeTuner);
     detail?.remove();
     detail = null;
     activeTuner = null;
     clearDirty();
+    if (!listed) renderTunerList();
     placeDetail();
     markActiveTuner();
   }
@@ -412,19 +428,85 @@
     if (!wide.matches && (top < 0 || top > window.innerHeight / 2)) row.scrollIntoView({ block: "start" });
   }
 
-  // Switching the rail filter closes a detail that would drop out of the list.
-  async function setFilter(value) {
-    if (detail && value !== "all" && hidOf(activeTuner) !== value) {
-      if (!(await confirmDiscard())) {
-        document.querySelector("#he-filter-host select").value = String(filter);
-        return;
-      }
-      closeDetails();
+  // === Filter row ===============================================================
+  function initFilters() {
+    const { barOpt, barHead } = window.barFilters;
+    if (MULTI) {
+      $("tuner-filters").classList.add("multi-headend");
+      $("f-device").hidden = false;
+      $("f-device").innerHTML = barHead("all", t("Device")) + HEADENDS.map((h) => barOpt(h, window.headendTag(h))).join("");
+      $("f-device").setAttribute("aria-label", t("Device"));
     }
-    filter = value;
-    localStorage.setItem("mip-headend-filter", String(value));
+    const count = Math.max(...HEADENDS.map((h) => window.MipConfig.tunerCount(h)));
+    $("f-tuner").innerHTML = barHead("", t("Tuner")) + Array.from({ length: count }, (_, i) => barOpt(i + 1, t("Tuner") + " " + (i + 1))).join("");
+    $("f-tuner").setAttribute("aria-label", t("Tuner"));
+    $("f-freq").placeholder = "Freq. (MHz)";
+    $("f-freq").setAttribute("aria-label", t("Frequency"));
+    $("f-pol").setAttribute("aria-label", "Pol.");
+    $("f-status").innerHTML = barHead("", t("Status")) +
+      [[1, "Locked"], [0, "Not locked"], [2, "Off"]].map(([v, label]) => barOpt(v, t(label))).join("");
+    $("f-status").setAttribute("aria-label", t("Status"));
+
+    $("f-device").addEventListener("change", (e) => {
+      filter = e.target.value === "all" ? "all" : +e.target.value;
+      localStorage.setItem("mip-headend-filter", String(filter));
+      applyFilters();
+    });
+    $("f-tuner").addEventListener("change", (e) => { colFilter.tuner = e.target.value; applyFilters(); });
+    $("f-status").addEventListener("change", (e) => { colFilter.status = e.target.value; applyFilters(); });
+    $("f-freq").addEventListener("input", (e) => {
+      colFilter.freq = e.target.value = e.target.value.replace(/\D/g, "");
+      applyFilters();
+    });
+    $("f-pol").addEventListener("click", (e) => {
+      const pol = e.target.closest("[data-pol]")?.dataset.pol;
+      if (!pol) return;
+      colFilter.pol = colFilter.pol === pol ? "" : pol;
+      applyFilters();
+    });
+    // Narrow list: the same controls move into the dialog and back.
+    const modal = $("tuner-filter-modal");
+    $("f-open").addEventListener("click", () => {
+      $("f-modal-body").append($("tuner-filterset"));
+      modal.showModal();
+    });
+    modal.addEventListener("close", () => $("tuner-filters").prepend($("tuner-filterset")));
+
+    $("f-reset").addEventListener("click", () => {
+      colFilter = { ...NO_FILTERS };
+      filter = "all";
+      localStorage.setItem("mip-headend-filter", "all");
+      applyFilters();
+    });
+  }
+
+  // Mirrors the filter state into the controls and the "x of y" line.
+  function paintFilters() {
+    const mark = (el, on, cls) => el.classList.toggle(cls, on);
+    $("f-device").value = String(filter);
+    mark($("f-device"), filter !== "all", "select-warning");
+    for (const key of ["tuner", "status"]) {
+      $("f-" + key).value = colFilter[key];
+      mark($("f-" + key), colFilter[key] !== "", "select-warning");
+    }
+    $("f-freq").value = colFilter.freq;
+    mark($("f-freq"), colFilter.freq !== "", "input-warning");
+    $("f-pol").querySelectorAll("[data-pol]").forEach((btn) => {
+      const on = colFilter.pol === btn.dataset.pol;
+      btn.setAttribute("aria-pressed", String(on));
+      mark(btn, on, "btn-active");
+      mark(btn, on, "border-warning");
+    });
+    mark($("f-open"), filtersOn(), "btn-active");
+    mark($("f-open").querySelector(".ico"), filtersOn(), "ico-filter-solid");
+    mark($("f-open").querySelector(".ico"), !filtersOn(), "ico-filter");
+    $("tuner-filter-info").hidden = !filtersOn();
+    $("tuner-filter-count").textContent = allIds().filter(matchesFilters).length + " " + t("of") + " " + allIds().length;
+  }
+
+  function applyFilters() {
     renderTunerList();
-    placeDetail();
+    placeDetail();   // the inline detail row was rebuilt away
   }
 
   async function requestClose() {
@@ -732,9 +814,8 @@
     const berPct = Math.max(5, 100 - berExp * 12);
 
     let status, statusCls;
-    if (merBase >= 12)     { status = "Locked";       statusCls = "text-success"; }
-    else if (merBase >= 9) { status = "Weak signal";  statusCls = "text-warning"; }
-    else                   { status = "No lock";      statusCls = "text-error";   }
+    if (merBase >= 9) { status = "Locked";     statusCls = "text-success"; }
+    else              { status = "Not locked"; statusCls = "text-error";   }
 
     return {
       level: Math.round(levelBase).toString(), levelPct: levelPct.toFixed(0),
@@ -744,6 +825,7 @@
       sr, modulation: tp.PSK || tp.Stream || "", lockedFreq,
       tsId: tp.TSID || 0, onId: tp.ONID || 0,
       status, statusCls,
+      weak: merBase < 12,   // log hint only, not a status
     };
   }
 
@@ -768,8 +850,8 @@
     const merPct = Math.min(100, Math.max(0, ((merBase - 20) / 25) * 100));
     const berPct = Math.max(5, 100 - berExp * 12);
 
-    const status = merBase >= 12 ? "Locked" : "Weak signal";
-    const statusCls = merBase >= 12 ? "text-success" : "text-warning";
+    const status = "Locked";
+    const statusCls = "text-success";
 
     const modOptions = ["QAM-256", "QAM-128", "QAM-64", "QAM-16", "QPSK"];
     const modulation = modOptions[Math.floor(Math.random() * modOptions.length)];
@@ -1201,7 +1283,7 @@
         t("Tuner") + " " + tunerTag(tunerNum) + " " + t("locked") + " – " + std + " " + tp.Frequency + " MHz"
         + (tp.Pol ? " " + tp.Pol : "") + (tp.SR ? " SR " + tp.SR : ""));
       window.addLog("info", t("Tuner") + " " + tunerTag(tunerNum) + " – " + services.length + " " + t("programs found"));
-      if (sig.status === "Weak signal") {
+      if (sig.weak) {
         window.addLog("warn", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("signal weak") + " – " + t("MER") + " " + sig.mer + " dB");
       }
     }
@@ -1245,16 +1327,13 @@
       window.addLog("info",
         t("Tuner") + " " + tunerTag(tunerNum) + " " + t("locked") + " – " + std + " " + freq + " MHz"
         + (sig.sr ? " SR " + sig.sr : ""));
-      if (sig.status === "Weak signal") {
-        window.addLog("warn", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("signal weak") + " – " + t("MER") + " " + sig.mer + " dB");
-      }
     }
   }
 
   function renderNoSignal(tunerNum, freq, pol) {
     paintTuner(tunerNum, { variant: "empty" });
     localStorage.removeItem(scanKeyOf(tunerNum));
-    // Mark as scanned-with-no-lock so the header reads "No lock" (not "Not scanned").
+    // Mark as scanned-without-lock so the header reads "Not locked" (not "Not scanned").
     window.safeLocalStorageSet(noLockKeyOf(tunerNum), "1", tunerTag(tunerNum) + " no-lock flag");
     updateRailRow(tunerNum);
     if (window.updateSystemStatus) window.updateSystemStatus();
@@ -1262,7 +1341,7 @@
       window.showToast(tunerName(tunerNum) + " — " + t("No signal at") + " " + freq + " MHz", { variant: "error" });
     }
     if (window.addLog) {
-      window.addLog("err", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("no lock") + " – " + freq + " MHz " + pol + " – " + t("no signal"));
+      window.addLog("err", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("not locked") + " – " + freq + " MHz " + pol + " – " + t("no signal"));
     }
   }
 
@@ -1352,9 +1431,7 @@
       const tc = cfgOf(id).tuners[String(numOf(id))];
       tunerConfigs[id] = JSON.parse(JSON.stringify(tc || window.MipConfig.TUNER_EMPTY));
     });
-    window.renderHeadendSelect({
-      container: $("he-filter-host"), value: filter, all: true, onChange: setFilter,
-    });
+    initFilters();
     renderTunerList();
     wireEvents();
     // Deep link ?he=H&tuner=N (he defaults to the last used headend).

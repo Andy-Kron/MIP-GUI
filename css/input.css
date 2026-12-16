@@ -820,8 +820,14 @@ body {
    the list itself is 24rem wide. */
 [data-page="input"] .rail-detail-body { container: tuner-list / inline-size; }
 @container tuner-list (max-width: 24rem) {
-  #tuner-table .th-sort-ind { margin-inline-start: 0; }   /* keeps the sort heads inside a phone-wide card */
+  /* Phone-wide card: only the active sort arrow takes space, and a long status wraps. */
+  #tuner-table .th-sort-ind { margin-inline-start: 0; }
+  #tuner-table .th-sort-ind:not(.active) { display: none; }
+  #tuner-list [data-tuner-status] { height: auto; white-space: normal; text-align: center; }
 }
+/* Still too wide (very narrow screens): scroll sideways instead of clipping. Not while a detail row is open:
+   a scroll container would break its sticky actions. */
+[data-page="input"] .rail-detail-body:not(:has(.inline-detail-row)) { overflow-x: auto; }
 #tuner-table > thead th:first-child,
 #tuner-list > tr > td:first-child:not([colspan]) { display: none; }
 @container tuner-list (min-width: 24rem) {
@@ -835,6 +841,22 @@ body {
   [data-page="input"] .rail-detail-head { padding-inline: 1rem; }
   [data-page="input"] .rail-detail-body { overflow-y: auto; padding-inline: 1rem; }
 }
+.tuner-filterbar { padding-inline: 1rem; }   /* same inset as the list's head and body */
+.tuner-filterbar[hidden] { display: none; }
+/* Too narrow for one row of filters (with the Device select: 33.75rem): one Filter button and a dialog instead. */
+[data-page="input"] .rail-detail-rail { container: tuner-card / inline-size; }
+#f-open { display: none; }
+@container tuner-card (max-width: 29rem) {
+  #tuner-filters > .tuner-filterset { display: none; }
+  #tuner-filters > #f-open { display: inline-flex; }
+}
+@container tuner-card (max-width: 33.75rem) {
+  #tuner-filters.multi-headend > .tuner-filterset { display: none; }
+  #tuner-filters.multi-headend > #f-open { display: inline-flex; }
+}
+#tuner-filter-modal .tuner-filterset { flex-direction: column; align-items: stretch; }
+#tuner-filter-modal .tuner-filterset > * { width: 100%; }
+#tuner-filter-modal .join-item { flex: 1; }
 /* Output rail: same behaviour as the tuner rail, but the Device column (with
    more than one headend) shows at every width. Below 40rem the side padding
    shrinks, so the full "IP:port" line fits down to 360px. */
@@ -877,6 +899,8 @@ body {
 @media not all and (min-width: 64rem) {
   :is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] { border-bottom: 0; }
   .inline-detail-row .rail-detail-panel { border: 0; border-radius: 0; padding-inline: 0.75rem; }
+  /* The row's bar runs on down the detail. A border, not the cell's inset shadow: the panel would cover that. */
+  :is(#tuner-list, #ov-mrail-host) .inline-detail-row .rail-detail-panel { border-inline-start: 3px solid var(--color-primary); padding-inline-start: calc(0.75rem - 3px); }
   .inline-detail-row .rail-detail-hr { margin-inline: -0.75rem; }
   .inline-detail-row :is(#detail-close, .detail-close) { display: none; }
   .inline-detail-row .rail-detail-panel .detail-actions { margin-inline: -0.75rem; padding-inline: 0.75rem; }

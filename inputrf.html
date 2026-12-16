@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.544">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.558">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -40,7 +40,6 @@
     </div>
 
     <!-- Rail filter, filled only with more than one headend. -->
-    <div id="he-filter-host" class="mb-4 max-w-screen-xl mx-auto empty:hidden"></div>
 
     <!-- Master-detail: tuner rail (master) and the selected tuner's detail.
          Side by side from 64rem, below it the detail opens inside the table.
@@ -52,6 +51,26 @@
       <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Tuner selector" aria-label="Tuner selector">
         <div class="rail-detail-head">
           <h3 class="text-xl font-semibold text-base-content" data-i18n="Tuner inputs">Tuner inputs</h3>
+        </div>
+        <div id="tuner-filters" class="tuner-filterbar pb-2">
+          <div id="tuner-filterset" class="tuner-filterset flex flex-wrap items-center gap-2">
+            <select id="f-device" class="select select-sm w-19" hidden></select>
+            <select id="f-tuner" class="select select-sm w-24"></select>
+            <input id="f-freq" type="text" inputmode="numeric" maxlength="5" autocomplete="off" class="input input-sm w-26">
+            <div id="f-pol" class="join" role="group">
+              <button type="button" class="btn btn-sm join-item" data-pol="H" aria-pressed="false">H</button>
+              <button type="button" class="btn btn-sm join-item" data-pol="V" aria-pressed="false">V</button>
+            </div>
+            <select id="f-status" class="select select-sm w-32"></select>
+          </div>
+          <button type="button" id="f-open" class="btn btn-sm btn-outline btn-primary">
+            <span class="ico ico-filter ico-16" aria-hidden="true"></span>
+            <span data-i18n="Filter">Filter</span>
+          </button>
+        </div>
+        <div id="tuner-filter-info" class="tuner-filterbar flex items-center gap-2 py-1 border-y border-divider bg-warning/10 text-sm" hidden>
+          <span id="tuner-filter-count" class="text-base-content/70" role="status"></span>
+          <button type="button" id="f-reset" class="btn btn-sm btn-ghost" data-i18n="Reset all">Reset all</button>
         </div>
         <div class="rail-detail-body">
           <table class="table w-full" id="tuner-table">
@@ -268,6 +287,17 @@
       </div>
     </template>
 
+    <!-- Narrow list: the filter controls move in here while the dialog is open (mip.input.js). -->
+    <dialog id="tuner-filter-modal" class="modal" aria-labelledby="tuner-filter-title">
+      <div class="modal-box max-w-xs">
+        <h3 id="tuner-filter-title" class="card-title mb-4" data-i18n="Filter">Filter</h3>
+        <div id="f-modal-body"></div>
+        <div class="modal-action">
+          <form method="dialog"><button class="btn btn-primary" data-i18n="Close">Close</button></form>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button aria-label="Close">close</button></form>
+    </dialog>
   </main>
   </div>
 
@@ -277,9 +307,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.309" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.311" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.101" defer></script>
-  <script src="./js/mip.input.js?v=3.0.144" defer></script>
+  <script src="./js/mip.input.js?v=3.0.151" defer></script>
 </body>
 </html>
