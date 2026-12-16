@@ -2923,19 +2923,19 @@
     renderLcnChipRow();
   }
 
-  // LCN toolbar filters from 64rem (see renderBarFilters): Device (several devices), Type, Encrypt and
-  // one LCN-status select (with / without LCN, duplicates, external, unassigned — one shared state).
+  // LCN toolbar filters from 64rem (see renderBarFilters): Device (several devices), one LCN-status select
+  // (with / without LCN, duplicates, external, unassigned — one shared state), Type and Encrypt.
   function renderLcnToolbarFilters(searchLabel) {
     const defs = [];
     if (MULTI) {
       defs.push({ col: "he", name: t("Device"), cls: "w-28", handler: "lcnFilterHeadend", value: lcnHeFilter, active: lcnHeFilter !== 0,
         opts: barHead(0, t("Device")) + HEADENDS.map((h) => barOpt(h, window.headendTag(h))).join("") });
     }
-    defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "lcnFilterType", value: lcnTypeFilter });
-    defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "lcnFilterCrypt", value: lcnCryptFilter });
     defs.push({ col: "lf", name: t("LCN status"), cls: "w-40", handler: "lcnFilterLcnStatus", value: lcnLcnFilter, active: lcnLcnFilter !== "all",
       opts: barHead("all", t("LCN")) + barOpt("with", t("With LCN")) + barOpt("without", t("Without LCN")) + barOpt("duplicates", t("Duplicates")) +
         barOpt("external", t("External")) + barOpt("unassigned", t("Unassigned")) });
+    defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "lcnFilterType", value: lcnTypeFilter });
+    defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "lcnFilterCrypt", value: lcnCryptFilter });
     renderBarFilters(searchLabel, defs);
   }
 
