@@ -757,7 +757,7 @@
     const add = (col, name, cls, opts, value, handler) => sels.push({ col, name, cls, opts, value, handler });
     if (MULTI) {
       const he = tspDeviceOptions(true);
-      add("he", t("Device"), "w-28", he.html.replace(">" + t("All") + "</option>", ">" + t("Device") + "</option>"), he.value, "filterHeadend");
+      add("he", t("Device"), "w-28", he.html.replace(`<option value="0">${t("All")}</option>`, head("0", t("Device"))), he.value, "filterHeadend");
     }
     const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
     let tuners = head(0, t("Tuner"));
