@@ -775,7 +775,7 @@
     add("type", t("Type"), "", "", typeFilter, "filterType");      // toggle buttons, see joinHtml
     add("crypt", t("Encrypt"), "", "", cryptFilter, "filterCrypt");
     if (tspMaxCi()) {
-      let cams = head("all", t("CAM")) + opt("any", t("CAM") + " " + t("Any")) + opt("none", t("CAM") + " " + t("None"));
+      let cams = head("all", t("CAM")) + opt("any", t("Any CI")) + opt("none", t("No CI"));
       for (let i = 1; i <= tspMaxCi(); i++) cams += opt(i, "CI " + i);
       add("cam", t("CAM"), "w-40", cams, camFilter, "filterCam", t("Descrambling via CI slot"));
     }
@@ -839,7 +839,7 @@
   // CI slots to offer (largest headend); 0 = no CAM hardware, the CAM filter is hidden.
   const tspMaxCi = () => Math.max(...HEADENDS.map(MipConfig.ciSlots));
   function tspCamOptions() {
-    let opts = `<option value="all">${t("All")}</option><option value="any">${t("Any")}</option><option value="none">${t("None")}</option>`;
+    let opts = `<option value="all">${t("All")}</option><option value="any">${t("Any CI")}</option><option value="none">${t("No CI")}</option>`;
     for (let i = 1; i <= tspMaxCi(); i++) opts += `<option value="${i}">CI ${i}</option>`;
     return opts;
   }
@@ -921,7 +921,7 @@
     if (typeFilter !== "all") chips += chip(t(typeFilter), "type");
     if (cryptFilter !== "all") chips += chip(t(cryptFilter), "crypt");
     if (camFilter !== "all") {
-      chips += chip(camFilter === "any" ? t("CAM") + ": " + t("Any") : camFilter === "none" ? t("CAM") + ": " + t("None") : "CI " + camFilter, "cam");
+      chips += chip(camFilter === "any" ? t("Any CI") : camFilter === "none" ? t("No CI") : "CI " + camFilter, "cam");
     }
     if (TSTYPE === "mpts") {
       if (outputFilter === "unassigned") chips += chip(t("Unassigned"), "fourth");

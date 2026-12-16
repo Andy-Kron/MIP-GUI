@@ -183,6 +183,8 @@
   "Assigned": "Zugewiesen",
   "No assignment": "Keine Zuweisung",
   "No filter": "Kein Filter",
+  "Any CI": "CI beliebig",
+  "No CI": "Kein CI",
   "Descrambling via CI slot": "Entschlüsselung über CI-Slot",
   "Select tuner": "Tuner auswählen",
   "No service assigned": "Kein Programm zugewiesen",
