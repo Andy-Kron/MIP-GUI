@@ -46,18 +46,17 @@
   const hasSpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "spts");
   const hasMpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "mpts");
   const mptsView = () => MPTS.filter((m) => inView(hidOf(m.uid)));
-  const tunerLabel = (id) => (MULTI ? window.headendTag(hidOf(id)) + " · " : "") + window.t("Tuner") + " " + numOf(id);
   const mptsName = (id) => (MULTI ? window.headendTag(hidOf(id)) + " " : "") + "M" + numOf(id);
   const headendBadge = (h) => MULTI ? `<span class="badge badge-ghost badge-sm">${window.headendTag(h)}</span>` : "";
   let sptsSort = { col: null, dir: null };  // 'name'|'ip'|null — Port/Output mode aren't sortable
   let ovNameSearch = ""; // SPTS service-name search filter, lowercased
-  // SPTS filter bar (mirrors TS-Processing's Programs-tab filter — Tuner/Type/
+  // SPTS filter bar (mirrors TS-Processing's Programs-tab filter — Type/
   // Encryption/4th-block — with Encryption swapped for Output mode and the
   // 4th block repurposed as a destination-status filter).
-  let ovTunerFilter = 0;    // 0 = all tuners
   let ovTypeFilter = "all"; // 'all'|'TV'|'Radio'|'Data'
   let ovModeFilter = "all"; // 'all'|'off'|'UDP'|'RTP'
   let ovDestFilter = "all"; // 'all'|'missing'|'duplicate'
+  let ovNameFilter = "all"; // 'all'|'duplicate' — program names that occur more than once
   let sptsConflictSet = new Set(); // "T{n}_{sid}" keys with a duplicate active destination, recomputed by checkDestDuplicates
   let mptsSelected = null;   // modulator open in the detail (running id), none on load
   let detail = null;         // the mounted clone of #mpts-detail-template, or null
@@ -394,14 +393,14 @@
   }
 
   // Selected programs (as rendered on the Output tab), filtered by the filter
-  // bar (Tuner/Type/Output mode/Destination status) + search and sorted — the
+  // bar (Type/Output/Duplicate) + search and sorted — the
   // single source of truth for both the table body and the Quick Settings
   // batch targets. sptsBatchTargets() narrows this to the picked rows —
   // Quick settings only ever act on the selection.
   function sptsRows() {
     let list = [];
     TUNERS.forEach((tu) => {
-      if (!inView(tu.hid) || (ovTunerFilter && tu.n !== ovTunerFilter)) return;
+      if (!inView(tu.hid)) return;
       const ids = MipConfig.getTunerScanIds(numOf(tu.n), CFGS[tu.hid]);
       svcsOf(tu.n).forEach((s) => {
         if (!s.select) return;
@@ -425,6 +424,14 @@
       const dupKeys = sptsDupDestKeys();
       list = list.filter((x) => x.ip && x.port && dupKeys.has(x.ip + ":" + x.port));
     }
+    if (ovNameFilter === "duplicate") {
+      // Twins are counted across all tuners in view, so a tuner filter keeps a program whose twin sits elsewhere.
+      const key = (name) => String(name || "").trim().toLowerCase();
+      const all = TUNERS.filter((tu) => inView(tu.hid))
+        .flatMap((tu) => svcsOf(tu.n).filter((s) => s.select).map((s) => key(window.svcName(s))));
+      const dups = window.findDuplicates(all);
+      list = list.filter((x) => dups[key(x.name)]);
+    }
     // Apply name search before sort — same pattern as Processing's service
     // table. Substring match on the resolved (override-aware) display name.
     if (ovNameSearch) {
@@ -434,6 +441,7 @@
     // triggers (th-sort removed from both headers).
     if (sptsSort.col === "name") list.sort(window.compareBy((x) => (x.name || "").toLowerCase(), sptsSort.dir));
     else if (sptsSort.col === "ip") list.sort(window.compareBy((x) => window.ipToNum(x.ip), sptsSort.dir));
+    else if (ovNameFilter === "duplicate") list.sort(window.compareBy((x) => (x.name || "").toLowerCase(), "asc")); // twins next to each other
     return list;
   }
 
@@ -481,56 +489,89 @@
   };
 
   // === SPTS filter bar ================================================
-  // Tuner/Type/Output-mode/Destination-status, mirrors TS-Processing's
+  // Type/Output-mode/Destination-status, mirrors TS-Processing's
   // Programs-tab filter (mip.processing.js renderTspFilterBar/
   // syncTspFilterModal/renderTspChipRow) — same button+modal+chip-row shape,
   // Encryption swapped for Output mode (not relevant on this page) and the
   // 4th block repurposed as a destination-status filter.
-  window.ovFilterTuner = function (v) { ovTunerFilter = +v || 0; render(); };
   window.ovFilterType = function (v) { ovTypeFilter = v || "all"; render(); };
-  window.ovFilterMode = function (v) { ovModeFilter = v || "all"; render(); };
-  window.ovFilterDest = function (v) { ovDestFilter = v || "all"; render(); };
+  window.ovFilterMode = function (v) {
+    ovModeFilter = v || "all";
+    if (ovModeFilter !== "all" && ovDestFilter === "missing") ovDestFilter = "all";
+    render();
+  };
+  window.ovFilterDest = function (v) {
+    ovDestFilter = v || "all";
+    if (ovDestFilter === "missing") ovModeFilter = "all";
+    render();
+  };
+  window.ovFilterName = function (v) { ovNameFilter = v || "all"; render(); };
+  // Filter modal: toggle buttons, a second click clears.
+  window.ovToggleName = function () { window.ovFilterName(ovNameFilter === "duplicate" ? "all" : "duplicate"); };
+  window.ovToggleDest = function (v) { window.ovFilterDest(ovDestFilter === v ? "all" : v); };
+  window.ovToggleMode = function (v) { window.ovFilterMode(ovModeFilter === v ? "all" : v); };
 
   // Search counts too, matching the LCN/Processing convention — drives the
   // Filter button's badge.
   function ovActiveFilterCount() {
     let n = 0;
     if (ovNameSearch) n++;
-    if (ovTunerFilter !== 0) n++;
     if (ovTypeFilter !== "all") n++;
     if (ovModeFilter !== "all") n++;
     if (ovDestFilter !== "all") n++;
+    if (ovNameFilter !== "all") n++;
     return n;
   }
 
-  // Inserts/refreshes the Filter button (badge = active-filter count) right
+  // Inserts/refreshes the toolbar filters and the Filter button right
   // after the search label, same data-qfilter insertion trick as
   // renderTspFilterBar (no wrapper element — display:contents breaks
   // flex-wrap in Chromium/WebKit, S37). Also keeps the modal + chip row in
   // sync — all three share one active-filter state, refreshed together.
   function renderOvFilterBar() {
     if (!window.mountFilterButton({
-      searchId: "ov-ab-search", modalId: "ov-filter-modal", activeCount: ovActiveFilterCount(),
+      searchId: "ov-ab-search", modalId: "ov-filter-modal", activeCount: ovActiveFilterCount(), textFrom: "sm",
     })) return;
+    renderOvToolbarFilters();
     syncOvFilterModal();
     renderOvChipRow();
+  }
+
+  // Filters directly in the toolbar while the table card is wide enough, the Filter button and its modal below
+  // that (container query, same pattern as Programs/LCN on Processing). The Device filter stays above the card,
+  // it applies to the MPTS outputs too.
+  function renderOvToolbarFilters() {
+    const { BAR_BP, renderBarFilters } = window.barFilters;
+    const searchLabel = document.getElementById("ov-ab-search").closest("label");
+    const bp = BAR_BP[69]; // needs 68.3rem (measured, German, search at its 12rem minimum)
+    searchLabel.nextElementSibling.classList.add(bp.showButton, "btn-sm"); // the Filter button
+    renderBarFilters(searchLabel, [
+      // "No address" and the output modes are one choice; it excludes "Duplicate address" the same way.
+      { name: t("Output"), label: t("Output:"), group: [
+        { col: "dest", join: [["missing", t("No address")]], handler: "ovFilterDest", value: ovDestFilter, tip: t("Destination IP or port missing") },
+        { col: "mode", join: [["off", t("Off")], ["UDP", "UDP"], ["RTP", "RTP"]], handler: "ovFilterMode", value: ovModeFilter },
+      ] },
+      { name: t("Duplicates"), label: t("Duplicate:"), group: [
+        { col: "name", join: [["duplicate", t("Name")]], handler: "ovFilterName", value: ovNameFilter, tip: t("Duplicate program name") },
+        { col: "dest", join: [["duplicate", t("Address")]], handler: "ovFilterDest", value: ovDestFilter, tip: t("Duplicate address and port") },
+      ] },
+      { col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "ovFilterType", value: ovTypeFilter },
+    ], bp);
   }
 
   // Reflects the current filter state into the modal's controls. No Apply/
   // Cancel — every control fires immediately via onchange/onclick, "Done"
   // just closes.
   function syncOvFilterModal() {
-    const tunerSel = document.getElementById("ov-fm-tuner");
-    if (tunerSel) {
-      let opts = `<option value="0">${t("All tuners")}</option>`;
-      TUNERS.forEach((tu) => { if (inView(tu.hid)) opts += `<option value="${tu.n}">${tunerLabel(tu.n)}</option>`; });
-      tunerSel.innerHTML = opts;
-      tunerSel.value = String(ovTunerFilter);
-    }
     const syncJoin = window.syncFilterJoin;
     syncJoin("ov-fm-type", "data-ov-type", ovTypeFilter);
-    syncJoin("ov-fm-mode", "data-ov-mode", ovModeFilter);
-    syncJoin("ov-fm-dest", "data-ov-dest", ovDestFilter);
+    // Toggle buttons without an "All" entry.
+    document.querySelectorAll("#ov-filter-modal [data-ov-name], #ov-filter-modal [data-ov-dest], #ov-filter-modal [data-ov-mode]").forEach((btn) => {
+      const d = btn.dataset;
+      const on = d.ovName ? ovNameFilter === d.ovName : d.ovDest ? ovDestFilter === d.ovDest : ovModeFilter === d.ovMode;
+      btn.classList.toggle("btn-primary", on);
+      btn.setAttribute("aria-pressed", on);
+    });
   }
 
   // Chip row: one badge per active filter (click = clear just that filter),
@@ -545,10 +586,11 @@
 
     let chips = "";
     if (ovNameSearch) chips += chip('"' + ovNameSearch + '"', "search");
-    if (ovTunerFilter !== 0) chips += chip(tunerLabel(ovTunerFilter), "tuner");
+    if (ovDestFilter === "missing") chips += chip(t("Output:") + " " + t("No address"), "dest");
+    if (ovModeFilter !== "all") chips += chip(t("Output:") + " " + (ovModeFilter === "off" ? t("Off") : ovModeFilter), "mode");
+    if (ovNameFilter !== "all") chips += chip(t("Duplicate:") + " " + t("Name"), "name");
+    if (ovDestFilter === "duplicate") chips += chip(t("Duplicate:") + " " + t("Address"), "dest");
     if (ovTypeFilter !== "all") chips += chip(t(ovTypeFilter), "type");
-    if (ovModeFilter !== "all") chips += chip(ovModeFilter === "off" ? t("Off") : ovModeFilter, "mode");
-    if (ovDestFilter !== "all") chips += chip(ovDestFilter === "missing" ? t("No destination") : t("Duplicate"), "dest");
 
     if (!chips) { row.hidden = true; return; }
     row.hidden = false;
@@ -557,13 +599,13 @@
 
   window.ovClearFilter = function (kind) {
     if (kind === "search") window.ovClearNameSearch();
-    else if (kind === "tuner") { ovTunerFilter = 0; render(); }
     else if (kind === "type") { ovTypeFilter = "all"; render(); }
     else if (kind === "mode") { ovModeFilter = "all"; render(); }
     else if (kind === "dest") { ovDestFilter = "all"; render(); }
+    else if (kind === "name") { ovNameFilter = "all"; render(); }
   };
   window.resetOvFilters = function () {
-    ovNameSearch = ""; ovTunerFilter = 0; ovTypeFilter = "all"; ovModeFilter = "all"; ovDestFilter = "all";
+    ovNameSearch = ""; ovTypeFilter = "all"; ovModeFilter = "all"; ovDestFilter = "all"; ovNameFilter = "all";
     const el = document.getElementById("ov-ab-search");
     if (el) el.value = "";
     render();
@@ -889,7 +931,7 @@
       f("mode").value = s.streamOn ? s.proto : "off";
     }
     const emitting = s.streamOn && !!s.ip && !!s.port;
-    const ids = { type: t(s.type || ""), sid: s.sidShown, tsid: s.tsId, onid: s.onId,
+    const ids = { tuner: numOf(s.tN), type: t(s.type || ""), sid: s.sidShown, tsid: s.tsId, onid: s.onId,
       bitrate: (emitting ? s.br : 0).toFixed(1) + " " + t("Mbps") };
     for (const name in ids) sptsDetail.querySelector(`[data-slot="${name}"]`).textContent = ids[name];
     sptsDetail.querySelector('[data-slot="device"]').textContent = window.headendLabel(hidOf(s.tN));
@@ -1701,7 +1743,6 @@
     heFilter = value;
     localStorage.setItem("mip-headend-filter", String(value));
     if (select) select.value = String(value);
-    ovTunerFilter = 0;
     sptsSelection.clear();
     render();
   }

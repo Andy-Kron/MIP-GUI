@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.501">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.509">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -293,7 +293,7 @@ code {
 </ul>
 <p>Ist der <strong>Combined EIT stream</strong> unter <em>Verarbeitung &rsaquo; Programme &rsaquo; Advanced settings</em> aktiv, hängt eine read-only <strong>EIT</strong>-Zeile unten an dieser Tabelle an (Zieladresse/Zielport, fest UDP, keine Eingabefelder) &mdash; das Link-Icon springt direkt zurück zu dieser Einstellung.</p>
 <p>Nur <strong>Programmname</strong> und <strong>Zieladresse</strong> sind sortierbar (Klick auf den Spaltenkopf); Zielport und Ausgabemodus nicht.</p>
-<p><strong>Filter &amp; Suche</strong> &mdash; Die erste Zeile der Tabellenkarte spiegelt die Leiste aus Verarbeitung: ein Programmnamen-Suchfeld plus ein einzelner <em>Filter</em>-Button (unter 768&nbsp;px nur Icon, gefüllt, solange Filter aktiv sind) öffnet ein Modal mit <strong>Tuner</strong> (alle oder ein Tuner, bei mehreren Geräten je Gerät), <strong>Type</strong> (Alle / TV / Radio / Daten), <strong>Ausgabemodus</strong> (Alle / Aus / UDP / RTP) und <strong>Ziel-Status</strong> (Alle / Kein Ziel / Duplikat &mdash; findet Programme ohne Ziel oder mit geteiltem Ziel). Aktive Filter (inkl. Suche) erscheinen als Chip-Zeile darunter mit einem &bdquo;{sichtbar} of {gesamt}&ldquo;-Zähler; Klick auf einen Chip löscht nur diesen Filter, <em>Alles zurücksetzen</em> löscht alle.</p>
+<p><strong>Filter &amp; Suche</strong> &mdash; Die erste Zeile der Tabellenkarte spiegelt die Leiste aus Verarbeitung: ein Programmnamen-Suchfeld. Ist die Tabellenkarte breit genug (etwa 69&nbsp;rem), stehen die Filter direkt in der Leiste: Umschalt-Buttons für <em>Ausgang</em> (<em>Ohne Adresse</em>: Zieladresse oder Port fehlt; <em>Aus</em>, <em>UDP</em>, <em>RTP</em>; immer nur einer), <em>Doppelt</em> (<em>Name</em>: Programmname kommt mehrfach vor, gleiche stehen untereinander; <em>Adresse</em>: Zieladresse und Port mehrfach vergeben) und <em>Typ</em> (ein zweiter Klick hebt den Filter auf). Darunter öffnet ein einzelner <em>Filter</em>-Button (unter 640&nbsp;px nur Icon, gefüllt, solange Filter aktiv sind) ein Modal mit <strong>Type</strong> (Alle / TV / Radio / Daten), <strong>Ausgang</strong> (Ohne Adresse / Aus / UDP / RTP) und <strong>Duplikate</strong> (Name / Adresse). Aktive Filter (inkl. Suche) erscheinen als Chip-Zeile darunter mit einem &bdquo;{sichtbar} of {gesamt}&ldquo;-Zähler; Klick auf einen Chip löscht nur diesen Filter, <em>Alles zurücksetzen</em> löscht alle.</p>
 <p><strong>Schnelleinstellungen</strong> in der Auswahlzeile über der Tabelle (mit der Checkbox <em>Alle sichtbaren auswählen</em> und der Anzahl der Auswahl) öffnet einen Sammelbearbeitungs-Dialog nur für die ausgewählten Zeilen (der Button ist ohne Auswahl deaktiviert): Zieladresse / Zielport (gleich oder fortlaufend) und ein einzelnes <strong>Ausgabemodus</strong>-Select (unverändert / Aus / UDP / RTP). Leere Felder bleiben unverändert; eine Live-Vorschau listet die resultierende IP:Port &middot; Modus je Programm und markiert doppelte Ziele mit der Option <em>Kollidierende überspringen</em>. Ein Übernehmen schreibt nur echte Änderungen.</p>
 
 <h3>Ausgang (MPTS)</h3>

@@ -790,37 +790,8 @@
     renderTspChipRow();
   }
 
-  // Toolbar filters (Programs and LCN), after the search, while the table card is wide enough (container
-  // query on the card, thresholds in BAR_BP); below that the Filter button and its modal do the job. No labels: the "all" entry carries the filter's name ("Tuner") and the other
-  // entries prefix it ("Tuner 2"), so the closed select always says which filter it is.
-  // defs: { col, name, handler, value, active, cls, opts, tip } for a select, or { ..., join: [values] }
-  // for toggle buttons (a click on the pressed one clears the filter).
-  // Container-query breakpoints per card width (rem): hideBar hides the controls below it, showButton hides the
-  // Filter button from it on. Literal class names, so Tailwind generates them.
-  const BAR_BP = {
-    58: { hideBar: "@max-[58rem]:hidden", showButton: "@min-[58rem]:hidden" },
-    66: { hideBar: "@max-[66rem]:hidden", showButton: "@min-[66rem]:hidden" },
-  };
-  const barOpt = (v, text) => `<option value="${v}">${escapeHtml(text)}</option>`;
-  // First entry = no filter (named after the column), followed by a disabled "No filter" hint and a rule,
-  // so the default is recognisable in the open list.
-  const barHead = (v, name) => barOpt(v, name) + `<option disabled>${escapeHtml(t("No filter"))}</option><hr>`;
-  function renderBarFilters(searchLabel, defs, bp) {
-    const bar = searchLabel.parentElement;
-    const ae = document.activeElement;
-    const focused = ae?.matches?.("[data-tsp-bar]") ? ae.dataset.fcol : null;
-    const focusedBtn = ae?.matches?.("[data-tsp-btn]") ? ae.dataset.fcol + ":" + ae.dataset.v : null;
-    bar.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
-    const joinHtml = (x) => `<div class="join ${bp.hideBar}" data-tsp-bar role="group" aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}">` +
-      x.join.map((v) => `<button type="button" class="btn btn-sm join-item${x.value === v ? " btn-active border-warning" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
-        ` aria-pressed="${x.value === v}" onclick="${x.handler}('${x.value === v ? "all" : v}')">${escapeHtml(t(v))}</button>`).join("") + "</div>";
-    searchLabel.insertAdjacentHTML("afterend", defs.map((x) => x.join ? joinHtml(x) :
-      `<select class="select select-sm ${bp.hideBar} ${x.cls}${x.active ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
-      ` aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.tip || x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
-    defs.filter((x) => !x.join).forEach((x) => { bar.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
-    if (focused) bar.querySelector(`select[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
-    if (focusedBtn) { const [c, v] = focusedBtn.split(":"); bar.querySelector(`[data-tsp-btn][data-fcol="${c}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
-  }
+  // Toolbar filters of Programs and LCN (shared with Output, see mip.shell.js).
+  const { BAR_BP, barOpt, barHead, renderBarFilters } = window.barFilters;
 
   function renderTspToolbarSelects(searchLabel, bp) {
     const mpts = TSTYPE === "mpts";

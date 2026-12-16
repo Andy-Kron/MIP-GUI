@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.501">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.509">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -293,7 +293,7 @@ code {
 </ul>
 <p>If the <strong>Combined EIT stream</strong> is enabled on <em>Processing &rsaquo; Programs &rsaquo; Advanced settings</em>, a read-only <strong>EIT</strong> row is appended at the bottom of this table (Destination IP/Port, fixed UDP, no inputs) &mdash; its link icon jumps straight back to that setting.</p>
 <p>Only <strong>Program name</strong> and <strong>Destination IP</strong> are sortable (click the column header); Dest. Port and Output mode aren't.</p>
-<p><strong>Filter &amp; Search</strong> &mdash; The first row of the table card mirrors Processing's toolbar: a program-name search field plus a single <em>Filter</em> button (badge = active-filter count) opening a modal with <strong>Tuner</strong> (all or one tuner, with several devices listed per device), <strong>Type</strong> (All / TV / Radio / Data), <strong>Output mode</strong> (All / Off / UDP / RTP), and <strong>Destination status</strong> (All / No destination / Duplicate &mdash; finds programs still missing a destination or sharing one). Active filters (including the search) show as a chip row below, inside the same card, with a <em>&ldquo;{visible} of {total}&rdquo;</em> counter; click a chip to clear just that filter, or <em>Reset all</em> to clear everything.</p>
+<p><strong>Filter &amp; Search</strong> &mdash; The first row of the table card mirrors Processing's toolbar: a program-name search field. When the table card is wide enough (about 69&nbsp;rem) the filters sit in the bar itself: toggle buttons for <em>Output</em> (<em>No address</em>: destination address or port missing; <em>Off</em>, <em>UDP</em>, <em>RTP</em>; one at a time), <em>Duplicate</em> (<em>Name</em>: program name occurs more than once, twins next to each other; <em>Address</em>: address and port used twice) and <em>Type</em> (a second click clears the filter). Below that, a single <em>Filter</em> button (icon only below 640&nbsp;px, filled while filters are active) opens a modal with <strong>Type</strong> (All / TV / Radio / Data), <strong>Output</strong> (No address / Off / UDP / RTP) and <strong>Duplicates</strong> (Name / Address). Active filters (including the search) show as a chip row below, inside the same card, with a <em>&ldquo;{visible} of {total}&rdquo;</em> counter; click a chip to clear just that filter, or <em>Reset all</em> to clear everything.</p>
 <p><strong>Quick settings</strong> in the selection row above the table (with the <em>Select all visible</em> checkbox and the selection count) opens a bulk-edit dialog for the picked rows only (the button is disabled while nothing is picked): Destination IP / Dest. Port (same for all or sequential) and a single <strong>Output mode</strong> select (unchanged / Off / UDP / RTP). Empty fields stay unchanged; a live preview lists the resulting IP:port &middot; mode per program and flags duplicate destinations with a <em>Skip colliding</em> option. One Apply writes only real changes.</p>
 
 <h3>Output (MPTS)</h3>

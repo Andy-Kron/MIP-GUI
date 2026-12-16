@@ -1672,6 +1672,49 @@
     return true;
   };
 
+  // Toolbar filters (Programs, LCN, Streams), after the search, while the table card is wide enough (container
+  // query on the card, thresholds in BAR_BP); below that the Filter button and its modal do the job. No labels:
+  // the "all" entry carries the filter's name ("Tuner"), so the closed select always says which filter it is.
+  // defs: { col, name, handler, value, active, cls, opts, tip } for a select, or { ..., join: [values or
+  // [value, label]] } for toggle buttons (a click on the pressed one clears the filter). { group: [join defs],
+  // label } puts several of them into one join, with an optional visible caption in front.
+  // Container-query breakpoints per card width (rem): hideBar hides the controls below it, showButton hides the
+  // Filter button from it on. Literal class names, so Tailwind generates them.
+  const BAR_BP = {
+    58: { hideBar: "@max-[58rem]:hidden", showButton: "@min-[58rem]:hidden" },
+    66: { hideBar: "@max-[66rem]:hidden", showButton: "@min-[66rem]:hidden" },
+    69: { hideBar: "@max-[69rem]:hidden", showButton: "@min-[69rem]:hidden" },
+  };
+  const barOpt = (v, text) => `<option value="${v}">${window.escapeHtml(text)}</option>`;
+  // First entry = no filter (named after the column), followed by a disabled "No filter" hint and a rule,
+  // so the default is recognisable in the open list.
+  const barHead = (v, name) => barOpt(v, name) + `<option disabled>${window.escapeHtml(window.t("No filter"))}</option><hr>`;
+  function renderBarFilters(searchLabel, defs, bp) {
+    const esc = window.escapeHtml;
+    const bar = searchLabel.parentElement;
+    const ae = document.activeElement;
+    const focused = ae?.matches?.("[data-tsp-bar]") ? ae.dataset.fcol : null;
+    const focusedBtn = ae?.matches?.("[data-tsp-btn]") ? ae.dataset.fcol + ":" + ae.dataset.v : null;
+    bar.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
+    const buttons = (x) => x.join.map((e) => {
+      const [v, text] = Array.isArray(e) ? e : [e, window.t(e)];
+      return `<button type="button" class="btn btn-sm join-item${x.value === v ? " btn-active border-warning" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
+        ` aria-pressed="${x.value === v}"${x.tip ? ` title="${esc(x.tip)}"` : ""} onclick="${x.handler}('${x.value === v ? "all" : v}')">${esc(text)}</button>`;
+    }).join("");
+    const joinHtml = (x) => {
+      // The caption is the first, non-clickable segment, so one outline holds the whole filter.
+      const label = x.label ? `<span class="btn btn-sm join-item pointer-events-none bg-transparent shadow-none font-normal text-base-content/70" aria-hidden="true">${esc(x.label)}</span>` : "";
+      return `<div class="join ${bp.hideBar}" data-tsp-bar role="group" aria-label="${esc(x.name)}" title="${esc(x.name)}">${label}${(x.group || [x]).map(buttons).join("")}</div>`;
+    };
+    searchLabel.insertAdjacentHTML("afterend", defs.map((x) => x.join || x.group ? joinHtml(x) :
+      `<select class="select select-sm ${bp.hideBar} ${x.cls}${x.active ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
+      ` aria-label="${esc(x.name)}" title="${esc(x.tip || x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
+    defs.filter((x) => !x.join && !x.group).forEach((x) => { bar.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
+    if (focused) bar.querySelector(`select[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
+    if (focusedBtn) { const [c, v] = focusedBtn.split(":"); bar.querySelector(`[data-tsp-btn][data-fcol="${c}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
+  }
+  window.barFilters = { BAR_BP, barOpt, barHead, renderBarFilters };
+
   // Shared export bundle for the site-wide M3U/CSV exports: per headend the
   // services from the latest scan plus id-resolution helpers (TSID/ONID with
   // NIT overrides).

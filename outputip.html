@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.501">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.509">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -46,19 +46,36 @@
       <!-- Headend filter, filled only with more than one headend. -->
       <div id="he-filter-host" class="mb-4 empty:hidden"></div>
 
-      <!-- Filter modal (SPTS Output): Tuner select, Type join, Output mode
-           join (Off/UDP/RTP — replaces the Encryption block, not shown on
-           this page), Destination-status join (No destination/Duplicate).
+      <!-- Filter modal (SPTS Output): Output toggles (No address/Off/UDP/RTP), Duplicates toggles (Name/Address),
+           Type join; same order as the toolbar filters.
            No Apply/Cancel — every control fires immediately, "Done" just
            closes. Controls kept in sync by syncOvFilterModal(). -->
       <dialog id="ov-filter-modal" class="modal">
         <div class="modal-box max-w-sm">
           <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
           <div class="flex flex-col gap-4">
-            <label class="select w-full">
-              <span class="label" data-i18n="Tuner">Tuner</span>
-              <select id="ov-fm-tuner" onchange="ovFilterTuner(this.value)"></select>
-            </label>
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="Output">Output</div>
+              <div class="join w-full">
+                <button type="button" class="btn btn-sm flex-[2] whitespace-nowrap join-item" data-ov-dest="missing"
+                        onclick="ovToggleDest('missing')" data-i18n="No address">No address</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="off"
+                        onclick="ovToggleMode('off')" data-i18n="Off">Off</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="UDP"
+                        onclick="ovToggleMode('UDP')">UDP</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="RTP"
+                        onclick="ovToggleMode('RTP')">RTP</button>
+              </div>
+            </div>
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="Duplicates">Duplicates</div>
+              <div class="join w-full">
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-name="duplicate"
+                        onclick="ovToggleName()" data-i18n="Name">Name</button>
+                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-dest="duplicate"
+                        onclick="ovToggleDest('duplicate')" data-i18n="Address">Address</button>
+              </div>
+            </div>
             <div>
               <div class="fieldset-legend mb-1" data-i18n="Type">Type</div>
               <div id="ov-fm-type" class="join w-full">
@@ -70,30 +87,6 @@
                         onclick="ovFilterType('Radio')" data-i18n="Radio">Radio</button>
                 <button type="button" class="btn btn-sm flex-1 join-item" data-ov-type="Data"
                         onclick="ovFilterType('Data')" data-i18n="Data">Data</button>
-              </div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" data-i18n="Output mode">Output mode</div>
-              <div id="ov-fm-mode" class="join w-full">
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="all"
-                        onclick="ovFilterMode('all')" data-i18n="All">All</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="off"
-                        onclick="ovFilterMode('off')" data-i18n="Off">Off</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="UDP"
-                        onclick="ovFilterMode('UDP')">UDP</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="RTP"
-                        onclick="ovFilterMode('RTP')">RTP</button>
-              </div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" data-i18n="Destination status">Destination status</div>
-              <div id="ov-fm-dest" class="join w-full">
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-dest="all"
-                        onclick="ovFilterDest('all')" data-i18n="All">All</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-dest="missing"
-                        onclick="ovFilterDest('missing')" data-i18n="No destination">No destination</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-dest="duplicate"
-                        onclick="ovFilterDest('duplicate')" data-i18n="Duplicate">Duplicate</button>
               </div>
             </div>
           </div>
@@ -113,12 +106,12 @@
            stream state. `overflow-clip` keeps rounded corners against the
            table backgrounds without establishing a scroll container. -->
       <section id="ov-spts-card" class="card bg-base-100 overflow-clip">
-        <div class="card-body p-0 gap-0">
-          <!-- Toolbar = first row of the SPTS table card: search · Filter button
+        <div class="card-body p-0 gap-0 @container">
+          <!-- Toolbar = first row of the SPTS table card: search · filters or Filter button
                (inserted by renderOvFilterBar()) · total counter. Static markup so
                typing focus survives table re-renders. -->
           <div class="flex flex-wrap items-center gap-2 py-2 ps-1 pe-4 border-b border-divider">
-            <label class="input input-ghost flex-1 min-w-[10rem]">
+            <label class="input input-ghost input-sm flex-1 min-w-[12rem]">
               <span class="ico ico-search ico-16 text-base-content/60"></span>
               <input type="text" id="ov-ab-search" placeholder="Search program…"
                      data-i18n-placeholder="Search program…" oninput="ovSetNameSearch(this.value)">
@@ -253,6 +246,7 @@
 
           <dl class="kv text-sm">
             <dt data-slot="device-dt" data-i18n="Device" hidden>Device</dt><dd data-slot="device" hidden></dd>
+            <dt data-i18n="Tuner">Tuner</dt><dd data-slot="tuner"></dd>
             <dt data-i18n="Type">Type</dt><dd data-slot="type"></dd>
             <dt data-i18n="SID">SID</dt><dd data-slot="sid"></dd>
             <dt data-i18n="TSID">TSID</dt><dd data-slot="tsid"></dd>
@@ -363,9 +357,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.293" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.301" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.101" defer></script>
-  <script src="./js/mip.output.js?v=3.0.197" defer></script>
+  <script src="./js/mip.output.js?v=3.0.208" defer></script>
 </body>
 </html>

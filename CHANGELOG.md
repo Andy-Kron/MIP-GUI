@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-16** Filterleiste Output (`mip.output.js`, `outputip.html`, `mip.shell.js`, `lang/de.json`): Filter direkt in der Toolbar (ab 69 rem Kartenbreite, sonst Button + Modal) als „Ausgang: Ohne Adresse/Aus/UDP/RTP“, „Doppelt: Name/Adresse“ und Typ; Tuner-Filter entfernt, Tuner steht im Programm-Detail. `renderBarFilters` liegt jetzt gemeinsam in `mip.shell.js`. Hilfe DE/EN und `CLAUDE.md` nachgezogen.
 - **12-16** Doku: `docs/IOS_TEST.md` (Test am iPhone im Netz, Messen am Gerät) und Falle S46 (Scroll-Sprung in iOS Safari).
 - **12-16** Processing auf iOS (`mip.processing.js`): Aufklappen, Anhaken, Auswahl und CAM ändern nur noch die betroffenen Zeilen; wo die Tabelle neu gebaut wird, hält der Wrapper seine Höhe. Warum: iOS Safari sprang beim Neuaufbau nach oben (am iPhone gemessen).
 - **12-16** Filterleiste Programme/LCN (`mip.processing.js`, `tsprocessing.html`): Umschalten zwischen Filter-Button und Selects per Container-Query auf der Tabellenkarte (58 rem, mit Device-Select 66 rem, in Programme und LCN gleich; Suche mind. 12 rem) statt Viewport-`lg`. Warum: offene Seitenleiste und MPTS-Panel verengen die Karte, die Filter brachen um.
