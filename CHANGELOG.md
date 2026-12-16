@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-16** MPTS-Auswahl (`mip.config.js`, `mip.processing.js`): Beim Laden gilt in MPTS eine Zuweisung als Auswahl (`select = 1`); ein veraltetes `select = 0` nach einem Moduswechsel ließ ein zugewiesenes Programm in LCN als „inaktiv“ (Warnfarbe) und aus der Bitrate fallen. LCN-Filter „Nicht im Ausgang“ erfasst jetzt genau die warnfarbenen Einträge (plus SPTS mit Ausgang aus).
 - **12-16** LCN (`mip.processing.js`, `mip.shell.js`, `tsprocessing.html`): Filter ab `lg` wie bei Programme als Selects/Joins in der Toolbar (gemeinsamer `renderBarFilters`: LCN-Status-Select, Typ, Verschl.), Suche und Buttons `-sm`; Filter-Button ab `sm` mit Text (`mountFilterButton({ textFrom })`). Filterwert „Unassigned“ heißt in LCN „Nicht im Ausgang“ (war mit „Ohne LCN“ verwechselbar).
 - **12-16** Programme (`mip.processing.js`, `tsprocessing.html`, `input.css`): ab `lg` alle Filter als Selects in der Toolbar statt Filter-Button und Filterzeile unter den Spaltenköpfen; Spaltenname im Optionstext statt Label; MPTS-Filter als Select (Popover-Filtermodus entfernt). Warum: ruhigerer Tabellenkopf. Hilfe DE/EN und `CLAUDE.md` nachgezogen.
 - **12-16** Processing (`tsprocessing.html`, `mip.processing.js`, `input.css`, `lang/de.json`): Programme/LCN als `tabs-lift` (`tabs-lg`, unter `sm` volle Breite) mit gerahmtem Tab-Inhalt statt Karten; „Transport Streams and Network“ über den Tabs, auch bei LCN sichtbar; MPTS-Panel im Programme-Panel mit durchgehender 4-px-Linie.

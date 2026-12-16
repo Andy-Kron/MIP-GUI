@@ -2442,15 +2442,14 @@
     return out;
   }
 
-  // "Unassigned" filter predicate: an internal entry that isn't actually
-  // leaving the headend right now — MPTS without a modulator, SPTS with its
-  // output switched off. Pure filter over the already-visible entry set;
-  // does NOT change collectLcnEntries()'s visibility rules or the
-  // entry.inactive tint (a service with neither an LCN nor an assignment
-  // still never appears here at all — unchanged).
+  // "Not in output" filter predicate: an internal entry that isn't actually
+  // leaving the headend right now — exactly the warning-tinted rows (entry.inactive:
+  // deselected, or MPTS without a modulator), plus SPTS with its output switched off.
+  // Pure filter over the already-visible entry set; does NOT change
+  // collectLcnEntries()'s visibility rules or the entry.inactive tint.
   function isEntryUnassigned(entry) {
     if (entry.kind !== "int") return false;
-    return modeOf(entry.tN) === "mpts" ? !(entry.svc.mpts > 0) : entry.svc.streamOn === false;
+    return entry.inactive || (modeOf(entry.tN) === "spts" && entry.svc.streamOn === false);
   }
 
   // Collect every used LCN across both internal and external services.

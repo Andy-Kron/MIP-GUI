@@ -355,6 +355,14 @@ var MipConfig = (function() {
     for (var sk in cfg.services) if (+sk > tc) delete cfg.services[sk];
     // Merge spts into services for in-memory use
     cfg = mergeSpts(cfg);
+    // MPTS: an assignment is the selection. The processing page keeps select and mpts in step
+    // (setMpts), but select is shared with SPTS, so switching the output mode can leave select=0 on
+    // a routed service — it would show as assigned yet count as not delivered.
+    if (cfg.output && cfg.output.tstype === 'mpts') {
+      for (var mk in cfg.services) {
+        (cfg.services[mk] || []).forEach(function(s) { if (s.mpts > 0) s.select = 1; });
+      }
+    }
     cfg.hid = h;
     return cfg;
   }
