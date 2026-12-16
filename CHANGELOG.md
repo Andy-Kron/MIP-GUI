@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** Programme (MPTS): „Keine Zuweisung“ bei einem nicht zugewiesenen Programm zeigt keine Änderung mehr an.
 - **12-17** System- und CAM-Log: „Leeren“ heißt jetzt „Löschen“ (Button, Rückfrage, Hilfe).
 - **12-17** Hilfe (DE/EN): alle Kapitel neu geschrieben – kurz, Stichpunkte, ohne Fachjargon, auf dem heutigen Stand.
 - **12-17** Hilfe „Oberfläche — Grundlagen“ (DE/EN): gekürzt, Stichpunkte, ohne Fachjargon, veraltete Angaben (Action-Bar, Gerätetyp im Kopf) korrigiert.

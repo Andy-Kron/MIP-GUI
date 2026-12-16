@@ -1230,7 +1230,7 @@
     filteredRowOrder().forEach((r) => {
       if (!isSelected(r.tN, r.sid)) return;
       const s = getService(r.tN, r.sid);
-      if (s && s.mpts) { s.mpts = 0; s.select = 0; touched = true; }
+      if (s && s.mpts) { s.mpts = 0; s.select = unassignedSelect(r.tN, r.sid); touched = true; }
     });
     if (touched) mark();
     clearSelection(); renderTable();
@@ -1253,15 +1253,25 @@
     if (row) window.flashRow?.(row);
   }
 
+  // `select` of an unassigned program: 0, but a program that was saved unassigned keeps its saved value
+  // (left over from SPTS mode), so assign + undo is not a change.
+  function unassignedSelect(t, sid) {
+    const base = JSON.parse(_snap?.[selKey(t, sid)] || "{}");
+    return base.m ? 0 : base.sel || 0;
+  }
+
   window.setMpts = function (t, sid, v) {
     const s = getService(t, +sid);
     if (!s) return;
     const next = +v || 0;
+    // Nothing to change. Without this, "No assignment" on an unassigned program would clear a
+    // `select` left over from SPTS mode and show as a pending change.
+    if (next === (+s.mpts || 0)) return;
     s.mpts = next;
     // MPTS assignment drives selection: assign → select=1, unassign → select=0
     // (and stop the output stream too).
     if (next) s.select = 1;
-    else s.select = 0;
+    else s.select = unassignedSelect(t, +sid);
     renderTable();
     flashSvcRow(t, +sid);
     mark();
