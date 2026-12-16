@@ -591,9 +591,10 @@
   };
 
   // Name and CAM sort in SPTS only.
-  function sortTh(col, cls, label) {
-    if (TSTYPE === "mpts") return `<th class="${cls}">${label}</th>`;
-    return `<th class="th-sort ${cls}" onclick="sortSvc('${col}')"><span class="inline-flex items-center gap-1">${label}${window.sortIndicator(svcSort, col)}</span></th>`;
+  function sortTh(col, cls, label, tip) {
+    const title = tip ? ` title="${escapeHtml(tip)}"` : "";
+    if (TSTYPE === "mpts") return `<th class="${cls}"${title}>${label}</th>`;
+    return `<th class="th-sort ${cls}"${title} onclick="sortSvc('${col}')"><span class="inline-flex items-center gap-1">${label}${window.sortIndicator(svcSort, col)}</span></th>`;
   }
 
   function renderMgridHead() {
@@ -605,7 +606,7 @@
       ${sortTh("name", "", t("Program name"))}
       <th class="${COL_LG}">${t("Type")}</th>
       <th class="${COL_LG}">${t("Encrypt")}</th>
-      ${sortTh("cam", COL_SM, t("CAM"))}
+      ${sortTh("cam", COL_SM, t("CAM"), t("Descrambling via CI slot"))}
       <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
       <th class="md:hidden"><span class="sr-only">${t("Details")}</span></th>
     </tr>`;
@@ -754,7 +755,7 @@
     // so the default is recognisable in the open list.
     const head = (v, name) => opt(v, name) + `<option disabled>${escapeHtml(t("No filter"))}</option><hr>`;
     const sels = [];
-    const add = (col, name, cls, opts, value, handler) => sels.push({ col, name, cls, opts, value, handler });
+    const add = (col, name, cls, opts, value, handler, tip) => sels.push({ col, name, cls, opts, value, handler, tip });
     if (MULTI) {
       const he = tspDeviceOptions(true);
       add("he", t("Device"), "w-28", he.html.replace(`<option value="0">${t("All")}</option>`, head("0", t("Device"))), he.value, "filterHeadend");
@@ -776,7 +777,7 @@
     if (tspMaxCi()) {
       let cams = head("all", t("CAM")) + opt("any", t("CAM") + " " + t("Any")) + opt("none", t("CAM") + " " + t("None"));
       for (let i = 1; i <= tspMaxCi(); i++) cams += opt(i, "CI " + i);
-      add("cam", t("CAM"), "w-40", cams, camFilter, "filterCam");
+      add("cam", t("CAM"), "w-40", cams, camFilter, "filterCam", t("Descrambling via CI slot"));
     }
     const active = { he: heFilter !== 0, tuner: currentFilter !== 0, out: outputFilter !== "all", sel: rowFilter !== "all",
       type: typeFilter !== "all", crypt: cryptFilter !== "all", cam: camFilter !== "all" };
@@ -787,7 +788,7 @@
         ` aria-pressed="${x.value === v}" onclick="${x.handler}('${x.value === v ? "all" : v}')">${escapeHtml(t(v))}</button>`).join("") + "</div>";
     searchLabel.insertAdjacentHTML("afterend", sels.map((x) => JOINS[x.col] ? joinHtml(x) :
       `<select class="select select-sm max-lg:hidden ${x.cls}${active[x.col] ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
-      ` aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
+      ` aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.tip || x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
     sels.filter((x) => !JOINS[x.col]).forEach((x) => { searchLabel.parentElement.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
     if (focused) searchLabel.parentElement.querySelector(`select[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
     if (focusedBtn) { const [c, v] = focusedBtn.split(":"); searchLabel.parentElement.querySelector(`[data-tsp-btn][data-fcol="${c}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
