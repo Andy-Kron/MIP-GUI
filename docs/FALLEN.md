@@ -132,3 +132,6 @@ IDs bleiben stabil, weil Code-Kommentare darauf verweisen.
 - **S48** — Safari gibt einem angeklickten Button keinen Fokus. Das zuletzt benutzte Feld bleibt
   `document.activeElement`, und ein Neuzeichnen, das das aktive Feld schont, lässt den alten Wert
   stehen (nach Apply/Discard). Fix: vor dem Neuzeichnen `blur()`.
+- **S49** — `vh` zählt auf iOS Safari den Bereich hinter den Browserleisten mit: Ein Dialog mit
+  `max-h-[96vh]` ragt oben und unten aus dem sichtbaren Bild, die Buttons sind unerreichbar. Fix:
+  `max-h-[calc(100dvh-2rem)]` und die Aktionsleiste `sticky` am unteren Rand der Box.
