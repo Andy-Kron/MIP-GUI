@@ -65,7 +65,6 @@
   let sptsDetail = null;     // the mounted clone of #spts-detail-template
   const wide = window.matchMedia("(min-width: 64rem)");      // MPTS: detail beside the rail
   const sptsWide = window.matchMedia("(min-width: 48rem)");  // SPTS: table with inline fields
-  const rowEdit = window.matchMedia("(min-width: 40rem)");   // MPTS: fields in the rail rows
   let dirty = false;
   let actionBar = null;
   // Per-row change snapshot (SPTS only) — drives the left warning-accent on
@@ -235,26 +234,22 @@
       });
   }
   function checkMptsDuplicates() {
-    // The fields in the rail rows or, below 40rem, in the open detail. A
-    // range-invalid IP blocks apply (input-error); a destination shared with
-    // another active modulator or SPTS stream is informational only
-    // (input-warning) — duplicate multicast addresses are legitimate. Off
-    // modulators can't conflict — they don't emit.
-    const spts = new Set(sptsDestKeys());
-    document.querySelectorAll("#ov-mgrid [data-ov-dest]").forEach((inp) => {
-      const uid = +(inp.closest("tr[data-mpts]")?.dataset.mpts || mptsSelected);
-      const m = MPTS.find((x) => x.uid === uid);
-      if (!m) return;
-      const v = inp.value.trim();
-      const key = mptsDestKey(v, m.port);
-      const isDup = !!v && m.active !== false && (mptsDestKeys(uid).includes(key) || spts.has(key));
-      const isInvalidRange = !!v && !window.isValidDestIp(v);
-      inp.classList.toggle("input-error", isInvalidRange);
-      inp.classList.toggle("input-warning", !isInvalidRange && isDup);
-      inp.title = isDup ? t("Duplicate destination") : "";
-      const port = inp.closest("tr[data-mpts]")?.querySelector('[data-r="port"]') || detail?.querySelector('[data-f="port"]');
-      port?.classList.toggle("input-warning", isDup);
-    });
+    // The fields of the open detail. A range-invalid IP blocks apply
+    // (input-error); a destination shared with another active modulator or SPTS
+    // stream is informational only (input-warning) — duplicate multicast
+    // addresses are legitimate. Off modulators can't conflict — they don't emit.
+    const inp = document.querySelector("#ov-mgrid [data-ov-dest]");
+    const m = MPTS.find((x) => x.uid === mptsSelected);
+    if (!inp || !m) return;
+    const v = inp.value.trim();
+    const key = mptsDestKey(v, m.port);
+    const isDup = !!v && m.active !== false
+      && (mptsDestKeys(m.uid).includes(key) || sptsDestKeys().includes(key));
+    const isInvalidRange = !!v && !window.isValidDestIp(v);
+    inp.classList.toggle("input-error", isInvalidRange);
+    inp.classList.toggle("input-warning", !isInvalidRange && isDup);
+    inp.title = isDup ? t("Duplicate destination") : "";
+    detail.querySelector('[data-f="port"]').classList.toggle("input-warning", isDup);
   }
 
   // === Setters ======================================================
@@ -963,9 +958,8 @@
   // programs. Expanded modulator ids live in a session Set (survives table
   // re-renders); no persistence.
   // === MPTS state ====================================================
-  // All modulators share one Discard / Apply at the foot of the rail card. From
-  // 40rem destination, port and mode are edited in the rail rows, below that in
-  // the detail.
+  // Modulators are edited in the detail; all of them share one Discard / Apply
+  // at the foot of the rail card.
   const openMpts = () => MPTS.find((m) => m.uid === mptsSelected);
   const mptsState = (m) => JSON.stringify(m);
   const mptsDirty = (m) => mptsState(m) !== mptsSnap.get(m.uid);
@@ -1088,26 +1082,19 @@
     return out;
   }
 
-  // One rail row. Below 40rem the destination is a second line under the
-  // output number, like the compact SPTS rows. The fields carry data-r; the delegated listeners at init
-  // write them to the model. Cell contents are filled by paintMptsRow().
+  // One rail row, read-only: editing happens in the detail. Below 40rem the
+  // destination is a second line under the output number, like the compact
+  // SPTS rows. Cell contents are filled by paintMptsRow().
   function mptsRowHtml(m) {
-    const edit = rowEdit.matches;
-    const num = `<button type="button" class="font-semibold cursor-pointer${edit ? " px-2" : ""}">M${m.id}</button>`;
-    const cells = edit
-      ? `<td class="text-center">${num}</td>
-         <td><input type="text" class="input w-40" maxlength="15" data-r="ip" data-ov-dest
-              placeholder="${t("Destination IP")}" aria-label="M${m.id} ${t("Destination IP")}"></td>
-         <td><input type="text" class="input w-20" inputmode="numeric" maxlength="5" minlength="4" data-r="port"
-              placeholder="1234" aria-label="M${m.id} ${t("Dest. Port")}"></td>
-         <td><select class="select w-24" data-r="mode" aria-label="M${m.id} ${t("Output mode")}">
-              <option value="off">${t("Off")}</option><option value="UDP">UDP</option><option value="RTP">RTP</option>
-             </select></td>`
-      : `<td>${num}<div class="text-sm whitespace-nowrap" data-c="dest"></div></td>
-         <td class="text-center"><span class="badge badge-soft whitespace-nowrap" data-c="mode"></span></td>`;
     return `<tr data-mpts="${m.uid}" class="cursor-pointer">
         ${MULTI ? `<td>${window.deviceChip(hidOf(m.uid))}</td>` : ""}
-        ${cells}
+        <td class="sm:text-center">
+          <button type="button" class="font-semibold cursor-pointer sm:px-2">M${m.id}</button>
+          <div class="text-sm whitespace-nowrap sm:hidden" data-c="dest"></div>
+        </td>
+        <td class="max-sm:hidden whitespace-nowrap" data-c="ip"></td>
+        <td class="max-sm:hidden text-end" data-c="port"></td>
+        <td class="text-center"><span class="badge badge-soft whitespace-nowrap" data-c="mode"></span></td>
         <td class="text-end"><span class="row-chevron ico ico-muted ico-chevron-down ico-20" aria-hidden="true"></span></td>
       </tr>`;
   }
@@ -1116,23 +1103,18 @@
   function paintMptsRow(row, m, warn) {
     row.setAttribute("aria-current", m.uid === mptsSelected);
     const off = m.active === false;
-    const mode = off ? "off" : String(m.proto || "udp").toUpperCase();
-    if (rowEdit.matches) {
-      paintField(row.querySelector('[data-r="ip"]'), m.ip || "");
-      paintField(row.querySelector('[data-r="port"]'), m.port || "");
-      row.querySelector('[data-r="mode"]').value = mode;
-      return;
-    }
     const bad = !off && warn;
-    const dest = row.querySelector('[data-c="dest"]');
-    dest.textContent = m.ip ? m.ip + ":" + (m.port || "—") : "—";
-    dest.classList.toggle("text-warning", bad);
-    dest.classList.toggle("text-base-content/70", !bad);
-    const badge = row.querySelector('[data-c="mode"]');
-    badge.textContent = off ? t("Off") : mode;
+    const cell = (name) => row.querySelector(`[data-c="${name}"]`);
+    cell("dest").textContent = m.ip ? m.ip + ":" + (m.port || "—") : "—";
+    cell("dest").classList.toggle("text-warning", bad);
+    cell("dest").classList.toggle("text-base-content/70", !bad);
+    cell("ip").textContent = m.ip || "—";
+    cell("port").textContent = m.port || "—";
+    const badge = cell("mode");
+    badge.textContent = off ? t("Off") : String(m.proto || "udp").toUpperCase();
     badge.classList.toggle("badge-success", !off && !warn);
-    badge.classList.toggle("badge-warning", !off && warn);
-    badge.title = !off && warn ? t("Check destination") : "";
+    badge.classList.toggle("badge-warning", bad);
+    badge.title = bad ? t("Check destination") : "";
   }
 
   function renderMpts() {
@@ -1148,15 +1130,15 @@
     if (mptsSelected && !list.some((m) => m.uid === mptsSelected)) closeMptsDetail();
 
     // Device column (which headend) only with more than one headend. Rows are
-    // rebuilt only when the list or the row layout changes, so focus, typed
-    // text and the inline detail row survive a repaint.
+    // rebuilt only when the list changes, so focus and the inline detail row
+    // survive a repaint.
     document.getElementById("ov-mrail-device").hidden = !MULTI;
     const rail = document.getElementById("ov-mrail-host");
-    const layout = (rowEdit.matches ? "edit " : "text ") + list.map((m) => m.uid).join();
-    if (rail.dataset.layout !== layout) {
+    const uids = list.map((m) => m.uid).join();
+    if (rail.dataset.uids !== uids) {
       detail?.remove();
       rail.innerHTML = list.map(mptsRowHtml).join("");
-      rail.dataset.layout = layout;
+      rail.dataset.uids = uids;
     }
     rail.querySelectorAll(":scope > tr[data-mpts]").forEach((row, i) => {
       paintMptsRow(row, list[i], errors.has(list[i].uid) || dupes.has(list[i].uid));
@@ -1236,13 +1218,9 @@
 
     slot("title").textContent = (MULTI ? window.headendTag(hidOf(m.uid)) + " · " : "") + "M" + m.id;
     paintField(f("alias"), m.alias || "");
-    // From 40rem the rail row has mode, destination and port.
-    ["mode", "ip", "port"].forEach((name) => { f(name).closest("fieldset").hidden = rowEdit.matches; });
-    if (!rowEdit.matches) {
-      f("mode").value = m.active === false ? "off" : m.proto;
-      paintField(f("ip"), m.ip || "");
-      paintField(f("port"), m.port || "");
-    }
+    f("mode").value = m.active === false ? "off" : m.proto;
+    paintField(f("ip"), m.ip || "");
+    paintField(f("port"), m.port || "");
     paintField(f("srcPort"), m.srcPort != null ? m.srcPort : 1000);
     f("rate").value = m.rate;
     f("cbr").value = mptsDisplayBitrate(m, totalBr);
@@ -1274,10 +1252,11 @@
           </tr>
         `;
       }).join("");
-      // Long program names scroll sideways instead of wrapping.
+      // About ten programs are visible, the rest scrolls; long names scroll
+      // sideways instead of wrapping.
       progs = `
-        <div class="overflow-x-auto">
-        <table class="table table-narrow table-flat whitespace-nowrap">
+        <div class="overflow-auto max-h-91">
+        <table class="table table-narrow table-flat table-pin-rows whitespace-nowrap">
           <thead>
             <tr>
               <th></th>
@@ -1782,29 +1761,12 @@
     window.pickSptsRow(+row.dataset.tn, +row.dataset.sid, e);
   });
 
-  // MPTS rail switch and row fields — event delegation (rows are rebuilt by
-  // renderMpts), one-shot at init, mirrors the tuner-list wiring in mip.input.js.
+  // MPTS rail switch — event delegation (rows are rebuilt by renderMpts),
+  // one-shot at init, mirrors the tuner-list wiring in mip.input.js.
   const mrail = document.getElementById("ov-mrail-host");
   mrail.addEventListener("click", (e) => {
     const row = e.target.closest("[data-mpts]");
-    if (row && !e.target.closest("input, select")) toggleMptsMod(parseInt(row.dataset.mpts, 10));
-  });
-  mrail.addEventListener("input", (e) => {
-    const k = e.target.dataset.r;
-    if (k === "ip") window.ovValidateIp(e.target);
-    if (k === "port") window.ovValidatePort(e.target);
-    if (k) syncMptsState();
-  });
-  mrail.addEventListener("change", (e) => {
-    const k = e.target.dataset.r;
-    if (!k) return;
-    const uid = +e.target.closest("tr[data-mpts]").dataset.mpts;
-    if (k === "mode") window.setMptsOutputMode(uid, e.target.value);
-    else window.setMptsProp(uid, k, e.target.value);
-  });
-  rowEdit.addEventListener("change", () => {
-    clearMptsErrors();
-    if (hasMpts()) renderMpts();
+    if (row) toggleMptsMod(parseInt(row.dataset.mpts, 10));
   });
   wide.addEventListener("change", () => {
     if (detail) placeMptsDetail();

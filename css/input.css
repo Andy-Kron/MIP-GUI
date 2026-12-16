@@ -788,6 +788,10 @@ body {
 @container (min-width: 30rem) {
   :is([data-page="input"], [data-page="output"]) .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Output has six short fields: three columns (two rows) once the card allows. */
+@container (min-width: 40rem) {
+  [data-page="output"] .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 /* Signal parameters: the two tables sit side by side (3fr/2fr) only when the
    card itself has 36rem of content width; otherwise stacked. Programs is
    always a single stacked section (no breakpoint). */
@@ -831,9 +835,10 @@ body {
   [data-page="output"] .rail-detail-body { padding-inline: 0.5rem; }
 }
 @media (min-width: 64rem) {
-  /* Wide enough for the destination, port and mode fields in the rows. */
-  [data-page="output"] .rail-detail-rail { width: 32rem; flex-basis: 32rem; }
-  [data-page="output"] .rail-detail-rail:has(.multi-headend) { width: 34rem; flex-basis: 34rem; }
+  /* Narrower than the tuner list: the programs table in the detail has one
+     column more (link to Processing). */
+  [data-page="output"] .rail-detail-rail { width: 30rem; flex-basis: 30rem; }
+  [data-page="output"] .rail-detail-rail:has(.multi-headend) { width: 32rem; flex-basis: 32rem; }
   [data-page="output"] .rail-detail-body { overflow: auto; padding-inline: 1rem; }
   [data-page="output"] .rail-detail-head { padding-inline: 1rem; }
 }
