@@ -753,9 +753,7 @@
   // Container-query breakpoints per card width (rem): hideBar hides the controls below it, showButton hides the
   // Filter button from it on. Literal class names, so Tailwind generates them.
   const BAR_BP = {
-    56: { hideBar: "@max-[56rem]:hidden", showButton: "@min-[56rem]:hidden" },
     58: { hideBar: "@max-[58rem]:hidden", showButton: "@min-[58rem]:hidden" },
-    64: { hideBar: "@max-[64rem]:hidden", showButton: "@min-[64rem]:hidden" },
     66: { hideBar: "@max-[66rem]:hidden", showButton: "@min-[66rem]:hidden" },
   };
   const barOpt = (v, text) => `<option value="${v}">${escapeHtml(text)}</option>`;
@@ -2927,8 +2925,8 @@
       searchId: "ov-lcn-search", modalId: "ov-lcn-filter-modal", activeCount: lcnActiveFilterCount(), textFrom: "sm",
     })) return;
     const searchLabel = document.getElementById("ov-lcn-search").closest("label");
-    // Needs (measured, search at its 12rem minimum): 53.6rem, +8rem with the Device select, plus some air; see renderTspFilterBar.
-    const bp = MULTI ? BAR_BP[64] : BAR_BP[56];
+    // Same thresholds as Programs (LCN needs a little less, but the two bars switch together); see renderTspFilterBar.
+    const bp = MULTI ? BAR_BP[66] : BAR_BP[58];
     searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
     renderLcnToolbarFilters(searchLabel, bp);
     lcnSyncFilterModal(lcnStatusCounts());
