@@ -657,7 +657,7 @@
       list.forEach((s) => { html += renderSptsRow(s, dupSvcs); });
       html += combinedRow;
     }
-    document.getElementById("ov-streams-tbody").innerHTML = html;
+    window.patchRows(document.getElementById("ov-streams-tbody"), html, sptsDetail?.closest("tr"));
     placeSptsDetail(list);
     finishSptsRender(list);
   }
@@ -775,19 +775,12 @@
     sptsDestKeys().concat(mptsDestKeys()).forEach((k) => { counts[k] = (counts[k] || 0) + 1; });
     const html = list.map((s) => renderSptsCompactRow(s, dupSvcs, counts));
     const tbody = document.getElementById("ov-streams-tbody");
-    const rows = [...tbody.querySelectorAll(":scope > tr[data-compact]")];
-    // Replace the rows one by one where possible: the open detail row then
-    // stays put and keeps its focus.
-    if (rows.length && rows.length === list.length
-        && rows.every((r, i) => r.dataset.spts === list[i].tN + "_" + list[i].sid)) {
-      rows.forEach((r, i) => { r.outerHTML = html[i]; });
-    } else {
-      sptsDetail?.remove();
-      const eit = HEADENDS.filter((h) => inView(h) && modeOfHeadend(h) === "spts")
-        .map(renderCombinedEitCompactRow).join("");
-      tbody.innerHTML = html.join("") + eit || window.emptyRow(3, ovActiveFilterCount() > 0
-        ? t("No programs match") : t("No streams") + " — " + t("select programs in Processing first"));
-    }
+    const eit = HEADENDS.filter((h) => inView(h) && modeOfHeadend(h) === "spts")
+      .map(renderCombinedEitCompactRow).join("");
+    // The open detail row stays where it is, so it keeps its focus.
+    window.patchRows(tbody, html.join("") + eit || window.emptyRow(3, ovActiveFilterCount() > 0
+      ? t("No programs match") : t("No streams") + " — " + t("select programs in Processing first")),
+      sptsDetail?.closest("tr"));
     placeSptsDetail(list);
   }
 
@@ -1715,7 +1708,6 @@
     dirty = false;
     actionBar.clearDirty();
     closeSptsDetail();
-    document.getElementById("ov-streams-tbody").innerHTML = "";   // drops rejected (red) values
     render();
   }
 

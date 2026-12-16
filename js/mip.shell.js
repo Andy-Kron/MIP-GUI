@@ -1590,6 +1590,47 @@
   // Brief primary-tint flash on an element. Used to draw the eye back to the
   // source row when an expanded detail collapses, and for ?highlight= deep-link
   // arrivals from cross-page navigation.
+  // Makes a live node look like a freshly rendered one without swapping elements.
+  function syncNode(old, next) {
+    if (old.nodeName !== next.nodeName) { old.replaceWith(next); return; }
+    if (old.nodeType !== 1) {
+      if (old.nodeValue !== next.nodeValue) old.nodeValue = next.nodeValue;
+      return;
+    }
+    old.getAttributeNames().forEach((n) => { if (!next.hasAttribute(n)) old.removeAttribute(n); });
+    next.getAttributeNames().forEach((n) => {
+      if (old.getAttribute(n) !== next.getAttribute(n)) old.setAttribute(n, next.getAttribute(n));
+    });
+    const have = [...old.childNodes], want = [...next.childNodes];
+    want.forEach((node, i) => { if (have[i]) syncNode(have[i], node); else old.appendChild(node); });
+    have.slice(want.length).forEach((node) => node.remove());
+    // Typed or ticked values do not follow their attributes.
+    if (old.matches("input,select,textarea")) {
+      if (old.value !== next.value) old.value = next.value;
+      if (old.checked !== next.checked) old.checked = next.checked;
+    }
+  }
+
+  // Brings a table body (or head) up to date. Rows are changed in place and the
+  // table is never emptied: iOS Safari jumps up the page when rows are swapped (S46).
+  // A row for another entry (different data-*) is replaced, so no listener moves
+  // to a different entry. next = HTML string or array of rows; keep = a row to leave alone.
+  window.patchRows = function (host, next, keep) {
+    if (typeof next === "string") {
+      const tpl = document.createElement("template");
+      tpl.innerHTML = next;
+      next = [...tpl.content.children];
+    }
+    const entry = (row) => JSON.stringify(row.dataset);
+    const old = [...host.children].filter((row) => row !== keep);
+    next.forEach((row, i) => {
+      if (!old[i]) host.appendChild(row);
+      else if (entry(old[i]) !== entry(row)) old[i].replaceWith(row);
+      else syncNode(old[i], row);
+    });
+    old.slice(next.length).forEach((row) => row.remove());
+  };
+
   window.flashRow = function (el, ms = 3000) {
     if (!el) return;
     el.classList.add("bg-primary/10");

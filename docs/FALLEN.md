@@ -122,10 +122,11 @@ IDs bleiben stabil, weil Code-Kommentare darauf verweisen.
 - **S46** — iOS Safari springt nach oben, wenn eine große Tabelle per `innerHTML` neu
   gebaut wird: Die Scrollposition wird auf das Ende der Seite **ohne** Tabelle gekürzt,
   auch wenn die Seite danach gleich hoch ist. Am iPhone gemessen; Chromium und
-  Playwright-WebKit unter Windows zeigen es nicht. Aufklappen, Anhaken, Auswahl deshalb
-  nur an den betroffenen Zeilen ändern (`syncRows`); wo neu gebaut werden muss, hält der
-  Wrapper währenddessen per `min-height` seine Höhe (diese Absicherung ist noch nicht am
-  Gerät geprüft). Messen: [IOS_TEST.md](IOS_TEST.md).
+  Playwright-WebKit unter Windows zeigen es nicht. `min-height` auf dem Wrapper hilft
+  **nicht** (am iPad geprüft). Auch das Austauschen vieler Zeilen
+  nacheinander springt (eine nicht). Tabellenzeilen deshalb immer über `window.patchRows`
+  schreiben: Es gleicht die vorhandenen Zeilen an, Elemente bleiben stehen. Messen:
+  [IOS_TEST.md](IOS_TEST.md).
 - **S47** — Ein Flex-Item mit `margin-inline: auto` (`.shell-row` im Body) schrumpft ohne Breite
   auf seinen Inhalt. Die Shell sitzt dann je nach Seiteninhalt anders (auf Maintenance 6 px
   Versatz zwischen offener und geschlossener Sidebar). Fix: `width: 100%` dazu.

@@ -242,6 +242,7 @@ Markup: `data-i18n`, `-placeholder`, `-title`, `-aria-label`.
 | `svcName(s)` / `svcSid(s)` | respektieren `nameOv` / `sidOv` |
 | `setupFocusTrap(modalEl)` | Modals + Overlay-Drawer |
 | `openDrawer` / `closeDrawer` / `getDrawerContext()` | Drawer-API; `getDrawerContext` verhindert Shadow-State (S20) |
+| `patchRows(host, next, keep)` | Tabellenzeilen schreiben: gleicht vorhandene Zeilen an, tauscht nur bei anderem `data-*` (S46); nach dem Zeichnen keine Listener je Zeile anhängen |
 | `flashRow(el, ms)` | Highlight-Puls, u. a. für Deep-Links |
 | `mountActionBar(…)` · `mountSubSections({…})` | Action-Bar bzw. kanonischer Sub-Section-Switcher |
 | `renderTabs(…)` · `renderConfigTabs(…)` · `syncNav()` | Tab-Bars inkl. `?sec=`-Routing (siehe §8) |

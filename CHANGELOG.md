@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-16** Programs, LCN, Ausgang (`mip.shell.js`, `mip.processing.js`, `mip.output.js`): `patchRows` gleicht die vorhandenen Zeilen an, statt die Tabelle neu zu bauen. Warum: iOS Safari sprang nach oben (S46), auch mit `min-height`.
 - **12-16** Wartung (`maintenance.html`, `mip.shell.js`, `input.css`): unter `lg` eine klebende Leiste „Wartung: …“ mit zweispaltigem Menü statt Karte (Navigation war nicht als solche erkennbar); ab `lg` Area-Spalte wie die Seitenleiste; 1,5 rem zwischen Trennlinie und Inhalt. Doku und Fallen S47/S48.
 - **12-16** Ausgang MPTS (`mip.output.js`, `outputip.html`, `input.css`): Liste `M1`–`M16` als reine Anzeige (unter `sm` `IP:Port` als zweite Zeile), „Zieladresse IP : Port“ verbunden, Liste so breit wie die Tuner-Liste, Tuner-Detail bis drei Spalten, Schnelleinstellungen passen aufs Handy, Modus als Button-Join, „Rate (Mbps)“ verbunden, Programmtabelle seitlich scrollbar (unter `lg` zehn Zeilen). Speichern je Ausgang, Quick Settings sofort.
 - **12-16** Doppeltes Ziel (Ausgang MPTS und Übersicht) nur bei gleicher IP **und** Port, in der Übersicht nur eingeschaltete Ausgänge; SPTS-Discard lädt die Seite nicht mehr neu. Übersicht zeigt bei MPTS die Ausgangsrate statt der Nutzlast (gemeinsame Berechnung `mip.shell.js`). Hilfe DE/EN und `CLAUDE.md`.
