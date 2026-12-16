@@ -430,54 +430,44 @@
 
   // === Filter row ===============================================================
   function initFilters() {
-    const { barOpt, barHead } = window.barFilters;
+    const { barOpt } = window.barFilters;
     if (MULTI) {
-      $("tuner-filters").classList.add("multi-headend");
-      $("f-device").hidden = false;
-      $("f-device").innerHTML = barHead("all", t("Device")) + HEADENDS.map((h) => barOpt(h, window.headendTag(h))).join("");
-      $("f-device").setAttribute("aria-label", t("Device"));
+      $("f-device-wrap").hidden = false;
+      $("f-device").innerHTML = barOpt("all", t("All")) + HEADENDS.map((h) => barOpt(h, window.headendTag(h))).join("");
     }
     const count = Math.max(...HEADENDS.map((h) => window.MipConfig.tunerCount(h)));
-    $("f-tuner").innerHTML = barHead("", t("Tuner")) + Array.from({ length: count }, (_, i) => barOpt(i + 1, t("Tuner") + " " + (i + 1))).join("");
-    $("f-tuner").setAttribute("aria-label", t("Tuner"));
-    $("f-freq").placeholder = "Freq. (MHz)";
-    $("f-freq").setAttribute("aria-label", t("Frequency"));
-    $("f-pol").setAttribute("aria-label", "Pol.");
-    $("f-status").innerHTML = barHead("", t("Status")) +
-      [[1, "Locked"], [0, "Not locked"], [2, "Off"]].map(([v, label]) => barOpt(v, t(label))).join("");
-    $("f-status").setAttribute("aria-label", t("Status"));
+    const btn = (n) => `<button type="button" class="btn btn-sm join-item flex-1 px-0" data-tuner="${n}" aria-pressed="false">${n}</button>`;
+    const nums = Array.from({ length: count }, (_, i) => i + 1);
+    $("f-tuner").innerHTML = [0, 8].filter((from) => from < count)
+      .map((from) => `<div class="join w-full">${nums.slice(from, from + 8).map(btn).join("")}</div>`).join("");
 
     $("f-device").addEventListener("change", (e) => {
       filter = e.target.value === "all" ? "all" : +e.target.value;
       localStorage.setItem("mip-headend-filter", String(filter));
       applyFilters();
     });
-    $("f-tuner").addEventListener("change", (e) => { colFilter.tuner = e.target.value; applyFilters(); });
-    $("f-status").addEventListener("change", (e) => { colFilter.status = e.target.value; applyFilters(); });
     $("f-freq").addEventListener("input", (e) => {
       colFilter.freq = e.target.value = e.target.value.replace(/\D/g, "");
       applyFilters();
     });
-    $("f-pol").addEventListener("click", (e) => {
-      const pol = e.target.closest("[data-pol]")?.dataset.pol;
-      if (!pol) return;
-      colFilter.pol = colFilter.pol === pol ? "" : pol;
-      applyFilters();
-    });
-    // Narrow list: the same controls move into the dialog and back.
-    const modal = $("tuner-filter-modal");
-    $("f-open").addEventListener("click", () => {
-      $("f-modal-body").append($("tuner-filterset"));
-      modal.showModal();
-    });
-    modal.addEventListener("close", () => $("tuner-filters").prepend($("tuner-filterset")));
-
-    $("f-reset").addEventListener("click", () => {
+    // Toggle groups: a click on the pressed button clears the filter.
+    for (const key of ["tuner", "pol", "status"]) {
+      $("f-" + key).addEventListener("click", (e) => {
+        const value = e.target.closest("button")?.dataset[key];
+        if (value === undefined) return;
+        colFilter[key] = colFilter[key] === value ? "" : value;
+        applyFilters();
+      });
+    }
+    $("f-open").addEventListener("click", () => $("tuner-filter-modal").showModal());
+    const reset = () => {
       colFilter = { ...NO_FILTERS };
       filter = "all";
       localStorage.setItem("mip-headend-filter", "all");
       applyFilters();
-    });
+    };
+    $("f-reset").addEventListener("click", reset);
+    $("f-modal-reset").addEventListener("click", reset);
   }
 
   // Mirrors the filter state into the controls and the "x of y" line.
@@ -485,23 +475,21 @@
     const mark = (el, on, cls) => el.classList.toggle(cls, on);
     $("f-device").value = String(filter);
     mark($("f-device"), filter !== "all", "select-warning");
-    for (const key of ["tuner", "status"]) {
-      $("f-" + key).value = colFilter[key];
-      mark($("f-" + key), colFilter[key] !== "", "select-warning");
-    }
     $("f-freq").value = colFilter.freq;
     mark($("f-freq"), colFilter.freq !== "", "input-warning");
-    $("f-pol").querySelectorAll("[data-pol]").forEach((btn) => {
-      const on = colFilter.pol === btn.dataset.pol;
-      btn.setAttribute("aria-pressed", String(on));
-      mark(btn, on, "btn-active");
-      mark(btn, on, "border-warning");
-    });
+    for (const key of ["tuner", "pol", "status"]) {
+      $("f-" + key).querySelectorAll("button").forEach((btn) => {
+        const on = colFilter[key] === btn.dataset[key];
+        btn.setAttribute("aria-pressed", String(on));
+        mark(btn, on, "btn-active");
+        mark(btn, on, "border-warning");
+      });
+    }
     mark($("f-open"), filtersOn(), "btn-active");
     mark($("f-open").querySelector(".ico"), filtersOn(), "ico-filter-solid");
     mark($("f-open").querySelector(".ico"), !filtersOn(), "ico-filter");
-    $("tuner-filter-info").hidden = !filtersOn();
-    $("tuner-filter-count").textContent = allIds().filter(matchesFilters).length + " " + t("of") + " " + allIds().length;
+    $("tuner-filters").hidden = !filtersOn();
+    $("tuner-filter-count").textContent = allIds().filter(matchesFilters).length + " " + t("of") + " " + allIds().length + " " + t("tuners");
   }
 
   function applyFilters() {
@@ -1023,7 +1011,7 @@
             <tr>
               <th>${t("Program name")}</th>
               <th>${t("Type")}</th>
-              <th><span class="ico ico-lock-filled" title="${t("Encryption")}" aria-label="${t("Encryption")}"></span></th>
+              <th>${t("Encrypt")}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>

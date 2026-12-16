@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.558">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.569">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -49,28 +49,17 @@
       <!-- Rail (master) card — tuner table, sticky below the header from 64rem.
            JS fills #tuner-list (tbody). -->
       <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Tuner selector" aria-label="Tuner selector">
-        <div class="rail-detail-head">
+        <div class="rail-detail-head flex items-center justify-between gap-2">
           <h3 class="text-xl font-semibold text-base-content" data-i18n="Tuner inputs">Tuner inputs</h3>
-        </div>
-        <div id="tuner-filters" class="tuner-filterbar pb-2">
-          <div id="tuner-filterset" class="tuner-filterset flex flex-wrap items-center gap-2">
-            <select id="f-device" class="select select-sm w-19" hidden></select>
-            <select id="f-tuner" class="select select-sm w-24"></select>
-            <input id="f-freq" type="text" inputmode="numeric" maxlength="5" autocomplete="off" class="input input-sm w-26">
-            <div id="f-pol" class="join" role="group">
-              <button type="button" class="btn btn-sm join-item" data-pol="H" aria-pressed="false">H</button>
-              <button type="button" class="btn btn-sm join-item" data-pol="V" aria-pressed="false">V</button>
-            </div>
-            <select id="f-status" class="select select-sm w-32"></select>
-          </div>
-          <button type="button" id="f-open" class="btn btn-sm btn-outline btn-primary">
+          <button type="button" id="f-open" class="btn btn-sm btn-outline btn-primary" aria-haspopup="dialog">
             <span class="ico ico-filter ico-16" aria-hidden="true"></span>
             <span data-i18n="Filter">Filter</span>
           </button>
         </div>
-        <div id="tuner-filter-info" class="tuner-filterbar flex items-center gap-2 py-1 border-y border-divider bg-warning/10 text-sm" hidden>
+        <!-- Only while a filter is on. -->
+        <div id="tuner-filters" class="tuner-filterbar flex items-center justify-between gap-2 py-1 border-y border-divider bg-warning/10 text-sm" hidden>
           <span id="tuner-filter-count" class="text-base-content/70" role="status"></span>
-          <button type="button" id="f-reset" class="btn btn-sm btn-ghost" data-i18n="Reset all">Reset all</button>
+          <button type="button" id="f-reset" class="btn btn-sm btn-ghost" data-i18n="Reset">Reset</button>
         </div>
         <div class="rail-detail-body">
           <table class="table w-full" id="tuner-table">
@@ -287,13 +276,47 @@
       </div>
     </template>
 
-    <!-- Narrow list: the filter controls move in here while the dialog is open (mip.input.js). -->
+    <!-- Tuner list filters (rarely used, so only behind the Filter button). -->
     <dialog id="tuner-filter-modal" class="modal" aria-labelledby="tuner-filter-title">
-      <div class="modal-box max-w-xs">
+      <div class="modal-box max-w-md">
         <h3 id="tuner-filter-title" class="card-title mb-4" data-i18n="Filter">Filter</h3>
-        <div id="f-modal-body"></div>
+        <div id="f-modal-body">
+          <div id="tuner-filterset" class="tuner-filterset flex flex-col gap-4">
+            <div id="f-device-wrap" hidden>
+              <label class="fieldset-legend mb-1" for="f-device" data-i18n="Device">Device</label>
+              <select id="f-device" class="select select-sm w-full"></select>
+            </div>
+            <div>
+              <div class="fieldset-legend mb-1" aria-hidden="true" data-i18n="Tuner">Tuner</div>
+              <!-- Rows of 8 toggle buttons, filled by mip.input.js. -->
+              <div id="f-tuner" class="flex flex-col gap-1" role="group" aria-label="Tuner"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="fieldset-legend mb-1" for="f-freq" data-i18n="Frequency">Frequency</label>
+                <input id="f-freq" type="text" inputmode="numeric" maxlength="5" autocomplete="off" class="input input-sm w-full" placeholder="MHz">
+              </div>
+              <div>
+                <div class="fieldset-legend mb-1" aria-hidden="true">Pol.</div>
+                <div id="f-pol" class="join w-full" role="group" aria-label="Pol.">
+                  <button type="button" class="btn btn-sm join-item flex-1" data-pol="H" aria-pressed="false">H</button>
+                  <button type="button" class="btn btn-sm join-item flex-1" data-pol="V" aria-pressed="false">V</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="fieldset-legend mb-1" aria-hidden="true" data-i18n="Status">Status</div>
+              <div id="f-status" class="join w-full" role="group" aria-label="Status">
+                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap" data-status="1" aria-pressed="false" data-i18n="Locked">Locked</button>
+                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap" data-status="0" aria-pressed="false" data-i18n="Not locked">Not locked</button>
+                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap" data-status="2" aria-pressed="false" data-i18n="Off">Off</button>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="modal-action">
-          <form method="dialog"><button class="btn btn-primary" data-i18n="Close">Close</button></form>
+          <button type="button" id="f-modal-reset" class="btn btn-sm btn-ghost" data-i18n="Reset">Reset</button>
+          <form method="dialog"><button class="btn btn-sm btn-primary" data-i18n="Close">Close</button></form>
         </div>
       </div>
       <form method="dialog" class="modal-backdrop"><button aria-label="Close">close</button></form>
@@ -307,9 +330,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.311" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.315" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.101" defer></script>
-  <script src="./js/mip.input.js?v=3.0.151" defer></script>
+  <script src="./js/mip.input.js?v=3.0.161" defer></script>
 </body>
 </html>

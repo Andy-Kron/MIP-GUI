@@ -8,10 +8,11 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-16** Eingang (`inputrf.html`, `mip.input.js`): Filter der Tuner-Liste (Gerät, Tuner, Frequenz, Pol., Status) im Dialog hinter dem Button in der Kartenüberschrift, Zeile „x von y Tunern“ nur bei aktivem Filter. Warum: selten gebraucht.
+- **12-16** Programmlisten Tuner und MPTS-Ausgang: Spalte „Verschl.“ mit Text FTA/CA statt Schloss, wie in Verarbeitung.
 - **12-16** Ausgang, Übersicht, Wartung: alle Warndreiecke entfernt; Abweichungen zeigen nur noch Warnfarbe und Tooltip.
 - **12-16** Signalzustände (`mip.input.js`, `mip.shell.js`, `mip.overview.js`, `mip.maintenance.js`): nur noch Locked / Not locked / Off, „Weak signal“ entfällt. Schwacher Empfang bleibt an den Messwerten und im Log.
 - **12-16** Eingang (`mip.input.js`, `inputrf.html`, `input.css`): Spalten der Tuner-Liste sortierbar (dreistufig, Status nach Dringlichkeit). Hilfe und `CLAUDE.md` nachgezogen.
-- **12-16** Eingang (`inputrf.html`, `mip.input.js`, `input.css`): Filterzeile über der Tuner-Liste (Gerät, Tuner, Frequenz, Pol., Status); das Geräte-Select über der Karte ist darin aufgegangen. In schmalen Listen Filter-Button mit Dialog, wie bei Programme.
 - **12-16** Programme (`mip.processing.js`): CAM-Spalte nicht mehr sortierbar, der CAM-Filter ist nützlicher. Hilfe und `CLAUDE.md` nachgezogen.
 - **12-16** Programs, LCN, Ausgang (`mip.shell.js`, `mip.processing.js`, `mip.output.js`): `patchRows` gleicht die vorhandenen Zeilen an, statt die Tabelle neu zu bauen. Warum: iOS Safari sprang nach oben (S46), auch mit `min-height`.
 - **12-16** Wartung (`maintenance.html`, `mip.shell.js`, `input.css`): unter `lg` eine klebende Leiste „Wartung: …“ mit zweispaltigem Menü statt Karte (Navigation war nicht als solche erkennbar); ab `lg` Area-Spalte wie die Seitenleiste; 1,5 rem zwischen Trennlinie und Inhalt. Doku und Fallen S47/S48.

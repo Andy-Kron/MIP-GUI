@@ -1260,7 +1260,7 @@
               <th></th>
               <th>${t("Program name")}</th>
               <th>${t("Type")}</th>
-              <th><span class="ico ico-lock-filled" title="${t("CA")}" aria-label="${t("CA")}"></span></th>
+              <th>${t("Encrypt")}</th>
               <th>${t("SID")}</th>
             </tr>
           </thead>

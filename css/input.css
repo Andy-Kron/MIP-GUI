@@ -842,21 +842,6 @@ body {
   [data-page="input"] .rail-detail-body { overflow-y: auto; padding-inline: 1rem; }
 }
 .tuner-filterbar { padding-inline: 1rem; }   /* same inset as the list's head and body */
-.tuner-filterbar[hidden] { display: none; }
-/* Too narrow for one row of filters (with the Device select: 33.75rem): one Filter button and a dialog instead. */
-[data-page="input"] .rail-detail-rail { container: tuner-card / inline-size; }
-#f-open { display: none; }
-@container tuner-card (max-width: 29rem) {
-  #tuner-filters > .tuner-filterset { display: none; }
-  #tuner-filters > #f-open { display: inline-flex; }
-}
-@container tuner-card (max-width: 33.75rem) {
-  #tuner-filters.multi-headend > .tuner-filterset { display: none; }
-  #tuner-filters.multi-headend > #f-open { display: inline-flex; }
-}
-#tuner-filter-modal .tuner-filterset { flex-direction: column; align-items: stretch; }
-#tuner-filter-modal .tuner-filterset > * { width: 100%; }
-#tuner-filter-modal .join-item { flex: 1; }
 /* Output rail: same behaviour as the tuner rail, but the Device column (with
    more than one headend) shows at every width. Below 40rem the side padding
    shrinks, so the full "IP:port" line fits down to 360px. */

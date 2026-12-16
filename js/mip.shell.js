@@ -731,13 +731,9 @@
       : { label: window.t("FTA"), cls: "text-success" };
   };
 
-  // Encryption table-column cell: CA → neutral filled-lock icon, FTA → empty.
-  // The text CA/FTA labels (svcCryptMeta) stay for filter modals and the
-  // name-cell sub-line; columns just show the icon.
+  // Encryption table-column cell: plain "CA" / "FTA", as in the Programs table.
   window.svcCryptCell = function (svc) {
-    return svc && svc.crypt === "CA"
-      ? '<span class="ico ico-lock-filled" title="' + window.t("CA") + '" aria-label="' + window.t("CA") + '"></span>'
-      : "";
+    return window.svcCryptMeta(svc).label;
   };
 
   // Program-name cell inner: name-truncate span + colored "type · crypt"
