@@ -306,16 +306,16 @@
                 <input type="text" class="input w-full" inputmode="numeric" maxlength="5" data-f="srcPort">
               </fieldset>
               <fieldset class="fieldset">
-                <legend class="fieldset-legend" data-i18n="Rate">Rate</legend>
-                <select class="select w-full" data-f="rate">
-                  <option value="VBR">VBR</option>
-                  <option value="CBR auto">CBR auto</option>
-                  <option value="CBR">CBR</option>
-                </select>
-              </fieldset>
-              <fieldset class="fieldset">
-                <legend class="fieldset-legend" data-i18n="Mbps">Mbps</legend>
-                <input type="text" class="input w-full" inputmode="numeric" data-f="cbr">
+                <legend class="fieldset-legend" data-i18n="Rate (Mbps)">Rate (Mbps)</legend>
+                <div class="join w-full">
+                  <select class="select join-item flex-1 min-w-0" data-f="rate" data-i18n-aria-label="Rate" aria-label="Rate">
+                    <option value="VBR">VBR</option>
+                    <option value="CBR auto">CBR auto</option>
+                    <option value="CBR">CBR</option>
+                  </select>
+                  <input type="text" class="input join-item flex-1 min-w-0" inputmode="numeric" data-f="cbr"
+                         data-i18n-aria-label="Mbps" aria-label="Mbps">
+                </div>
               </fieldset>
             </div>
 

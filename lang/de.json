@@ -275,6 +275,7 @@
   "Dest. Port": "Zielport",
   "Source Port": "Quellport",
   "Protocol": "Protokoll",
+  "Rate (Mbps)": "Rate (Mbps)",
   "Rate": "Rate",
   "Mbps": "Mbps",
   "Bitrate": "Bitrate",

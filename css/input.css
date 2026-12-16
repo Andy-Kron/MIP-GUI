@@ -788,7 +788,7 @@ body {
 @container (min-width: 30rem) {
   :is([data-page="input"], [data-page="output"]) .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Output has six short fields: three columns (two rows) once the card allows. */
+/* Output has five short fields: three columns (two rows) once the card allows. */
 @container (min-width: 40rem) {
   [data-page="output"] .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
