@@ -124,20 +124,6 @@
     return !!s && base !== sptsRowSnap(s);
   }
 
-  // === MPTS bitrate calculation ====================================
-  // VBR: sum of service bitrates (no padding); CBR auto: services + SI/PSI
-  // overhead + ~5% null padding + PCR; CBR: user-defined fixed rate.
-  function mptsDisplayBitrate(m, svcBitrate) {
-    // Always one fixed decimal place (38 → "38.0", 38.5 → "38.5").
-    if (m.rate === "CBR") return (+m.cbr || 0).toFixed(1);
-    if (m.rate === "VBR") return (+svcBitrate || 0).toFixed(1);
-    if (svcBitrate === 0) return "0.0";
-    const sipsiOverhead = 0.8;
-    const nullPadding = svcBitrate * 0.05;
-    const pcrOverhead = 0.1;
-    return (svcBitrate + sipsiOverhead + nullPadding + pcrOverhead).toFixed(1);
-  }
-
   // === Validation ===================================================
   // isValidDestIp / isValidPort / findDuplicates were hoisted to mip.shell.js
   // (window.*) so the Processing page shares the same validation. Call them via
@@ -991,6 +977,7 @@
     closeMptsDetail();
     mptsSelected = id;
     renderMpts();
+    document.getElementById("ov-mdetail-host").scrollTop = 0;   // from 64rem it scrolls on its own
   };
   function requestCloseMpts() {
     closeMptsDetail();
@@ -1195,7 +1182,7 @@
         const row = document.createElement("tr");
         row.className = "inline-detail-row";
         const cell = row.insertCell();
-        cell.colSpan = selected.cells.length;
+        cell.colSpan = [...selected.cells].filter((c) => getComputedStyle(c).display !== "none").length;
         cell.appendChild(detail);
         rail.querySelector(`[data-mpts="${mptsSelected}"]`).after(row);
       }
@@ -1223,7 +1210,7 @@
     paintField(f("port"), m.port || "");
     paintField(f("srcPort"), m.srcPort != null ? m.srcPort : 1000);
     f("rate").value = m.rate;
-    f("cbr").value = mptsDisplayBitrate(m, totalBr);
+    f("cbr").value = window.mptsOutputBitrate(m, totalBr);
     f("cbr").disabled = m.rate !== "CBR";
 
     // Programs — same table styling as the Tuner detail's Programs panel
@@ -1252,10 +1239,10 @@
           </tr>
         `;
       }).join("");
-      // About ten programs are visible, the rest scrolls; long names scroll
-      // sideways instead of wrapping.
+      // Below 64rem about ten programs are visible and the rest scrolls; from
+      // 64rem the whole detail scrolls. Long names scroll sideways.
       progs = `
-        <div class="overflow-auto max-h-91">
+        <div class="overflow-auto max-h-91 lg:max-h-none">
         <table class="table table-narrow table-flat table-pin-rows whitespace-nowrap">
           <thead>
             <tr>

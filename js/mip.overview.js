@@ -107,7 +107,7 @@
       const cnt = mptsSvcCount[m.id] || 0;
       const on = m.active !== false && window.isValidDestIp(m.ip) && window.isValidPort(m.port)
         && (m.proto === "UDP" || m.proto === "RTP");
-      const br = mptsBr[m.id] || 0;
+      const br = +window.mptsOutputBitrate(m, mptsBr[m.id] || 0);   // output rate, not payload
       streams.push({
         hid: mipCfg.hid, t: "M" + m.id, mptsId: runningId(mipCfg.hid, m.id),
         name: m.alias || (cnt + " " + t("programs")),

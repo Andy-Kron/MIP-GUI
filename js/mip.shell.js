@@ -780,6 +780,19 @@
   window.MPTS_REF_MBIT = 50;
   window.MPTS_MAX_MBIT = 60;
 
+  // Output rate of a modulator in Mbps, as text with one decimal. VBR: sum of
+  // the services (no padding); CBR auto: services + SI/PSI overhead + ~5% null
+  // padding + PCR; CBR: user-defined fixed rate. `payload` = sum of services.
+  window.mptsOutputBitrate = function (m, payload) {
+    if (m.rate === "CBR") return (+m.cbr || 0).toFixed(1);
+    if (m.rate === "VBR") return (+payload || 0).toFixed(1);
+    if (!payload) return "0.0";
+    const sipsiOverhead = 0.8;
+    const nullPadding = payload * 0.05;
+    const pcrOverhead = 0.1;
+    return (payload + sipsiOverhead + nullPadding + pcrOverhead).toFixed(1);
+  };
+
   // Fill-rate / capacity bar. `used` = current Mbps. In CBR mode pass the
   // configured `cap` (overflow → red, label handled by the caller). With explicit
   // `warn`/`err` Mbps thresholds the tone steps at those values (success below

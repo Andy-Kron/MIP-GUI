@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.514">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.520">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -171,53 +171,55 @@
         </div>
       </section>
 
-      <!-- MPTS master-detail: two separate cards, mirrors the Input page's
-           tuner rail + detail 1:1 (.rail-detail-md/.rail-detail-rail/.rail-detail-panel reused
-           as-is). renderMpts() fills #ov-mrail-host and #ov-mdetail-host;
-           render() hides this wrap in SPTS mode. #ov-mgrid stays an id — it is
-           the apply-gate's `#ov-mgrid input.input-error` scope for the detail
-           fields. -->
+      <!-- MPTS master-detail in one card: shared head (title, Quick settings) and
+           foot (Discard / Apply), between them the output list and, from 64rem,
+           the detail beside it. renderMpts() fills #ov-mrail-host and
+           #ov-mdetail-host; render() hides this wrap in SPTS mode. #ov-mgrid
+           stays an id — it is the apply-gate's `.input-error` scope. -->
       <div id="ov-mgrid-wrap" class="hidden">
 
-        <div id="ov-mgrid" class="rail-detail-md mb-4">
+        <div id="ov-mgrid" class="mb-4 overflow-clip rounded-box border border-divider bg-base-100">
 
-          <!-- Rail (master) card — one table row per output, same pattern as the
-               Input tuner rail. renderMpts() fills #ov-mrail-host. -->
-          <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Output selector" aria-label="Output selector">
-            <div class="rail-detail-head flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-xl font-semibold text-base-content" data-i18n="Outputs">Outputs</h3>
-              <button type="button" class="btn btn-sm btn-outline btn-primary" data-quick="mpts"
-                      onclick="openMptsBatch()">
-                <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
-              </button>
-            </div>
-            <div class="rail-detail-body">
-              <table class="table w-full" id="mpts-table">
-                <thead>
-                  <tr>
-                    <th id="ov-mrail-device" data-i18n="Device">Device</th>
-                    <th class="sm:text-center" data-i18n="Output">Output</th>
-                    <th class="max-sm:hidden" data-i18n="Destination IP">Destination IP</th>
-                    <th class="max-sm:hidden text-end" data-i18n="Dest. Port">Dest. Port</th>
-                    <th class="text-center"><span class="max-sm:hidden" data-i18n="Output mode">Output mode</span><span class="sm:hidden" data-i18n="Mode">Mode</span></th>
-                    <th aria-hidden="true"></th>
-                  </tr>
-                </thead>
-                <tbody id="ov-mrail-host"></tbody>
-              </table>
-            </div>
-            <!-- Discard / Apply for all outputs, sticky at the bottom of the card. -->
-            <div id="ov-mpts-foot" class="detail-actions">
-              <button type="button" data-action="discard" class="btn btn-ghost" data-i18n="Discard">Discard</button>
-              <button type="button" data-action="apply" class="btn btn-primary" data-i18n="Apply">Apply</button>
-            </div>
-          </aside>
+          <div class="rail-detail-head flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xl font-semibold text-base-content" data-i18n="Outputs">Outputs</h3>
+            <button type="button" class="btn btn-sm btn-outline btn-primary" data-quick="mpts"
+                    onclick="openMptsBatch()">
+              <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
+            </button>
+          </div>
 
-          <!-- Detail slot beside the rail (from 64rem). Below that the detail is
-               inserted as a row under the tapped output (mip.output.js). -->
-          <div id="ov-mdetail-host" class="hidden lg:block flex-1 min-w-0">
-            <div id="ov-mdetail-empty" class="rounded-box border border-dashed border-divider bg-base-100 px-4 py-16 text-center text-base-content/70"
-                 data-i18n="Select an output from the list to edit it.">Select an output from the list to edit it.</div>
+          <div class="ov-mbody">
+            <!-- One table row per output, same pattern as the Input tuner rail. -->
+            <aside class="rail-detail-rail" data-i18n-aria-label="Output selector" aria-label="Output selector">
+              <div class="rail-detail-body">
+                <table class="table w-full" id="mpts-table">
+                  <thead>
+                    <tr>
+                      <th id="ov-mrail-device" data-i18n="Device">Device</th>
+                      <th class="sm:text-center" data-i18n="Output">Output</th>
+                      <th class="max-sm:hidden" data-i18n="Destination IP">Destination IP</th>
+                      <th class="max-sm:hidden text-end" data-i18n="Dest. Port">Dest. Port</th>
+                      <th class="text-center"><span class="max-sm:hidden" data-i18n="Output mode">Output mode</span><span class="sm:hidden" data-i18n="Mode">Mode</span></th>
+                      <th aria-hidden="true"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="ov-mrail-host"></tbody>
+                </table>
+              </div>
+            </aside>
+
+            <!-- Detail slot beside the list (from 64rem). Below that the detail is
+                 inserted as a row under the tapped output (mip.output.js). -->
+            <div id="ov-mdetail-host" class="hidden lg:block flex-1 min-w-0">
+              <div id="ov-mdetail-empty" class="px-4 py-16 text-center text-base-content/70"
+                   data-i18n="Select an output from the list to edit it.">Select an output from the list to edit it.</div>
+            </div>
+          </div>
+
+          <!-- Discard / Apply for all outputs, sticky at the bottom of the card. -->
+          <div id="ov-mpts-foot" class="detail-actions">
+            <button type="button" data-action="discard" class="btn btn-ghost" data-i18n="Discard">Discard</button>
+            <button type="button" data-action="apply" class="btn btn-primary" data-i18n="Apply">Apply</button>
           </div>
 
         </div>
@@ -267,7 +269,7 @@
 
       <!-- Output detail: defined once, one clone is placed per selection. -->
       <template id="mpts-detail-template">
-        <div class="rail-detail-panel overflow-clip rounded-box border border-divider">
+        <div class="rail-detail-panel">
           <div class="ov-mdetail">
             <div class="flex items-center gap-2">
               <h3 class="text-xl font-semibold" data-slot="title"></h3>
@@ -357,9 +359,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.301" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.302" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.101" defer></script>
-  <script src="./js/mip.output.js?v=3.0.213" defer></script>
+  <script src="./js/mip.output.js?v=3.0.217" defer></script>
 </body>
 </html>
