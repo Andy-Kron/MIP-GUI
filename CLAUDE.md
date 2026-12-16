@@ -89,7 +89,13 @@ npm run build                     # tailwindcss --minify → css/axing.min.css
 ```
 
 Zweites Terminal / VS Code: Live Server auf `index.html`.
-Test am iPhone im eigenen Netz (Server, Firewall, Messen am Gerät): [docs/IOS_TEST.md](docs/IOS_TEST.md).
+**Kommando „iPhone-Test“** (auch „am iPhone testen“, „Server fürs Handy“ o. ä.): ohne Rückfrage und ohne Plan den
+lokalen Server starten, kein `dist/`-Upload. Vorher `npm run build`, dann im Terminal des Nutzers
+`python -m http.server 8000 --directory "C:\Users\AK\OneDrive\Coding\MIP_v5"` (läuft auf 8000 schon einer, diesen
+nutzen; nicht den Vorschau-Server, er ist nur am PC erreichbar). Aktuelle IPv4 ermitteln und die vollständige Adresse
+`http://<IP>:8000/index.html` nennen, dazu „Beenden mit Strg+C“. Firewall, Fehlersuche, Messen am Gerät:
+[docs/IOS_TEST.md](docs/IOS_TEST.md).
+
 `css/axing.min.css` ist gitignored — vor dem Push lokal bauen, nicht committen.
 
 **Deploy-Paket:** `npm run deploy:pack` baut das CSS und kopiert **nur** die Dateien aus
