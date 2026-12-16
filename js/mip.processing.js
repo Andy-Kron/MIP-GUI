@@ -520,7 +520,6 @@
     });
     flat = applyRowFilters(flat, (x) => x.svc);
     if (TSTYPE === "spts" && svcSort.col === "name") flat.sort(window.compareBy((x) => svcName(x.svc).toLowerCase(), svcSort.dir));
-    else if (TSTYPE === "spts" && svcSort.col === "cam") flat.sort(window.compareBy((x) => +x.svc.decrypt || 0, svcSort.dir));
     return flat;
   }
 
@@ -591,11 +590,10 @@
     renderTable();
   };
 
-  // Name and CAM sort in SPTS only.
-  function sortTh(col, cls, label, tip) {
-    const title = tip ? ` title="${escapeHtml(tip)}"` : "";
-    if (TSTYPE === "mpts") return `<th class="${cls}"${title}>${label}</th>`;
-    return `<th class="th-sort ${cls}"${title} onclick="sortSvc('${col}')"><span class="inline-flex items-center gap-1">${label}${window.sortIndicator(svcSort, col)}</span></th>`;
+  // Name sorts in SPTS only.
+  function sortTh(col, cls, label) {
+    if (TSTYPE === "mpts") return `<th class="${cls}">${label}</th>`;
+    return `<th class="th-sort ${cls}" onclick="sortSvc('${col}')"><span class="inline-flex items-center gap-1">${label}${window.sortIndicator(svcSort, col)}</span></th>`;
   }
 
   function renderMgridHead() {
@@ -607,7 +605,7 @@
       ${sortTh("name", "", t("Program name"))}
       <th class="${COL_LG}">${t("Type")}</th>
       <th class="${COL_LG}">${t("Encrypt")}</th>
-      ${sortTh("cam", COL_SM, t("CAM"), t("Descrambling via CI slot"))}
+      <th class="${COL_SM}" title="${escapeHtml(t("Descrambling via CI slot"))}">${t("CAM")}</th>
       <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
       <th class="md:hidden"><span class="sr-only">${t("Details")}</span></th>
     </tr>`;
