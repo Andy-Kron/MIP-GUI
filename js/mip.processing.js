@@ -750,9 +750,9 @@
     searchLabel.parentElement.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
     const mpts = TSTYPE === "mpts";
     const opt = (v, text) => `<option value="${v}">${escapeHtml(text)}</option>`;
-    // First entry = no filter (named after the column), followed by a disabled "All" hint and a rule,
-    // so the default reads as "all" in the open list.
-    const head = (v, name) => opt(v, name) + `<option disabled>${escapeHtml(t("All"))}</option><hr>`;
+    // First entry = no filter (named after the column), followed by a disabled "No filter" hint and a rule,
+    // so the default is recognisable in the open list.
+    const head = (v, name) => opt(v, name) + `<option disabled>${escapeHtml(t("No filter"))}</option><hr>`;
     const sels = [];
     const add = (col, name, cls, opts, value, handler) => sels.push({ col, name, cls, opts, value, handler });
     if (MULTI) {
