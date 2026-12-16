@@ -119,3 +119,10 @@ IDs bleiben stabil, weil Code-Kommentare darauf verweisen.
   springen auf andere Geräte. Fix: immer gegen eine frische Kopie von `DEFAULTS` mischen.
 - **S45** — daisyUI gibt `.table` ein `min-width: max-content`. `table-fixed` allein macht
   eine Tabelle deshalb nicht schmaler als ihr längster Inhalt; dazu `min-width: 0` setzen.
+- **S46** — iOS Safari springt nach oben, wenn eine große Tabelle per `innerHTML` neu
+  gebaut wird: Die Scrollposition wird auf das Ende der Seite **ohne** Tabelle gekürzt,
+  auch wenn die Seite danach gleich hoch ist. Am iPhone gemessen; Chromium und
+  Playwright-WebKit unter Windows zeigen es nicht. Aufklappen, Anhaken, Auswahl deshalb
+  nur an den betroffenen Zeilen ändern (`syncRows`); wo neu gebaut werden muss, hält der
+  Wrapper währenddessen per `min-height` seine Höhe (diese Absicherung ist noch nicht am
+  Gerät geprüft). Messen: [IOS_TEST.md](IOS_TEST.md).

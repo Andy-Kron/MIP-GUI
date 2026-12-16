@@ -89,6 +89,7 @@ npm run build                     # tailwindcss --minify → css/axing.min.css
 ```
 
 Zweites Terminal / VS Code: Live Server auf `index.html`.
+Test am iPhone im eigenen Netz (Server, Firewall, Messen am Gerät): [docs/IOS_TEST.md](docs/IOS_TEST.md).
 `css/axing.min.css` ist gitignored — vor dem Push lokal bauen, nicht committen.
 
 **Deploy-Paket:** `npm run deploy:pack` baut das CSS und kopiert **nur** die Dateien aus
@@ -406,7 +407,7 @@ Identität.
 23. **Status nur bei Abweichung markieren** (Warnfarbe, `title`; ein Icon nur, wenn ausdrücklich gewünscht), Normalwerte bleiben neutral. **Toasts und Alerts tragen keine Icons.**
 24. **Tabellen-Interaktion — eine Regel je Zweck.** *Master-Detail-Listen* (Tuner-Rail, MPTS-Rail): Zeilenklick öffnet, Hover-Tönung, aktive Zeile = Primary-Balken links (3 px), nie ein Rahmen. *Programmtabelle Verarbeitung:* die Checkbox ist die Zuweisung (SPTS: Ausgabe-Haken, erst mit Apply wirksam, Beschriftung „In den Ausgang“; MPTS wie LCN: Klick auf die Namenszelle wählt aus (Shift = Bereich), Tönung `bg-primary/10`, keine Checkbox-Spalte; sonst Zeilenklick und Hover entfallen. *LCN und Output (Mehrfachauswahl zum schnellen Bearbeiten):* Klick auf die Namenszelle wählt aus (Shift = Bereich), ausgewählte Zeile = `bg-primary/10`, keine Checkbox-Spalte, kein Hover; Details nur per Chevron bzw. „…“-Button. Hover nur, wo ein Klick etwas auslöst. Geändert (erst mit Apply wirksam) = Amber-Akzent links. Toggles gibt es nicht (sie stehen für sofort wirksam).
 
-**Fallen** — S15–S45, stabile IDs (Code-Kommentare verweisen darauf) → ausgelagert nach
+**Fallen** — S15–S46, stabile IDs (Code-Kommentare verweisen darauf) → ausgelagert nach
 [docs/FALLEN.md](docs/FALLEN.md).
 
 ---
