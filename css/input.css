@@ -1422,6 +1422,16 @@ header .join .btn:active {
 [data-subtabs-host] .tab:not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
   color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
+/* tabs-lift sub-nav: tab outline in the shared line colour, so the lifted tab
+ * joins the divider-bordered panel below it. */
+[data-subtabs-host] .tabs-lift {
+  --tab-border-color: var(--color-divider);
+}
+/* Inactive tabs draw no baseline of their own: the panel's top border (and its
+ * rounded corner) is the only line there, otherwise a straight line runs over the curve. */
+[data-subtabs-host] .tabs-lift > .tab:not(.tab-active, [aria-selected="true"]) {
+  border-bottom-color: transparent;
+}
 /* DaisyUI's tabs-md sizes the label at 0.875rem — bump to page-base (1rem)
  * to match .mip-main-tabs' own font-size override above. tabs-lg keeps
  * DaisyUI's own 1.125rem. */

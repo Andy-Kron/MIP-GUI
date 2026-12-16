@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.478">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.489">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -44,23 +44,23 @@
          MPTS and the SPTS view, so it is chosen up front like on Maintenance. -->
     <div id="he-host" class="mb-6 max-w-screen-xl mx-auto empty:hidden"></div>
 
-    <!-- TS Processing's own sub-nav: Programs / LCN (renderTabs,
-         variant "tabs-box", wired in mip.processing.js). mb-6 = 1.5rem gap
-         to the tabs-box above. -->
-    <div class="mb-6 max-w-screen-xl mx-auto">
-      <div data-subtabs-host></div>
+    <!-- Transport Streams and Network card (MPTS only) — rendered by
+         mip.processing.js (renderSipsiPanel → [data-nit-host]). Sits above the
+         tabs, so it is visible on Programs and LCN alike: the per-modulator
+         TSID/ONID grid derives from the service→modulator assignments. Static
+         host so it survives every table re-render. Empty in SPTS mode. -->
+    <div data-nit-host class="mb-6 max-w-screen-xl mx-auto empty:hidden"></div>
+
+    <!-- TS Processing's own sub-nav: Programs / LCN (renderTabs, variant
+         "tabs-lift", wired in mip.processing.js). Below sm the tabs share the
+         full width. The panels below carry the frame (border) themselves. -->
+    <div class="max-w-screen-xl mx-auto">
+      <!-- [&_.tabs]:-mb-px + z-10: the active tab overlaps the panel's top border, so no line runs under its label. -->
+      <div data-subtabs-host class="max-sm:[&_.tab]:flex-1 [&_.tabs]:-mb-px [&_.tabs]:relative [&_.tabs]:z-10"></div>
     </div>
 
     <!-- Services ================================================================== -->
     <section data-sec="services" class="max-w-screen-xl mx-auto">
-
-      <!-- Transport Streams and Network card (MPTS only) — rendered here by
-           mip.processing.js (renderSipsiPanel → [data-nit-host]) rather than on
-           the SI/PSI tab: the per-modulator TSID/ONID grid derives from the
-           service→modulator assignments made on this tab. Static host so it
-           survives every table re-render. Empty in SPTS mode. -->
-      <div data-nit-host class="mb-6"></div>
-
       <!-- Filter modal (Programs tab): replaces the Tuner/Type/Scrambled/
            Output-or-Selection selects with one grouped picker. No Apply/
            Cancel — every control fires immediately via onchange/onclick,
@@ -130,16 +130,17 @@
            via CSS anchor positioning against whichever M-cell button was
            clicked). -->
 
-      <div class="xl:flex xl:items-start xl:gap-4">
+      <!-- Tab panel (Programs). `overflow-clip` enforces the panel's rounded corners
+           on every child paint (sticky <th> backgrounds would otherwise paint
+           square corners into the rounded area). `overflow-hidden` would also
+           clip but it establishes a scroll container per CSS spec, which
+           re-anchors the sticky <th> to the panel instead of the viewport
+           and the header scrolls away. `clip` clips without that side-effect.
+           rounded-tl-none: the lifted tab above joins the panel's top-left corner. -->
+      <div class="bg-base-100 border border-divider rounded-box rounded-tl-none overflow-clip xl:flex xl:items-start">
 
-        <!-- Services card. `overflow-clip` enforces the card's rounded corners
-             on every child paint (sticky <th> backgrounds would otherwise paint
-             square corners into the rounded area). `overflow-hidden` would also
-             clip but it establishes a scroll container per CSS spec, which
-             re-anchors the sticky <th> to the card instead of the viewport
-             and the header scrolls away. `clip` clips without that side-effect. -->
-        <section class="card bg-base-100 overflow-clip min-w-0 xl:flex-1">
-          <div class="card-body p-0 gap-0">
+        <section class="min-w-0 xl:flex-1">
+          <div class="flex flex-col">
 
             <!-- Toolbar = first row of the table card: borderless search + the Filter
                  button, which renderTspFilterBar() inserts directly after the search
@@ -180,7 +181,7 @@
                        onchange="tspSelectAllVisible(this.checked)">
                 <span id="tsp-sel-all-label">Select all visible</span>
               </label>
-              <span id="tsp-sel-count" class="text-sm text-base-content/70"></span>
+              <span id="tsp-sel-count" class="badge badge-soft badge-info hidden"></span>
               <div id="tsp-mpts-actions" class="flex gap-2 ms-auto">
                 <button type="button" id="tsp-own-mux" class="btn btn-sm btn-outline btn-primary"
                         onclick="assignOwnMux()" data-i18n="Assign to own M">Assign to own M</button>
@@ -206,9 +207,12 @@
 
         <!-- MPTS modulators panel from 80rem, filled by renderMpts(). Below that
              it opens in the drawer (openModDrawer). -->
-        <aside id="mpts-inline-host" aria-label="MPTS" data-i18n-aria-label="MPTS"
-               class="hidden xl:block w-60 shrink-0 sticky top-4 max-h-[calc(100vh-6rem)] overflow-y-auto
-                      bg-base-100 border border-divider rounded-box"></aside>
+        <!-- The wrapper stretches over the full panel height and carries the divider line;
+             the aside inside stays sticky. -->
+        <div class="hidden xl:block self-stretch w-60 shrink-0 border-s-4 border-divider">
+          <aside id="mpts-inline-host" aria-label="MPTS" data-i18n-aria-label="MPTS"
+                 class="sticky top-4 max-h-[calc(100vh-6rem)] overflow-y-auto bg-base-100"></aside>
+        </div>
 
 
       </div>
@@ -558,9 +562,9 @@
         <form method="dialog" class="modal-backdrop"><button>close</button></form>
       </dialog>
 
-      <section class="card bg-base-100 overflow-clip">
-        <div class="card-body p-0 gap-0">
-          <!-- Toolbar = first row of the table card: search · Filter button
+      <section class="bg-base-100 border border-divider rounded-box overflow-clip">
+        <div class="flex flex-col">
+          <!-- Toolbar = first row of the table panel: search · Filter button
                (inserted by renderLcnFilterBar()) · Options · total counter. -->
           <div class="flex flex-wrap items-center gap-2 py-2 ps-1 pe-4 border-b border-divider">
             <!-- Twin of #tsp-ab-search, keep in sync by hand. -->
@@ -668,6 +672,6 @@
   <script src="./js/axing.js?v=3.0.101" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.387" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.401" defer></script>
 </body>
 </html>

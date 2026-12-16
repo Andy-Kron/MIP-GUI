@@ -344,7 +344,37 @@
     return pop;
   }
 
+  // Filter mode (trigger in the column's filter row): the same grid, plus Unassigned / Assigned.
+  // Picking the active entry again clears the filter.
+  function populateMptsFilterPopover() {
+    const pop = ensureMptsAssignPopover();
+    const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
+    // The outline button stays unfilled; the current filter shows on the column button and as a chip.
+    const extra = (val, cls, label) => '<button type="button" class="btn btn-sm btn-secondary col-span-4 ' + cls +
+      (outputFilter === val && !cls ? " btn-active" : "") + '" aria-pressed="' + (outputFilter === val) + '" onclick="pickMptsFilter(\'' + val + '\')">' + escapeHtml(label) + "</button>";
+    let grid = '<div class="grid grid-cols-4 gap-2 w-44">' +
+      extra("unassigned", "btn-outline btn-dash", t("Unassigned")) + extra("assigned", "", t("Assigned"));
+    for (let m = 1; m <= mc; m++) {
+      const active = +outputFilter === m;
+      grid += '<button type="button" class="btn btn-sm border-none transition-opacity tsp-mpts-swatch' +
+        (active ? " tsp-mpts-pressed" : " tsp-mpts-raised opacity-60 hover:opacity-100") + '" data-mpts="' + m +
+        '" onclick="pickMptsFilter(' + m + ')">M' + m + "</button>";
+    }
+    pop.innerHTML = grid + "</div>";
+    return pop;
+  }
+
+  window.pickMptsFilter = function (v) {
+    outputFilter = String(outputFilter) === String(v) ? "all" : String(v);
+    renderTable();
+    // The filter row was rebuilt: re-anchor to the fresh trigger before the close fade, like pickMptsAssign.
+    const fresh = document.querySelector("[data-mpts-filter]");
+    if (fresh) { currentMptsTrig = fresh; setMptsAnchor(fresh); }
+    document.getElementById("tsp-mpts-assign-pop")?.hidePopover();
+  };
+
   function populateMptsAssignPopover(trig) {
+    if (trig.hasAttribute("data-mpts-filter")) return populateMptsFilterPopover();
     const pop = ensureMptsAssignPopover();
     const tN = +trig.dataset.tn;
     const sid = +trig.dataset.sid;
@@ -356,7 +386,9 @@
     // pickMptsAssign can explain via the Cross Multiplex modal instead of a
     // dead button.
     const locked = !crossMultiplexFor(hidOf(tN));
-    let grid = '<div class="grid grid-cols-4 gap-2 w-44">';
+    let grid = '<div class="grid grid-cols-4 gap-2 w-44">' +
+      '<button type="button" class="btn btn-sm btn-outline btn-dash btn-secondary col-span-4' +
+      '" aria-pressed="' + !current + '" onclick="pickMptsAssign(0)">' + t("No assignment") + "</button>";
     for (let m = 1; m <= MipConfig.mptsCount(hidOf(tN)); m++) {
       const active = m === current;
       const dimmed = locked && !active && m !== numOf(tN);
@@ -457,6 +489,7 @@
     }
     if (TSTYPE === "mpts" && outputFilter !== "all") {
       if (outputFilter === "unassigned") arr = arr.filter((x) => !getSvc(x).mpts);
+      else if (outputFilter === "assigned") arr = arr.filter((x) => !!getSvc(x).mpts);
       else arr = arr.filter((x) => +getSvc(x).mpts === +outputFilter);
     }
     if (nameSearch) arr = arr.filter((x) => svcName(getSvc(x)).toLowerCase().indexOf(nameSearch) !== -1);
@@ -529,8 +562,9 @@
   const COL_MD = "hidden md:table-cell";
   const COL_LG = "hidden lg:table-cell";
   // Columns of the detail row (only shown below 48rem).
-  const colCount = () => !window.matchMedia("(min-width: 40rem)").matches ? 3
-    : TSTYPE === "mpts" ? 5 : 4;
+  // (MPTS has no checkbox column.)
+  const colCount = () => !window.matchMedia("(min-width: 40rem)").matches ? (TSTYPE === "mpts" ? 2 : 3)
+    : TSTYPE === "mpts" ? 4 : 4;
 
   // Detail row: one clone of #program-detail-template, placed under its program.
   // MPTS button and CAM select come from the same builders as the table cells.
@@ -556,20 +590,19 @@
     const checked = mpts ? isSelected(tN, svc.id) : !!svc.select;
     const open = openRows.has(key);
     const cls = (mpts && checked ? "bg-primary/10" : "") + (rowDirty(tN, svc.id) ? " tsp-row-dirty" : "");
-    // The checkbox is the only control: MPTS = transient selection (Shift = range), SPTS = output flag
-    // (pending until Apply). A click on the rest of the row does nothing.
-    const onBox = mpts ? `pickRow(${tN},${svc.id},event)` : `setState(${tN},${svc.id},this.checked)`;
-    const boxLabel = (mpts ? t("Select") : t("Include in TS output")) + ": " + svcName(svc);
+    // MPTS: no checkbox, a click on the name cell selects (Shift = range), the tint shows it (see
+    // wireMgridRowPick). SPTS: the checkbox is the output flag (pending until Apply).
+    const boxLabel = t("Include in TS output") + ": " + svcName(svc);
     const tm = window.svcTypeMeta(svc);
     const crypt = window.svcCryptMeta(svc).label;
-    return `<tr class="${cls}" data-key="${key}" data-tn="${tN}" data-sid="${svc.id}">
-      <td><input type="checkbox" class="checkbox checkbox-primary"${checked ? " checked" : ""}
+    return `<tr class="${cls}" data-key="${key}" data-tn="${tN}" data-sid="${svc.id}"${mpts ? ` aria-selected="${checked}"` : ""}>
+      ${mpts ? "" : `<td><input type="checkbox" class="checkbox checkbox-primary"${checked ? " checked" : ""}
         aria-label="${escapeHtml(boxLabel)}" title="${escapeHtml(boxLabel)}"
-        onclick="${onBox}"></td>
+        onclick="setState(${tN},${svc.id},this.checked)"></td>`}
       ${MULTI ? `<td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>` : ""}
       <td class="${COL_MD}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
-      <td class="tsp-c-name text-base">${nameCellInner(svc, false)}
+      <td class="tsp-c-name text-base${mpts ? " cursor-pointer" : ""}">${nameCellInner(svc, false)}
         <div class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_LG} ${tm.cls}">${tm.label}</td>
       <td class="${COL_LG}">${crypt}</td>
@@ -595,7 +628,7 @@
 
   function renderMgridHead() {
     return `<tr>
-      <th><span class="sr-only">${t(TSTYPE === "mpts" ? "Select" : "Include in TS output")}</span></th>
+      ${TSTYPE === "mpts" ? "" : `<th><span class="sr-only">${t("Include in TS output")}</span></th>`}
       ${MULTI ? `<th class="${COL_MD}">${t("Device")}</th>` : ""}
       <th class="${COL_MD}">${t("Tuner")}</th>
       ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
@@ -615,9 +648,23 @@
     active: "Filter: only selected",
     inactive: "Filter: only not selected",
   };
+  // MPTS column filter: opens the shared assign popover in filter mode (see populateMptsAssignPopover).
+  // A button like the M cell of a row: outlined filter icon = all, dashed "—" = unassigned,
+  // check = assigned, the modulator swatch = one modulator.
+  function mptsFilterTrigger() {
+    const f = outputFilter;
+    const [cls, sty, inner] = f === "all" ? ["btn-outline", "", '<span class="ico ico-filter ico-16" aria-hidden="true"></span>']
+      : f === "unassigned" ? ["btn-dash btn-secondary", "", "—"]
+      : f === "assigned" ? ["btn-secondary", "", '<span class="ico ico-check ico-16" aria-hidden="true"></span>']
+      : ["border-none tsp-mpts-swatch tsp-mpts-pressed", ' data-mpts="' + f + '"', "M" + f];
+    const label = f === "all" ? t("All") : f === "unassigned" ? t("Unassigned") : f === "assigned" ? t("Assigned") : "M" + f;
+    return '<div class="w-12"><button type="button" class="btn w-full ' + cls + '"' + sty +
+      ' data-mpts-trig data-mpts-filter popovertarget="tsp-mpts-assign-pop" aria-haspopup="menu" aria-expanded="false"' +
+      ' title="' + escapeHtml(t("MPTS") + ": " + label) + '" aria-label="' + escapeHtml(t("MPTS") + ": " + label) + '">' + inner + "</button></div>";
+  }
   function renderMgridFilterRow() {
     const mpts = TSTYPE === "mpts";
-    const HANDLER = { he: "filterHeadend", tuner: "filterTuner", out: "filterOutput", type: "filterType", crypt: "filterCrypt", cam: "filterCam" };
+    const HANDLER = { he: "filterHeadend", tuner: "filterTuner", type: "filterType", crypt: "filterCrypt", cam: "filterCam" };
     // The current value is set after the table is in the DOM (see renderMgrid).
     const sel = (col, label, cls, opts, value, active) =>
       `<select class="select${active ? " select-warning" : ""} ${cls}" data-fcol="${col}" data-value="${value}"` +
@@ -630,10 +677,10 @@
       ` aria-label="${escapeHtml(t(SELECTION_FILTER_LABEL[rowFilter]))}" title="${escapeHtml(t(SELECTION_FILTER_LABEL[rowFilter]))}"` +
       ` onclick="cycleSelectionFilter()">`;
     return `<tr class="hidden lg:table-row tsp-filter-row">
-      <th>${flagCell}</th>
+      ${mpts ? "" : `<th>${flagCell}</th>`}
       ${MULTI ? `<th class="${COL_MD}">${sel("he", t("Device"), "w-24", he.html, he.value, heFilter !== 0)}</th>` : ""}
       <th class="${COL_MD}">${sel("tuner", t("Tuner"), "w-20", tspTunerOptions(true), currentFilter, currentFilter !== 0)}</th>
-      ${mpts ? `<th class="${COL_SM}">${sel("out", t("MPTS"), "w-28", tspOutputOptions(true), outputFilter, outputFilter !== "all")}</th>` : ""}
+      ${mpts ? `<th class="${COL_SM}">${mptsFilterTrigger()}</th>` : ""}
       <th><label class="input w-full max-w-80${nameSearch ? " tsp-search-warn" : ""}">
         <span class="ico ico-search ico-16 text-base-content/60"></span>
         <input type="text" data-fcol="search" value="${escapeHtml(nameSearch)}" placeholder="${escapeHtml(t("Search program…"))}"
@@ -712,7 +759,9 @@
     all.disabled = !rows.length;
     // MPTS: transient selection for the assignment. SPTS: the checkbox is the output flag (pending until Apply).
     document.getElementById("tsp-sel-all-label").textContent = t(mpts ? "Select all visible" : "Include all visible in output");
-    document.getElementById("tsp-sel-count").textContent = picked ? picked + " " + t(mpts ? "selected" : "in output") : "";
+    const count = document.getElementById("tsp-sel-count");
+    count.textContent = picked ? picked + " " + t(mpts ? "selected" : "in output") : "";
+    count.classList.toggle("hidden", !picked);
     document.getElementById("tsp-own-mux").disabled = !picked;
   }
 
@@ -848,7 +897,7 @@
   }
   function tspOutputOptions(compact) {
     let opts = `<option value="all">${compact ? t("All") : t("All outputs")}</option>` +
-      `<option value="unassigned">${t("Unassigned")}</option>`;
+      `<option value="unassigned">${t("Unassigned")}</option><option value="assigned">${t("Assigned")}</option>`;
     for (let m = 1, mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount)); m <= mc; m++) opts += `<option value="${m}">M${m}</option>`;
     return opts;
   }
@@ -928,6 +977,7 @@
     }
     if (TSTYPE === "mpts") {
       if (outputFilter === "unassigned") chips += chip(t("Unassigned"), "fourth");
+      else if (outputFilter === "assigned") chips += chip(t("Assigned"), "fourth");
       else if (outputFilter !== "all") chips += chip("M" + outputFilter, "fourth");
     } else if (rowFilter !== "all") {
       chips += chip(rowFilter === "active" ? t("Selected") : t("Not selected"), "fourth");
@@ -1022,13 +1072,24 @@
     for (let i = lo; i <= hi; i++) selection.add(selKey(order[i].tN, order[i].sid));
   }
 
-  // Checkbox pick. Shift-click extends a range over the visible order.
+  // Row pick. Shift-click extends a range over the visible order.
   window.pickRow = function (tN, sid, ev) {
     if (ev && ev.shiftKey && lastPick) selectRange(tN, sid);
     else { toggleSel(tN, sid); lastPick = { tN, sid }; }
     renderTable();
     refreshActionBar();
   };
+
+  // One-time delegated row-pick wiring for the MPTS program table: a click on the name cell
+  // selects the row (Shift = range); controls inside the row keep their own clicks.
+  function wireMgridRowPick() {
+    document.addEventListener("click", (e) => {
+      if (TSTYPE !== "mpts" || e.target.closest("input,select,button,a,label")) return;
+      if (!e.target.closest("#tsp-mgrid-wrap td.tsp-c-name")) return;
+      const row = e.target.closest("tr[data-tn]");
+      if (row) window.pickRow(+row.dataset.tn, +row.dataset.sid, e);
+    });
+  }
 
   // One-time delegated row-pick wiring for the LCN tab. A click on the program-name cell
   // (.ov-lcn-c-name) selects the row (Shift = range); the LCN input, the SortableJS drag
@@ -1528,9 +1589,9 @@
       : t("Click a modulator to filter the list or to assign selected programs.")) + "</p>";
     if (MULTI) h += "<div data-panel-he></div>";
     if (hasSel) {
-      h += '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-divider">' +
-        '<span class="text-sm font-medium w-full">' + selection.size + " " + t("selected") + "</span>" +
-        '<button type="button" class="btn btn-ghost text-sm" onclick="clearSelectionUI()">' + t("Clear") + "</button>" +
+      h += '<div class="flex flex-wrap items-center gap-2">' +
+        '<span class="w-full"><span class="badge badge-soft badge-info">' + selection.size + " " + t("selected") + "</span></span>" +
+        '<button type="button" class="btn btn-ghost w-full text-sm" onclick="clearSelectionUI()">' + t("Clear selection") + "</button>" +
         '<button type="button" class="btn btn-outline btn-error grow text-sm" onclick="unassignSelection()">' + t("Unassign") + "</button>" +
         "</div>";
     }
@@ -3638,7 +3699,7 @@
       if (lcn) resetLcn(); else resetServices();
       return true;
     };
-    subtabsCtl = window.renderTabs({ tabs: subTabs, container: subtabsHost, variant: "tabs-box", size: "tabs-lg", onChange: showSec, beforeChange: confirmSwitchSec });
+    subtabsCtl = window.renderTabs({ tabs: subTabs, container: subtabsHost, variant: "tabs-lift", size: "tabs-lg", onChange: showSec, beforeChange: confirmSwitchSec });
   }
   if (subtabsCtl) currentSec = subtabsCtl.getActive();
 
@@ -3676,6 +3737,7 @@
     });
   }
   wireLcnRowPick();
+  wireMgridRowPick();
   wireMptsAssignPopover();
   takeSnapshot();
   renderTable();

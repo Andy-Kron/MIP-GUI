@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-16** Processing (`tsprocessing.html`, `mip.processing.js`, `input.css`, `lang/de.json`): Programme/LCN als `tabs-lift` (`tabs-lg`, unter `sm` volle Breite) mit gerahmtem Tab-Inhalt statt Karten; „Transport Streams and Network“ über den Tabs, auch bei LCN sichtbar; MPTS-Panel im Programme-Panel mit durchgehender 4-px-Linie.
+  MPTS-Programmtabelle ohne Checkbox-Spalte: Auswahl per Klick auf die Namenszelle (Shift = Bereich), Tönung; Auswahlanzeige als `badge-info soft`. MPTS-Spaltenfilter als Button, der das Zuweisungs-Popover im Filtermodus öffnet (Nicht zugewiesen / Zugewiesen / M1–M16); Zeilen-Popover mit eigenem Button „Keine Zuweisung“.
+  MPTS-Panel: „Auswahl aufheben“ in voller Breite, Auswahlzahl als Badge. Warum: Tabs wirkten vereinzelt, Auswahl über Klick wie bei LCN. Hilfe DE/EN und `CLAUDE.md` nachgezogen.
 - **12-15** Tabellen-Interaktion (`mip.processing.js`, `input.css`, `tsprocessing.html`): Programmtabelle ohne Zeilenklick und Hover, Checkbox als Zuweisung (SPTS „In den Ausgang“); LCN und Output behalten die Auswahl per Klick auf die Namenszelle; LCN-Namensspalte wie in Programme als Schwamm, Text bis 20 rem mit Ellipse.
   Programmtabelle: Filterzeile unter dem Spaltenkopf ab `lg` (Selects je Spalte inkl. neuem CAM-Filter, Namenssuche, SPTS Dreiwege-Haken), gleicher Filterzustand wie Modal und Chips.
   Master-Detail-Listen (Tuner-/MPTS-Rail): aktive Zeile als Primary-Balken statt Rahmen. Warum: Klick hatte je Tabelle eine andere Bedeutung. Regel 24 in `CLAUDE.md` §9, Hilfe DE/EN nachgezogen.
