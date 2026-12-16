@@ -735,40 +735,51 @@
       searchId: "tsp-ab-search", modalId: "tsp-filter-modal", activeCount: tspActiveFilterCount(), textFrom: "sm",
     })) return;
     const searchLabel = document.getElementById("tsp-ab-search").closest("label");
-    // -sm like the rest of the bar; from 64rem the selects replace it.
-    searchLabel.nextElementSibling?.classList.add("lg:hidden", "btn-sm");
-    renderTspToolbarSelects(searchLabel);
+    // -sm like the rest of the bar; once the table card is wide enough the selects replace it (container query,
+    // so an open side nav or the MPTS panel narrowing the card switches back to the button instead of wrapping).
+    // Needs (measured): 52.3rem, +8rem with the Device select.
+    const bp = MULTI ? BAR_BP[62] : BAR_BP[54];
+    searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
+    renderTspToolbarSelects(searchLabel, bp);
     syncTspFilterModal();
     renderTspChipRow();
   }
 
-  // Toolbar filters (Programs and LCN), from 64rem, after the search; below 64rem the Filter button and
-  // its modal do the job. No labels: the "all" entry carries the filter's name ("Tuner") and the other
+  // Toolbar filters (Programs and LCN), after the search, while the table card is wide enough (container
+  // query on the card, thresholds in BAR_BP); below that the Filter button and its modal do the job. No labels: the "all" entry carries the filter's name ("Tuner") and the other
   // entries prefix it ("Tuner 2"), so the closed select always says which filter it is.
   // defs: { col, name, handler, value, active, cls, opts, tip } for a select, or { ..., join: [values] }
   // for toggle buttons (a click on the pressed one clears the filter).
+  // Container-query breakpoints per card width (rem): hideBar hides the controls below it, showButton hides the
+  // Filter button from it on. Literal class names, so Tailwind generates them.
+  const BAR_BP = {
+    52: { hideBar: "@max-[52rem]:hidden", showButton: "@min-[52rem]:hidden" },
+    54: { hideBar: "@max-[54rem]:hidden", showButton: "@min-[54rem]:hidden" },
+    60: { hideBar: "@max-[60rem]:hidden", showButton: "@min-[60rem]:hidden" },
+    62: { hideBar: "@max-[62rem]:hidden", showButton: "@min-[62rem]:hidden" },
+  };
   const barOpt = (v, text) => `<option value="${v}">${escapeHtml(text)}</option>`;
   // First entry = no filter (named after the column), followed by a disabled "No filter" hint and a rule,
   // so the default is recognisable in the open list.
   const barHead = (v, name) => barOpt(v, name) + `<option disabled>${escapeHtml(t("No filter"))}</option><hr>`;
-  function renderBarFilters(searchLabel, defs) {
+  function renderBarFilters(searchLabel, defs, bp) {
     const bar = searchLabel.parentElement;
     const ae = document.activeElement;
     const focused = ae?.matches?.("[data-tsp-bar]") ? ae.dataset.fcol : null;
     const focusedBtn = ae?.matches?.("[data-tsp-btn]") ? ae.dataset.fcol + ":" + ae.dataset.v : null;
     bar.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
-    const joinHtml = (x) => `<div class="join max-lg:hidden" data-tsp-bar role="group" aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}">` +
+    const joinHtml = (x) => `<div class="join ${bp.hideBar}" data-tsp-bar role="group" aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}">` +
       x.join.map((v) => `<button type="button" class="btn btn-sm join-item${x.value === v ? " btn-active border-warning" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
         ` aria-pressed="${x.value === v}" onclick="${x.handler}('${x.value === v ? "all" : v}')">${escapeHtml(t(v))}</button>`).join("") + "</div>";
     searchLabel.insertAdjacentHTML("afterend", defs.map((x) => x.join ? joinHtml(x) :
-      `<select class="select select-sm max-lg:hidden ${x.cls}${x.active ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
+      `<select class="select select-sm ${bp.hideBar} ${x.cls}${x.active ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
       ` aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.tip || x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
     defs.filter((x) => !x.join).forEach((x) => { bar.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
     if (focused) bar.querySelector(`select[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
     if (focusedBtn) { const [c, v] = focusedBtn.split(":"); bar.querySelector(`[data-tsp-btn][data-fcol="${c}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
   }
 
-  function renderTspToolbarSelects(searchLabel) {
+  function renderTspToolbarSelects(searchLabel, bp) {
     const mpts = TSTYPE === "mpts";
     const defs = [];
     if (MULTI) {
@@ -797,7 +808,7 @@
       defs.push({ col: "cam", name: t("CAM"), cls: "w-28", handler: "filterCam", value: camFilter, active: camFilter !== "all", opts: cams,
         tip: t("Descrambling via CI slot") });
     }
-    renderBarFilters(searchLabel, defs);
+    renderBarFilters(searchLabel, defs, bp);
   }
 
   // Number of active Programs-tab filters (search counts too, matching the
@@ -2916,15 +2927,17 @@
       searchId: "ov-lcn-search", modalId: "ov-lcn-filter-modal", activeCount: lcnActiveFilterCount(), textFrom: "sm",
     })) return;
     const searchLabel = document.getElementById("ov-lcn-search").closest("label");
-    searchLabel.nextElementSibling?.classList.add("lg:hidden", "btn-sm");   // from 64rem the controls below replace it
-    renderLcnToolbarFilters(searchLabel);
+    // Needs (measured): 49.6rem, +8rem with the Device select; see renderTspFilterBar.
+    const bp = MULTI ? BAR_BP[60] : BAR_BP[52];
+    searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
+    renderLcnToolbarFilters(searchLabel, bp);
     lcnSyncFilterModal(lcnStatusCounts());
     renderLcnChipRow();
   }
 
   // LCN toolbar filters from 64rem (see renderBarFilters): Device (several devices), one LCN-status select
   // (with / without LCN, duplicates, external, unassigned — one shared state), Type and Encrypt.
-  function renderLcnToolbarFilters(searchLabel) {
+  function renderLcnToolbarFilters(searchLabel, bp) {
     const defs = [];
     if (MULTI) {
       defs.push({ col: "he", name: t("Device"), cls: "w-28", handler: "lcnFilterHeadend", value: lcnHeFilter, active: lcnHeFilter !== 0,
@@ -2935,7 +2948,7 @@
         barOpt("external", t("External")) + barOpt("unassigned", t("Not in output")) });
     defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "lcnFilterType", value: lcnTypeFilter });
     defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "lcnFilterCrypt", value: lcnCryptFilter });
-    renderBarFilters(searchLabel, defs);
+    renderBarFilters(searchLabel, defs, bp);
   }
 
   // Number of active LCN-tab filters (the search input counts as one too)
