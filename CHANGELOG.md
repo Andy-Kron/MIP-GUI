@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-16** Alle Dialoge (`input.css`): höchstens 95 % der Bildschirmhöhe, darüber scrollt der Inhalt.
+- **12-16** Programme (`mip.processing.js`, `mip.shell.js`): Tuner-, MPTS- und CAM-Filter als Button-Raster (Popover in der Leiste, direkt im Filter-Dialog) statt Select; auf einen Blick wählbar.
 - **12-16** Eingang (`inputrf.html`, `mip.input.js`): Filter der Tuner-Liste (Gerät, Tuner, Frequenz, Pol., Status) im Dialog hinter dem Button in der Kartenüberschrift, Zeile „x von y Tunern“ nur bei aktivem Filter. Warum: selten gebraucht.
 - **12-16** Programmlisten Tuner und MPTS-Ausgang: Spalte „Verschl.“ mit Text FTA/CA statt Schloss, wie in Verarbeitung.
 - **12-16** Ausgang, Übersicht, Wartung: alle Warndreiecke entfernt; Abweichungen zeigen nur noch Warnfarbe und Tooltip.

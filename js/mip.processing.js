@@ -757,15 +757,13 @@
       defs.push({ col: "he", name: t("Device"), cls: "w-28", handler: "filterHeadend", value: he.value, active: heFilter !== 0,
         opts: he.html.replace(`<option value="0">${t("All")}</option>`, barHead("0", t("Device"))) });
     }
-    const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
-    let tuners = barHead(0, t("Tuner"));
-    for (let i = 1; i <= TC; i++) tuners += barOpt(i, t("Tuner") + " " + i);
-    defs.push({ col: "tuner", name: t("Tuner"), cls: "w-28", handler: "filterTuner", value: currentFilter, active: currentFilter !== 0, opts: tuners });
+    defs.push({ col: "tuner", name: t("Tuner"), cls: "w-28", active: currentFilter !== 0,
+      label: currentFilter ? t("Tuner") + " " + currentFilter : t("Tuner"), grid: tspTunerGrid("grid-cols-4 w-44") });
     if (mpts) {
-      const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
-      let outs = barHead("all", t("MPTS")) + barOpt("unassigned", t("Unassigned")) + barOpt("assigned", t("Assigned"));
-      for (let m = 1; m <= mc; m++) outs += barOpt(m, t("MPTS") + " M" + m);
-      defs.push({ col: "out", name: t("MPTS"), cls: "w-40", handler: "filterOutput", value: outputFilter, active: outputFilter !== "all", opts: outs });
+      const out = outputFilter === "all" ? t("MPTS") : outputFilter === "unassigned" ? t("Unassigned")
+        : outputFilter === "assigned" ? t("Assigned") : t("MPTS") + " M" + outputFilter;
+      defs.push({ col: "out", name: t("MPTS"), cls: "w-40", active: outputFilter !== "all", label: out,
+        grid: tspOutputGrid("grid-cols-4 w-44") });
     } else {
       defs.push({ col: "sel", name: t("Selection"), cls: "w-40", handler: "filterSelection", value: rowFilter, active: rowFilter !== "all",
         opts: barOpt("all", t("Selection")) + barOpt("active", t("Selected")) + barOpt("inactive", t("Not selected")) });
@@ -773,10 +771,10 @@
     defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "filterType", value: typeFilter });
     defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "filterCrypt", value: cryptFilter });
     if (tspMaxCi()) {
-      let cams = barHead("all", t("CAM")) + barOpt("any", t("With CI")) + barOpt("none", t("Without CI"));
-      for (let i = 1; i <= tspMaxCi(); i++) cams += barOpt(i, "CI " + i);
-      defs.push({ col: "cam", name: t("CAM"), cls: "w-28", handler: "filterCam", value: camFilter, active: camFilter !== "all", opts: cams,
-        tip: t("Descrambling via CI slot") });
+      const cam = camFilter === "all" ? t("CAM") : camFilter === "any" ? t("With CI")
+        : camFilter === "none" ? t("Without CI") : "CI " + camFilter;
+      defs.push({ col: "cam", name: t("CAM"), cls: "w-28", active: camFilter !== "all", label: cam,
+        tip: t("Descrambling via CI slot"), grid: tspCamGrid("grid-cols-3 w-44") });
     }
     renderBarFilters(searchLabel, defs, bp);
   }
@@ -816,25 +814,51 @@
       value: String(heFilter || (single ? LIST_HES[0] : 0)),
     };
   }
-  function tspTunerOptions(compact) {
-    // The filtered headend's tuners, else the largest headend's.
-    const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
-    let opts = `<option value="0">${compact ? t("All") : t("All tuners")}</option>`;
-    for (let i = 1; i <= TC; i++) opts += `<option value="${i}">${compact ? i : t("Tuner") + " " + i}</option>`;
-    return opts;
-  }
   // CI slots to offer (largest headend); 0 = no CAM hardware, the CAM filter is hidden.
   const tspMaxCi = () => Math.max(...HEADENDS.map(MipConfig.ciSlots));
+  // Number filters as button grids: in the toolbar's popover and in the filter modal.
+  const gridBtn = (handler, value, label, on, span = "") =>
+    `<button type="button" class="btn btn-sm px-0 ${on ? "btn-active border-warning" : ""} ${span}" data-v="${value}" aria-pressed="${on}" onclick="${handler}('${value}')">${label}</button>`;
+  function tspTunerGrid(cols) {
+    // The filtered headend's tuners, else the largest headend's.
+    const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
+    let h = gridBtn("filterTuner", 0, t("All tuners"), currentFilter === 0, "col-span-full");
+    for (let i = 1; i <= TC; i++) h += gridBtn("filterTuner", i, i, currentFilter === i);
+    return `<div class="grid gap-2 ${cols}">${h}</div>`;
+  }
+  function tspCamGrid(cols) {
+    const btn = (v, label, span) => gridBtn("filterCam", v, label, String(camFilter) === String(v), span);
+    let h = btn("all", t("All"), "col-span-full") + btn("any", t("With CI"), "col-span-full") +
+      btn("none", t("Without CI"), "col-span-full");
+    for (let i = 1; i <= tspMaxCi(); i++) h += btn(i, "CI " + i);
+    return `<div class="grid gap-2 ${cols}">${h}</div>`;
+  }
+  // Modulators keep their colour, as in the assign popover.
+  function tspOutputGrid(cols) {
+    const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
+    const is = (v) => String(outputFilter) === String(v);
+    let h = gridBtn("filterOutput", "all", t("All outputs"), is("all"), "col-span-full") +
+      gridBtn("filterOutput", "unassigned", t("Unassigned"), is("unassigned"), "col-span-full") +
+      gridBtn("filterOutput", "assigned", t("Assigned"), is("assigned"), "col-span-full");
+    for (let m = 1; m <= mc; m++) {
+      h += `<button type="button" class="btn btn-sm px-0 border-none tsp-mpts-swatch ${is(m) ? "tsp-mpts-pressed" : "tsp-mpts-raised opacity-60 hover:opacity-100"}"` +
+        ` data-mpts="${m}" data-v="${m}" aria-pressed="${is(m)}" onclick="filterOutput('${m}')">M${m}</button>`;
+    }
+    return `<div class="grid gap-2 ${cols}">${h}</div>`;
+  }
   function tspCamOptions() {
     let opts = `<option value="all">${t("All")}</option><option value="any">${t("With CI")}</option><option value="none">${t("Without CI")}</option>`;
     for (let i = 1; i <= tspMaxCi(); i++) opts += `<option value="${i}">CI ${i}</option>`;
     return opts;
   }
-  function tspOutputOptions(compact) {
-    let opts = `<option value="all">${compact ? t("All") : t("All outputs")}</option>` +
-      `<option value="unassigned">${t("Unassigned")}</option><option value="assigned">${t("Assigned")}</option>`;
-    for (let m = 1, mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount)); m <= mc; m++) opts += `<option value="${m}">M${m}</option>`;
-    return opts;
+
+  // Redraws a grid in the filter modal; a pick keeps the focus on its button.
+  function paintModalGrid(id, html) {
+    const host = document.getElementById(id);
+    if (!host) return;
+    const v = host.contains(document.activeElement) ? document.activeElement.dataset.v : null;
+    host.innerHTML = html;
+    if (v !== null) host.querySelector(`[data-v="${v}"]`)?.focus({ preventScroll: true });
   }
 
   function syncTspFilterModal() {
@@ -846,18 +870,12 @@
       heSel.innerHTML = he.html;
       heSel.value = he.value;
     }
-    const tunerSel = document.getElementById("tsp-fm-tuner");
-    if (tunerSel) {
-      tunerSel.innerHTML = tspTunerOptions(false);
-      tunerSel.value = String(currentFilter);
-    }
+    paintModalGrid("tsp-fm-tuner", tspTunerGrid("grid-cols-8 w-full"));
 
     const camWrap = document.getElementById("tsp-fm-cam-wrap");
     if (camWrap) {
       camWrap.classList.toggle("hidden", tspMaxCi() === 0);
-      const camSel = document.getElementById("tsp-fm-cam");
-      camSel.innerHTML = tspCamOptions();
-      camSel.value = camFilter;
+      paintModalGrid("tsp-fm-cam", tspCamGrid("grid-cols-3 w-full"));
     }
 
     const syncJoin = window.syncFilterJoin;
@@ -869,11 +887,10 @@
     const fourthHost = document.getElementById("tsp-fm-fourth");
     if (fourthHost) {
       if (TSTYPE === "mpts") {
-        fourthHost.innerHTML = `<label class="select w-full">
-            <span class="label">${t("Output")}</span>
-            <select id="tsp-fm-output" onchange="filterOutput(this.value)">${tspOutputOptions(false)}</select>
-          </label>`;
-        document.getElementById("tsp-fm-output").value = String(outputFilter);
+        if (!document.getElementById("tsp-fm-output")) {
+          fourthHost.innerHTML = `<div><div class="fieldset-legend mb-1">${t("MPTS")}</div><div id="tsp-fm-output"></div></div>`;
+        }
+        paintModalGrid("tsp-fm-output", tspOutputGrid("grid-cols-8 w-full"));
       } else {
         fourthHost.innerHTML = `<div>
             <div class="fieldset-legend mb-1">${t("Selection")}</div>

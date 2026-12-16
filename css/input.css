@@ -842,6 +842,8 @@ body {
   [data-page="input"] .rail-detail-body { overflow-y: auto; padding-inline: 1rem; }
 }
 .tuner-filterbar { padding-inline: 1rem; }   /* same inset as the list's head and body */
+/* Dialogs never fill the whole height: some backdrop stays visible above and below; the box scrolls. */
+.modal-box { max-height: 95dvh; }
 /* Output rail: same behaviour as the tuner rail, but the Device column (with
    more than one headend) shows at every width. Below 40rem the side padding
    shrinks, so the full "IP:port" line fits down to 360px. */

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.569">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.575">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -77,10 +77,10 @@
                 <select id="tsp-fm-he" onchange="filterHeadend(this.value)"></select>
               </label>
             </div>
-            <label class="select w-full">
-              <span class="label" data-i18n="Tuner">Tuner</span>
-              <select id="tsp-fm-tuner" onchange="filterTuner(this.value)"></select>
-            </label>
+            <div>
+              <div class="fieldset-legend mb-1" data-i18n="Tuner">Tuner</div>
+              <div id="tsp-fm-tuner"></div>
+            </div>
             <div>
               <div class="fieldset-legend mb-1" data-i18n="Type">Type</div>
               <div id="tsp-fm-type" class="join w-full">
@@ -105,10 +105,10 @@
                         onclick="filterCrypt('CA')" data-i18n="CA">CA</button>
               </div>
             </div>
-            <label id="tsp-fm-cam-wrap" class="select w-full hidden">
-              <span class="label" data-i18n="CAM">CAM</span>
-              <select id="tsp-fm-cam" onchange="filterCam(this.value)"></select>
-            </label>
+            <div id="tsp-fm-cam-wrap" class="hidden">
+              <div class="fieldset-legend mb-1" data-i18n="CAM">CAM</div>
+              <div id="tsp-fm-cam"></div>
+            </div>
             <!-- Mode-dependent 4th block — filled by syncTspFilterModal():
                  MPTS gets an Output <select> (All/Unassigned/M1…M16), SPTS a
                  3-button Selection join (All/Active only/Not active). -->
@@ -667,11 +667,11 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.315" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.318" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.101" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.433" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.438" defer></script>
 </body>
 </html>
