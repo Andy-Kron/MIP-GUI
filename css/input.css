@@ -823,20 +823,17 @@ body {
   [data-page="input"] .rail-detail-head { padding-inline: 1rem; }
   [data-page="input"] .rail-detail-body { overflow-y: auto; padding-inline: 1rem; }
 }
-/* Output rail: same behaviour as the tuner rail. Below 64rem it must not be a
-   scroll container either, and the Device column needs a 27rem list. */
-[data-page="output"] .rail-detail-body { container: output-list / inline-size; }
-#mpts-table.multi-headend > thead th:first-child,
-.multi-headend > #ov-mrail-host > tr > td:first-child:not([colspan]) { display: none; }
-@container output-list (min-width: 27rem) {
-  #mpts-table.multi-headend > thead th:first-child,
-  .multi-headend > #ov-mrail-host > tr > td:first-child:not([colspan]) { display: table-cell; }
+/* Output rail: same behaviour as the tuner rail, but the Device column (with
+   more than one headend) shows at every width. Below 40rem the side padding
+   shrinks, so the full "IP:port" line fits down to 360px. */
+@media not all and (min-width: 40rem) {
+  [data-page="output"] .rail-detail-head { padding-inline: 0.75rem; }
+  [data-page="output"] .rail-detail-body { padding-inline: 0.5rem; }
 }
 @media (min-width: 64rem) {
-  /* Narrower than the tuner list: the programs table in the detail has one
-     column more (link to Processing). */
-  [data-page="output"] .rail-detail-rail { width: 30rem; flex-basis: 30rem; }
-  [data-page="output"] .rail-detail-rail:has(.multi-headend) { width: 32rem; flex-basis: 32rem; }
+  /* Wide enough for the destination, port and mode fields in the rows. */
+  [data-page="output"] .rail-detail-rail { width: 32rem; flex-basis: 32rem; }
+  [data-page="output"] .rail-detail-rail:has(.multi-headend) { width: 34rem; flex-basis: 34rem; }
   [data-page="output"] .rail-detail-body { overflow: auto; padding-inline: 1rem; }
   [data-page="output"] .rail-detail-head { padding-inline: 1rem; }
 }
@@ -889,6 +886,7 @@ body {
 @media (min-width: 64rem) { .detail-actions { margin: 1.5rem -1.5rem -1.5rem; padding: 0.75rem 1.5rem; } }
 /* SPTS table card: foot flush with the card edge, 1rem like the table cells. */
 #ov-spts-card .detail-actions,
+#ov-mpts-foot,
 #tsp-foot-services,
 #tsp-foot-lcn { margin: 0; padding: 0.75rem 1rem; }
 #tuner-list > tr:not(.inline-detail-row):hover,
