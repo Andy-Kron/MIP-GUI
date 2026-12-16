@@ -840,22 +840,13 @@ body {
   [data-page="output"] .rail-detail-rail { width: 30rem; flex-basis: 30rem; }
   [data-page="output"] .rail-detail-rail:has(.multi-headend) { width: 32rem; flex-basis: 32rem; }
   [data-page="output"] .rail-detail-body { overflow: auto; padding-inline: 1rem; }
-  [data-page="output"] .rail-detail-head { padding: 1rem; border-bottom: 1px solid var(--color-divider); }
-  /* List and detail share one card, a divider instead of a gap; both columns
-     scroll on their own. Without a selection the card is as high as the list,
-     with an open detail it takes the full height — never more than 64rem or
-     the window. */
-  #ov-mgrid { display: flex; flex-direction: column; max-height: min(64rem, calc(100dvh - 2rem)); }
-  #ov-mgrid:has(.ov-mdetail) { height: min(64rem, calc(100dvh - 2rem)); }
-  #ov-mgrid .detail-actions { margin: 0; }
-  .ov-mbody { display: flex; flex: 1 1 auto; min-height: 0; }
-  [data-page="output"] .ov-mbody > .rail-detail-rail {
-    position: static; max-height: none; border-right: 1px solid var(--color-divider);
-  }
-  #ov-mdetail-host { overflow-y: auto; }
+  [data-page="output"] .rail-detail-head { padding-inline: 1rem; }
 }
 /* Output: no sticky action bar while modulators are in view. */
 [data-page="output"] .action-bar.is-static { position: static; }
+@media (min-width: 64rem) {
+  [data-page="output"] .rail-detail-rail { max-height: calc(100vh - 2rem); }
+}
 /* Tuner and output rows: 0.5rem vertical, 0.25rem horizontal (not the detail row). */
 :is(#tuner-table, #mpts-table) > thead > tr > th,
 :is(#tuner-table, #mpts-table) > tbody > tr > td:not([colspan]) { padding: 0.5rem 0.25rem; }
@@ -900,7 +891,6 @@ body {
 @media (min-width: 64rem) { .detail-actions { margin: 1.5rem -1.5rem -1.5rem; padding: 0.75rem 1.5rem; } }
 /* SPTS table card: foot flush with the card edge, 1rem like the table cells. */
 #ov-spts-card .detail-actions,
-#ov-mpts-foot,
 #tsp-foot-services,
 #tsp-foot-lcn { margin: 0; padding: 0.75rem 1rem; }
 #tuner-list > tr:not(.inline-detail-row):hover,
