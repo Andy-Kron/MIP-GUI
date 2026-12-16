@@ -1654,19 +1654,20 @@
   // filter bar's search input, replacing any previous one. Returns false when
   // the search input isn't on the page so callers can short-circuit their
   // modal-sync/chip-row work exactly as before.
-  window.mountFilterButton = function ({ searchId, modalId, activeCount }) {
+  window.mountFilterButton = function ({ searchId, modalId, activeCount, textFrom }) {
     const search = document.getElementById(searchId);
     const searchLabel = search && search.closest("label");
     if (!searchLabel) return false;
     searchLabel.parentElement.querySelectorAll("[data-qfilter]").forEach((el) => el.remove());
-    // Icon-only square button below md, icon + label from md; active filters show as btn-active + solid icon.
+    // Icon-only square button below md (textFrom "sm": below sm), icon + label above; active filters show as btn-active + solid icon.
+    const sm = textFrom === "sm";
     const label = window.escapeHtml(window.t("Filter"));
     searchLabel.insertAdjacentHTML("afterend",
-      `<button type="button" data-qfilter class="btn btn-outline btn-primary max-md:btn-square${activeCount ? " btn-active" : ""}"
+      `<button type="button" data-qfilter class="btn btn-outline btn-primary ${sm ? "max-sm:btn-square" : "max-md:btn-square"}${activeCount ? " btn-active" : ""}"
           title="${label}" aria-label="${label}"
           onclick="document.getElementById('${modalId}').showModal()">
         <span class="ico ${activeCount ? "ico-filter-solid" : "ico-filter"} ico-16"></span>
-        <span class="max-md:hidden" data-i18n="Filter">${label}</span>
+        <span class="${sm ? "max-sm:hidden" : "max-md:hidden"}" data-i18n="Filter">${label}</span>
       </button>`);
     return true;
   };

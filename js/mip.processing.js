@@ -732,14 +732,11 @@
   // three share one active-filter state, refreshed together on every render.
   function renderTspFilterBar() {
     if (!window.mountFilterButton({
-      searchId: "tsp-ab-search", modalId: "tsp-filter-modal", activeCount: tspActiveFilterCount(),
+      searchId: "tsp-ab-search", modalId: "tsp-filter-modal", activeCount: tspActiveFilterCount(), textFrom: "sm",
     })) return;
     const searchLabel = document.getElementById("tsp-ab-search").closest("label");
-    // -sm like the rest of the bar; icon + text from 40rem (the shared button switches at 48rem); from 64rem the selects replace it.
-    const qf = searchLabel.nextElementSibling;
-    qf?.classList.add("lg:hidden", "btn-sm");
-    qf?.classList.replace("max-md:btn-square", "max-sm:btn-square");
-    qf?.querySelector("[data-i18n]")?.classList.replace("max-md:hidden", "max-sm:hidden");
+    // -sm like the rest of the bar; from 64rem the selects replace it.
+    searchLabel.nextElementSibling?.classList.add("lg:hidden", "btn-sm");
     renderTspToolbarSelects(searchLabel);
     syncTspFilterModal();
     renderTspChipRow();
@@ -2912,7 +2909,7 @@
   // on every renderLcn().
   function renderLcnFilterBar() {
     if (!window.mountFilterButton({
-      searchId: "ov-lcn-search", modalId: "ov-lcn-filter-modal", activeCount: lcnActiveFilterCount(),
+      searchId: "ov-lcn-search", modalId: "ov-lcn-filter-modal", activeCount: lcnActiveFilterCount(), textFrom: "sm",
     })) return;
     lcnSyncFilterModal(lcnStatusCounts());
     renderLcnChipRow();
