@@ -762,16 +762,16 @@
       const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
       let outs = opt("all", t("MPTS")) + opt("unassigned", t("Unassigned")) + opt("assigned", t("Assigned"));
       for (let m = 1; m <= mc; m++) outs += opt(m, t("MPTS") + " M" + m);
-      add("out", t("MPTS"), "w-36", outs, outputFilter, "filterOutput");
+      add("out", t("MPTS"), "w-48", outs, outputFilter, "filterOutput");
     } else {
       add("sel", t("Selection"), "w-40", opt("all", t("Selection")) + opt("active", t("Selected")) + opt("inactive", t("Not selected")), rowFilter, "filterSelection");
     }
     add("type", t("Type"), "w-28", opt("all", t("Type")) + ["TV", "Radio", "Data"].map((v) => opt(v, t("Type") + " " + t(v))).join(""), typeFilter, "filterType");
-    add("crypt", t("Encrypt"), "w-32", opt("all", t("Encrypt")) + ["FTA", "CA"].map((v) => opt(v, t("Encrypt") + " " + t(v))).join(""), cryptFilter, "filterCrypt");
+    add("crypt", t("Encrypt"), "w-40", opt("all", t("Encrypt")) + ["FTA", "CA"].map((v) => opt(v, t("Encrypt") + " " + t(v))).join(""), cryptFilter, "filterCrypt");
     if (tspMaxCi()) {
       let cams = opt("all", t("CAM")) + opt("any", t("CAM") + " " + t("Any")) + opt("none", t("CAM") + " " + t("None"));
       for (let i = 1; i <= tspMaxCi(); i++) cams += opt(i, "CI " + i);
-      add("cam", t("CAM"), "w-32", cams, camFilter, "filterCam");
+      add("cam", t("CAM"), "w-40", cams, camFilter, "filterCam");
     }
     const active = { he: heFilter !== 0, tuner: currentFilter !== 0, out: outputFilter !== "all", sel: rowFilter !== "all",
       type: typeFilter !== "all", crypt: cryptFilter !== "all", cam: camFilter !== "all" };
