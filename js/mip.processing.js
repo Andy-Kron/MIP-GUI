@@ -742,57 +742,62 @@
     renderTspChipRow();
   }
 
-  // From 64rem every filter is a select in the toolbar, after the search. No label: the "all" entry
-  // carries the column name ("Tuner") and the other entries prefix it ("Tuner 2"), so the closed
-  // select always says which filter it is. Below 64rem the Filter button and its modal do the job.
-  function renderTspToolbarSelects(searchLabel) {
+  // Toolbar filters (Programs and LCN), from 64rem, after the search; below 64rem the Filter button and
+  // its modal do the job. No labels: the "all" entry carries the filter's name ("Tuner") and the other
+  // entries prefix it ("Tuner 2"), so the closed select always says which filter it is.
+  // defs: { col, name, handler, value, active, cls, opts, tip } for a select, or { ..., join: [values] }
+  // for toggle buttons (a click on the pressed one clears the filter).
+  const barOpt = (v, text) => `<option value="${v}">${escapeHtml(text)}</option>`;
+  // First entry = no filter (named after the column), followed by a disabled "No filter" hint and a rule,
+  // so the default is recognisable in the open list.
+  const barHead = (v, name) => barOpt(v, name) + `<option disabled>${escapeHtml(t("No filter"))}</option><hr>`;
+  function renderBarFilters(searchLabel, defs) {
+    const bar = searchLabel.parentElement;
     const ae = document.activeElement;
     const focused = ae?.matches?.("[data-tsp-bar]") ? ae.dataset.fcol : null;
     const focusedBtn = ae?.matches?.("[data-tsp-btn]") ? ae.dataset.fcol + ":" + ae.dataset.v : null;
-    searchLabel.parentElement.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
+    bar.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
+    const joinHtml = (x) => `<div class="join max-lg:hidden" data-tsp-bar role="group" aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}">` +
+      x.join.map((v) => `<button type="button" class="btn btn-sm join-item${x.value === v ? " btn-active border-warning" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
+        ` aria-pressed="${x.value === v}" onclick="${x.handler}('${x.value === v ? "all" : v}')">${escapeHtml(t(v))}</button>`).join("") + "</div>";
+    searchLabel.insertAdjacentHTML("afterend", defs.map((x) => x.join ? joinHtml(x) :
+      `<select class="select select-sm max-lg:hidden ${x.cls}${x.active ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
+      ` aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.tip || x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
+    defs.filter((x) => !x.join).forEach((x) => { bar.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
+    if (focused) bar.querySelector(`select[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
+    if (focusedBtn) { const [c, v] = focusedBtn.split(":"); bar.querySelector(`[data-tsp-btn][data-fcol="${c}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
+  }
+
+  function renderTspToolbarSelects(searchLabel) {
     const mpts = TSTYPE === "mpts";
-    const opt = (v, text) => `<option value="${v}">${escapeHtml(text)}</option>`;
-    // First entry = no filter (named after the column), followed by a disabled "No filter" hint and a rule,
-    // so the default is recognisable in the open list.
-    const head = (v, name) => opt(v, name) + `<option disabled>${escapeHtml(t("No filter"))}</option><hr>`;
-    const sels = [];
-    const add = (col, name, cls, opts, value, handler, tip) => sels.push({ col, name, cls, opts, value, handler, tip });
+    const defs = [];
     if (MULTI) {
       const he = tspDeviceOptions(true);
-      add("he", t("Device"), "w-28", he.html.replace(`<option value="0">${t("All")}</option>`, head("0", t("Device"))), he.value, "filterHeadend");
+      defs.push({ col: "he", name: t("Device"), cls: "w-28", handler: "filterHeadend", value: he.value, active: heFilter !== 0,
+        opts: he.html.replace(`<option value="0">${t("All")}</option>`, barHead("0", t("Device"))) });
     }
     const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
-    let tuners = head(0, t("Tuner"));
-    for (let i = 1; i <= TC; i++) tuners += opt(i, t("Tuner") + " " + i);
-    add("tuner", t("Tuner"), "w-28", tuners, currentFilter, "filterTuner");
+    let tuners = barHead(0, t("Tuner"));
+    for (let i = 1; i <= TC; i++) tuners += barOpt(i, t("Tuner") + " " + i);
+    defs.push({ col: "tuner", name: t("Tuner"), cls: "w-28", handler: "filterTuner", value: currentFilter, active: currentFilter !== 0, opts: tuners });
     if (mpts) {
       const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
-      let outs = head("all", t("MPTS")) + opt("unassigned", t("Unassigned")) + opt("assigned", t("Assigned"));
-      for (let m = 1; m <= mc; m++) outs += opt(m, t("MPTS") + " M" + m);
-      add("out", t("MPTS"), "w-40", outs, outputFilter, "filterOutput");
+      let outs = barHead("all", t("MPTS")) + barOpt("unassigned", t("Unassigned")) + barOpt("assigned", t("Assigned"));
+      for (let m = 1; m <= mc; m++) outs += barOpt(m, t("MPTS") + " M" + m);
+      defs.push({ col: "out", name: t("MPTS"), cls: "w-40", handler: "filterOutput", value: outputFilter, active: outputFilter !== "all", opts: outs });
     } else {
-      add("sel", t("Selection"), "w-40", opt("all", t("Selection")) + opt("active", t("Selected")) + opt("inactive", t("Not selected")), rowFilter, "filterSelection");
+      defs.push({ col: "sel", name: t("Selection"), cls: "w-40", handler: "filterSelection", value: rowFilter, active: rowFilter !== "all",
+        opts: barOpt("all", t("Selection")) + barOpt("active", t("Selected")) + barOpt("inactive", t("Not selected")) });
     }
-    add("type", t("Type"), "", "", typeFilter, "filterType");      // toggle buttons, see joinHtml
-    add("crypt", t("Encrypt"), "", "", cryptFilter, "filterCrypt");
+    defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "filterType", value: typeFilter });
+    defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "filterCrypt", value: cryptFilter });
     if (tspMaxCi()) {
-      let cams = head("all", t("CAM")) + opt("any", t("With CI")) + opt("none", t("Without CI"));
-      for (let i = 1; i <= tspMaxCi(); i++) cams += opt(i, "CI " + i);
-      add("cam", t("CAM"), "w-28", cams, camFilter, "filterCam", t("Descrambling via CI slot"));
+      let cams = barHead("all", t("CAM")) + barOpt("any", t("With CI")) + barOpt("none", t("Without CI"));
+      for (let i = 1; i <= tspMaxCi(); i++) cams += barOpt(i, "CI " + i);
+      defs.push({ col: "cam", name: t("CAM"), cls: "w-28", handler: "filterCam", value: camFilter, active: camFilter !== "all", opts: cams,
+        tip: t("Descrambling via CI slot") });
     }
-    const active = { he: heFilter !== 0, tuner: currentFilter !== 0, out: outputFilter !== "all", sel: rowFilter !== "all",
-      type: typeFilter !== "all", crypt: cryptFilter !== "all", cam: camFilter !== "all" };
-    // Type (TV | Radio | Data) and Encrypt (FTA | CA) are joins of toggle buttons; a click on the pressed one clears the filter.
-    const JOINS = { type: ["TV", "Radio", "Data"], crypt: ["FTA", "CA"] };
-    const joinHtml = (x) => `<div class="join max-lg:hidden" data-tsp-bar role="group" aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}">` +
-      JOINS[x.col].map((v) => `<button type="button" class="btn btn-sm join-item${x.value === v ? " btn-active border-warning" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
-        ` aria-pressed="${x.value === v}" onclick="${x.handler}('${x.value === v ? "all" : v}')">${escapeHtml(t(v))}</button>`).join("") + "</div>";
-    searchLabel.insertAdjacentHTML("afterend", sels.map((x) => JOINS[x.col] ? joinHtml(x) :
-      `<select class="select select-sm max-lg:hidden ${x.cls}${active[x.col] ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
-      ` aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.tip || x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
-    sels.filter((x) => !JOINS[x.col]).forEach((x) => { searchLabel.parentElement.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
-    if (focused) searchLabel.parentElement.querySelector(`select[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
-    if (focusedBtn) { const [c, v] = focusedBtn.split(":"); searchLabel.parentElement.querySelector(`[data-tsp-btn][data-fcol="${c}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
+    renderBarFilters(searchLabel, defs);
   }
 
   // Number of active Programs-tab filters (search counts too, matching the
@@ -2911,8 +2916,27 @@
     if (!window.mountFilterButton({
       searchId: "ov-lcn-search", modalId: "ov-lcn-filter-modal", activeCount: lcnActiveFilterCount(), textFrom: "sm",
     })) return;
+    const searchLabel = document.getElementById("ov-lcn-search").closest("label");
+    searchLabel.nextElementSibling?.classList.add("lg:hidden", "btn-sm");   // from 64rem the controls below replace it
+    renderLcnToolbarFilters(searchLabel);
     lcnSyncFilterModal(lcnStatusCounts());
     renderLcnChipRow();
+  }
+
+  // LCN toolbar filters from 64rem (see renderBarFilters): Device (several devices), Type, Encrypt and
+  // one LCN-status select (with / without LCN, duplicates, external, unassigned — one shared state).
+  function renderLcnToolbarFilters(searchLabel) {
+    const defs = [];
+    if (MULTI) {
+      defs.push({ col: "he", name: t("Device"), cls: "w-28", handler: "lcnFilterHeadend", value: lcnHeFilter, active: lcnHeFilter !== 0,
+        opts: barHead(0, t("Device")) + HEADENDS.map((h) => barOpt(h, window.headendTag(h))).join("") });
+    }
+    defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "lcnFilterType", value: lcnTypeFilter });
+    defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "lcnFilterCrypt", value: lcnCryptFilter });
+    defs.push({ col: "lf", name: t("LCN status"), cls: "w-40", handler: "lcnFilterLcnStatus", value: lcnLcnFilter, active: lcnLcnFilter !== "all",
+      opts: barHead("all", t("LCN")) + barOpt("with", t("With LCN")) + barOpt("without", t("Without LCN")) + barOpt("duplicates", t("Duplicates")) +
+        barOpt("external", t("External")) + barOpt("unassigned", t("Unassigned")) });
+    renderBarFilters(searchLabel, defs);
   }
 
   // Number of active LCN-tab filters (the search input counts as one too)
