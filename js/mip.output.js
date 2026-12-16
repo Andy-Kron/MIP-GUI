@@ -1430,6 +1430,7 @@
     window.refreshBatchPreview();
     if (window.translatePage) window.translatePage(box);
     dlg.showModal();
+    document.activeElement?.blur();   // no field preselected: the phone keyboard stays closed
   };
 
   window.applyMptsBatch = function () {
@@ -1613,6 +1614,7 @@
     window.refreshSptsBatchPreview();
     if (window.translatePage) window.translatePage(box);
     dlg.showModal();
+    document.activeElement?.blur();   // no field preselected: the phone keyboard stays closed
   };
 
   window.applySptsBatch = function () {

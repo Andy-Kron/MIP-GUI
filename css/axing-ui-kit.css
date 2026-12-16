@@ -1,4 +1,4 @@
-/* AXING UI-Kit 3.2.0 — pinned copy of the kit's src/input.css. Do not edit; update by copying a newer kit version. */
+/* AXING UI-Kit 3.3.0 — pinned copy of the kit's src/input.css. Do not edit; update by copying a newer kit version. */
 @import "tailwindcss";
 /* Vendor script, not a source of class names */
 @source not "../js/cally.js";
@@ -46,6 +46,8 @@
   --color-error-text: var(--color-error);
   /* Line colour: card, selectable-card and default-button borders, hr, divider */
   --color-divider: oklch(92.9% 0.013 255.508);
+  /* Pressed button in a join: daisyUI default (resets the dark value in nested themes) */
+  --btn-pressed-bg: initial;
   /* Dark surface in both themes (e.g. code panel): slate-950 with slate-50 text */
   --color-surface-dark: oklch(12.9% 0.042 264.695);
   --color-surface-dark-content: oklch(98.4% 0.003 247.858);
@@ -117,6 +119,8 @@
   --color-error-text: var(--color-error);
   /* Line colour: lighter than every dark surface, so borders never read as dark grooves */
   --color-divider: oklch(37.2% 0.044 257.287);
+  /* Pressed button in a join: lighter than the button, daisyUI's slightly darker fill vanishes on dark */
+  --btn-pressed-bg: var(--color-divider);
   /* Dark surface in both themes (e.g. code panel): slate-950 with slate-50 text */
   --color-surface-dark: oklch(12.9% 0.042 264.695);
   --color-surface-dark-content: oklch(98.4% 0.003 247.858);
@@ -371,7 +375,8 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 
   /* Colored text on the base surface (outline, soft, dash) from --color-*-text.
-     Surfaces and borders keep --color-*; buttons on hover/active show the content color. */
+     Surfaces and borders keep --color-*; buttons on hover/active show the content color,
+     disabled buttons keep daisyUI's dimmed text. */
   :where(.badge-primary, .btn-primary) { --status-text: var(--color-primary-text, var(--color-primary)); }
   :where(.alert-info, .badge-info, .btn-info) { --status-text: var(--color-info-text, var(--color-info)); }
   :where(.alert-success, .badge-success, .btn-success) { --status-text: var(--color-success-text, var(--color-success)); }
@@ -380,7 +385,7 @@ input[type="search"]::-webkit-search-cancel-button {
 
   :where(.alert-info, .alert-success, .alert-warning, .alert-error):where(.alert-soft, .alert-dash),
   :where(.badge-primary, .badge-info, .badge-success, .badge-warning, .badge-error):where(.badge-soft, .badge-outline, .badge-dash),
-  :where(.btn-primary, .btn-info, .btn-success, .btn-warning, .btn-error):where(.btn-soft, .btn-outline, .btn-dash):where(:not(:hover, :active, .btn-active)) {
+  :where(.btn-primary, .btn-info, .btn-success, .btn-warning, .btn-error):where(.btn-soft, .btn-outline, .btn-dash):where(:not(:hover, :active, .btn-active, :disabled, [disabled], .btn-disabled)) {
     color: var(--status-text);
   }
 
@@ -392,7 +397,7 @@ input[type="search"]::-webkit-search-cancel-button {
   /* Neutral outline/dash: text and border from --color-neutral-text (invisible on dark otherwise).
      Neutral soft stays as is: daisyUI draws it with a light surface and dark text. */
   :where(.badge-neutral):where(.badge-outline, .badge-dash),
-  :where(.btn-neutral):where(.btn-outline, .btn-dash):where(:not(:hover, :active, .btn-active)) {
+  :where(.btn-neutral):where(.btn-outline, .btn-dash):where(:not(:hover, :active, .btn-active, :disabled, [disabled], .btn-disabled)) {
     color: var(--color-neutral-text, var(--color-neutral));
     border-color: var(--color-neutral-text, var(--color-neutral));
   }
@@ -486,7 +491,7 @@ input[type="search"]::-webkit-search-cancel-button {
     text-decoration-color: var(--color-primary-text, var(--color-primary));
   }
   /* btn-link without a color class: body text color, underline in the primary text tone (like link-primary) */
-  :where(.btn-link):where(:not(.btn-neutral, .btn-info, .btn-success, .btn-warning, .btn-error)) {
+  :where(.btn-link):where(:not(.btn-neutral, .btn-info, .btn-success, .btn-warning, .btn-error, :disabled, [disabled], .btn-disabled)) {
     color: var(--color-base-content);
     text-decoration-color: var(--color-primary-text, var(--color-primary));
   }
@@ -545,6 +550,13 @@ input[type="search"]::-webkit-search-cancel-button {
   .btn:not(.btn-primary, .btn-secondary, .btn-accent, .btn-neutral, .btn-info, .btn-success, .btn-warning,
     .btn-error, .btn-ghost, .btn-link, .btn-outline, .btn-soft, .btn-dash) {
     --btn-border: var(--color-divider);
+  }
+
+  /* Pressed button of a toggle group (join + btn-active), default buttons only: the theme may set its
+     own fill (--btn-pressed-bg, dark theme), else daisyUI's. */
+  .join-item.btn-active:not(.btn-primary, .btn-secondary, .btn-accent, .btn-neutral, .btn-info, .btn-success,
+    .btn-warning, .btn-error, .btn-ghost, .btn-link, .btn-outline, .btn-soft, .btn-dash, :disabled, .btn-disabled) {
+    background-color: var(--btn-pressed-bg, var(--btn-bg));
   }
 
   /* divider line in the line colour (daisyUI: base content at 10 %); colour variants keep theirs */

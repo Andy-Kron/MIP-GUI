@@ -703,11 +703,11 @@
 
     async function doClearConfig() {
       const ok = await window.confirmDialog({
-        title: t("Clear device configuration"),
+        title: t("Delete device configuration"),
         message: (window.hasMultipleHeadends() ? window.headendLabel(HID) + "\n" : "")
-               + t("Clear all configured inputs and outputs?") + "\n"
+               + t("Delete all configured inputs and outputs?") + "\n"
                + t("This action cannot be undone."),
-        confirmText: t("Clear"),
+        confirmText: t("Delete"),
         variant: "error",
       });
       if (!ok) return;
@@ -1337,8 +1337,6 @@
     let staticLog = "";
     let fullLog = "";
 
-    function getVal(id) { const el = $(id); return el ? el.value : ""; }
-
     function buildFullLog() {
       const live = (typeof window.getLiveLogs === "function") ? window.getLiveLogs() : [];
       let all = staticLog.split("\n").filter((l) => l.trim());
@@ -1356,7 +1354,7 @@
     }
 
     function filterLog() {
-      const level = getVal("log-level") || "all";
+      const level = $("log-level")?.querySelector("[aria-pressed='true']")?.dataset.v || "all";
       const lines = fullLog.split("\n");
       const filtered = lines.filter((line) => {
         if (!line.trim()) return false;
@@ -1390,8 +1388,18 @@
     }
 
     function wireEvents() {
-      const logMode  = $("log-mode");  if (logMode)  logMode.addEventListener("change", refreshLog);
-      const logLevel = $("log-level"); if (logLevel) logLevel.addEventListener("change", filterLog);
+      // Toggle groups: one button pressed per group.
+      for (const [id, apply] of [["log-mode", refreshLog], ["log-level", filterLog]]) {
+        $(id)?.addEventListener("click", (e) => {
+          const picked = e.target.closest("button");
+          if (!picked) return;
+          $(id).querySelectorAll("button").forEach((b) => {
+            b.classList.toggle("btn-active", b === picked);
+            b.setAttribute("aria-pressed", String(b === picked));
+          });
+          apply();
+        });
+      }
       const logClear = $("btn-log-clear");    if (logClear) logClear.addEventListener("click", clearLogLocal);
       const logDown  = $("btn-log-download"); if (logDown)  logDown.addEventListener("click", downloadLog);
       window.addEventListener("storage", (e) => {

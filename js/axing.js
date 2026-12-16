@@ -163,7 +163,7 @@ function confirmDialog({
   title = "",
   message = "",
   confirmText = "Confirm",
-  cancelText = "Cancel",
+  cancelText = window.t ? window.t("Cancel") : "Cancel",
   variant = "primary",
   confirmClass = "",
   infoOnly = false,

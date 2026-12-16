@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.575">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.584">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -868,10 +868,10 @@
           </div>
         </article>
 
-        <!-- Clear configuration (danger card: border-error + text-error). -->
+        <!-- Delete configuration (danger card: border-error + text-error). -->
         <article data-sec="clear" class="card bg-base-100 border border-error/40 rounded-box h-full col-span-full">
           <div class="card-body">
-            <h3 class="card-title text-error" data-i18n="Clear device configuration">Clear device configuration</h3>
+            <h3 class="card-title text-error" data-i18n="Delete device configuration">Delete device configuration</h3>
             <p class="text-base-content/80 mb-4"
                data-i18n="Deletes all configured inputs and outputs. Network settings and system configuration are retained.">
               Deletes all configured inputs and outputs. Network settings and system configuration are retained.
@@ -879,7 +879,7 @@
             <div class="card-actions justify-start">
               <button class="btn btn-error" id="btn-clear-config">
                 <span class="ico ico-trash ico-16"></span>
-                <span data-i18n="Clear configuration">Clear configuration</span>
+                <span data-i18n="Delete configuration">Delete configuration</span>
               </button>
             </div>
           </div>
@@ -929,25 +929,23 @@
                    width (36rem, where the German CAM toolbar no longer fits on one
                    line) filters and actions each take their own row and stretch
                    to fill it. -->
-              <div class="flex flex-wrap gap-2 w-full @xl:w-auto">
-              <select id="log-mode" class="select w-auto flex-1 @xl:flex-none"
-                      aria-label="Log source" data-i18n-aria-label="Log source">
-                <option value="system" data-i18n="System">System</option>
-                <option value="status" data-i18n="Status">Status</option>
-              </select>
-              <select id="log-level" class="select w-auto flex-1 @xl:flex-none"
-                      aria-label="Log level filter" data-i18n-aria-label="Log level filter">
-                <option value="all" data-i18n="All levels">All levels</option>
-                <option value="info" data-i18n="Info">Info</option>
-                <option value="warn" data-i18n="Warning">Warning</option>
-                <option value="err" data-i18n="Error">Error</option>
-              </select>
+              <div class="flex flex-wrap gap-2 w-full @2xl:w-auto">
+              <div id="log-mode" class="join w-full @2xl:w-auto" role="group" aria-label="Log source" data-i18n-aria-label="Log source">
+                <button type="button" class="btn btn-sm join-item flex-auto px-2 @2xl:flex-none @2xl:px-3 btn-active" data-v="system" aria-pressed="true" data-i18n="System">System</button>
+                <button type="button" class="btn btn-sm join-item flex-auto px-2 @2xl:flex-none @2xl:px-3" data-v="status" aria-pressed="false" data-i18n="Status">Status</button>
               </div>
-              <div class="flex flex-wrap gap-2 w-full @xl:w-auto">
-              <button class="btn btn-outline btn-error flex-1 @xl:flex-none" id="btn-log-clear">
+              <div id="log-level" class="join w-full @2xl:w-auto" role="group" aria-label="Log level filter" data-i18n-aria-label="Log level filter">
+                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap @2xl:flex-none @2xl:px-3 btn-active" data-v="all" aria-pressed="true" data-i18n="All">All</button>
+                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap @2xl:flex-none @2xl:px-3" data-v="info" aria-pressed="false" data-i18n="Info">Info</button>
+                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap @2xl:flex-none @2xl:px-3" data-v="warn" aria-pressed="false" data-i18n="Warning">Warning</button>
+                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap @2xl:flex-none @2xl:px-3" data-v="err" aria-pressed="false" data-i18n="Error">Error</button>
+              </div>
+              </div>
+              <div class="flex flex-wrap gap-2 w-full @2xl:w-auto">
+              <button class="btn btn-sm btn-outline btn-error flex-1 @2xl:flex-none" id="btn-log-clear">
                 <span data-i18n="Clear">Clear</span>
               </button>
-              <button class="btn btn-outline btn-primary flex-1 @xl:flex-none" id="btn-log-download">
+              <button class="btn btn-sm btn-outline btn-primary flex-1 @2xl:flex-none" id="btn-log-download">
                 <span class="ico ico-download ico-16"></span>
                 <span data-i18n="Download">Download</span>
               </button>
@@ -1044,9 +1042,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.318" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.319" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
-  <script src="./js/axing.js?v=3.0.101" defer></script>
-  <script src="./js/mip.maintenance.js?v=1.0.62" defer></script>
+  <script src="./js/axing.js?v=3.0.102" defer></script>
+  <script src="./js/mip.maintenance.js?v=1.0.64" defer></script>
 </body>
 </html>

@@ -8,6 +8,11 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** UI-Kit 3.3.0: gedrückte Buttons in Umschalt-Gruppen sind im Dark Mode deutlich heller (Regel jetzt im Kit); deaktivierte farbige Outline-Buttons sind gedämpft (Kit 3.2.1).
+- **12-17** Wartung → Log: Quelle und Stufe als Button-Gruppen statt Selects.
+- **12-17** Wartung: Konfiguration „löschen“ heißt jetzt auch im Bestätigungs-Button „Löschen“ (EN „Delete“); Bestätigungsdialoge zeigen „Abbrechen“ statt „Cancel“.
+- **12-16** Dialoge „Schnelleinstellungen“ (Ausgang) und „Externes Programm“: kein Feld beim Öffnen vorausgewählt (Handy-Tastatur bleibt zu).
+- **12-16** LCN (`mip.processing.js`): LCN-Status-Filter als Button-Popover statt Select, wie Tuner/MPTS/CAM.
 - **12-16** Alle Dialoge (`input.css`): höchstens 95 % der Bildschirmhöhe, darüber scrollt der Inhalt.
 - **12-16** Programme (`mip.processing.js`, `mip.shell.js`): Tuner-, MPTS- und CAM-Filter als Button-Raster (Popover in der Leiste, direkt im Filter-Dialog) statt Select; auf einen Blick wählbar.
 - **12-16** Eingang (`inputrf.html`, `mip.input.js`): Filter der Tuner-Liste (Gerät, Tuner, Frequenz, Pol., Status) im Dialog hinter dem Button in der Kartenüberschrift, Zeile „x von y Tunern“ nur bei aktivem Filter. Warum: selten gebraucht.

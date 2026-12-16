@@ -2930,9 +2930,12 @@
       defs.push({ col: "he", name: t("Device"), cls: "w-28", handler: "lcnFilterHeadend", value: lcnHeFilter, active: lcnHeFilter !== 0,
         opts: barHead(0, t("Device")) + HEADENDS.map((h) => barOpt(h, window.headendTag(h))).join("") });
     }
-    defs.push({ col: "lf", name: t("LCN status"), cls: "w-40", handler: "lcnFilterLcnStatus", value: lcnLcnFilter, active: lcnLcnFilter !== "all",
-      opts: barHead("all", t("LCN")) + barOpt("with", t("With LCN")) + barOpt("without", t("Without LCN")) + barOpt("duplicates", t("Duplicates")) +
-        barOpt("external", t("External")) + barOpt("unassigned", t("Not in output")) });
+    const states = [["all", "All"], ["with", "With LCN"], ["without", "Without LCN"], ["duplicates", "Duplicates"],
+      ["external", "External"], ["unassigned", "Not in output"]];
+    const items = states.map(([v, label]) => gridBtn("lcnFilterLcnStatus", v, t(label), lcnLcnFilter === v)).join("");
+    defs.push({ col: "lf", name: t("LCN status"), cls: "w-40", active: lcnLcnFilter !== "all",
+      label: lcnLcnFilter === "all" ? t("LCN") : t(states.find(([v]) => v === lcnLcnFilter)[1]),
+      grid: `<div class="grid gap-2 w-44">${items}</div>` });
     defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "lcnFilterType", value: lcnTypeFilter });
     defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "lcnFilterCrypt", value: lcnCryptFilter });
     renderBarFilters(searchLabel, defs, bp);
