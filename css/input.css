@@ -544,8 +544,15 @@ input[type="number"]::-webkit-outer-spin-button {
 .input.input-error   { --input-color: var(--color-error);   }
 .input.input-warning { --input-color: var(--color-warning); }
 
-/* Programs search is -sm (14px); while typing it goes back to 16px so iOS Safari does not zoom the page on focus. */
-#tsp-ab-search:focus { font-size: 1rem; }
+/* iOS Safari zooms the page when a field below 16px gets focus. daisyUI already lifts .input and
+ * .textarea to 1rem on focus (touch devices on iOS only); .select and .file-input lack that rule, so
+ * the same condition is added here. Matters for the -sm fields (14px). */
+@media (pointer: coarse) {
+  @supports (-webkit-touch-callout: none) {
+    .select:focus, .select:focus-within { --font-size: 1rem; }
+    .file-input:focus, .file-input:focus-within { font-size: 1rem; }
+  }
+}
 
 /* Active-filter cue (TS-Processing filter bar): DaisyUI tints .select-warning only
  * on focus-within, so redeclare --input-color at the element for a permanent
