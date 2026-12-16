@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-16** Ausgang, Übersicht, Wartung: alle Warndreiecke entfernt; Abweichungen zeigen nur noch Warnfarbe und Tooltip.
 - **12-16** Signalzustände (`mip.input.js`, `mip.shell.js`, `mip.overview.js`, `mip.maintenance.js`): nur noch Locked / Not locked / Off, „Weak signal“ entfällt. Schwacher Empfang bleibt an den Messwerten und im Log.
 - **12-16** Eingang (`mip.input.js`, `inputrf.html`, `input.css`): Spalten der Tuner-Liste sortierbar (dreistufig, Status nach Dringlichkeit). Hilfe und `CLAUDE.md` nachgezogen.
 - **12-16** Eingang (`inputrf.html`, `mip.input.js`, `input.css`): Filterzeile über der Tuner-Liste (Gerät, Tuner, Frequenz, Pol., Status); das Geräte-Select über der Karte ist darin aufgegangen. In schmalen Listen Filter-Button mit Dialog, wie bei Programme.

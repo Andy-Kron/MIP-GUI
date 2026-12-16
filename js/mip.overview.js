@@ -347,9 +347,9 @@
     const modeLabel = off ? t("Off") : s.proto;
     const idCell = `<td><a class="link font-mono" href="${href}" title="${label}">${s.t}</a></td>`;
     const modeCell = `<td>${modeLabel}</td>`;
-    // Duplicate destination: warning colour plus icon + tooltip (never colour alone)
+    // Duplicate destination: warning colour + tooltip
     const ipCell = !off && dupDests[destKey(s)]
-      ? `<td class="text-warning" title="${t("Duplicate destination")}"><span class="inline-flex items-center gap-1.5">${s.ip}<span class="ico ico-triangle-warn" role="img" aria-label="${t("Duplicate destination")}"></span></span></td>`
+      ? `<td class="text-warning" title="${t("Duplicate destination")}">${s.ip}</td>`
       : `<td>${s.ip}</td>`;
     const portCell = `<td>${s.port}</td>`;
     const bitrateCell = `<td>${(off ? 0 : s.br).toFixed(1)} Mbps</td>`;

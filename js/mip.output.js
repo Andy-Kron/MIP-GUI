@@ -679,9 +679,6 @@
     const mode = s.streamOn ? s.proto : "off";
     const effOn = mode !== "off" && hasDest;
     const dimmed = effOn ? "" : " text-base-content/80";
-    const svcDupBadge = svcDup
-      ? ` <span class="ico ico-triangle-warn ico-14 text-warning" title="${t("Duplicate program")}"></span>`
-      : "";
 
     const picked = isSptsSelected(s.tN, s.sid);
     const rowClasses = [sptsRowDirty(s.tN, s.sid) ? "ov-row-dirty" : "", picked ? "bg-primary/10" : ""]
@@ -694,8 +691,7 @@
         <td class="max-w-72 cursor-pointer${dimmed}" data-ov-namecell
             title="${t("Click to select — Shift-click to select a range")}">
           <div class="flex items-center gap-1">
-            <span class="truncate${effOn ? " font-semibold" : ""}" title="${window.escapeHtml(s.name)}">${window.escapeHtml(s.name)}</span>
-            ${svcDupBadge}
+            <span class="truncate${effOn ? " font-semibold" : ""}${svcDup ? " text-warning" : ""}" title="${svcDup ? t("Duplicate program") : window.escapeHtml(s.name)}">${window.escapeHtml(s.name)}</span>
           </div>
         </td>
         <td>
@@ -791,22 +787,18 @@
     const picked = isSptsSelected(s.tN, s.sid);
     const rowClasses = [sptsRowDirty(s.tN, s.sid) ? "ov-row-dirty" : "", picked ? "bg-primary/10" : ""]
       .filter(Boolean).join(" ");
-    const svcDupBadge = dupSvcs[s.name + "|" + s.sidShown]
-      ? `<span class="ico ico-triangle-warn ico-14 text-warning" title="${t("Duplicate program")}"></span>` : "";
+    const dupName = dupSvcs[s.name + "|" + s.sidShown];
     const dest = s.ip ? window.escapeHtml(s.ip + ":" + (s.port || "—")) : "—";
-    const warn = dupDest
-      ? `<span class="ico ico-triangle-warn ico-14" role="img" aria-label="${t("Duplicate destination")}" title="${t("Duplicate destination")}"></span>` : "";
     const badge = !s.streamOn ? "" : (dupDest || !on ? " badge-warning" : " badge-success");
     return `
       <tr data-spts="${key}" data-compact data-tn="${s.tN}" data-sid="${s.sid}" aria-current="${key === sptsOpen}"
           class="cursor-pointer ${rowClasses}">
         <td>
           <div class="flex items-center gap-1 min-w-0">
-            <span class="truncate${on ? " font-semibold" : " text-base-content/80"}">${window.escapeHtml(s.name)}</span>
-            ${svcDupBadge}
+            <span class="truncate${on ? " font-semibold" : ""}${dupName ? " text-warning" : on ? "" : " text-base-content/80"}"${dupName ? ` title="${t("Duplicate program")}"` : ""}>${window.escapeHtml(s.name)}</span>
           </div>
-          <div class="flex items-center gap-1 min-w-0 text-sm ${dupDest ? "text-warning" : "text-base-content/70"}">
-            <span class="truncate">${dest}</span>${warn}
+          <div class="flex items-center gap-1 min-w-0 text-sm ${dupDest ? "text-warning" : "text-base-content/70"}"${dupDest ? ` title="${t("Duplicate destination")}"` : ""}>
+            <span class="truncate">${dest}</span>
           </div>
         </td>
         <td class="text-center hidden sm:table-cell"><span class="badge badge-soft whitespace-nowrap${badge}">${s.streamOn ? s.proto : t("Off")}</span></td>
