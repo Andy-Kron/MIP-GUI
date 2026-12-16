@@ -777,7 +777,7 @@
     if (tspMaxCi()) {
       let cams = head("all", t("CAM")) + opt("any", t("With CI")) + opt("none", t("Without CI"));
       for (let i = 1; i <= tspMaxCi(); i++) cams += opt(i, "CI " + i);
-      add("cam", t("CAM"), "w-40", cams, camFilter, "filterCam", t("Descrambling via CI slot"));
+      add("cam", t("CAM"), "w-28", cams, camFilter, "filterCam", t("Descrambling via CI slot"));
     }
     const active = { he: heFilter !== 0, tuner: currentFilter !== 0, out: outputFilter !== "all", sel: rowFilter !== "all",
       type: typeFilter !== "all", crypt: cryptFilter !== "all", cam: camFilter !== "all" };
