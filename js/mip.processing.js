@@ -2933,7 +2933,7 @@
     }
     defs.push({ col: "lf", name: t("LCN status"), cls: "w-40", handler: "lcnFilterLcnStatus", value: lcnLcnFilter, active: lcnLcnFilter !== "all",
       opts: barHead("all", t("LCN")) + barOpt("with", t("With LCN")) + barOpt("without", t("Without LCN")) + barOpt("duplicates", t("Duplicates")) +
-        barOpt("external", t("External")) + barOpt("unassigned", t("Unassigned")) });
+        barOpt("external", t("External")) + barOpt("unassigned", t("Not in output")) });
     defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "lcnFilterType", value: lcnTypeFilter });
     defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "lcnFilterCrypt", value: lcnCryptFilter });
     renderBarFilters(searchLabel, defs);
@@ -3036,7 +3036,7 @@
     else if (lcnLcnFilter === "duplicates") chips += chip(t("Duplicates"), "lf");
     else if (lcnLcnFilter === "without") chips += chip(t("Without LCN"), "lf");
     else if (lcnLcnFilter === "external") chips += chip(t("External"), "lf");
-    else if (lcnLcnFilter === "unassigned") chips += chip(t("Unassigned"), "lf");
+    else if (lcnLcnFilter === "unassigned") chips += chip(t("Not in output"), "lf");
 
     if (!chips) { row.hidden = true; return; }
     row.hidden = false;
