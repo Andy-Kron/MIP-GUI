@@ -764,7 +764,7 @@
       const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
       let outs = opt("all", t("MPTS")) + opt("unassigned", t("Unassigned")) + opt("assigned", t("Assigned"));
       for (let m = 1; m <= mc; m++) outs += opt(m, t("MPTS") + " M" + m);
-      add("out", t("MPTS"), "w-44", outs, outputFilter, "filterOutput");
+      add("out", t("MPTS"), "w-40", outs, outputFilter, "filterOutput");
     } else {
       add("sel", t("Selection"), "w-40", opt("all", t("Selection")) + opt("active", t("Selected")) + opt("inactive", t("Not selected")), rowFilter, "filterSelection");
     }
