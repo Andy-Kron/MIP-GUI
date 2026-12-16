@@ -912,12 +912,20 @@ body {
    use above — most maintenance areas have no page-wide sticky action-bar
    (Device/Network/Config apply per-article, CAM has none at all), so there's
    no bottom chrome to reserve room for. */
+.maint-aside { display: none; }
 @media (min-width: 64rem) {
+  /* The area column sits exactly where the navigation sidebar does: flush with
+     the shell edge, 13rem wide, its line from the header to the footer. */
+  .shell-row:has(> main[data-page="maintenance"]) { display: flex; width: 100%; }
+  main[data-page="maintenance"] { display: flex; flex-direction: column; }
+  main[data-page="maintenance"] .maint-shell { flex: 1 0 auto; display: flex; flex-direction: column; }
+  main[data-page="maintenance"] .rail-detail-md { flex: 1 0 auto; gap: 1.5rem; margin-bottom: 0; }
+  .maint-aside { display: block; flex: 0 0 13rem; align-self: stretch; margin: -2rem 0 -2rem -0.625rem; }
   [data-page="maintenance"] .rail-detail-rail {
     display: flex; flex-direction: column;
-    width: 13rem; flex: 0 0 13rem;
-    position: sticky; top: 1rem;
-    max-height: calc(100vh - 2rem);
+    width: 100%;
+    position: sticky; top: 0;
+    max-height: 100vh;
   }
 }
 /* From 80rem the push nav-aside (when open) already lists every maintenance
@@ -928,7 +936,7 @@ body {
    (Input/Output rails list per-tuner/per-modulator items, not nav links).
    Out-specifies the 48rem rule above (id+attr in :has() → wins). */
 @media (min-width: 80rem) {
-  .shell-row:has(> #sidebar[data-state="open"]) [data-page="maintenance"] .rail-detail-rail {
+  .shell-row:has(> #sidebar[data-state="open"]) [data-page="maintenance"] .maint-aside {
     display: none;
   }
 }
@@ -1113,6 +1121,9 @@ body {
   .shell-row > #sidebar[data-state="collapsed"] {
     display: none;
   }
+  /* 1.5rem between the column's line and the content, as beside the
+     maintenance area column. */
+  .shell-row > #sidebar[data-state="open"] ~ #main-content { padding-inline-start: 1.5rem; }
 }
 
 /* DaisyUI's .menu-title defaults to a small caption size at 40% dim — bump

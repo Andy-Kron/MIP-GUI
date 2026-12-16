@@ -1190,6 +1190,9 @@
   // + description directly in the markup (maintenance.html).
   // mip.maintenance.js mounts this once and uses onChange to (re)mount the
   // active area's own article-tabs.
+  // Two-column grid: these areas form the left column, all others the right one.
+  const MAINT_LEFT = ["device", "network", "output", "data", "cam"];
+
   window.renderMaintenanceAreaTabs = function ({ onChange } = {}) {
     const grid = document.getElementById("maint-area-grid");
     const rail = document.getElementById("maint-rail-list");
@@ -1209,7 +1212,8 @@
     function render() {
       lists.forEach((list) => {
         list.innerHTML = MAINT_AREAS.map((a) =>
-          '<li><button type="button" data-area="' + a.id + '" aria-current="false"'
+          '<li class="' + (MAINT_LEFT.includes(a.id) ? "sm:col-start-1" : "sm:col-start-2") + '">'
+          + '<button type="button" data-area="' + a.id + '" aria-current="false"'
           + ' data-i18n="' + a.label + '">' + a.label + "</button></li>").join("");
         if (window.translatePage) window.translatePage(list);
       });
@@ -1220,6 +1224,9 @@
       lists.forEach((list) => list.querySelectorAll("[data-area]").forEach((b) => {
         b.setAttribute("aria-current", b.dataset.area === active.id ? "page" : "false");
       }));
+      // The button of the menu below 1024px names the open area.
+      const current = document.getElementById("maint-area-current");
+      if (current) { current.dataset.i18n = active.label; current.textContent = window.t(active.label); }
     }
 
     function setActive(id) {
@@ -1241,6 +1248,8 @@
     lists.forEach((list) => list.addEventListener("click", (e) => {
       const b = e.target.closest("[data-area]");
       if (!b) return;
+      const menu = b.closest("[popover]");
+      if (menu) menu.hidePopover();
       setActive(b.dataset.area);
     }));
 

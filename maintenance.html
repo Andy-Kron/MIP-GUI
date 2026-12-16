@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.521">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.532">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -34,33 +34,47 @@
   <main id="main-content" data-page="maintenance"
         class="min-w-0 px-4 py-8 flex-1">
 
-    <!-- Headend whose settings the areas show, filled only with more than one. -->
-    <div id="he-host" class="mb-4 max-w-screen-xl mx-auto empty:hidden"></div>
-
     <!-- Maintenance area: capped at 80rem and centered within the
          remaining main column (after sidebar push). -->
-    <div class="max-w-screen-xl mx-auto">
+    <div class="maint-shell w-full max-w-screen-xl mx-auto">
 
-    <!-- Below 1024px: area menu grid above the cards (filled by
-         renderMaintenanceAreaTabs in mip.shell.js), 1-2 columns. From 1024px the
-         sticky rail below takes over and the grid hides. -->
-    <nav class="rounded-box border border-divider bg-base-100 p-2 mb-6 sm:mb-8 lg:hidden" data-i18n-aria-label="Maintenance areas" aria-label="Maintenance areas">
-      <ul id="maint-area-grid" class="menu w-full grid grid-cols-1 sm:grid-cols-2"></ul>
+    <!-- Below 1024px: one button naming the current area; it opens the area menu
+         (filled by renderMaintenanceAreaTabs in mip.shell.js). A control, not a
+         card. From 1024px the sticky rail below takes over. -->
+    <nav class="sticky top-0 z-20 -mx-4 -mt-2 mb-6 md:mb-10 px-4 py-2 bg-base-200 lg:hidden" data-i18n-aria-label="Maintenance areas" aria-label="Maintenance areas">
+      <button type="button" class="btn btn-outline btn-primary w-full justify-between"
+              popovertarget="maint-area-menu" style="anchor-name:--maint-area">
+        <span><span class="font-normal" data-i18n="Maintenance">Maintenance</span>: <span id="maint-area-current"></span></span>
+        <span class="ico ico-chevron-down ico-20" aria-hidden="true"></span>
+      </button>
+      <!-- No display utility on the popover itself (S19). -->
+      <div popover id="maint-area-menu" style="position-anchor:--maint-area"
+           class="dropdown w-[anchor-size(width)] rounded-box border border-divider bg-base-100 p-2 shadow-lg">
+        <ul id="maint-area-grid" class="menu w-full grid grid-cols-1 sm:grid-cols-2 sm:grid-flow-row-dense"></ul>
+      </div>
     </nav>
 
     <!-- Master-detail: sticky area rail (master) + detail column holding all
          area sections. The rail shows from 1024px (input.css). -->
     <div class="rail-detail-md mb-4">
 
-      <aside class="rail-detail-rail overflow-hidden rounded-box border border-divider bg-base-100" data-i18n-aria-label="Maintenance area selector" aria-label="Maintenance area selector">
-        <div class="rail-detail-body">
-          <ul id="maint-rail-list" class="menu w-full"></ul>
-        </div>
-      </aside>
+      <!-- A side column, not a card. The wrapper stretches over the full height
+           and carries the divider line; the aside inside stays sticky. -->
+      <div class="maint-aside border-e border-divider">
+        <aside class="rail-detail-rail" data-i18n-aria-label="Maintenance area selector" aria-label="Maintenance area selector">
+          <div class="rail-detail-body">
+            <!-- Same metrics as the navigation sidebar, so both sit alike. -->
+            <ul id="maint-rail-list" class="menu p-2 pt-4 [&_button]:ps-6"></ul>
+          </div>
+        </aside>
+      </div>
 
       <!-- Detail column: every <article> below is its own .card with an <h3>
            title + description, uniformly whether the area has one article or several. -->
       <div class="maint-detail" data-maint-detail>
+
+    <!-- Headend whose settings the areas show, filled only with more than one. -->
+    <div id="he-host" class="mb-4 empty:hidden"></div>
 
     <!-- DEVICE ============================================================ -->
     <!-- Collection area: cards stacked in task order. -->
@@ -1030,7 +1044,7 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.302" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.304" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.101" defer></script>
   <script src="./js/mip.maintenance.js?v=1.0.61" defer></script>

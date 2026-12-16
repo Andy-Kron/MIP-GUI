@@ -342,8 +342,8 @@ Software-Lizenz wie Hardware, *Permanent* / *Not activated*). Area-IDs kurz engl
 IDs, unbekannte `?area=` fällt auf die erste Area.
 Bei mehreren Kopfstellen steht über den Areas die Kopfstellen-Auswahl; alle Areas gelten für sie, ausgenommen M3U, LCN-/Streams-CSV und Export/Import der Konfigurationsdatei (ganze Anlage).
 `?area=` wählt die Area über daisyUI-`menu`s (`renderMaintenanceAreaTabs`/`MAINT_AREAS`, aktiver Eintrag per `aria-current="page"` im nativen Stil):
-unter `lg` ein Grid über den Karten (`#maint-area-grid`, 1 Spalte, ab `sm` 2), ab `lg` ein festes sticky Rail links (`#maint-rail-list`, Rail-Teil aus dem
-Master-Detail-Layout §7). Kein Select, kein Breadcrumb. Die Detail-Spalte nutzt `.maint-detail` statt `.rail-detail-panel`, weil jedes `<article>` dort selbst eine `.card` ist. In-Page-Switching über
+unter `lg` ein beim Scrollen klebender Button über den Karten („Wartung: …“, Popover `#maint-area-menu` mit dem Grid `#maint-area-grid`: 1 Spalte, ab `sm` 2, links Gerät bis CAM, rechts der Rest; eine Auswahl schließt es — bewusst keine Karte, damit es als Navigation erkennbar ist), ab `lg` eine Seitenspalte links ohne Karte, deckungsgleich mit der Navigations-Seitenleiste (13 rem, bündig am Shell-Rand, Linie bis zum Footer) (`#maint-rail-list` sticky in `.maint-aside`, dessen Trennlinie über die ganze
+Inhaltshöhe läuft). Kein Select, kein Breadcrumb. Die Detail-Spalte nutzt `.maint-detail` statt `.rail-detail-panel`, weil jedes `<article>` dort selbst eine `.card` ist. In-Page-Switching über
 `<section data-area="…">`; nur CAM hat zusätzlich eine eigene `tabs-lift`-Leiste (`?sec=`
 zwischen `<article data-sec="…">`). Jedes `<article>` ist eine eigene `.card` mit `<h3
 class="card-title">` + Description. Kein Area-weites H1 — jede Karte trägt ihre eigene
