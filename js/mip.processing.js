@@ -750,6 +750,9 @@
     searchLabel.parentElement.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
     const mpts = TSTYPE === "mpts";
     const opt = (v, text) => `<option value="${v}">${escapeHtml(text)}</option>`;
+    // First entry = no filter (named after the column), followed by a disabled "All" hint and a rule,
+    // so the default reads as "all" in the open list.
+    const head = (v, name) => opt(v, name) + `<option disabled>${escapeHtml(t("All"))}</option><hr>`;
     const sels = [];
     const add = (col, name, cls, opts, value, handler) => sels.push({ col, name, cls, opts, value, handler });
     if (MULTI) {
@@ -757,12 +760,12 @@
       add("he", t("Device"), "w-28", he.html.replace(">" + t("All") + "</option>", ">" + t("Device") + "</option>"), he.value, "filterHeadend");
     }
     const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
-    let tuners = opt(0, t("Tuner"));
+    let tuners = head(0, t("Tuner"));
     for (let i = 1; i <= TC; i++) tuners += opt(i, t("Tuner") + " " + i);
     add("tuner", t("Tuner"), "w-28", tuners, currentFilter, "filterTuner");
     if (mpts) {
       const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
-      let outs = opt("all", t("MPTS")) + opt("unassigned", t("Unassigned")) + opt("assigned", t("Assigned"));
+      let outs = head("all", t("MPTS")) + opt("unassigned", t("Unassigned")) + opt("assigned", t("Assigned"));
       for (let m = 1; m <= mc; m++) outs += opt(m, t("MPTS") + " M" + m);
       add("out", t("MPTS"), "w-40", outs, outputFilter, "filterOutput");
     } else {
@@ -771,7 +774,7 @@
     add("type", t("Type"), "", "", typeFilter, "filterType");      // toggle buttons, see joinHtml
     add("crypt", t("Encrypt"), "", "", cryptFilter, "filterCrypt");
     if (tspMaxCi()) {
-      let cams = opt("all", t("CAM")) + opt("any", t("CAM") + " " + t("Any")) + opt("none", t("CAM") + " " + t("None"));
+      let cams = head("all", t("CAM")) + opt("any", t("CAM") + " " + t("Any")) + opt("none", t("CAM") + " " + t("None"));
       for (let i = 1; i <= tspMaxCi(); i++) cams += opt(i, "CI " + i);
       add("cam", t("CAM"), "w-40", cams, camFilter, "filterCam");
     }
