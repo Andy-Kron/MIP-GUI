@@ -344,37 +344,7 @@
     return pop;
   }
 
-  // Filter mode (trigger in the column's filter row): the same grid, plus Unassigned / Assigned.
-  // Picking the active entry again clears the filter.
-  function populateMptsFilterPopover() {
-    const pop = ensureMptsAssignPopover();
-    const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
-    // The outline button stays unfilled; the current filter shows on the column button and as a chip.
-    const extra = (val, cls, label) => '<button type="button" class="btn btn-sm btn-secondary col-span-4 ' + cls +
-      (outputFilter === val && !cls ? " btn-active" : "") + '" aria-pressed="' + (outputFilter === val) + '" onclick="pickMptsFilter(\'' + val + '\')">' + escapeHtml(label) + "</button>";
-    let grid = '<div class="grid grid-cols-4 gap-2 w-44">' +
-      extra("unassigned", "btn-outline btn-dash", t("Unassigned")) + extra("assigned", "", t("Assigned"));
-    for (let m = 1; m <= mc; m++) {
-      const active = +outputFilter === m;
-      grid += '<button type="button" class="btn btn-sm border-none transition-opacity tsp-mpts-swatch' +
-        (active ? " tsp-mpts-pressed" : " tsp-mpts-raised opacity-60 hover:opacity-100") + '" data-mpts="' + m +
-        '" onclick="pickMptsFilter(' + m + ')">M' + m + "</button>";
-    }
-    pop.innerHTML = grid + "</div>";
-    return pop;
-  }
-
-  window.pickMptsFilter = function (v) {
-    outputFilter = String(outputFilter) === String(v) ? "all" : String(v);
-    renderTable();
-    // The filter row was rebuilt: re-anchor to the fresh trigger before the close fade, like pickMptsAssign.
-    const fresh = document.querySelector("[data-mpts-filter]");
-    if (fresh) { currentMptsTrig = fresh; setMptsAnchor(fresh); }
-    document.getElementById("tsp-mpts-assign-pop")?.hidePopover();
-  };
-
   function populateMptsAssignPopover(trig) {
-    if (trig.hasAttribute("data-mpts-filter")) return populateMptsFilterPopover();
     const pop = ensureMptsAssignPopover();
     const tN = +trig.dataset.tn;
     const sid = +trig.dataset.sid;
@@ -638,85 +608,17 @@
       ${sortTh("cam", COL_SM, t("CAM"))}
       <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
       <th class="md:hidden"><span class="sr-only">${t("Details")}</span></th>
-    </tr>${renderMgridFilterRow()}`;
-  }
-
-  // Filter row under the column heads (from 64rem): the same filters as the Filter modal, one
-  // control per column. Below 64rem the modal is the only way. Name stays with the toolbar search.
-  const SELECTION_FILTER_LABEL = {
-    all: "Filter: all programs",
-    active: "Filter: only selected",
-    inactive: "Filter: only not selected",
-  };
-  // MPTS column filter: opens the shared assign popover in filter mode (see populateMptsAssignPopover).
-  // A button like the M cell of a row: outlined filter icon = all, dashed "—" = unassigned,
-  // check = assigned, the modulator swatch = one modulator.
-  function mptsFilterTrigger() {
-    const f = outputFilter;
-    const [cls, sty, inner] = f === "all" ? ["btn-outline", "", '<span class="ico ico-filter ico-16" aria-hidden="true"></span>']
-      : f === "unassigned" ? ["btn-dash btn-secondary", "", "—"]
-      : f === "assigned" ? ["btn-secondary", "", '<span class="ico ico-check ico-16" aria-hidden="true"></span>']
-      : ["border-none tsp-mpts-swatch tsp-mpts-pressed", ' data-mpts="' + f + '"', "M" + f];
-    const label = f === "all" ? t("All") : f === "unassigned" ? t("Unassigned") : f === "assigned" ? t("Assigned") : "M" + f;
-    return '<div class="w-12"><button type="button" class="btn w-full ' + cls + '"' + sty +
-      ' data-mpts-trig data-mpts-filter popovertarget="tsp-mpts-assign-pop" aria-haspopup="menu" aria-expanded="false"' +
-      ' title="' + escapeHtml(t("MPTS") + ": " + label) + '" aria-label="' + escapeHtml(t("MPTS") + ": " + label) + '">' + inner + "</button></div>";
-  }
-  function renderMgridFilterRow() {
-    const mpts = TSTYPE === "mpts";
-    const HANDLER = { he: "filterHeadend", tuner: "filterTuner", type: "filterType", crypt: "filterCrypt", cam: "filterCam" };
-    // The current value is set after the table is in the DOM (see renderMgrid).
-    const sel = (col, label, cls, opts, value, active) =>
-      `<select class="select${active ? " select-warning" : ""} ${cls}" data-fcol="${col}" data-value="${value}"` +
-      ` aria-label="${escapeHtml(label)}" onchange="${HANDLER[col]}(this.value)">${opts}</select>`;
-    const he = MULTI ? tspDeviceOptions(true) : null;
-    // SPTS: a plain (not primary) tri-state box: empty = none selected, indeterminate = all,
-    // ticked = only selected; MPTS has no selection filter.
-    const flagCell = mpts ? "" :
-      `<input type="checkbox" class="checkbox" data-fcol="sel" data-state="${rowFilter}"` +
-      ` aria-label="${escapeHtml(t(SELECTION_FILTER_LABEL[rowFilter]))}" title="${escapeHtml(t(SELECTION_FILTER_LABEL[rowFilter]))}"` +
-      ` onclick="cycleSelectionFilter()">`;
-    return `<tr class="hidden lg:table-row tsp-filter-row">
-      ${mpts ? "" : `<th>${flagCell}</th>`}
-      ${MULTI ? `<th class="${COL_MD}">${sel("he", t("Device"), "w-24", he.html, he.value, heFilter !== 0)}</th>` : ""}
-      <th class="${COL_MD}">${sel("tuner", t("Tuner"), "w-20", tspTunerOptions(true), currentFilter, currentFilter !== 0)}</th>
-      ${mpts ? `<th class="${COL_SM}">${mptsFilterTrigger()}</th>` : ""}
-      <th><label class="input w-full max-w-80${nameSearch ? " tsp-search-warn" : ""}">
-        <span class="ico ico-search ico-16 text-base-content/60"></span>
-        <input type="text" data-fcol="search" value="${escapeHtml(nameSearch)}" placeholder="${escapeHtml(t("Search program…"))}"
-               aria-label="${escapeHtml(t("Search program…"))}" oninput="searchFromFilterRow(this.value)">
-      </label></th>
-      <th class="${COL_LG}">${sel("type", t("Type"), "w-24", `<option value="all">${t("All")}</option><option value="TV">${t("TV")}</option><option value="Radio">${t("Radio")}</option><option value="Data">${t("Data")}</option>`, typeFilter, typeFilter !== "all")}</th>
-      <th class="${COL_LG}">${sel("crypt", t("Encrypt"), "w-20", `<option value="all">${t("All")}</option><option value="FTA">${t("FTA")}</option><option value="CA">${t("CA")}</option>`, cryptFilter, cryptFilter !== "all")}</th>
-      <th class="${COL_SM}">${tspMaxCi() ? sel("cam", t("CAM"), "w-28", tspCamOptions(), camFilter, camFilter !== "all") : ""}</th>
-      <th class="${COL_MD}"></th>
-      <th class="md:hidden"></th>
     </tr>`;
   }
-  // The search box in the filter row and the toolbar one share nameSearch; typing here
-  // updates the toolbar field with the raw text.
-  window.searchFromFilterRow = function (v) {
-    const box = document.getElementById("tsp-ab-search");
-    if (box && box !== document.activeElement) box.value = v;
-    window.setNameSearch(v);
-  };
-  window.cycleSelectionFilter = function () {
-    rowFilter = rowFilter === "all" ? "active" : rowFilter === "active" ? "inactive" : "all";
-    renderTable();
-  };
 
   function renderMgrid() {
     const rows = progRows();
     const total = tspTotalCount();
     const wrap = document.getElementById("tsp-mgrid-wrap");
-    // The render rebuilds the table: give the keyboard focus back to the filter control just used.
-    const active = document.activeElement?.closest?.("#tsp-mgrid-wrap") ? document.activeElement : null;
-    const focusedFilter = active ? active.dataset?.fcol : null;
-    const typed = focusedFilter === "search" ? { v: active.value, s: active.selectionStart, e: active.selectionEnd } : null;
     if (!total) {
       wrap.innerHTML = '<div class="py-10 text-center text-base-content/70">' + t("No programs — scan tuners in Input first") + "</div>";
     } else {
-      // With no match the head (and its filter row) stays so the filters can be changed again.
+      // With no match the head stays.
       const body = rows.length ? rows.map((x) => renderMgridRow(x.t, x.svc)).join("")
         : '<tr class="tsp-grid-empty"><td colspan="20" class="py-10 text-center text-base-content/70">' + t("No services match the current filters") + "</td></tr>";
       wrap.innerHTML = '<table class="table table-flat"><thead>' + renderMgridHead() + "</thead><tbody>" + body + "</tbody></table>";
@@ -724,20 +626,9 @@
         const key = selKey(x.t, x.svc.id);
         if (openRows.has(key)) wrap.querySelector('tr[data-key="' + key + '"]').after(buildDetailRow(x.t, x.svc));
       });
-      wrap.querySelectorAll("select[data-fcol]").forEach((el) => { el.value = el.dataset.value; });
-      const triBox = wrap.querySelector('[data-fcol="sel"]');
-      if (triBox) { triBox.indeterminate = rowFilter === "all"; triBox.checked = rowFilter === "active"; }
       if (!rows.length) {
         const cell = wrap.querySelector(".tsp-grid-empty td");
         cell.colSpan = [...wrap.querySelector("thead tr").cells].filter((c) => getComputedStyle(c).display !== "none").length;
-      }
-      if (focusedFilter) {
-        const el = wrap.querySelector('[data-fcol="' + focusedFilter + '"]');
-        if (el) {
-          // Keep the raw text and caret of the search box while the table is rebuilt.
-          if (typed && typed.v.toLowerCase() === nameSearch) { el.value = typed.v; el.focus({ preventScroll: true }); el.setSelectionRange(typed.s, typed.e); }
-          else el.focus({ preventScroll: true });
-        }
       }
     }
     updateTspFilterCounts(rows.length, total);
@@ -842,8 +733,53 @@
     if (!window.mountFilterButton({
       searchId: "tsp-ab-search", modalId: "tsp-filter-modal", activeCount: tspActiveFilterCount(),
     })) return;
+    const searchLabel = document.getElementById("tsp-ab-search").closest("label");
+    searchLabel.nextElementSibling?.classList.add("lg:hidden");   // from 64rem the selects below replace it
+    renderTspToolbarSelects(searchLabel);
     syncTspFilterModal();
     renderTspChipRow();
+  }
+
+  // From 64rem every filter is a select in the toolbar, after the search. No label: the "all" entry
+  // carries the column name ("Tuner") and the other entries prefix it ("Tuner 2"), so the closed
+  // select always says which filter it is. Below 64rem the Filter button and its modal do the job.
+  function renderTspToolbarSelects(searchLabel) {
+    const focused = document.activeElement?.matches?.("[data-tsp-bar]") ? document.activeElement.dataset.fcol : null;
+    searchLabel.parentElement.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
+    const mpts = TSTYPE === "mpts";
+    const opt = (v, text) => `<option value="${v}">${escapeHtml(text)}</option>`;
+    const sels = [];
+    const add = (col, name, cls, opts, value, handler) => sels.push({ col, name, cls, opts, value, handler });
+    if (MULTI) {
+      const he = tspDeviceOptions(true);
+      add("he", t("Device"), "w-28", he.html.replace(">" + t("All") + "</option>", ">" + t("Device") + "</option>"), he.value, "filterHeadend");
+    }
+    const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
+    let tuners = opt(0, t("Tuner"));
+    for (let i = 1; i <= TC; i++) tuners += opt(i, t("Tuner") + " " + i);
+    add("tuner", t("Tuner"), "w-28", tuners, currentFilter, "filterTuner");
+    if (mpts) {
+      const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
+      let outs = opt("all", t("MPTS")) + opt("unassigned", t("Unassigned")) + opt("assigned", t("Assigned"));
+      for (let m = 1; m <= mc; m++) outs += opt(m, t("MPTS") + " M" + m);
+      add("out", t("MPTS"), "w-36", outs, outputFilter, "filterOutput");
+    } else {
+      add("sel", t("Selection"), "w-40", opt("all", t("Selection")) + opt("active", t("Selected")) + opt("inactive", t("Not selected")), rowFilter, "filterSelection");
+    }
+    add("type", t("Type"), "w-28", opt("all", t("Type")) + ["TV", "Radio", "Data"].map((v) => opt(v, t("Type") + " " + t(v))).join(""), typeFilter, "filterType");
+    add("crypt", t("Encrypt"), "w-32", opt("all", t("Encrypt")) + ["FTA", "CA"].map((v) => opt(v, t("Encrypt") + " " + t(v))).join(""), cryptFilter, "filterCrypt");
+    if (tspMaxCi()) {
+      let cams = opt("all", t("CAM")) + opt("any", t("CAM") + " " + t("Any")) + opt("none", t("CAM") + " " + t("None"));
+      for (let i = 1; i <= tspMaxCi(); i++) cams += opt(i, "CI " + i);
+      add("cam", t("CAM"), "w-32", cams, camFilter, "filterCam");
+    }
+    const active = { he: heFilter !== 0, tuner: currentFilter !== 0, out: outputFilter !== "all", sel: rowFilter !== "all",
+      type: typeFilter !== "all", crypt: cryptFilter !== "all", cam: camFilter !== "all" };
+    searchLabel.insertAdjacentHTML("afterend", sels.map((x) =>
+      `<select class="select max-lg:hidden ${x.cls}${active[x.col] ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
+      ` aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
+    sels.forEach((x) => { searchLabel.parentElement.querySelector(`[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
+    if (focused) searchLabel.parentElement.querySelector(`[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
   }
 
   // Number of active Programs-tab filters (search counts too, matching the

@@ -544,9 +544,6 @@ input[type="number"]::-webkit-outer-spin-button {
 .input.input-error   { --input-color: var(--color-error);   }
 .input.input-warning { --input-color: var(--color-warning); }
 
-/* Filter row under the Programs table head: plain text weight (the head cells are bold). */
-.tsp-filter-row th, .tsp-filter-row :is(select, input) { font-weight: 400; }
-
 /* Active-filter cue (TS-Processing filter bar): DaisyUI tints .select-warning only
  * on focus-within, so redeclare --input-color at the element for a permanent
  * warning border while a filter is active. Program-search field gets a soft
