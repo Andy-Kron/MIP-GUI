@@ -544,6 +544,9 @@ input[type="number"]::-webkit-outer-spin-button {
 .input.input-error   { --input-color: var(--color-error);   }
 .input.input-warning { --input-color: var(--color-warning); }
 
+/* Programs search is -sm (14px); while typing it goes back to 16px so iOS Safari does not zoom the page on focus. */
+#tsp-ab-search:focus { font-size: 1rem; }
+
 /* Active-filter cue (TS-Processing filter bar): DaisyUI tints .select-warning only
  * on focus-within, so redeclare --input-color at the element for a permanent
  * warning border while a filter is active. Program-search field gets a soft

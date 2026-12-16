@@ -734,7 +734,7 @@
       searchId: "tsp-ab-search", modalId: "tsp-filter-modal", activeCount: tspActiveFilterCount(),
     })) return;
     const searchLabel = document.getElementById("tsp-ab-search").closest("label");
-    searchLabel.nextElementSibling?.classList.add("lg:hidden");   // from 64rem the selects below replace it
+    searchLabel.nextElementSibling?.classList.add("lg:hidden", "btn-sm");   // -sm like the rest of the bar; from 64rem the selects replace it
     renderTspToolbarSelects(searchLabel);
     syncTspFilterModal();
     renderTspChipRow();
