@@ -768,8 +768,8 @@
     } else {
       add("sel", t("Selection"), "w-40", opt("all", t("Selection")) + opt("active", t("Selected")) + opt("inactive", t("Not selected")), rowFilter, "filterSelection");
     }
-    add("type", t("Type"), "w-28", opt("all", t("Type")) + ["TV", "Radio", "Data"].map((v) => opt(v, t("Type") + " " + t(v))).join(""), typeFilter, "filterType");
-    add("crypt", t("Encrypt"), "", "", cryptFilter, "filterCrypt");   // two toggle buttons, see below
+    add("type", t("Type"), "", "", typeFilter, "filterType");      // toggle buttons, see joinHtml
+    add("crypt", t("Encrypt"), "", "", cryptFilter, "filterCrypt");
     if (tspMaxCi()) {
       let cams = opt("all", t("CAM")) + opt("any", t("CAM") + " " + t("Any")) + opt("none", t("CAM") + " " + t("None"));
       for (let i = 1; i <= tspMaxCi(); i++) cams += opt(i, "CI " + i);
@@ -777,14 +777,15 @@
     }
     const active = { he: heFilter !== 0, tuner: currentFilter !== 0, out: outputFilter !== "all", sel: rowFilter !== "all",
       type: typeFilter !== "all", crypt: cryptFilter !== "all", cam: camFilter !== "all" };
-    // Encrypt is a join of two toggle buttons (FTA | CA); a click on the pressed one clears the filter.
+    // Type (TV | Radio | Data) and Encrypt (FTA | CA) are joins of toggle buttons; a click on the pressed one clears the filter.
+    const JOINS = { type: ["TV", "Radio", "Data"], crypt: ["FTA", "CA"] };
     const joinHtml = (x) => `<div class="join max-lg:hidden" data-tsp-bar role="group" aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}">` +
-      ["FTA", "CA"].map((v) => `<button type="button" class="btn join-item${x.value === v ? " btn-active border-warning" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
+      JOINS[x.col].map((v) => `<button type="button" class="btn btn-sm join-item${x.value === v ? " btn-active border-warning" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
         ` aria-pressed="${x.value === v}" onclick="${x.handler}('${x.value === v ? "all" : v}')">${escapeHtml(t(v))}</button>`).join("") + "</div>";
-    searchLabel.insertAdjacentHTML("afterend", sels.map((x) => x.col === "crypt" ? joinHtml(x) :
-      `<select class="select max-lg:hidden ${x.cls}${active[x.col] ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
+    searchLabel.insertAdjacentHTML("afterend", sels.map((x) => JOINS[x.col] ? joinHtml(x) :
+      `<select class="select select-sm max-lg:hidden ${x.cls}${active[x.col] ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
       ` aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
-    sels.filter((x) => x.col !== "crypt").forEach((x) => { searchLabel.parentElement.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
+    sels.filter((x) => !JOINS[x.col]).forEach((x) => { searchLabel.parentElement.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
     if (focused) searchLabel.parentElement.querySelector(`select[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
     if (focusedBtn) { const [c, v] = focusedBtn.split(":"); searchLabel.parentElement.querySelector(`[data-tsp-btn][data-fcol="${c}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
   }

@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.492">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.493">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -216,7 +216,7 @@ code {
 <p><strong>Apply</strong> / <strong>Discard</strong> sit in the sticky foot of each table card and work <em>per tab</em>: the <em>Programs</em> card (including SI/PSI) and the <em>LCN</em> card are applied and discarded independently. They are always clickable, independent of whether anything changed &mdash; the <strong>dirty pip</strong> on the tab and an amber outline on the foot signal pending changes, and <em>Discard</em> restores the last-applied state of that tab in place (no reload). Edited rows carry a left <strong>amber accent</strong>. Switching between <em>Programs</em> and <em>LCN</em> with unapplied changes shows a warning: <em>Stay</em> keeps editing, <em>Discard and switch</em> drops that tab's changes.</p>
 
 <h3>Filter &amp; Search</h3>
-<p>The first row of the table card is the filter toolbar: a search field (magnifier icon + <em>Search program&hellip;</em> placeholder) plus a single <em>Filter</em> button (icon button below 768&nbsp;px, filled while filters are active). It opens a modal. From 1024&nbsp;px the Filter button is replaced by <strong>selects in the toolbar</strong> next to the search: <em>Device</em> (several devices), <em>Tuner</em>, <em>MPTS</em> (<em>Unassigned</em> / <em>Assigned</em> / M1&ndash;M16) or in SPTS <em>Selection</em>, <em>Type</em>, <em>Encrypt</em> (two toggle buttons <em>FTA</em> | <em>CA</em>; click the pressed one again to clear) and <em>CAM</em> (any / none / CI n). The closed select always names its filter (&ldquo;Tuner&rdquo;, &ldquo;Tuner 2&rdquo;) and gets a warning border while it filters. Both ways share one state, so the chips and the modal always show the same filters.</p>
+<p>The first row of the table card is the filter toolbar: a search field (magnifier icon + <em>Search program&hellip;</em> placeholder) plus a single <em>Filter</em> button (icon button below 768&nbsp;px, filled while filters are active). It opens a modal. From 1024&nbsp;px the Filter button is replaced by <strong>selects in the toolbar</strong> next to the search: <em>Device</em> (several devices), <em>Tuner</em>, <em>MPTS</em> (<em>Unassigned</em> / <em>Assigned</em> / M1&ndash;M16) or in SPTS <em>Selection</em>, <em>Type</em> (toggle buttons <em>TV</em> | <em>Radio</em> | <em>Data</em>), <em>Encrypt</em> (toggle buttons <em>FTA</em> | <em>CA</em>; click the pressed one again to clear) and <em>CAM</em> (any / none / CI n). The closed select always names its filter (&ldquo;Tuner&rdquo;, &ldquo;Tuner 2&rdquo;) and gets a warning border while it filters. Both ways share one state, so the chips and the modal always show the same filters.</p>
 <ul>
   <li><strong>Device</strong> (with several devices) &mdash; filters the list to one device. A device with the other output type switches the page to it (asks first if there are unsaved changes).</li>
   <li><strong>Tuner</strong> &mdash; <em>All tuners</em> or Tuner&nbsp;1&hellip;16 (disabled tuners are listed but not selectable).</li>
