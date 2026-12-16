@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-16** Eingang (`mip.input.js`, `inputrf.html`, `input.css`): Spalten der Tuner-Liste sortierbar (dreistufig, Status nach Dringlichkeit). Hilfe und `CLAUDE.md` nachgezogen.
 - **12-16** Programme (`mip.processing.js`): CAM-Spalte nicht mehr sortierbar, der CAM-Filter ist nützlicher. Hilfe und `CLAUDE.md` nachgezogen.
 - **12-16** Programs, LCN, Ausgang (`mip.shell.js`, `mip.processing.js`, `mip.output.js`): `patchRows` gleicht die vorhandenen Zeilen an, statt die Tabelle neu zu bauen. Warum: iOS Safari sprang nach oben (S46), auch mit `min-height`.
 - **12-16** Wartung (`maintenance.html`, `mip.shell.js`, `input.css`): unter `lg` eine klebende Leiste „Wartung: …“ mit zweispaltigem Menü statt Karte (Navigation war nicht als solche erkennbar); ab `lg` Area-Spalte wie die Seitenleiste; 1,5 rem zwischen Trennlinie und Inhalt. Doku und Fallen S47/S48.

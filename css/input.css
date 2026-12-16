@@ -819,6 +819,9 @@ body {
 /* The Device column (which headend) shows only with more than one headend, once
    the list itself is 24rem wide. */
 [data-page="input"] .rail-detail-body { container: tuner-list / inline-size; }
+@container tuner-list (max-width: 24rem) {
+  #tuner-table .th-sort-ind { margin-inline-start: 0; }   /* keeps the sort heads inside a phone-wide card */
+}
 #tuner-table > thead th:first-child,
 #tuner-list > tr > td:first-child:not([colspan]) { display: none; }
 @container tuner-list (min-width: 24rem) {

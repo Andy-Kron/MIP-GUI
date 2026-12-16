@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.543">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.544">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -57,11 +57,11 @@
           <table class="table w-full" id="tuner-table">
             <thead>
               <tr>
-                <th data-i18n="Device">Device</th>
-                <th class="text-center" data-i18n="Tuner">Tuner</th>
-                <th class="text-end">Freq. (MHz)</th>
-                <th class="text-center">Pol.</th>
-                <th class="text-center" data-i18n="Status">Status</th>
+                <th><button type="button" class="th-sort" data-sort="device"><span data-i18n="Device">Device</span><span data-sort-ind></span></button></th>
+                <th class="text-center"><button type="button" class="th-sort" data-sort="tuner"><span data-i18n="Tuner">Tuner</span><span data-sort-ind></span></button></th>
+                <th class="text-end"><button type="button" class="th-sort" data-sort="freq"><span>Freq. (MHz)</span><span data-sort-ind></span></button></th>
+                <th class="text-center"><button type="button" class="th-sort" data-sort="pol"><span>Pol.</span><span data-sort-ind></span></button></th>
+                <th class="text-center"><button type="button" class="th-sort" data-sort="status"><span data-i18n="Status">Status</span><span data-sort-ind></span></button></th>
                 <th aria-hidden="true"></th>
               </tr>
             </thead>
@@ -280,6 +280,6 @@
   <script src="./js/mip.shell.js?v=5.0.309" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.101" defer></script>
-  <script src="./js/mip.input.js?v=3.0.143" defer></script>
+  <script src="./js/mip.input.js?v=3.0.144" defer></script>
 </body>
 </html>

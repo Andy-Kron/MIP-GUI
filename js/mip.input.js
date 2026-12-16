@@ -251,6 +251,48 @@
   }
 
   // === Master (rail table) =======================================================
+  let railSort = { col: null, dir: null };   // not persisted
+
+  // Freq./Pol. as shown in the rail; "" = dash.
+  const railFreq = (cfg) => cfg && cfg.inputSignal !== "off" && cfg.freq ? cfg.freq : "";
+  const railPol = (cfg) => railFreq(cfg) && cfg.inputSignal === "DVB-S/S2/S2X" ? cfg.pol : "";
+
+  // rank = sort order by urgency: No lock, Weak signal, Locked, Off.
+  function railStatus(tunerNum) {
+    if (tunerConfigs[tunerNum]?.inputSignal === "off") return { rank: 3, cls: "", label: "Off" };
+    let status;
+    try { status = JSON.parse(localStorage.getItem(scanKeyOf(tunerNum)))?.signal?.status; }
+    catch (e) { /* unreadable scan counts as no lock */ }
+    if (status === "Locked") return { rank: 2, cls: "badge-success", label: "Locked" };
+    if (status === "Weak signal") return { rank: 1, cls: "badge-warning", label: "Weak signal" };
+    return { rank: 0, cls: "badge-error", label: "No lock" };
+  }
+
+  // Visible ids in the chosen column order; dashes stay at the bottom both ways.
+  function sortedIds() {
+    const ids = visibleIds();
+    const { col, dir } = railSort;
+    if (!col) return ids;
+    const value = {
+      device: hidOf,
+      tuner: numOf,
+      freq: (id) => railFreq(tunerConfigs[id]),
+      pol: (id) => railPol(tunerConfigs[id]),
+      status: (id) => railStatus(id).rank,
+    }[col];
+    const compare = window.compareBy(value, dir);
+    return ids.sort((a, b) => (value(a) === "") - (value(b) === "") || compare(a, b));
+  }
+
+  function paintSortHeads() {
+    document.querySelectorAll("#tuner-table [data-sort]").forEach((btn) => {
+      const col = btn.dataset.sort;
+      btn.querySelector("[data-sort-ind]").innerHTML = window.sortIndicator(railSort, col);
+      const th = btn.closest("th");
+      if (railSort.col === col) th.setAttribute("aria-sort", railSort.dir === "asc" ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+    });
+  }
   // One table row per tuner: Device chip · Tuner · Freq. · Pol. · Status badge.
   // Pol. only exists for DVB-S/S2/S2X; Off tuners show dashes.
   function renderTunerList() {
@@ -258,7 +300,7 @@
     const tb = $("tuner-list");
     if (tb) {
       let h = "";
-      visibleIds().forEach((i) => {
+      sortedIds().forEach((i) => {
         h += `
           <tr data-tuner="${i}" class="cursor-pointer" aria-current="false">
             <td>${window.deviceChip(hidOf(i))}</td>
@@ -273,6 +315,7 @@
       tb.innerHTML = h;
     }
     visibleIds().forEach(updateRailRow);
+    paintSortHeads();
     markActiveTuner();
   }
 
@@ -291,28 +334,14 @@
     const freqEl = row.querySelector("[data-tuner-freq]");
     const polEl = row.querySelector("[data-tuner-pol]");
     const badge = row.querySelector("[data-tuner-status]");
-    const isOff = cfg.inputSignal === "off";
-
-    freqEl.textContent = !isOff && cfg.freq ? cfg.freq : "—";
-    polEl.textContent = !isOff && cfg.freq && cfg.inputSignal === "DVB-S/S2/S2X" ? cfg.pol : "—";
+    freqEl.textContent = railFreq(cfg) || "—";
+    polEl.textContent = railPol(cfg) || "—";
 
     // Badge color: disabled = neutral, scanned-Locked = success, Weak = warning,
     // anything else = error (enabled tuner without a lock is an error state).
+    const { cls, label } = railStatus(tunerNum);
     badge.classList.remove("badge-success", "badge-warning", "badge-error");
-    let label = t("Off");
-    if (!isOff) {
-      let cls = "badge-error";
-      label = "No lock";
-      const scanRaw = localStorage.getItem(scanKeyOf(tunerNum));
-      if (scanRaw) {
-        try {
-          const scan = JSON.parse(scanRaw);
-          if (scan.signal?.status === "Locked")      { cls = "badge-success"; label = "Locked"; }
-          else if (scan.signal?.status === "Weak signal") { cls = "badge-warning"; label = "Weak signal"; }
-        } catch (e) { /* fall through to error */ }
-      }
-      badge.classList.add(cls);
-    }
+    if (cls) badge.classList.add(cls);
     badge.textContent = t(label);
   }
 
@@ -1283,6 +1312,13 @@
 
   function wireEvents() {
     // Rail row click (event delegation; the inline detail row has no data-tuner).
+    $("tuner-table").tHead.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-sort]");
+      if (!btn) return;
+      railSort = window.cycleSort(railSort, btn.dataset.sort);
+      renderTunerList();
+      placeDetail();   // the inline detail row was rebuilt away
+    });
     $("tuner-list").addEventListener("click", (e) => {
       const row = e.target.closest("[data-tuner]");
       if (row) toggleTuner(parseInt(row.dataset.tuner, 10));
