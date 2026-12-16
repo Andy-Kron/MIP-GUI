@@ -472,7 +472,9 @@
     const s = getService(tN, +sid);
     if (!s) return;
     s.select = on ? 1 : 0;
-    renderTable();
+    // With the Selection filter on, the row may leave the list: rebuild.
+    if (rowFilter !== "all") renderTable();
+    else syncRows([{ t: tN, svc: s }]);
   };
 
   // Empty-state block shown when an active filter/search matches no
@@ -554,18 +556,45 @@
     return row;
   }
 
+  function rowCls(tN, svc) {
+    const picked = TSTYPE === "mpts" && isSelected(tN, svc.id);
+    return (picked ? "bg-primary/10" : "") + (rowDirty(tN, svc.id) ? " tsp-row-dirty" : "");
+  }
+
+  // Updates rows in place after a selection or CAM change. The table must stay in
+  // the DOM: iOS Safari jumps up the page when it is rebuilt.
+  function syncRows(rows) {
+    const wrap = document.getElementById("tsp-mgrid-wrap");
+    rows.forEach(({ t: tN, svc }) => {
+      const row = wrap.querySelector('tr[data-key="' + selKey(tN, svc.id) + '"]');
+      if (!row) return;
+      row.className = rowCls(tN, svc);
+      if (TSTYPE === "mpts") row.setAttribute("aria-selected", isSelected(tN, svc.id));
+      else row.querySelector('input[type="checkbox"]').checked = !!svc.select;
+      const cam = renderCamSelect(tN, svc);
+      const lock = renderLockIcon(svc, camSlotsOf(hidOf(tN)));
+      row.querySelector(".tsp-c-decrypt").innerHTML = cam + lock;
+      if (openRows.has(selKey(tN, svc.id))) {
+        const detail = row.nextElementSibling;
+        detail.querySelector('[data-f="cam"]').innerHTML = cam;
+        detail.querySelector('[data-f="camstate"]').innerHTML = lock;
+      }
+    });
+    syncSelBar();
+    refreshActionBar();
+  }
+
   function renderMgridRow(tN, svc) {
     const key = "T" + tN + "_" + svc.id;
     const mpts = TSTYPE === "mpts";
     const checked = mpts ? isSelected(tN, svc.id) : !!svc.select;
     const open = openRows.has(key);
-    const cls = (mpts && checked ? "bg-primary/10" : "") + (rowDirty(tN, svc.id) ? " tsp-row-dirty" : "");
     // MPTS: no checkbox, a click on the name cell selects (Shift = range), the tint shows it (see
     // wireMgridRowPick). SPTS: the checkbox is the output flag (pending until Apply).
     const boxLabel = t("Include in TS output") + ": " + svcName(svc);
     const tm = window.svcTypeMeta(svc);
     const crypt = window.svcCryptMeta(svc).label;
-    return `<tr class="${cls}" data-key="${key}" data-tn="${tN}" data-sid="${svc.id}"${mpts ? ` aria-selected="${checked}"` : ""}>
+    return `<tr class="${rowCls(tN, svc)}" data-key="${key}" data-tn="${tN}" data-sid="${svc.id}"${mpts ? ` aria-selected="${checked}"` : ""}>
       ${mpts ? "" : `<td><input type="checkbox" class="checkbox checkbox-primary"${checked ? " checked" : ""}
         aria-label="${escapeHtml(boxLabel)}" title="${escapeHtml(boxLabel)}"
         onclick="setState(${tN},${svc.id},this.checked)"></td>`}
@@ -586,8 +615,18 @@
 
   window.toggleProgDetails = function (tN, sid) {
     const key = selKey(tN, sid);
-    if (!openRows.delete(key)) openRows.add(key);
-    renderTable();
+    const row = document.querySelector('#tsp-mgrid-wrap tr[data-key="' + key + '"]');
+    const open = !openRows.delete(key);
+    if (open) {
+      openRows.add(key);
+      row.after(buildDetailRow(tN, getService(tN, sid)));
+    } else {
+      row.nextElementSibling.remove();
+    }
+    // MPTS rows have a second expandable button (modulator), so go via the chevron.
+    const chevron = row.querySelector(".expand-chevron");
+    chevron.classList.toggle("rotate-90", open);
+    chevron.parentElement.setAttribute("aria-expanded", open);
   };
 
   // Name and CAM sort in SPTS only.
@@ -616,6 +655,8 @@
     const rows = progRows();
     const total = tspTotalCount();
     const wrap = document.getElementById("tsp-mgrid-wrap");
+    // Hold the height while the table is replaced, so the page never gets shorter in between (iOS scroll jump).
+    wrap.style.minHeight = wrap.offsetHeight + "px";
     if (!total) {
       wrap.innerHTML = '<div class="py-10 text-center text-base-content/70">' + t("No programs — scan tuners in Input first") + "</div>";
     } else {
@@ -632,6 +673,7 @@
         cell.colSpan = [...wrap.querySelector("thead tr").cells].filter((c) => getComputedStyle(c).display !== "none").length;
       }
     }
+    wrap.style.minHeight = "";
     updateTspFilterCounts(rows.length, total);
   }
 
@@ -658,11 +700,14 @@
   }
 
   window.tspSelectAllVisible = function (on) {
-    progRows().forEach((x) => {
+    const rows = progRows();
+    rows.forEach((x) => {
       if (TSTYPE === "mpts") selection[on ? "add" : "delete"](selKey(x.t, x.svc.id));
       else x.svc.select = on ? 1 : 0;
     });
-    renderTable();
+    if (TSTYPE !== "mpts" && rowFilter !== "all") { renderTable(); return; }
+    syncRows(rows);
+    renderMpts();
   };
 
   // Every selected program onto the modulator with its tuner's number; if all of
@@ -1039,8 +1084,8 @@
   window.pickRow = function (tN, sid, ev) {
     if (ev && ev.shiftKey && lastPick) selectRange(tN, sid);
     else { toggleSel(tN, sid); lastPick = { tN, sid }; }
-    renderTable();
-    refreshActionBar();
+    syncRows(progRows());
+    renderMpts();
   };
 
   // One-time delegated row-pick wiring for the MPTS program table: a click on the name cell
@@ -1248,9 +1293,11 @@
   };
   window.setCam = function (t, sid, v) {
     const s = getService(t, +sid);
-    if (s) s.decrypt = +v;
-    renderTable();
-    mark();
+    if (!s) return;
+    s.decrypt = +v;
+    // With the CAM filter or CAM sort on, the row may move or leave: rebuild.
+    if (camFilter !== "all" || svcSort.col === "cam") { renderTable(); mark(); }
+    else syncRows([{ t, svc: s }]);
   };
 
   // renderTable() rebuilds the whole tbody, so after a select change the
