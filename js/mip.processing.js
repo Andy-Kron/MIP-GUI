@@ -654,28 +654,18 @@
 
   // Network-ID-driven routing mode. Remux mode (Network ID: Auto) restricts
   // every tuner to its own M{n}; Cross Multiplex mode (Network ID: Manual,
-  // 1–65535) allows free tuner→modulator routing. netIdManualMode() mirrors
-  // the raw Manual/Auto toggle (also used to gate the per-modulator TSID/ONID
-  // grid, unrelated to numeric validity); crossMultiplexActive() additionally
-  // requires a valid (non-zero) manual value — the actual assignment gate.
+  // 1–65535) allows free tuner→modulator routing. Only the saved setting counts
+  // for assignments; netIdManualMode() mirrors the unsaved form toggle.
   function netIdManualMode() {
     const cb = document.getElementById("netid-manual");
     return !!(cb && cb.checked);
   }
-  // Same for any headend: the current one reads the form, others their config.
   function crossMultiplexFor(h) {
-    return h === HID ? crossMultiplexActive() : nitCross(CFGS[h]);
+    return nitCross(h === HID ? CFG : CFGS[h]);
   }
   function nitCross(cfg) {
     const nit = cfg.sipsi && cfg.sipsi.nit;
     return !!nit && nit.mode === "manual" && +nit.netid >= 1 && +nit.netid <= 65535;
-  }
-  function crossMultiplexActive() {
-    if (!document.getElementById("netid-manual")) return nitCross(CFG);   // form not rendered yet
-    if (!netIdManualMode()) return false;
-    const val = document.getElementById("netid-val");
-    const n = val ? +val.value : 0;
-    return Number.isInteger(n) && n >= 1 && n <= 65535;
   }
 
   function renderTable() {
@@ -1180,8 +1170,7 @@
   function refreshActionBar() {
     const dirtyServices = servicesDirty();
     const dirtySipsi = sipsiDirty();
-    document.getElementById("tsp-sipsi-apply")?.classList.toggle("outline-2", dirtySipsi);
-    document.getElementById("tsp-sipsi-apply")?.classList.toggle("outline", dirtySipsi);
+    document.getElementById("tsp-sipsi-dirty")?.toggleAttribute("hidden", !dirtySipsi);
     const dirtyLcn = changeCountLcn() > 0;
     document.getElementById("tsp-foot-services")?.classList.toggle("is-dirty", dirtyServices);
     document.getElementById("tsp-foot-lcn")?.classList.toggle("is-dirty", dirtyLcn);
@@ -1538,7 +1527,6 @@
   }
 
   const isMuxFilter = (he, muxId) => +outputFilter === muxId && (!MULTI || heFilter === he);
-  const crossActiveOf = (he) => (he === HID ? crossMultiplexActive() : nitCross(CFGS[he]));
 
   // Whether clicking mux M{id} of headend `he` would highlight it as the assignment
   // target: only devices with a selected program; in Cross Multiplex mode every mux,
@@ -1548,7 +1536,7 @@
     const selTuners = new Set(filteredRowOrder()
       .filter((r) => isSelected(r.tN, r.sid) && hidOf(r.tN) === he).map((r) => numOf(r.tN)));
     if (!selTuners.size) return false;
-    return crossActiveOf(he) || (selTuners.size === 1 && [...selTuners][0] === muxId);
+    return crossMultiplexFor(he) || (selTuners.size === 1 && [...selTuners][0] === muxId);
   }
 
   // Panel mux click: no selection → toggle the Output filter to this mux (the
@@ -1569,7 +1557,7 @@
     const picked = filteredRowOrder().filter((r) => isSelected(r.tN, r.sid));
     const selected = picked.filter((r) => hidOf(r.tN) === he);
     const skipped = picked.length - selected.length;
-    if (!crossActiveOf(he) && selected.some((r) => numOf(r.tN) !== muxId)) {
+    if (!crossMultiplexFor(he) && selected.some((r) => numOf(r.tN) !== muxId)) {
       showCrossMultiplexModal();
       return;
     }
@@ -1598,7 +1586,9 @@
       : t("These programs' tuners are in Remux mode (Network ID: Auto), so each can only be assigned to its own modulator.");
     window.confirmDialog({
       title: t("Cross Multiplex required"),
-      message: detail + " " + t("Set a manual Network ID (1–65535) in the Transport Streams and Network card to enable Cross Multiplex mode."),
+      message: netIdManualMode()
+        ? t("Cross Multiplex mode is not saved yet. Save the network settings first.")
+        : detail + " " + t("Set a manual Network ID (1–65535) in the Transport Streams and Network card to enable Cross Multiplex mode."),
       confirmText: t("OK"),
       infoOnly: true,
     });
@@ -1704,7 +1694,8 @@
         '<span data-i18n="Advanced settings">' + t("Advanced settings") + "</span></button>" +
         '<div class="flex gap-2 ms-auto">' +
         '<button type="button" class="btn btn-ghost" data-i18n="Discard" onclick="discardSipsi()">' + t("Discard") + "</button>" +
-        '<button type="button" id="tsp-sipsi-apply" class="btn btn-primary outline-warning outline-offset-2" data-i18n="Apply" onclick="applySipsi()">' + t("Apply") + "</button>" +
+        '<span class="indicator"><span id="tsp-sipsi-dirty" class="indicator-item pip pip-warning" hidden></span>' +
+        '<button type="button" class="btn btn-primary" data-i18n="Apply" onclick="applySipsi()">' + t("Apply") + "</button></span>" +
         "</div>" +
         "</div>";
       nitHtml = collapseSection("<h3>" + t("Transport Streams and Network") + "</h3>",
@@ -3661,33 +3652,16 @@
     afterScopeChange(ok, "Processing configuration applied", "Processing config saved by admin");
   };
 
-  // Network card: back to the saved SI/PSI values, program and LCN edits stay. Exception: back in
-  // Remux mode, pending assignments to another tuner's modulator are not allowed and are reset too.
+  // Network card: back to the saved SI/PSI values, program and LCN edits stay.
   window.discardSipsi = function () {
     restoreSipsiSnapshot();
-    if (!crossMultiplexActive()) {
-      let reset = 0;
-      for (const tk in SVC) {
-        if (hidOf(+tk) !== HID) continue;
-        SVC[tk].forEach((s) => {
-          const base = JSON.parse(_snap[selKey(+tk, s.id)]);
-          if (!s.mpts || +s.mpts === numOf(+tk) || s.mpts === base.m) return;
-          s.mpts = base.m;
-          s.select = base.sel;
-          reset++;
-        });
-      }
-      if (reset) window.showToast(reset + " " + t("assignment(s) reset — not possible in Remux mode"), { variant: "info" });
-    }
     renderTable();
     renderMpts();
     refreshActionBar();
   };
 
   function applyServices() {
-    // Assignments depend on the network-ID mode, so a changed mode is saved along with them.
-    const modeChanged = !!_snapSipsi && collectSipsiValues().nit.mode !== _snapSipsi.nit.mode;
-    const withSipsi = !ownSipsiApply() || modeChanged;
+    const withSipsi = !ownSipsiApply();
     if (withSipsi && !networkFieldsOk()) return;
     if (withSipsi) syncSipsiForSave();
     const pendingLcn = captureLcn();

@@ -637,6 +637,7 @@
   "Set a manual Network ID to enable Cross Multiplex mode — routing programs from the same tuner to different modulators. Leave Auto for Remux mode, where each tuner maps 1:1 to its own modulator.": "Eine manuelle Netzwerk-ID aktiviert den Cross-Multiplex-Modus — Programme desselben Tuners können dann unterschiedlichen Modulatoren zugeordnet werden. Bei Auto bleibt der Remux-Modus aktiv, in dem jeder Tuner fest auf seinen eigenen Modulator abgebildet wird.",
   "Remux mode": "Remux-Modus",
   "Cross Multiplex mode": "Cross-Multiplex-Modus",
+  "Cross Multiplex mode is not saved yet. Save the network settings first.": "Der Cross-Multiplex-Modus ist noch nicht gespeichert. Speichere zuerst die Netzwerk-Einstellungen.",
   "Cross Multiplex required": "Cross-Multiplex erforderlich",
   "This program's tuner is in Remux mode (Network ID: Auto), so it can only be assigned to its own modulator": "Der Tuner dieses Programms befindet sich im Remux-Modus (Netzwerk-ID: Auto) und kann daher nur seinem eigenen Modulator zugeordnet werden",
   "These programs' tuners are in Remux mode (Network ID: Auto), so each can only be assigned to its own modulator.": "Die Tuner dieser Programme befinden sich im Remux-Modus (Netzwerk-ID: Auto) und können daher jeweils nur ihrem eigenen Modulator zugeordnet werden.",
