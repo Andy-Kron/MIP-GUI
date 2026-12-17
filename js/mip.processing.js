@@ -1702,7 +1702,7 @@
         '<button type="button" id="tsp-sipsi-apply" class="btn btn-primary outline-warning outline-offset-2" data-i18n="Apply" onclick="applySipsi()">' + t("Apply") + "</button>" +
         "</div>" +
         "</div>";
-      nitHtml = collapseSection(t("Transport Streams and Network"),
+      nitHtml = collapseSection("<h3>" + t("Transport Streams and Network") + "</h3>",
         '<div data-nit-he class="xl:hidden mb-4 empty:hidden"></div>' + nitInner);
     }
 
