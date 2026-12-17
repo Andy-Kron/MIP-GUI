@@ -1093,7 +1093,7 @@
            <span class="ico ico-chevron-right ico-16"></span>
          </a>`).join("");
     const wrap = document.createElement("div");
-    wrap.className = "hidden md:flex flex-wrap items-center justify-between gap-3 mt-6 max-w-screen-xl mx-auto";
+    wrap.className = "hidden md:flex flex-wrap items-center justify-between gap-3 mt-8 pt-4 border-t border-divider max-w-screen-xl mx-auto";
     wrap.innerHTML = `
       <div class="flex flex-wrap gap-3">${backHtml}</div>
       <div class="flex flex-wrap gap-3 ms-auto">${forwardHtml}</div>`;

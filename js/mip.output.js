@@ -1399,7 +1399,6 @@
   // Prev/next step tile — Output is the last Config step, back-only.
   if (window.renderStepNav) {
     const stepnavHost = document.createElement("div");
-    stepnavHost.className = "mt-6";
     document.getElementById("main-content").appendChild(stepnavHost);
     window.renderStepNav({
       container: stepnavHost,

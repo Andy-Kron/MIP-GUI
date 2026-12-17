@@ -1806,7 +1806,7 @@
     if (nitEl) nitEl.innerHTML = nitHtml;
     // In MPTS the trigger lives inside the NIT card (above); hide the static
     // below-table twin so it doesn't appear twice. SPTS keeps the static one.
-    document.getElementById("tsp-advanced-btn")?.classList.toggle("hidden", TSTYPE === "mpts");
+    document.getElementById("tsp-advanced-btn")?.parentElement.classList.toggle("hidden", TSTYPE === "mpts");
     bodyEl.innerHTML = h;
     loadSipsiValues();
     renderNitModTable();
@@ -3784,7 +3784,6 @@
   // content depends on which sub-tab is active, so it's rebuilt on every
   // onEnter() below rather than rendered once here.
   const stepnavHost = document.createElement("div");
-  stepnavHost.className = "mt-6";
   document.getElementById("main-content").appendChild(stepnavHost);
   function updateStepNav() {
     stepnavHost.innerHTML = "";
