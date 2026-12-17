@@ -829,7 +829,7 @@ body {
   .shell-row:has(> main[data-page="maintenance"]) { display: flex; width: 100%; }
   main[data-page="maintenance"] { display: flex; flex-direction: column; }
   main[data-page="maintenance"] .maint-shell { flex: 1 0 auto; display: flex; flex-direction: column; }
-  main[data-page="maintenance"] .rail-detail-md { flex: 1 0 auto; gap: 1.5rem; margin-bottom: 0; }
+  main[data-page="maintenance"] .rail-detail-md { flex: 1 0 auto; gap: 2rem; margin-bottom: 0; }
   .maint-aside { display: block; flex: 0 0 13rem; align-self: stretch; margin: -2rem 0 -2rem -0.625rem; }
   [data-page="maintenance"] .rail-detail-rail {
     display: flex; flex-direction: column;

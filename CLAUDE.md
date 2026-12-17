@@ -176,7 +176,7 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   (640 / 1280 px; ab `xl` steht das Modulator-Panel rechts) und teilt sich `lg` (1024 px) mit der App-Shell. Die Config-Phasen stapeln sich bei schmalem Container (Kit „Steps / Phases“).
   App-Content-Cap `max-w-screen-xl` (80 rem);
   Main-, Header- und Footer-Innenabstand bei jeder Breite `px-4` (bewusste Abweichung vom Kit: dichte Geräte-UI);
-  nur neben einer Seitenspalte (Push-Sidebar, Maintenance-Areas) sind es 1,5 rem zum Inhalt.
+  nur neben einer Seitenspalte sind es zum Inhalt 1,5 rem (Push-Sidebar) bzw. 2 rem (Maintenance-Areas).
 
 ---
 
