@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** Eingang: Eingangssignal als Button-Gruppe „DVB | S/S2/S2X | T/T2 | C“ statt Auswahlliste. Warum: alle Arten sichtbar, ein Klick.
+- **12-17** Eingang: SAT-DB-Suche startet mit „Transponder“ statt „Programm“.
+- **12-17** Eingang: kleiner Schalter „Frequenz und Polarisation manuell eingeben“ – sonst SAT-DB-Suche statt der zwei Felder; Stellung wird gemerkt. Warum: beides zugleich war überladen.
 - **12-17** Programme (MPTS): Netzwerk-Karte mit eigenem „Verwerfen“ / „Speichern“ (rechts), „Erweiterte Einstellungen“ links; Programme und SI/PSI werden getrennt gespeichert.
 - **12-17** Programme (MPTS): „Eigenem M zuweisen“ heißt „Tuner - MPTS zuweisen“, mit erklärendem Tooltip (alter Text war missverständlich).
 - **12-17** Programme (MPTS): „Keine Zuweisung“ bei einem nicht zugewiesenen Programm zeigt keine Änderung mehr an.

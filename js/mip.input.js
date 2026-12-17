@@ -67,7 +67,7 @@
 
   // SAT-DB lazy cache + lookup-dropdown state
   let satDb = null;
-  let satdbMode = "program";   // 'program' | 'transponder'
+  let satdbMode = "transponder";   // 'program' | 'transponder'
   let satdbTpOptions = [];
   let satdbSvcOptions = [];
   let satdbBuilt = false;
@@ -85,6 +85,21 @@
     if (!el) return;
     el.hidden = !visible;
     el.disabled = !!disabled;
+  }
+
+  // Satellite only: Frequency + Polarization typed by hand, or picked through the SAT-DB lookup.
+  // The chosen way is kept for the next visit.
+  const MANUAL_KEY = "mip-tuner-manual";
+  const manualEntry = () => localStorage.getItem(MANUAL_KEY) === "1";
+
+  function applyEntryMode(isSat, isOff) {
+    const manual = !isSat || manualEntry();
+    show($("manual-field"), isSat);
+    $("manual-tp").checked = manualEntry();
+    $("manual-tp").disabled = isOff;
+    showField($("tp-freq-field"), manual, isOff);
+    showField($("tp-pol-field"),  isSat && manual, isOff);
+    showField($("satdb-lookup"),  !manual, isOff);
   }
 
   // === Dirty state ==============================================================
@@ -158,10 +173,24 @@
 
   // === Form ↔ in-memory config ==================================================
   // Stored model keeps "off" as an inputSignal value; the form splits it into the
-  // #tuner-on checkbox + a three-type #input-signal select (type stays put
+  // #tuner-on checkbox + a three-type #input-signal button group (type stays put
   // while the tuner is disabled).
+  // #input-signal is a button group; the chosen type lives in its data-value.
+  const signalType = () => $("input-signal").dataset.value;
+
+  function paintSignal(type, disabled) {
+    const group = $("input-signal");
+    group.dataset.value = type;
+    group.querySelectorAll("[data-signal]").forEach((btn) => {
+      const on = btn.dataset.signal === type;
+      btn.classList.toggle("btn-active", on);
+      btn.setAttribute("aria-pressed", String(on));
+      btn.disabled = !!disabled;
+    });
+  }
+
   function signalValue() {
-    return $("tuner-on").checked ? $("input-signal").value : "off";
+    return $("tuner-on").checked ? signalType() : "off";
   }
   function readFormConfig() {
     const inputSignal = signalValue();
@@ -192,9 +221,8 @@
     if (!cfg) return;
 
     $("tuner-on").checked = cfg.inputSignal !== "off";
-    $("input-signal").value = cfg.inputSignal !== "off"
-      ? cfg.inputSignal : (cfg.lastSignalType || "DVB-S/S2/S2X");
-    $("input-signal").disabled = cfg.inputSignal === "off";
+    paintSignal(cfg.inputSignal !== "off"
+      ? cfg.inputSignal : (cfg.lastSignalType || "DVB-S/S2/S2X"), cfg.inputSignal === "off");
     // Off is a fourth signal value now (not a separate enabled flag). Off no
     // longer hides the Tuner-settings fieldsets — they stay visible, disabled,
     // showing the tuner's last concrete signal type (cfg.lastSignalType) so
@@ -223,15 +251,13 @@
     // pending to scan for a disabled tuner.
     show($("tp-hint"), !isOff && !isSat);
     // Toggle conditional field groups without triggering mark()
-    showField($("tp-freq-field"),    true,  isOff);
     showField($("lof-field"),         isSat, isOff);
     showField($("lnb-mode-field"),    isSat, isOff);
     showField($("lnb-voltage-field"), isSat, isOff);
-    showField($("tp-pol-field"),      isSat, isOff);
     showField($("pls-field"),         isSat, isOff);
     showField($("isi-field"),         isSat, isOff);
     showField($("plp-field"),         isTer, isOff);
-    showField($("satdb-lookup"),      isSat, isOff);
+    applyEntryMode(isSat, isOff);
 
     const satCount = satSystemCountForMode(cfg.lnbMode);
     showField($("diseqc-sat-field"), isSat && satCount > 0, isOff);
@@ -520,7 +546,7 @@
     // clear any stale invalid state so they don't distract from SAT-DB lookup.
     const inp = $("tp-freq");
     if (!inp) return;
-    const r = freqRange($("input-signal").value);
+    const r = freqRange(signalType());
     inp.min = r.min;
     inp.max = r.max;
     if (!showInvalid) {
@@ -542,22 +568,20 @@
   // session) to decide isSat/isTer; only the hint text hides outright.
   function onInputSignal() {
     const isOff = signalValue() === "off";
-    $("input-signal").disabled = isOff;
-    formLastSignalType = $("input-signal").value;
+    paintSignal(signalType(), isOff);
+    formLastSignalType = signalType();
     const effectiveType = formLastSignalType;
     const isSat = effectiveType === "DVB-S/S2/S2X";
     const isTer = effectiveType === "DVB-T/T2";
     validateFreq();
     show($("tp-hint"), !isOff && !isSat);
-    showField($("tp-freq-field"),    true,  isOff);
     showField($("lof-field"),         isSat, isOff);
     showField($("lnb-mode-field"),    isSat, isOff);
     showField($("lnb-voltage-field"), isSat, isOff);
-    showField($("tp-pol-field"),      isSat, isOff);
     showField($("pls-field"),         isSat, isOff);
     showField($("isi-field"),         isSat, isOff);
     showField($("plp-field"),         isTer, isOff);
-    showField($("satdb-lookup"),      isSat, isOff);
+    applyEntryMode(isSat, isOff);
     if (!isSat) {
       showField($("diseqc-sat-field"), false, false);
       showField($("jess-field"),       false, false);
@@ -930,7 +954,7 @@
   }
 
   function renderSignalMonitorPanel(sig) {
-    const inputSignal = $("input-signal") ? $("input-signal").value : "DVB-S/S2/S2X";
+    const inputSignal = $("input-signal") ? signalType() : "DVB-S/S2/S2X";
     const lSev = window.levelColor(parseFloat(sig.level), inputSignal);
     const cSev = window.merColor(parseFloat(sig.mer));
     const bSev = berSeverity(sig.berExp, sig.berMant);
@@ -1160,8 +1184,9 @@
     if (signalValue() !== "off") {
       validateFreq(true);
       if ($("tp-freq").getAttribute("aria-invalid") === "true") {
-        if (window.showToast) window.showToast(t("Frequency out of range for selected input type"), { variant: "warning" });
-        $("tp-freq").focus();
+        const lookup = !$("satdb-lookup").hidden;
+        if (window.showToast) window.showToast(t(lookup ? "Select a program or transponder" : "Frequency out of range for selected input type"), { variant: "warning" });
+        $(lookup ? "satdb-input" : "tp-freq").focus();
         return;
       }
     }
@@ -1347,9 +1372,18 @@
     // input-error border shows up immediately when the user types an
     // out-of-range value.
     $("tp-freq").addEventListener("input", () => validateFreq(true));
+    $("manual-tp").addEventListener("change", (e) => {
+      localStorage.setItem(MANUAL_KEY, e.target.checked ? "1" : "0");
+      applyEntryMode(signalType() === "DVB-S/S2/S2X", false);
+    });
 
     // Conditional handlers
-    $("input-signal").addEventListener("change", onInputSignal);
+    $("input-signal").addEventListener("click", (e) => {
+      const picked = e.target.closest("[data-signal]");
+      if (!picked || picked.dataset.signal === signalType()) return;
+      paintSignal(picked.dataset.signal, false);
+      onInputSignal();
+    });
     $("tuner-on").addEventListener("change", onInputSignal);
     $("lnb-mode").addEventListener("change", onLnbMode);
     $("jess-ub").addEventListener("change", onJessUb);
