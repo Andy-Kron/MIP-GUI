@@ -149,12 +149,12 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   `position-anchor`, Trigger und Popover sind **Siblings**. Positionierung läuft
   nativ über CSS Anchor Positioning, kein JS-Fallback mehr (siehe S33).
 - **Sidebar** — Fläche als Overlay `base-100`, eingebettet `base-200`; `#sidebar` liegt im `.shell-row`-Wrapper (umschließt Sidebar +
-  Main, trägt den 80rem-Cap; §7). Zwei-Schwellen-Verhalten, gesteuert in
-  `axing.js`: **< 80 rem** Overlay-Drawer mit Backdrop (`position: fixed`,
-  default zu, schließt bei Nav-Klick/Escape/Backdrop); **≥ 80 rem** In-Flow-
-  Push-Spalte neben Main (voll­höhe bis zum Footer, Nav sticky, kein Backdrop,
-  bleibt bei Nav-Klick offen, 1,5 rem zwischen ihrer Linie und dem Inhalt; links eingerückt, damit der Menütext
-  bündig mit dem Hamburger-Icon im Header steht), auf jeder Breite default zu.
+  Main; §7). Zwei-Schwellen-Verhalten, gesteuert in
+  `axing.js`: **< 110 rem (1760 px)** Overlay-Drawer mit Backdrop unter dem Header (`position: fixed`,
+  default zu, schließt bei Nav-Klick/Escape/Backdrop); **≥ 110 rem** In-Flow-
+  Push-Spalte am linken Fensterrand (voll­höhe bis zum Footer, Nav sticky, kein Backdrop,
+  bleibt bei Nav-Klick offen, 1,5 rem zwischen ihrer Linie und dem Inhalt). Sie schmälert den Inhalt nie: Main behält
+  80 rem und steht mittig (110 rem = 80 rem + zweimal 14,5 rem für Sidebar und Abstand; bewusste Abweichung von den Tailwind-Breakpoints); auf jeder Breite default zu.
   Ein expliziter Toggle im Push-Modus wird in `mip-nav-aside` persistiert. Header-Hamburger immer sichtbar (kein Icon-Swap; offen = `btn-active` + `aria-expanded`), zugleich der einzige Schließen-Button (kein „Hide“ in der Sidebar). Nav (`renderSidebarNav`, daisyUI „Menu with title“): Overview,
   Configuration, Maintenance als einklappbares `<details>` (offen nur auf `maintenance.html`)
   mit derselben flachen Area-Liste wie der Rail; dessen Unterliste flach (`ms-0 ps-0 before:hidden`),
@@ -172,7 +172,7 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   Re-Open desselben Items zum Toggle. Breite 19 rem, MPTS-Drawer (`data-context="mpts"`) 15 rem.
 - **Footer** — `h-16`, `base-300` mit Linie oben (`border-divider`); Gerätekennung links,
   „© AXING AG“ rechts. Bewusst ohne Kit-Rechtslinks und App-Titel (Geräte-LAN, oft offline).
-- **Breakpoints** — nur Tailwind-Standard (Kit-Regel); der Processing-Content nutzt `sm`/`xl`
+- **Breakpoints** — nur Tailwind-Standard (Kit-Regel), einzige Ausnahme die Push-Sidebar ab 110 rem; der Processing-Content nutzt `sm`/`xl`
   (640 / 1280 px; ab `xl` steht das Modulator-Panel rechts) und teilt sich `lg` (1024 px) mit der App-Shell. Die Config-Phasen stapeln sich bei schmalem Container (Kit „Steps / Phases“).
   App-Content-Cap `max-w-screen-xl` (80 rem);
   Main-, Header- und Footer-Innenabstand bei jeder Breite `px-4` (bewusste Abweichung vom Kit: dichte Geräte-UI);
@@ -291,7 +291,7 @@ DaisyUI 5 und wird hier nicht dokumentiert.**
 | `.table-flat` | trimmt **vertikales** Cell-Padding auf 0.25 rem (kombinierbar mit `.table-narrow`) |
 | `.sticky-thead-card-lg` | Sticky-`<th>` ab 64 rem (S16a) |
 | `.drawer-right` | Single-Instance-Overlay von rechts |
-| `.shell-row` | Wrapper um `#sidebar` + `#main-content`; trägt den 80rem-Content-Cap + vertikalen Flex-Grow. Ab 80 rem `display:flex` (Sidebar-Push-Spalte, ohne Gap), darunter Block (Sidebar fällt auf `fixed`-Overlay zurück) — §4. Auf Maintenance schon ab 64 rem `flex` mit voller Breite (S47) |
+| `.shell-row` | Wrapper um `#sidebar` + `#main-content`; trägt den 80rem-Content-Cap + vertikalen Flex-Grow. Ab 110 rem Grid `1fr · 80rem · 1fr`, mit offener Sidebar linke Spur mind. 14,5 rem, rechte mind. 1,5 rem (Sidebar am linken Fensterrand); darunter Block (Sidebar als `fixed`-Overlay) — §4. Auf Maintenance von 64 bis 110 rem `flex` mit voller Breite (S47) |
 | `.pip` / `.pip-pulse` | Status-Punkt, projektweit 0.5 rem (`.pip-lg` = 1 rem, für die CAM-Status-Pips in Programs/LCN); bewusst kein DaisyUI `status` — dezenter Idle-Ton (`--color-divider` statt `status-neutral`s dunklem `--color-neutral`) und die Pulse-Glow-Animation haben dort kein Äquivalent |
 | `.kv` | Label-Wert-Paare (`.kv-fixed` = fixe Label-Spalte). Regel: bis 6 Paare `dl.kv-fixed`, längere Listen als `table.table-kv` mit Zeilenlinien, deren Wert-Spalte ab `sm` bündig mit `.kv-fixed` beginnt |
 | `.table-kv` | Lange Label-Wert-Liste als Tabelle: unter `sm` Label über Wert (wie `.kv-fixed`), ab `sm` zweispaltig; zusammen mit `.table-flat` |
@@ -301,7 +301,7 @@ DaisyUI 5 und wird hier nicht dokumentiert.**
 | `.rail-detail-md` / `.rail-detail-rail` / `.rail-detail-panel` / `.rail-detail-field-grid` / `.rail-detail-hr` / `.rail-detail-split` | Master-Detail-Rail+Detail-Layout, geteilt von Input (Tuner) und Output/Streams (MPTS-Modulatoren); die Rail ist auf Input und Output eine Tabelle (aktiv per `aria-current`; Breite ab 64 rem: Input und Output 34 rem, §8; Maintenance: daisyUI-`menu` ohne Karte, siehe `.maint-aside`) — das Feldraster `.rail-detail-field-grid` folgt per Container Query der Kartenbreite: 1 Spalte, ab 32 rem 2, auf Input ab 51 rem 3 (schmaler passt „DVB-Standard“ nicht ins Select) (nur im Detail unter `lg`; Output nie 3), Rail-Kasten, Detail-Karte und deren Trennlinien mit `border-divider`, ohne Schatten |
 | `.signal-params-grid` | Input-Tuner-Detail: Level/MER/BER-Tabelle + Rest-Tabelle, gestapelt (`gap-3`); auf Input per Container Query (Detail-Karte = `container-type: inline-size`) ab 36 rem Kartenbreite 3fr/2fr (`gap-6`), sonst Viewport ab `lg` |
 | `.inline-detail-row` / `.row-chevron` / `.detail-actions` / `.multi-headend` | Aufklapp-Detail: Tuner und MPTS-Outputs unter `lg`, SPTS auf allen Breiten (kompakter Block ohne Karte unter `md`): Trägerzeile, Zustands-Chevron, klebender Fuß mit Discard / Apply (`.is-dirty`), Klasse an der Tabelle für die Device-Spalte |
-| `.maint-shell` / `.maint-aside` | Maintenance ab 64 rem: Area-Spalte deckungsgleich mit der Push-Sidebar (13 rem, bündig am Shell-Rand, Linie von Header bis Footer); `.maint-shell` streckt den Inhalt dafür auf volle Höhe |
+| `.maint-shell` / `.maint-aside` | Maintenance ab 64 rem: Area-Spalte so breit wie die Push-Sidebar (13 rem, bündig am Inhaltsrand, Linie von Header bis Footer); `.maint-shell` streckt den Inhalt dafür auf volle Höhe |
 | `.maint-detail` | Maintenance-Pendant zu `.rail-detail-panel` — reine Layout-Hülle (Breite/Flex, kein Padding, keine Karten-Optik), da jedes `<article>` dort selbst eine `.card` ist |
 | `.tsp-*` (`-c-name`, `-c-decrypt`) | Zeilen- und Zellen-Helfer der Programmtabellen (SPTS und MPTS sind echte `<table>`s) |
 | `.ov-*` (`-mdetail`, `-lcn-*`) | Streams-Tab im Output (`-mdetail`); LCN-Tab-Markup (`-lcn-*`), Namensraum unverändert seit dem Umzug nach Processing |

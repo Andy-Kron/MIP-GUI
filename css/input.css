@@ -824,7 +824,7 @@ body {
    no bottom chrome to reserve room for. */
 .maint-aside { display: none; }
 @media (min-width: 64rem) {
-  /* The area column sits exactly where the navigation sidebar does: flush with
+  /* The area column is as wide as the navigation sidebar (13rem): flush with
      the shell edge, 13rem wide, its line from the header to the footer. */
   .shell-row:has(> main[data-page="maintenance"]) { display: flex; width: 100%; }
   main[data-page="maintenance"] { display: flex; flex-direction: column; }
@@ -838,14 +838,14 @@ body {
     max-height: 100vh;
   }
 }
-/* From 80rem the push nav-aside (when open) already lists every maintenance
+/* From 110rem the push nav-aside (when open) already lists every maintenance
    area, so the in-page area rail is redundant — hide it and let .maint-detail
    reclaim the full width. Reacts live to the aside toggle via :has() on the
    sidebar's data-state; only while the aside is actually open, so collapsing it
    brings the rail back and the page keeps its area navigation. Maintenance-only
    (Input/Output rails list per-tuner/per-modulator items, not nav links).
    Out-specifies the 48rem rule above (id+attr in :has() → wins). */
-@media (min-width: 80rem) {
+@media (min-width: 110rem) {
   .shell-row:has(> #sidebar[data-state="open"]) [data-page="maintenance"] .maint-aside {
     display: none;
   }
@@ -991,16 +991,27 @@ body {
   flex: 1 1 0%;
 }
 
-/* Push layout — from 80rem the sidebar leaves its fixed overlay and becomes
- * an in-flow, sticky column beside main (collapsible; see axing.js for the
- * matching state model). Custom
- * component, so the responsive switch lives here as an @media rule, not a
- * Tailwind variant (§18). */
-@media (min-width: 80rem) {
-  .shell-row {
-    display: flex;
+/* Push layout — from 110rem (1760px; deliberately no Tailwind breakpoint, CLAUDE.md §4) the sidebar leaves its fixed overlay and becomes
+ * an in-flow, sticky column (collapsible; see axing.js for the matching state
+ * model). The row turns into a grid: main always keeps the full 80rem in the
+ * middle track; the side tracks share the rest. With the aside open the left
+ * track is at least aside + gap (14.5rem), so main slides right only as far as
+ * needed (only while a scrollbar eats into the 110rem). Custom component, so the responsive
+ * switch lives here as an @media rule, not a Tailwind variant (§18). The
+ * maintenance selector matches its 64rem flex rule above and wins by source order. */
+@media (min-width: 110rem) {
+  .shell-row,
+  .shell-row:has(> main[data-page="maintenance"]) {
+    display: grid;
+    max-width: none;
+    margin-inline: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 80rem) minmax(0, 1fr);
     align-items: stretch; /* let the sidebar column reach down to the footer */
   }
+  .shell-row:has(> #sidebar[data-state="open"]) {
+    grid-template-columns: minmax(14.5rem, 1fr) minmax(0, 80rem) minmax(1.5rem, 1fr);
+  }
+  .shell-row > #main-content { grid-column: 2; grid-row: 1; }
   /* Full-height in-flow column — stretched by the row, so it spans from the
    * header down to the footer. overflow:visible keeps it from becoming a
    * scroll container that would trap the sticky menu below. */
@@ -1014,24 +1025,21 @@ body {
     overflow: visible;
     transform: none;
     z-index: auto;
-    flex: none;
-    /* Align the menu text with the header's hamburger icon: header inner
-     * padding px-4 (1rem) + icon inset in its btn-square (0.625rem),
-     * minus the menu's own p-2 + item padding (1.25rem). */
-    margin-inline-start: calc(1rem + 0.625rem - 1.25rem);
+    /* At the viewport's left edge, away from the content; the left track's
+       14.5rem minimum keeps at least 1.5rem between its line and main. */
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
   }
   /* The nav's sticky-top behaviour now lives on the injected inner wrapper
    * (Tailwind `sticky top-0` in injectSidebar) — it stays visible while a long
    * page scrolls even though this column spans the full height. overflow:visible
    * above keeps it from being trapped in a scroll container (S35 — the sticky
    * target is the inner wrapper, not the stretched column). */
-  /* Collapsed under push: drop the column entirely so main reclaims 80rem. */
+  /* Collapsed under push: drop the column; main sits centred. */
   .shell-row > #sidebar[data-state="collapsed"] {
     display: none;
   }
-  /* 1.5rem between the column's line and the content, as beside the
-     maintenance area column. */
-  .shell-row > #sidebar[data-state="open"] ~ #main-content { padding-inline-start: 1.5rem; }
 }
 
 /* DaisyUI's .menu-title defaults to a small caption size at 40% dim — bump

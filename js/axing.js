@@ -4,16 +4,16 @@
 // Only on pages whose sidebar sits inside a .shell-row wrapper (the push
 // layout, see input.css); everywhere else the sidebar stays a fixed overlay
 // drawer at every width. Two thresholds govern the wrapped pages:
-//   < 80rem   → overlay: backdrop + body-scroll-lock, default collapsed,
+//   < 110rem   → overlay: backdrop + body-scroll-lock, default collapsed,
 //               closes on nav-click / Escape.
-//   >= 80rem  → push:    in-flow sticky column, collapsible (no backdrop, no
+//   >= 110rem  → push:    in-flow sticky column, collapsible (no backdrop, no
 //               scroll-lock), stays open on nav-click.
 //   It never opens by itself; the operator's explicit toggle is persisted.
 const sidebar = document.getElementById("sidebar");
 const backdrop = document.getElementById("sidebar-backdrop");
 const toggleBtn = document.getElementById("sidebar-toggle");
 const NAV_ASIDE_KEY = "mip-nav-aside";
-const pushMql = window.matchMedia("(min-width: 80rem)");
+const pushMql = window.matchMedia("(min-width: 110rem)");
 // Push mode is opt-in per page via the .shell-row wrapper — this keeps every
 // non-wrapped page on the exact legacy overlay behaviour.
 const pushCapable = !!(sidebar && sidebar.closest(".shell-row"));
@@ -53,7 +53,7 @@ function setSidebarState(state, { persist = false } = {}) {
 }
 
 // A persisted explicit choice wins; otherwise the default follows the
-// thresholds (open >= 100rem, collapsed 80–100rem, overlay collapsed < 80rem).
+// thresholds (push >= 110rem, overlay below; both default collapsed).
 // Re-derived whenever the viewport crosses either breakpoint (S26 — matchMedia
 // listeners, else the state desyncs on resize).
 function resolveInitialState() {

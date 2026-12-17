@@ -460,10 +460,10 @@
     const backdrop = document.getElementById("sidebar-backdrop");
     sidebar.addEventListener("click", (e) => {
       if (e.target.closest("a")) {
-        // Overlay only — under the push layout (>= 80rem + .shell-row) the
+        // Overlay only — under the push layout (>= 110rem + .shell-row) the
         // aside is persistent, so a nav click must not collapse it.
         if (sidebar.closest(".shell-row") &&
-            window.matchMedia("(min-width: 80rem)").matches) return;
+            window.matchMedia("(min-width: 110rem)").matches) return;
         sidebar.dataset.state = "collapsed";
         if (backdrop) backdrop.dataset.state = "collapsed";
       }
@@ -2001,13 +2001,13 @@
   // see index.html script order), but not Escape-to-close.
   // Plug that gap by re-triggering the toggle button click, which routes
   // through axing.js' own state handling. Escape closes the overlay only —
-  // under the push layout (>= 80rem + .shell-row) the aside is persistent.
+  // under the push layout (>= 110rem + .shell-row) the aside is persistent.
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     const sidebar = document.getElementById("sidebar");
     if (!sidebar || sidebar.dataset.state !== "open") return;
     if (sidebar.closest(".shell-row") &&
-        window.matchMedia("(min-width: 80rem)").matches) return;
+        window.matchMedia("(min-width: 110rem)").matches) return;
     document.getElementById("sidebar-toggle")?.click();
   });
 
