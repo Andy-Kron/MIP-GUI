@@ -1304,9 +1304,9 @@
 
   window.hasMultipleHeadends = () => window.MipConfig.headends().length > 1;
 
-  // "HE-2 · MIP 16-06 · 192.168.0.41" for selects and titles.
+  // "D-2 · MIP 16-06 · 192.168.0.41" for selects and titles.
   // The one short form for a device, in tables, selects and titles.
-  window.headendTag = (h) => window.t("HE") + "-" + h;
+  window.headendTag = (h) => window.t("D") + "-" + h;
 
   window.headendLabel = function (h) {
     const i = window.MipConfig.info(h);
@@ -1332,7 +1332,7 @@
   // Without onChange it switches the page's headend (?he=, full reload — the
   // page modules are built around one device). With `all`, an "All devices"
   // option is offered (value "all").
-  // `compact` shows just "HE-<n>" (name and IP in the tooltip) for narrow panels.
+  // `compact` shows just "D-<n>" (name and IP in the tooltip) for narrow panels.
   window.renderHeadendSelect = function ({ container, value, all = false, compact = false, onChange } = {}) {
     if (!container || !window.hasMultipleHeadends()) return null;
     const current = value ?? window.MipConfig.current();
