@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** Kopfzeile: „Geräte verwalten“ mit Server-Symbol statt Zahnrad; „Ausloggen“ in normaler Button-Größe.
 - **12-17** Programmlisten: „TV“ in normaler Textfarbe, nur Radio und Daten sind farbig.
 - **12-17** Fußleisten mit ungespeicherten Änderungen: nur noch eine gelbe Linie oben statt Rahmen ringsum (rechts wirkte er schief).
 - **12-17** Eingang: Eingangssignal als Button-Gruppe „DVB | S/S2/S2X | T/T2 | C“ statt Auswahlliste. Warum: alle Arten sichtbar, ein Klick.

@@ -434,7 +434,7 @@
           <span class="flex-1" data-i18n="Active users">Active users</span>
           <span class="font-mono">2</span>
         </div>
-        <button type="button" class="btn btn-primary btn-sm w-full" data-action-logout>
+        <button type="button" class="btn btn-primary w-full" data-action-logout>
           <span class="ico ico-output ico-16"></span>
           <span data-i18n="Logout">Logout</span>
         </button>
@@ -450,7 +450,7 @@
       <ul popover id="settings-menu-popover"
           style="position-anchor:--settings-menu-anchor"
           class="dropdown dropdown-end menu p-2 shadow bg-base-100 rounded-box w-56">
-        <li><button type="button" data-action-headends><span class="ico ico-muted ico-gear ico-20"></span><span data-i18n="Manage devices">Manage devices</span></button></li>
+        <li><button type="button" data-action-headends><span class="ico ico-muted ico-server ico-20"></span><span data-i18n="Manage devices">Manage devices</span></button></li>
         <li><a href="${helpHref()}" target="_blank" rel="noopener"><span class="ico ico-muted ico-help ico-20"></span><span data-i18n="Help">Help</span></a></li>
         <li>
           <h2 class="menu-title flex items-center gap-2">
