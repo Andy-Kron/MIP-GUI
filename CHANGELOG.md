@@ -8,10 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-17** Wartung: Beschreibung unter dem Kartentitel auf allen Karten 16 px statt 14 px (`maintenance.html`).
 - **12-17** Verarbeitung und Ausgang: Buttons der Auswahlzeilen („Tuner - MPTS zuweisen“, „MPTS“, „Auswahl nummerieren…“, „Schnelleinstellungen“) in Normalgröße statt klein.
 - **12-17** Eingang und Ausgang: „Verwerfen“ setzt im Detail von Tuner und MPTS-Ausgang nur die Werte zurück, die Karte bleibt offen (`mip.input.js`, `mip.output.js`). Warum: das Schließen war missverständlich.
-- **12-17** Schrift (`input.css`): Titel einheitlich 28 / 18 / 16 px, alle 600; Label über dem Feld 14 px / 500, Label bei Checkbox, Radio und Toggle 16 px / 400 (`-sm` 14 px). Warum: viele 600er wirkten schwer.
+- **12-17** Schrift (`input.css`): Titel einheitlich 28 / 18 / 16 px, alle 600; Label über dem Feld 14 px / 500, Label bei Checkbox, Radio und Toggle 16 px / 400 (`-sm` 14 px); Untertitel der Wartungskarten 16 px statt 14 px. Warum: viele 600er wirkten schwer.
 - **12-17** Eingang, Tuner-Detail (`inputrf.html`, `mip.input.js`): Off / On als Buttons statt Checkbox „Enabled“, Signaltyp als Select „DVB-Standard“; beide im Feldraster der Tuner-Einstellungen.
 - **12-17** Eingang, Tuner-Einstellungen: neue Reihenfolge LNB-Spannung · LOF · Switch-Typ (mit SAT-System und User-Band) · ISI · PLS, ISI und PLS stets zusammen in eigener Zeile. SAT-DB-Suche höchstens zwei Spalten breit; zwei Spalten ab 32 rem, drei ab 51 rem Kartenbreite.
 - **12-17** Ausgang, Quick settings: ein gemeinsamer Dialog für MPTS und SPTS (`outputip.html`, `openBatch` in `mip.output.js`) statt zwei fast gleicher. Ungültige IP oder Port werden rot und blockieren (bisher still ignoriert); ein Programm ohne Port bekommt in der Vorschau nicht mehr 1234 angezeigt.
