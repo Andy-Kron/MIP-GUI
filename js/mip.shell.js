@@ -715,11 +715,11 @@
 
   // Coarse service-type label + color for the program-name sub-line, shared by
   // the TS-Processing grid (mip.processing.js) and the Input services list
-  // (mip.input.js). TV = secondary (slate), Radio = svc-radio (steelblue),
+  // (mip.input.js). TV = normal text colour, Radio = svc-radio (steelblue),
   // Data = svc-data (purple), anything else = dimmed grey ("Unknown").
   window.svcTypeMeta = function (svc) {
     const type = (svc && svc.type) || "TV";
-    if (type === "TV") return { label: window.t("TV"), cls: "text-secondary" };
+    if (type === "TV") return { label: window.t("TV"), cls: "" };
     if (type === "Radio") return { label: window.t("Radio"), cls: "text-svc-radio" };
     if (type === "Data") return { label: window.t("Data"), cls: "text-svc-data" };
     return { label: window.t("Unknown"), cls: "text-base-content/50" };
