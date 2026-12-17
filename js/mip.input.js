@@ -535,6 +535,15 @@
     if (detail?.contains(focused)) focused.focus({ preventScroll: true });
   }
 
+  // Discard only restores the saved values, the tuner stays open. Without changes
+  // the same button reads "Close" in the accordion (labelDiscard) and closes.
+  function discardChanges() {
+    if (!dirty && !wide.matches) { closeDetails(); return; }
+    detail.querySelectorAll(".input-error").forEach((el) => el.classList.remove("input-error"));
+    loadTunerToForm(activeTuner);
+    clearDirty();
+  }
+
   async function requestClose() {
     if (await confirmDiscard()) closeDetails();
   }
@@ -1414,8 +1423,7 @@
     });
 
     $("detail-close").addEventListener("click", requestClose);
-    // Discard / Close is explicit — no confirm.
-    $("detail-discard").addEventListener("click", closeDetails);
+    $("detail-discard").addEventListener("click", discardChanges);
     $("detail-apply").addEventListener("click", applyF);
   }
 

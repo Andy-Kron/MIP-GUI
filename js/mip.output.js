@@ -1102,10 +1102,11 @@
     f("cbr").addEventListener("change", (e) => window.setMptsProp(mptsSelected, "cbr", +e.target.value));
     node.querySelector(".detail-close").addEventListener("click", requestCloseMpts);
     node.querySelector('[data-action="apply"]').addEventListener("click", applyMpts);
-    // Discard / Close is explicit — no confirm.
+    // Discard only restores the saved values, the output stays open. Without changes
+    // the same button reads "Close" in the accordion (syncDetailState) and closes.
     node.querySelector('[data-action="discard"]').addEventListener("click", () => {
-      revertMpts();
-      closeMptsDetail();
+      if (!wide.matches && !detailDirty()) closeMptsDetail();
+      else revertMpts();
       renderMpts();
     });
     node.addEventListener("input", syncDetailState);

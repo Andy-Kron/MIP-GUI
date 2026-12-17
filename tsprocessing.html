@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.621">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.622">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -181,10 +181,10 @@
               </label>
               <span id="tsp-sel-count" class="badge badge-soft badge-info hidden"></span>
               <div id="tsp-mpts-actions" class="flex gap-2 ms-auto">
-                <button type="button" id="tsp-own-mux" class="btn btn-sm btn-outline btn-primary"
+                <button type="button" id="tsp-own-mux" class="btn btn-outline btn-primary max-sm:px-2.5"
                         onclick="assignOwnMux()" title="Each program goes to the modulator with its tuner number. Click again to remove the assignment." data-i18n-title="Each program goes to the modulator with its tuner number. Click again to remove the assignment."
                         data-i18n="Assign tuner - MPTS">Assign tuner - MPTS</button>
-                <button type="button" class="btn btn-sm btn-outline btn-primary xl:hidden" aria-haspopup="dialog"
+                <button type="button" class="btn btn-outline btn-primary max-sm:px-2.5 xl:hidden" aria-haspopup="dialog"
                         onclick="openModDrawer()">
                   <span data-i18n="MPTS">MPTS</span>
                   <span class="ico ico-chevron-right ico-16"></span>
@@ -623,7 +623,7 @@
               <span data-i18n="Select all visible">Select all visible</span>
             </label>
             <span id="ov-lcn-sel-count" class="text-sm text-base-content/70"></span>
-            <button type="button" id="ov-lcn-numsel-btn" class="btn btn-sm btn-outline btn-primary ms-auto"
+            <button type="button" id="ov-lcn-numsel-btn" class="btn btn-outline btn-primary ms-auto"
                     onclick="openLcnNumberSelectedDialog()" data-i18n="Number selected…" disabled>Number selected…</button>
           </div>
 
