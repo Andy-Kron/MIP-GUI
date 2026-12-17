@@ -85,7 +85,8 @@
   // Apply: the current headend, other headends with changes, site data.
   function saveConfig() {
     const others = HEADENDS.filter((h) => h !== HID && (remoteLcnChanges(h) > 0 || svcChanged(h)));
-    return MipConfig.save(CFG) && others.every((h) => MipConfig.save(CFGS[h])) && MipConfig.saveSite(SITE);
+    return MipConfig.save(CFG) && others.every((h) => MipConfig.save(CFGS[h])) &&
+      MipConfig.saveSite({ ...SITE, lcnRemoved: prunedRemoved(SITE.lcnRemoved), lcnKept: keptForSave() });
   }
 
   // CI hardware per headend, read once; the storage listener below drops it.
@@ -1060,7 +1061,8 @@
         (CFGS[h].services[tk] || []).forEach((s) => { nums["H" + h + "_T" + tk + "_" + s.id] = s.lcn || 0; });
       }
     });
-    return { nums, ext: JSON.stringify(SITE.externalServices || []), order: JSON.stringify(SITE.lcnOrder || []) };
+    return { nums, ext: JSON.stringify(SITE.externalServices || []), order: JSON.stringify(SITE.lcnOrder || []),
+      removed: JSON.stringify(SITE.lcnRemoved), kept: JSON.stringify(SITE.lcnKept) };
   }
   function putLcn(st) {
     HEADENDS.forEach((h) => {
@@ -1073,6 +1075,8 @@
     });
     SITE.externalServices = JSON.parse(st.ext);
     SITE.lcnOrder = JSON.parse(st.order);
+    SITE.lcnRemoved = JSON.parse(st.removed);
+    SITE.lcnKept = JSON.parse(st.kept);
   }
   // [live field, key in svcSnap()]
   const SVC_FIELDS = [["mpts", "m"], ["decrypt", "d"], ["select", "sel"], ["ip", "ip"], ["port", "po"], ["proto", "pr"], ["nameOv", "no"], ["sidOv", "so"], ["pids", "pids"]];
@@ -1138,6 +1142,8 @@
     for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { if (rowFieldDirty(ownId(+tk), s.id, true)) n++; });
     if (_snapExt !== null && _snapExt !== JSON.stringify(SITE.externalServices || [])) n++;
     if (_snapLcnOrder !== null && _snapLcnOrder !== JSON.stringify(SITE.lcnOrder || [])) n++;
+    if (_snapLcn && _snapLcn.removed !== JSON.stringify(SITE.lcnRemoved)) n++;
+    if (_snapLcn && _snapLcn.kept !== JSON.stringify(SITE.lcnKept)) n++;
     return n;
   }
 
@@ -2192,7 +2198,7 @@
   // a colliding pair) | 'external' (kind:"ext" entries) | 'unassigned'
   // (internal entry not actually leaving the headend right now — see
   // isEntryUnassigned()).
-  const VALID_LCN_FILTERS = ["all", "with", "without", "duplicates", "external", "unassigned"];
+  const VALID_LCN_FILTERS = ["all", "with", "without", "duplicates", "external", "unassigned", "gone"];
   let lcnLcnFilter = VALID_LCN_FILTERS.indexOf(_lcnView.lcnFilter) !== -1 ? _lcnView.lcnFilter : "all";
   // Type/Crypt mirror the Programs-tab filter bar exactly (typeFilter/
   // cryptFilter), but as LCN-local state.
@@ -2279,6 +2285,7 @@
       const l = +e.lcn || 0;
       if (l) used.push(l);
     });
+    SITE.lcnKept.forEach((k) => { if (+k.lcn && !lcnSelection.has(k.key)) used.push(+k.lcn); });
     return used;
   }
 
@@ -2377,17 +2384,21 @@
   // lingers in the table with a warning tint (inactive=true), so the operator
   // can notice an LCN slot that's no longer being delivered. Services with
   // select=0 never appear (they're not part of the output at all). Externals
-  // always appear.
+  // always appear. Output programs the operator took off the list (SITE.lcnRemoved)
+  // are skipped; they form the pool of the Add-program dialog. Numbered rows whose
+  // program is gone (tuner off, rescan, device removed) stay as kind:"gone".
   function collectLcnEntries() {
     const out = [];
+    const removed = new Set(SITE.lcnRemoved);
     LCN_TUNERS.forEach((tu) => {
       lcnSvcs(tu.n).forEach((s) => {
+        if (removed.has(lcnKey(tu.n, s.id))) return;
         // Selected program → active, regardless of the Output tab's on/off
         // state. Deselected but still carrying an LCN → keep as warning so
         // the operator notices the LCN slot is still reserved.
         const hasLcn = (+s.lcn || 0) > 0;
         if (!s.select && !hasLcn) return;
-        const active = !!s.select && (modeOf(tu.n) === "mpts" ? s.mpts > 0 : true);
+        const active = inOutput(tu.n, s);
         if (!active && !hasLcn) return;
         out.push({
           kind: "int",
@@ -2401,7 +2412,50 @@
     (SITE.externalServices || []).forEach((e) => {
       out.push({ kind: "ext", svc: e, key: "ext-" + e.uid, inactive: false });
     });
+    SITE.lcnKept.forEach((k) => {
+      if (+k.lcn > 0) out.push({ kind: "gone", svc: k, key: k.key, inactive: true });
+    });
     return out;
+  }
+
+  const inOutput = (id, s) => !!s.select && (modeOf(id) !== "mpts" || s.mpts > 0);
+  const entryHe = (entry) => entry.kind === "int" ? hidOf(entry.tN) : entry.kind === "gone" ? +entry.svc.he : 0;
+
+  // Output programs that were taken off the LCN list.
+  function lcnPool() {
+    const removed = new Set(SITE.lcnRemoved);
+    return LCN_TUNERS.flatMap(({ n }) => lcnSvcs(n)
+      .filter((s) => inOutput(n, s) && removed.has(lcnKey(n, s.id)))
+      .map((s) => ({ key: lcnKey(n, s.id), tN: n, svc: s })));
+  }
+  // A program that left the output starts over: selected again, it is listed again.
+  function prunedRemoved(keys) {
+    const inOut = new Set(LCN_TUNERS.flatMap(({ n }) => lcnSvcs(n).filter((s) => inOutput(n, s)).map((s) => lcnKey(n, s.id))));
+    return keys.filter((k) => inOut.has(k));
+  }
+
+  // In memory SITE.lcnKept only holds the rows whose program is gone; the copy of
+  // the numbered live rows is taken on save.
+  function keptForSave() {
+    return collectLcnEntries().filter((e) => e.kind !== "ext" && +e.svc.lcn > 0).map((e) => {
+      if (e.kind === "gone") return e.svc;
+      const s = e.svc;
+      return { key: e.key, he: hidOf(e.tN), tuner: numOf(e.tN), device: window.headendLabel(hidOf(e.tN)),
+        id: window.svcSid(s), name: window.svcName(s), type: s.type, crypt: s.crypt,
+        serviceType: s.serviceType, tsId: s.tsId, onId: s.onId, lcn: s.lcn };
+    });
+  }
+  // On load: a program that is back gets its number back; what is still missing stays in lcnKept.
+  function reconcileKept() {
+    const live = new Map(LCN_TUNERS.flatMap(({ n }) => lcnSvcs(n).map((s) => [lcnKey(n, s.id), s])));
+    SITE.lcnKept = SITE.lcnKept.filter((k) => {
+      const s = live.get(k.key);
+      if (!s) return true;
+      if (s.lcn) return false;
+      if ((+s.tsId || 0) === (+k.tsId || 0) && (+s.onId || 0) === (+k.onId || 0)) { s.lcn = +k.lcn || 0; return false; }
+      MipConfig.detachKept(SITE, k);   // another program now has this tuner + SID
+      return true;
+    });
   }
 
   // "Not in output" filter predicate: an internal entry that isn't actually
@@ -2410,6 +2464,7 @@
   // Pure filter over the already-visible entry set; does NOT change
   // collectLcnEntries()'s visibility rules or the entry.inactive tint.
   function isEntryUnassigned(entry) {
+    if (entry.kind === "gone") return true;
     if (entry.kind !== "int") return false;
     return entry.inactive || (modeOf(entry.tN) === "spts" && entry.svc.streamOn === false);
   }
@@ -2434,6 +2489,9 @@
       if (excludeEntry && excludeEntry.kind === "ext" && excludeEntry.uid === e.uid) return;
       used.push(l);
     });
+    SITE.lcnKept.forEach((k) => {
+      if (+k.lcn && !(excludeEntry && excludeEntry.key === k.key)) used.push(+k.lcn);
+    });
     return used;
   }
 
@@ -2452,6 +2510,7 @@
     if (!p) return null;
     if (p.kind === "int") return lcnService(p.tN, p.sid);
     if (p.kind === "ext") return (SITE.externalServices || []).find((e) => e.uid === p.uid);
+    if (p.kind === "gone") return SITE.lcnKept.find((k) => k.key === p.key);
     return null;
   }
 
@@ -2555,6 +2614,7 @@
         if (ctx.kind === "ext" && e.uid === ctx.uid) return;
         others.push(e);
       });
+      SITE.lcnKept.forEach((k) => { if (k.lcn && k.key !== ctx.key) others.push(k); });
       others.sort((a, b) => a.lcn - b.lcn);
       const occupied = {};
       others.forEach((s) => { occupied[s.lcn] = true; });
@@ -2670,6 +2730,14 @@
     const svc = getExternalByUid(uid);
     if (!svc) return;
     applyLcnEdit({ kind: "ext", uid: uid }, svc, input, ev);
+  };
+
+  // Edit entry point for rows whose program is gone.
+  window.setLcnFromLcnTableGone = function (input, ev) {
+    const key = input.closest("tr[data-lcn-key]")?.dataset.lcnKey;
+    const svc = SITE.lcnKept.find((k) => k.key === key);
+    if (!svc) return;
+    applyLcnEdit({ kind: "gone", key }, svc, input, ev);
   };
 
   // === LCN sort / filter / search ==================================
@@ -2813,12 +2881,87 @@
     renderLcn();
   };
 
+  // Takes the selected visible rows off the LCN list. Output programs move to the
+  // pool of the Add-program dialog; external and missing ones are gone for good.
+  window.lcnRemoveSelected = async function () {
+    const order = lcnVisibleOrder().filter((e) => lcnSelection.has(e.key));
+    if (!order.length) return;
+    const final = order.filter((e) => e.kind !== "int").length;
+    const pooled = order.length - final;
+    const msg = [];
+    if (pooled) msg.push(t("Programs from the output:") + " " + pooled + ". " + t("They lose their LCN and can be added again with +. The output keeps running."));
+    if (final) msg.push(t("External or unavailable programs:") + " " + final + ". " + t("They are deleted and cannot be added again from the list."));
+    const ok = await window.confirmDialog({
+      title: t("Remove programs from the LCN list?"),
+      message: msg.join(" "),
+      confirmText: t("Remove"),
+      variant: "error",
+    });
+    if (!ok) return;
+    const keys = new Set(order.map((e) => e.key));
+    order.filter((e) => e.kind === "int").forEach((e) => { e.svc.lcn = 0; });
+    SITE.lcnRemoved = SITE.lcnRemoved.concat(order.filter((e) => e.kind === "int" && !e.inactive).map((e) => e.key)).sort();
+    SITE.externalServices = (SITE.externalServices || []).filter((e) => !keys.has("ext-" + e.uid));
+    SITE.lcnKept = SITE.lcnKept.filter((k) => !keys.has(k.key));
+    if (SITE.lcnOrder) SITE.lcnOrder = SITE.lcnOrder.filter((k) => !keys.has(k));
+    keys.forEach((k) => lcnSelection.delete(k));
+    mark();
+    renderLcn();
+    window.showToast(t("Removed from the LCN list") + " (" + order.length + ")", { variant: "success" });
+  };
+
+  // === Add-program dialog: pool of removed programs ================
+  const lcnPoolSel = new Set();
+  window.openLcnAddDialog = function () {
+    lcnPoolSel.clear();
+    document.getElementById("lcn-pool-search").value = "";
+    renderLcnPool();
+    document.getElementById("ov-ext-modal").showModal();
+    document.activeElement.blur();
+  };
+  window.renderLcnPool = function () {
+    const pool = lcnPool();
+    const searchEl = document.getElementById("lcn-pool-search");
+    const q = searchEl.value.trim().toLowerCase();
+    searchEl.disabled = !pool.length;
+    const rows = pool.filter((e) => window.svcName(e.svc).toLowerCase().includes(q))
+      .sort(window.compareBy((e) => window.svcName(e.svc).toLowerCase(), "asc"));
+    document.getElementById("lcn-pool-list").innerHTML = rows.map((e) =>
+      `<li><label class="flex items-center gap-3 px-3 py-2 cursor-pointer">
+         <input type="checkbox" class="checkbox checkbox-primary" data-pool-key="${e.key}" ${lcnPoolSel.has(e.key) ? "checked" : ""}
+                onchange="lcnPoolToggle(this)">
+         <span class="flex-1 min-w-0 truncate">${window.escapeHtml(window.svcName(e.svc))}</span>
+         <span class="text-sm text-base-content/70 whitespace-nowrap">${tunerTag(e.tN)} · ${window.svcTypeMeta(e.svc).label}</span>
+       </label></li>`).join("") ||
+      `<li class="px-3 py-2 text-base-content/70">${t(pool.length ? "No programs match" : "No removed programs")}</li>`;
+    syncLcnPoolBtn();
+  };
+  window.lcnPoolToggle = function (cb) {
+    lcnPoolSel[cb.checked ? "add" : "delete"](cb.dataset.poolKey);
+    syncLcnPoolBtn();
+  };
+  function syncLcnPoolBtn() {
+    document.getElementById("lcn-pool-count").textContent = lcnPoolSel.size ? " (" + lcnPoolSel.size + ")" : "";
+    document.getElementById("lcn-pool-add").disabled = !lcnPoolSel.size;
+  }
+  // Back on the list: without a number, at the end.
+  window.lcnAddFromPool = function () {
+    const n = lcnPoolSel.size;
+    SITE.lcnOrder = lcnManualOrder(collectLcnEntries()).map((e) => e.key).concat([...lcnPoolSel]);
+    SITE.lcnRemoved = SITE.lcnRemoved.filter((k) => !lcnPoolSel.has(k));
+    document.getElementById("ov-ext-modal").close();
+    mark();
+    renderLcn();
+    window.showToast(t("Added to the LCN list") + " (" + n + ")", { variant: "success" });
+  };
+
   // === LCN render ==================================================
   // Source IP per entry: external entries carry the IP directly on .source
   // (came from the Add fieldset). Internal entries read from their SPTS row
   // or the modulator they're bound to. Feeds the Details-modal Output field.
   function lcnSourceIpForEntry(entry) {
     if (entry.kind === "ext") return entry.svc.source || "";
+    if (entry.kind === "gone") return "";
     const svc = entry.svc;
     const mode = modeOf(entry.tN);
     if (mode === "mpts" && svc.mpts) {
@@ -2834,6 +2977,7 @@
   // entries (they have no device output to begin with, unlike an internal
   // service that's simply unassigned), "Unassigned" for internal ones.
   function lcnOutputDisplay(entry) {
+    if (entry.kind === "gone") return t("Not available");
     const ip = lcnSourceIpForEntry(entry);
     if (!ip) return entry.kind === "ext" ? t("External") : t("Unassigned");
     let port = "";
@@ -2857,6 +3001,7 @@
   window.lcnShowDetails = function (kind, a, b) {
     const entry = kind === "ext"
       ? { kind: "ext", svc: getExternalByUid(a) }
+      : kind === "gone" ? { kind: "gone", svc: SITE.lcnKept.find((k) => k.key === a) }
       : { kind: "int", tN: a, svc: lcnService(a, b) };
     if (!entry.svc) return;
     const svc = entry.svc;
@@ -2871,10 +3016,11 @@
     set("ov-lcn-details-tsid", svc.tsId || "—");
     set("ov-lcn-details-onid", svc.onId || "—");
     set("ov-lcn-details-origin", entry.kind === "ext" ? t("External") : t("Internal"));
-    // Device row (mirrors the table column that is hidden below md); only with several headends.
-    ["ov-lcn-details-device-dt", "ov-lcn-details-device"].forEach((id) => { document.getElementById(id).hidden = !MULTI; });
-    set("ov-lcn-details-device", entry.kind === "int" ? window.headendLabel(hidOf(entry.tN)) : "—");
-    set("ov-lcn-details-tuner", entry.kind === "int" ? tunerTag(entry.tN) : "—");
+    // Device row (mirrors the table column that is hidden below md); only with several headends or a missing program.
+    ["ov-lcn-details-device-dt", "ov-lcn-details-device"].forEach((id) => { document.getElementById(id).hidden = !MULTI && entry.kind !== "gone"; });
+    const gone = entry.kind === "gone";
+    set("ov-lcn-details-device", gone ? svc.device || "—" : entry.kind === "int" ? window.headendLabel(hidOf(entry.tN)) : "—");
+    set("ov-lcn-details-tuner", gone ? "T" + svc.tuner : entry.kind === "int" ? tunerTag(entry.tN) : "—");
     set("ov-lcn-details-output", lcnOutputDisplay(entry));
     // Mono only for an actual IP:port; "External" / "Unassigned" stay in Sans.
     document.getElementById("ov-lcn-details-output")?.classList.toggle("font-mono", !!lcnSourceIpForEntry(entry));
@@ -2918,7 +3064,7 @@
         grid: '<div class="flex flex-col gap-2 w-72">' + lcnDeviceGrid() + "</div>" });
     }
     const states = [["all", "All"], ["with", "With LCN"], ["without", "Without LCN"], ["duplicates", "Duplicates"],
-      ["external", "External"], ["unassigned", "Not in output"]];
+      ["external", "External"], ["unassigned", "Not in output"], ["gone", "Not available"]];
     const items = states.map(([v, label]) => gridBtn("lcnFilterLcnStatus", v, t(label), lcnLcnFilter === v)).join("");
     defs.push({ col: "lf", name: t("LCN status"), cls: "w-40", active: lcnLcnFilter !== "all",
       label: lcnLcnFilter === "all" ? t("LCN") : t(states.find(([v]) => v === lcnLcnFilter)[1]),
@@ -2947,15 +3093,16 @@
   function lcnStatusCounts() {
     const all = collectLcnEntries();
     const dupLcns = lcnDuplicateSet();
-    let dup = 0, missing = 0, external = 0, unassigned = 0;
+    let dup = 0, missing = 0, external = 0, unassigned = 0, gone = 0;
     all.forEach((x) => {
       const hasLcn = (+x.svc.lcn || 0) > 0;
       if (hasLcn && dupLcns.has(+x.svc.lcn)) dup++;
       if (!hasLcn) missing++;
       if (x.kind === "ext") external++;
       if (isEntryUnassigned(x)) unassigned++;
+      if (x.kind === "gone") gone++;
     });
-    return { dup, missing, external, unassigned };
+    return { dup, missing, external, unassigned, gone };
   }
 
   // Refreshes the "{visible} of {total}" text in both the chip row and the
@@ -2996,11 +3143,13 @@
     syncCheckbox("ov-lcn-fm-dup", "duplicates", lcnLcnFilter);
     syncCheckbox("ov-lcn-fm-external", "external", lcnLcnFilter);
     syncCheckbox("ov-lcn-fm-unassigned", "unassigned", lcnLcnFilter);
+    syncCheckbox("ov-lcn-fm-gone", "gone", lcnLcnFilter);
 
     const setCount = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
     setCount("ov-lcn-fm-dup-count", counts.dup);
     setCount("ov-lcn-fm-external-count", counts.external);
     setCount("ov-lcn-fm-unassigned-count", counts.unassigned);
+    setCount("ov-lcn-fm-gone-count", counts.gone);
   }
 
   // Chip row: one badge per active filter (click = clear just that filter),
@@ -3023,6 +3172,7 @@
     else if (lcnLcnFilter === "without") chips += chip(t("Without LCN"), "lf");
     else if (lcnLcnFilter === "external") chips += chip(t("External"), "lf");
     else if (lcnLcnFilter === "unassigned") chips += chip(t("Not in output"), "lf");
+    else if (lcnLcnFilter === "gone") chips += chip(t("Not available"), "lf");
 
     if (!chips) { row.hidden = true; return; }
     row.hidden = false;
@@ -3104,6 +3254,8 @@
     const svc = entry.svc;
     const rowKey = entry.key;
     const isExt = entry.kind === "ext";
+    const isGone = entry.kind === "gone";
+    const he = entryHe(entry);
     const dragDisabled = lcnDragBlocked();
     const dragHandleLabel = lcnSelection.size > 1 ? t("Disabled during multi-selection")
       : dragDisabled ? t("Disabled while a filter or search is active") : t("Drag to reorder");
@@ -3115,17 +3267,19 @@
     // external entries (no crypt/decrypt field on SITE.externalServices).
     const tm = window.svcTypeMeta(svc);
     const typeCell = `<span class="${tm.cls}">${tm.label}</span>`;
-    const cryptCell = renderLockIcon(svc, isExt ? undefined : camSlotsOf(hidOf(entry.tN)));
+    const cryptCell = isGone ? "" : renderLockIcon(svc, isExt ? undefined : camSlotsOf(he));
     // Device column only with more than one headend; external entries have none.
-    const deviceCell = MULTI ? `<td class="${COL_MD}">${isExt ? "" : window.deviceChip(hidOf(entry.tN))}</td>` : "";
+    const deviceCell = MULTI ? `<td class="${COL_MD}">${HEADENDS.includes(he) ? window.deviceChip(he) : ""}</td>` : "";
     const onblurHandler = isExt
       ? `setLcnFromLcnTableExternal(${svc.uid},this,event)`
+      : isGone ? "setLcnFromLcnTableGone(this,event)"
       : `setLcnFromLcnTable(${entry.tN},${svc.id},this,event)`;
     // Details opens the read-only info modal (SID/TSID/ONID/Tuner/Output);
     // external entries carry their Remove action inside that modal instead
     // of a dedicated table button (they have no other home in the app).
     const detailsHandler = isExt
       ? `lcnShowDetails('ext',${svc.uid})`
+      : isGone ? `lcnShowDetails('gone','${rowKey}')`
       : `lcnShowDetails('int',${entry.tN},${svc.id})`;
     const detailsBtn = `<button type="button" class="btn btn-ghost btn-sm btn-square"
                  title="${t("Details")}"
@@ -3168,6 +3322,7 @@
                   aria-label="${dragHandleLabel}" title="${dragHandleLabel}"></span>
             <div class="flex flex-col min-w-0">
               <span class="text-base font-medium truncate max-w-80">${window.escapeHtml(window.svcName(svc))}</span>
+              ${isGone ? `<span class="text-sm">${t("Not available")}</span>` : ""}
               <span class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span>${isExt ? "" : " · " + window.svcCryptMeta(svc).label}</span>
             </div>
           </div>
@@ -3176,6 +3331,19 @@
         <td class="${COL_LG}">${cryptCell}</td>
         <td>${detailsBtn}</td>
       </tr>`;
+  }
+
+  function lcnManualOrder(flat) {
+    if (!Array.isArray(SITE.lcnOrder) || !SITE.lcnOrder.length) return flat;
+    const keyMap = new Map(flat.map((e) => [e.key, e]));
+    const ordered = [];
+    const seen = new Set();
+    SITE.lcnOrder.forEach((k) => {
+      const e = keyMap.get(k);
+      if (e && !seen.has(k)) { ordered.push(e); seen.add(k); }
+    });
+    flat.forEach((e) => { if (!seen.has(e.key)) ordered.push(e); });
+    return ordered;
   }
 
   function renderLcn() {
@@ -3202,7 +3370,7 @@
     let flat = collectLcnEntries();
     const lcnTotalCount = flat.length;
     const dupLcns = lcnLcnFilter === "duplicates" ? lcnDuplicateSet() : null;
-    if (lcnHeFilter) flat = flat.filter((x) => x.kind === "int" && hidOf(x.tN) === lcnHeFilter);
+    if (lcnHeFilter) flat = flat.filter((x) => entryHe(x) === lcnHeFilter);
     if (lcnTypeFilter !== "all") flat = flat.filter((x) => (x.svc.type || "TV") === lcnTypeFilter);
     if (lcnCryptFilter === "CA") flat = flat.filter((x) => x.svc.crypt === "CA");
     else if (lcnCryptFilter === "FTA") flat = flat.filter((x) => x.svc.crypt !== "CA");
@@ -3211,6 +3379,7 @@
     else if (lcnLcnFilter === "duplicates") flat = flat.filter((x) => dupLcns.has(+x.svc.lcn || 0));
     else if (lcnLcnFilter === "external") flat = flat.filter((x) => x.kind === "ext");
     else if (lcnLcnFilter === "unassigned") flat = flat.filter((x) => isEntryUnassigned(x));
+    else if (lcnLcnFilter === "gone") flat = flat.filter((x) => x.kind === "gone");
     if (lcnNameSearch) {
       flat = flat.filter((x) => window.svcName(x.svc).toLowerCase().indexOf(lcnNameSearch) !== -1);
     }
@@ -3222,17 +3391,7 @@
     // save (not in cfg.lcnOrder) are appended at the end so they're never
     // hidden from the user. Entries in cfg.lcnOrder but no longer in `flat`
     // (removed via Programs tab or external delete) are silently skipped.
-    if (!lcnSort.col && Array.isArray(SITE.lcnOrder) && SITE.lcnOrder.length) {
-      const keyMap = new Map(flat.map((e) => [e.key, e]));
-      const ordered = [];
-      const seen = new Set();
-      SITE.lcnOrder.forEach((k) => {
-        const e = keyMap.get(k);
-        if (e && !seen.has(k)) { ordered.push(e); seen.add(k); }
-      });
-      flat.forEach((e) => { if (!seen.has(e.key)) ordered.push(e); });
-      flat = ordered;
-    }
+    if (!lcnSort.col) flat = lcnManualOrder(flat);
 
     // Sort. Empty values get sent to the bottom of asc-order (Infinity / 99999
     // sentinel) so rows without an LCN/ID/IP cluster below the populated set
@@ -3257,6 +3416,7 @@
     if (flat.length === 0) {
       const msg = lcnFilterActive()
         ? t("No programs match")
+        : lcnPool().length ? t("All programs were removed from the LCN list — add them again with +")
         : t("No programs selected for output — select programs in the Programs tab first");
       html = window.emptyRow(MULTI ? 6 : 5, msg);
     } else {
@@ -3286,6 +3446,7 @@
     document.getElementById("ov-lcn-sel-count").textContent =
       total ? total + " " + t("selected") : "";
     document.getElementById("ov-lcn-numsel-btn").disabled = !total;
+    document.getElementById("ov-lcn-remove-btn").disabled = !n;
   }
 
   // Options-popover checkbox onchange — selects or deselects every currently
@@ -3542,6 +3703,8 @@
         const s = getService(+tk.slice(1), +sid);
         if (s) { const n = JSON.parse(svcSnap(s)); n.lcn = o.lcn; _snap[k] = JSON.stringify(n); }
       }
+      SITE.lcnRemoved = prunedRemoved(SITE.lcnRemoved);
+      _snapLcn.removed = JSON.stringify(prunedRemoved(JSON.parse(_snapLcn.removed)));
       if (withSipsi) takeSipsiSnapshot();
       clearSelection();
     }
@@ -3739,6 +3902,7 @@
   wireLcnRowPick();
   wireMgridRowPick();
   wireMptsAssignPopover();
+  reconcileKept();
   takeSnapshot();
   renderTable();
   // CAM slot hardware state lives in localStorage('mip-cam') and is mutated on

@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** LCN (`mip.processing.js`, `mip.config.js`): Programme lassen sich per Papierkorb (mit Rückfrage) aus der Liste nehmen und über „+“ → „Programm hinzufügen“ wieder holen; entfernte Programme merkt sich `lcnRemoved`. Fehlt ein Programm (Tuner aus, Gerät entfernt), bleibt die Zeile als „Nicht verfügbar“ mit Nummer stehen (`lcnKept`) und bekommt sie zurück, wenn das Programm wiederkommt. Neuer Filter „Nicht verfügbar“. M3U unverändert: alle aktiven Streams, LCN sortiert nur.
+- **12-17** Kopfzeile 8 rem hoch, ab `lg` 5 rem (einzeilig); Auswahl-Zähler bei LCN und Ausgang als Info-Badge; Zähler in der Verarbeitung ohne Mono-Schrift; Tabs Programme/LCN mit 2 rem Innenabstand.
 - **12-17** Verarbeitung und Ausgang: Buttons der Auswahlzeilen („Tuner - MPTS zuweisen“, „MPTS“, „Auswahl nummerieren…“, „Schnelleinstellungen“) in Normalgröße statt klein.
 - **12-17** Eingang und Ausgang: „Verwerfen“ setzt im Detail von Tuner und MPTS-Ausgang nur die Werte zurück, die Karte bleibt offen (`mip.input.js`, `mip.output.js`). Warum: das Schließen war missverständlich.
 - **12-17** Schrift (`input.css`): Titel einheitlich 28 / 18 / 16 px, alle 600; Label über dem Feld 14 px / 500, Label bei Checkbox, Radio und Toggle 16 px / 400 (`-sm` 14 px); Untertitel der Wartungskarten 16 px statt 14 px. Warum: viele 600er wirkten schwer.

@@ -178,7 +178,12 @@ var MipConfig = (function() {
      the LCN channel list alongside the scanned services. Each entry:
      { id, lcn, name, type, serviceType, sid, tsId, onId, source }.
      lcnOrder: manual row sequence of the LCN tab — row-keys
-     (H<h>_T<n>_<sid> internal, ext-<uid> external); null = natural order. */
+     (H<h>_T<n>_<sid> internal, ext-<uid> external); null = natural order.
+     lcnRemoved: row-keys of output programs taken off the LCN list.
+     lcnKept: copy of every internal LCN row that has a number, so the row
+     survives when its program is gone (tuner off, rescan, headend removed):
+     { key, he, tuner, device, id, name, type, crypt, serviceType, tsId, onId, lcn }. */
+  var LCN_KEY = /^[\w-]+$/;   // goes into data attributes; an import may carry anything
   function siteFrom(raw) {
     var ids = raw && Array.isArray(raw.headends) ? raw.headends : [];
     var seen = {};
@@ -187,11 +192,21 @@ var MipConfig = (function() {
     return {
       headends: Object.keys(seen).map(Number).sort(),
       externalServices: raw && Array.isArray(raw.externalServices) ? raw.externalServices : [],
-      lcnOrder: raw && Array.isArray(raw.lcnOrder) ? raw.lcnOrder : null
+      lcnOrder: raw && Array.isArray(raw.lcnOrder) ? raw.lcnOrder : null,
+      lcnRemoved: raw && Array.isArray(raw.lcnRemoved) ? raw.lcnRemoved.filter(function(k) { return LCN_KEY.test(k); }) : [],
+      lcnKept: raw && Array.isArray(raw.lcnKept) ? raw.lcnKept.filter(function(k) { return k && LCN_KEY.test(k.key); }) : []
     };
   }
   function loadSite() { return siteFrom(readJson(SITE_KEY)); }
   function saveSite(site) { return write(SITE_KEY, site, 'site data'); }
+
+  /* Detach a kept LCN row from its program: the key would otherwise match
+     whatever later takes the same headend / tuner / SID. */
+  function detachKept(site, k) {
+    var key = 'gone-' + Date.now().toString(36) + '-' + k.key;
+    if (site.lcnOrder) site.lcnOrder = site.lcnOrder.map(function(x) { return x === k.key ? key : x; });
+    k.key = key;
+  }
   function headends() { return loadSite().headends; }
 
   /* Model of a headend: the host is a MIP 16-06; a further headend keeps the
@@ -263,6 +278,8 @@ var MipConfig = (function() {
     var site = loadSite();
     if (h === HOST || site.headends.indexOf(h) === -1) return false;
     site.headends = site.headends.filter(function(x) { return x !== h; });
+    site.lcnKept.forEach(function(k) { if (k.he === h) { detachKept(site, k); k.he = 0; } });
+    site.lcnRemoved = site.lcnRemoved.filter(function(k) { return k.indexOf('H' + h + '_') !== 0; });
     if (site.lcnOrder) site.lcnOrder = site.lcnOrder.filter(function(k) { return k.indexOf('H' + h + '_') !== 0; });
     purge(h);
     return saveSite(site);
@@ -717,6 +734,11 @@ var MipConfig = (function() {
     }
     var site = loadSite();
     if (site.headends.length === 1) saveSite({ headends: site.headends, externalServices: [], lcnOrder: null });
+    else {
+      site.lcnKept = site.lcnKept.filter(function(k) { return k.he !== h; });
+      site.lcnRemoved = site.lcnRemoved.filter(function(k) { return k.indexOf('H' + h + '_') !== 0; });
+      saveSite(site);
+    }
   }
 
   /* ── mip-cam hardware defaults (CI 1+2 active, seeded on first load via ensureCamSeed) ── */
@@ -772,6 +794,7 @@ var MipConfig = (function() {
     applyImport: applyImport,
     loadSite: loadSite,
     saveSite: saveSite,
+    detachKept: detachKept,
     headends: headends,
     current: current,
     info: info,

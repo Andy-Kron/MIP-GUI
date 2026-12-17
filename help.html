@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.623">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.631">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -258,11 +258,13 @@ code {
 
 <h3>LCN (channel numbers)</h3>
 <ul class="list-disc">
-  <li>The list holds all selected programs.</li>
+  <li>The list holds all selected programs, except those you removed here.</li>
   <li><strong>Change a number:</strong> type into the field. If it is taken, you are asked.</li>
   <li><strong>Change the order:</strong> drag the handle. Under <em>Options</em> choose insert or swap. Not possible while a filter or search is active.</li>
   <li><strong>Many at once:</strong> click programs, then <em>Number selected…</em>.</li>
-  <li><strong>Programs from elsewhere:</strong> add them with <strong>+</strong>.</li>
+  <li><strong>Remove:</strong> click programs, then the trash button, and confirm. The output keeps running.</li>
+  <li><strong>Add:</strong> <strong>+</strong> puts removed programs back on the list or adds external ones.</li>
+  <li><strong>Not available:</strong> the program is missing, for example because the tuner is off. The number stays reserved until you remove the row.</li>
   <li><strong>Filter:</strong> for example programs without a number or with duplicate numbers.</li>
 </ul>
 

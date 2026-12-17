@@ -14,12 +14,12 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.623">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.631">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
-  <header class="h-32 lg:h-16 bg-base-100 shadow-[inset_0_-1px_0_var(--color-divider)]
+  <header class="h-32 lg:h-20 bg-base-100 shadow-[inset_0_-1px_0_var(--color-divider)]
                  flex items-center gap-3"></header>
 
   <div class="shell-row">
@@ -56,7 +56,7 @@
          full width. The panels below carry the frame (border) themselves. -->
     <div class="max-w-screen-xl mx-auto">
       <!-- [&_.tabs]:-mb-px + z-10: the active tab overlaps the panel's top border, so no line runs under its label. -->
-      <div data-subtabs-host class="max-sm:[&_.tab]:flex-1 [&_.tabs]:-mb-px [&_.tabs]:relative [&_.tabs]:z-10"></div>
+      <div data-subtabs-host class="max-sm:[&_.tab]:flex-1 [&_.tab]:[--tab-p:2rem] [&_.tabs]:-mb-px [&_.tabs]:relative [&_.tabs]:z-10"></div>
     </div>
 
     <!-- Services ================================================================== -->
@@ -113,7 +113,7 @@
             <div id="tsp-fm-fourth"></div>
           </div>
           <div class="modal-action justify-between items-center">
-            <span id="tsp-fm-total" class="font-mono text-sm text-base-content/70"></span>
+            <span id="tsp-fm-total" class="text-sm text-base-content/70"></span>
             <form method="dialog" class="contents">
               <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
             </form>
@@ -168,7 +168,7 @@
                 <span id="tsp-chiplist" class="flex flex-wrap items-center gap-2"></span>
                 <button type="button" class="btn btn-ghost btn-sm" onclick="resetTsFilters()"
                         data-i18n="Reset all">Reset all</button>
-                <span id="tsp-chip-count" class="ms-auto font-mono text-sm text-base-content/70"></span>
+                <span id="tsp-chip-count" class="ms-auto text-sm text-base-content/70"></span>
               </div>
             </div>
 
@@ -393,10 +393,18 @@
                 </span>
                 <span id="ov-lcn-fm-unassigned-count" class="font-mono text-base-content/60"></span>
               </label>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="checkbox" class="checkbox checkbox-primary" id="ov-lcn-fm-gone"
+                         onchange="lcnToggleLcnStatus('gone', this.checked)">
+                  <span data-i18n="Not available">Not available</span>
+                </span>
+                <span id="ov-lcn-fm-gone-count" class="font-mono text-base-content/60"></span>
+              </label>
             </div>
           </div>
           <div class="modal-action justify-between items-center">
-            <span id="ov-lcn-fm-total" class="font-mono text-sm text-base-content/70"></span>
+            <span id="ov-lcn-fm-total" class="text-sm text-base-content/70"></span>
             <form method="dialog" class="contents">
               <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
             </form>
@@ -442,7 +450,7 @@
                outside the current selection. Updated on input and on open. -->
           <div class="mb-4">
             <div class="fieldset-legend" data-i18n="Result">Result</div>
-            <div id="lcn-numsel-preview" class="font-mono"></div>
+            <div id="lcn-numsel-preview"></div>
             <div id="lcn-numsel-collide" class="text-sm text-error mt-1 hidden"></div>
           </div>
           <div class="modal-action">
@@ -459,8 +467,27 @@
       </dialog>
 
       <dialog id="ov-ext-modal" class="modal">
-        <div class="modal-box max-w-2xl">
-          <h3 class="card-title mb-4" data-i18n="Add external program">Add external program</h3>
+        <div class="modal-box max-w-xl">
+          <h3 class="card-title mb-4" data-i18n="Add program">Add program</h3>
+
+          <!-- Pool: output programs taken off the LCN list (renderLcnPool); five rows visible, the rest scrolls -->
+          <h4 class="mb-2" data-i18n="Removed programs">Removed programs</h4>
+          <label class="input w-full">
+            <span class="ico ico-search ico-16 text-base-content/60"></span>
+            <input type="search" id="lcn-pool-search" oninput="renderLcnPool()"
+                   placeholder="Search program…" data-i18n-placeholder="Search program…"
+                   aria-label="Search program…" data-i18n-aria-label="Search program…">
+          </label>
+          <ul id="lcn-pool-list" class="mt-2 max-h-51.5 overflow-y-auto border border-divider rounded-box divide-y divide-divider"></ul>
+          <div class="flex justify-end mt-4">
+            <button type="button" id="lcn-pool-add" class="btn btn-primary" onclick="lcnAddFromPool()" disabled>
+              <span><span data-i18n="Add selected">Add selected</span><span id="lcn-pool-count"></span></span>
+            </button>
+          </div>
+
+          <div class="divider"></div>
+
+          <h4 class="mb-2" data-i18n="Add external program">Add external program</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="LCN">LCN</legend>
@@ -498,7 +525,7 @@
               <input id="ov-ext-onid" type="text" inputmode="numeric"
                      class="input w-full font-mono">
             </fieldset>
-            <fieldset class="fieldset sm:col-span-2">
+            <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Source">Source</legend>
               <input id="ov-ext-source" type="text"
                      class="input w-full font-mono"
@@ -509,11 +536,8 @@
             <form method="dialog" class="contents">
               <button type="submit" class="btn btn-ghost" data-i18n="Cancel">Cancel</button>
             </form>
-            <button type="button" class="btn btn-primary px-8"
-                    onclick="lcnAddExternal()">
-              <span class="ico ico-plus ico-16"></span>
-              <span data-i18n="Add">Add</span>
-            </button>
+            <button type="button" class="btn btn-primary"
+                    onclick="lcnAddExternal()" data-i18n="Add external">Add external</button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop"><button>close</button></form>
@@ -521,8 +545,8 @@
 
       <!-- Read-only per-row info, opened from the Details column (ico-dots).
            Populated by lcnShowDetails() in mip.processing.js. The Remove
-           button only shows for external entries — internal rows have no
-           delete action here (clear the LCN input instead). -->
+           button only shows for external entries — internal rows are
+           removed with the trash button of the selection row. -->
       <dialog id="ov-lcn-details-modal" class="modal">
         <div class="modal-box max-w-md">
           <h3 class="card-title mb-4" data-i18n="Details">Details</h3>
@@ -582,21 +606,22 @@
                     data-i18n-title="Options" title="Options">
               <span class="ico ico-gear ico-16"></span>
             </button>
-            <!-- Add-external-program trigger; external entries come from other
+            <!-- Add-program trigger: puts removed programs back on the list or adds
+                 an external one; external entries come from other
                  headends and join the LCN list alongside the scanned services.
                  Required: LCN + Name + SID. Type defaults to SDTV (service_type=1);
                  TSID, ONID, Source IP optional. Modal defined below. -->
             <button type="button" class="btn btn-outline btn-primary btn-sm btn-square"
-                    onclick="document.getElementById('ov-ext-modal').showModal(); document.activeElement.blur()"
-                    data-i18n-aria-label="Add external program" aria-label="Add external program"
-                    data-i18n-title="Add external program" title="Add external program">
+                    onclick="openLcnAddDialog()"
+                    data-i18n-aria-label="Add program" aria-label="Add program"
+                    data-i18n-title="Add program" title="Add program">
               <span class="ico ico-plus ico-16"></span>
             </button>
 
             <!-- Persistent total-program counter — always visible, independent of
                  any filter (the chip row below covers "{visible} of {total}"
                  once a filter is active). Updated by updateLcnFilterCounts(). -->
-            <span id="ov-lcn-total" class="ms-auto px-1 font-mono text-sm text-base-content/70 whitespace-nowrap"></span>
+            <span id="ov-lcn-total" class="ms-auto px-1 text-sm text-base-content/70 whitespace-nowrap"></span>
           </div>
 
 
@@ -611,7 +636,7 @@
               <span id="ov-lcn-chiplist" class="flex flex-wrap items-center gap-2"></span>
               <button type="button" class="btn btn-ghost btn-sm" onclick="lcnResetFilters()"
                       data-i18n="Reset all">Reset all</button>
-              <span id="ov-lcn-chip-count" class="ms-auto font-mono text-sm text-base-content/70"></span>
+              <span id="ov-lcn-chip-count" class="ms-auto text-sm text-base-content/70"></span>
             </div>
           </div>
 
@@ -622,9 +647,15 @@
                      onchange="lcnHeadSelectToggle(this.checked)">
               <span data-i18n="Select all visible">Select all visible</span>
             </label>
-            <span id="ov-lcn-sel-count" class="text-sm text-base-content/70"></span>
+            <span id="ov-lcn-sel-count" class="badge badge-soft badge-info empty:hidden"></span>
             <button type="button" id="ov-lcn-numsel-btn" class="btn btn-outline btn-primary ms-auto"
                     onclick="openLcnNumberSelectedDialog()" data-i18n="Number selected…" disabled>Number selected…</button>
+            <button type="button" id="ov-lcn-remove-btn" class="btn btn-outline btn-error btn-square"
+                    onclick="lcnRemoveSelected()" disabled
+                    data-i18n-aria-label="Remove selected from the LCN list" aria-label="Remove selected from the LCN list"
+                    data-i18n-title="Remove selected from the LCN list. The output keeps running." title="Remove selected from the LCN list. The output keeps running.">
+              <span class="ico ico-trash ico-16"></span>
+            </button>
           </div>
 
           <div class="overflow-x-auto">
@@ -663,12 +694,12 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.config.js?v=3.0.108" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.340" defer></script>
+  <script src="./js/mip.config.js?v=3.0.109" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.343" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.103" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.459" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.463" defer></script>
 </body>
 </html>

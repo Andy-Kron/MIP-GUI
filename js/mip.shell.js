@@ -308,7 +308,7 @@
            horizontally on viewports > 80rem. The outer <header> keeps its
            edge-to-edge tinted surface + bottom border (CLAUDE.md §4.1) so
            the divider line reaches both viewport edges. -->
-      <div class="w-full max-w-screen-xl mx-auto self-stretch flex flex-wrap lg:flex-nowrap items-center content-center gap-x-3 gap-y-6 py-3 lg:py-0 px-4">
+      <div class="w-full max-w-screen-xl mx-auto self-stretch flex flex-wrap lg:flex-nowrap items-center content-center gap-x-3 gap-y-4 py-3 lg:py-0 px-4">
       <!-- Burger always visible. Re-keeps the id "sidebar-toggle" so
            axing.js' sidebar-toggle wiring (overlay drawer + backdrop)
            re-engages — the original sidebar behaviour now serves as the
