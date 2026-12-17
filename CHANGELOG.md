@@ -8,8 +8,10 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-17** Verarbeitung (MPTS): Programmtabelle und MPTS-Panel zeigen nur das oben gewählte Gerät; eigene Geräteauswahlen dort entfallen. Warum: kein Multiplexing über Geräte.
-- **12-17** Eingang, Filter: Geräte als Buttons mit Gerätetyp und IP statt Auswahlliste.
+- **12-17** Verarbeitung: bei 1280 px stehen die Filter einzeln in der Leiste (etwas schmaler, früher umgeschaltet).
+- **12-17** Verarbeitung, Filter-Dialog und -Leiste (Popover): Geräte als Buttons (Gerätetyp + IP) und „Alle Geräte“ statt Auswahlliste.
+- **12-17** Verarbeitung (MPTS): das MPTS-Panel zeigt die Modulatoren aller Geräte der Tabelle, je Gerät ein Block; eigene Geräteauswahl im Panel entfällt.
+- **12-17** Eingang, Filter: Geräte als Buttons mit Gerätetyp und IP (dazu „Alle Geräte“) statt Auswahlliste.
 - **12-17** Kopfzeile: „Geräte verwalten“ mit Server-Symbol statt Zahnrad; „Ausloggen“ in normaler Button-Größe.
 - **12-17** Programmlisten: „TV“ in normaler Textfarbe, nur Radio und Daten sind farbig.
 - **12-17** Fußleisten mit ungespeicherten Änderungen: nur noch eine gelbe Linie oben statt Rahmen ringsum (rechts wirkte er schief).

@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.602">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.608">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -222,6 +222,7 @@ code {
   <li><strong>SPTS:</strong> tick the box in the first column.</li>
   <li><strong>MPTS:</strong> click the field in the <em>MPTS</em> column and pick a modulator.</li>
   <li><strong>Several at once (MPTS):</strong> click program names (Shift for a range). Then click a modulator on the right or <em>Assign tuner - MPTS</em>.</li>
+  <li><strong>Several devices (MPTS):</strong> the panel on the right lists the modulators of each device. A program only fits a modulator of its own device.</li>
   <li><strong>CAM:</strong> pick a slot for decrypting. The dot next to it shows: yellow = no CAM, green = decrypting, red = error.</li>
   <li><strong>Pencil icon:</strong> change name, program number (SID) and PIDs.</li>
 </ul>
@@ -229,8 +230,7 @@ code {
 <h3>Search and filter</h3>
 <ul class="list-disc">
   <li>The search field is above the table.</li>
-  <li>Several devices with MPTS: list and modulators belong to the device selected at the top.</li>
-  <li>Filter by device (SPTS only), tuner, MPTS, type, encryption and CAM. If space is short, the filters are behind the <em>Filter</em> button.</li>
+  <li>Filter by device, tuner, MPTS, type, encryption and CAM. If space is short, the filters are behind the <em>Filter</em> button.</li>
   <li>Active filters are shown below. A click removes one.</li>
 </ul>
 

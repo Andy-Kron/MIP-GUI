@@ -1319,6 +1319,15 @@
     return `<span class="whitespace-nowrap" title="${window.escapeHtml(window.headendLabel(h))}">${window.headendTag(h)}</span>`;
   };
 
+  // Device filter as toggle buttons (model + IP), two per row. The caller marks
+  // the pressed one and handles the click on [data-he].
+  window.deviceButtons = function (heads, { suffix = () => "", attrs = () => "", pressed = 0 } = {}) {
+    const btn = (h) => `<button type="button" class="btn join-item flex-1 flex-col gap-0 h-auto py-1${h === pressed ? " btn-active border-warning" : ""}" data-he="${h}" aria-pressed="${h === pressed}" title="${window.escapeHtml(window.headendTag(h))}" ${attrs(h)}>` +
+      `<span class="text-sm">${window.escapeHtml(window.MipConfig.model(h) + suffix(h))}</span>` +
+      `<span class="text-xs font-mono font-normal">${window.escapeHtml(window.MipConfig.info(h).ip)}</span></button>`;
+    return heads.map((_, i) => i % 2 ? "" : `<div class="join w-full">${heads.slice(i, i + 2).map(btn).join("")}</div>`).join("");
+  };
+
   // Headend select; renders nothing while there is only one headend.
   // Without onChange it switches the page's headend (?he=, full reload — the
   // page modules are built around one device). With `all`, an "All devices"
@@ -1726,7 +1735,7 @@
     searchLabel.insertAdjacentHTML("afterend",
       `<button type="button" data-qfilter class="btn btn-outline btn-primary ${sm ? "max-sm:btn-square" : "max-md:btn-square"}${activeCount ? " btn-active" : ""}"
           title="${label}" aria-label="${label}"
-          onclick="document.getElementById('${modalId}').showModal()">
+          onclick="document.getElementById('${modalId}').showModal(); document.activeElement?.blur()">
         <span class="ico ${activeCount ? "ico-filter-solid" : "ico-filter"} ico-16"></span>
         <span class="${sm ? "max-sm:hidden" : "max-md:hidden"}" data-i18n="Filter">${label}</span>
       </button>`);
@@ -1745,6 +1754,7 @@
   // Filter button from it on. Literal class names, so Tailwind generates them.
   const BAR_BP = {
     58: { hideBar: "@max-[58rem]:hidden", showButton: "@min-[58rem]:hidden" },
+    61: { hideBar: "@max-[61rem]:hidden", showButton: "@min-[61rem]:hidden" },
     66: { hideBar: "@max-[66rem]:hidden", showButton: "@min-[66rem]:hidden" },
     69: { hideBar: "@max-[69rem]:hidden", showButton: "@min-[69rem]:hidden" },
   };

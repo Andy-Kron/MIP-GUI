@@ -55,10 +55,8 @@
   const lcnService = (id, sid) => lcnSvcs(id).find((s) => s.id === +sid);
   const modeOf = (id) => lcnCfg(id).output.tstype;
   const tunerTag = (id) => (MULTI ? window.headendTag(hidOf(id)) + " · " : "") + "T" + numOf(id);
-  // Program table: MPTS shows the page's device only (no multiplexing across devices),
-  // SPTS lists every headend with SPTS output.
-  const LIST_HES = TSTYPE === "mpts" ? [HID] : HEADENDS.filter((h) => CFGS[h].output.tstype === TSTYPE);
-  const DEV_COL = MULTI && TSTYPE !== "mpts";   // device column and filter
+  // The program table lists every headend of the current output type.
+  const LIST_HES = HEADENDS.filter((h) => CFGS[h].output.tstype === TSTYPE);
   // Program rows by tuner id; the arrays are the headends' own service lists.
   const SVC = {};
   LIST_HES.forEach((h) => {
@@ -157,15 +155,17 @@
     return SVC[t] && SVC[t].find((s) => s.id === +sid);
   }
 
-  function mptsBitrates() {
-    const br = {};
-    MPTS.forEach((m) => { br[m.id] = 0; });
-    TUNERS.forEach((t) => {
-      (CFG.services[t.n] || []).forEach((s) => {
-        if (s.select && s.mpts) br[s.mpts] = (br[s.mpts] || 0) + (s.br || 0);
+  // Program count and bitrate per modulator of one headend.
+  function mptsLoad(h) {
+    const cnt = {}, br = {};
+    for (let n = 1; n <= MipConfig.tunerCount(h); n++) {
+      (CFGS[h].services[n] || []).forEach((s) => {
+        if (!s.mpts) return;
+        cnt[s.mpts] = (cnt[s.mpts] || 0) + 1;
+        if (s.select) br[s.mpts] = (br[s.mpts] || 0) + (s.br || 0);
       });
-    });
-    return br;
+    }
+    return { cnt, br };
   }
 
   // Dirty state is derived from the change snapshot (see changeCountServices /
@@ -548,7 +548,7 @@
     else f("mpts").parentElement.remove();
     f("cam").innerHTML = renderCamSelect(tN, svc);
     f("camstate").innerHTML = renderLockIcon(svc, camSlotsOf(hidOf(tN)));
-    if (DEV_COL) f("he").innerHTML = window.deviceChip(hidOf(tN));
+    if (MULTI) f("he").innerHTML = window.deviceChip(hidOf(tN));
     else f("he").parentElement.remove();
     f("tuner").textContent = numOf(tN);
     f("edit").addEventListener("click", () => window.openServiceDetail(tN, svc.id));
@@ -571,7 +571,7 @@
       ${mpts ? "" : `<td><input type="checkbox" class="checkbox checkbox-primary"${checked ? " checked" : ""}
         aria-label="${escapeHtml(boxLabel)}" title="${escapeHtml(boxLabel)}"
         onclick="setState(${tN},${svc.id},this.checked)"></td>`}
-      ${DEV_COL ? `<td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>` : ""}
+      ${MULTI ? `<td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>` : ""}
       <td class="${COL_MD}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
       <td class="tsp-c-name text-base${mpts ? " cursor-pointer" : ""}">${nameCellInner(svc, false)}
@@ -601,7 +601,7 @@
   function renderMgridHead() {
     return `<tr>
       ${TSTYPE === "mpts" ? "" : `<th><span class="sr-only">${t("Include in TS output")}</span></th>`}
-      ${DEV_COL ? `<th class="${COL_MD}">${t("Device")}</th>` : ""}
+      ${MULTI ? `<th class="${COL_MD}">${t("Device")}</th>` : ""}
       <th class="${COL_MD}">${t("Tuner")}</th>
       ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
       ${sortTh("name", "", t("Program name"))}
@@ -741,7 +741,7 @@
     // -sm like the rest of the bar; once the table card is wide enough the selects replace it (container query,
     // so an open side nav or the MPTS panel narrowing the card switches back to the button instead of wrapping).
     // Needs (measured, search at its 12rem minimum): 56.3rem, +8rem with the Device select, plus some air.
-    const bp = DEV_COL ? BAR_BP[66] : BAR_BP[58];
+    const bp = MULTI ? BAR_BP[61] : BAR_BP[58];
     searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
     renderTspToolbarSelects(searchLabel, bp);
     syncTspFilterModal();
@@ -754,12 +754,13 @@
   function renderTspToolbarSelects(searchLabel, bp) {
     const mpts = TSTYPE === "mpts";
     const defs = [];
-    if (DEV_COL) {
-      const he = tspDeviceOptions(true);
-      defs.push({ col: "he", name: t("Device"), cls: "w-28", handler: "filterHeadend", value: he.value, active: heFilter !== 0,
-        opts: he.html.replace(`<option value="0">${t("All")}</option>`, barHead("0", t("Device"))) });
+    if (MULTI) {
+      const shown = tspShownDevice();
+      defs.push({ col: "he", name: t("Device"), cls: "w-26", active: heFilter !== 0,
+        label: shown ? window.headendTag(shown) : t("Device"),
+        grid: '<div class="flex flex-col gap-2 w-72">' + tspDeviceGrid() + "</div>" });
     }
-    defs.push({ col: "tuner", name: t("Tuner"), cls: "w-28", active: currentFilter !== 0,
+    defs.push({ col: "tuner", name: t("Tuner"), cls: "w-26", active: currentFilter !== 0,
       label: currentFilter ? t("Tuner") + " " + currentFilter : t("Tuner"), grid: tspTunerGrid("grid-cols-4 w-44") });
     if (mpts) {
       const out = outputFilter === "all" ? t("MPTS") : outputFilter === "unassigned" ? t("Unassigned")
@@ -775,7 +776,7 @@
     if (tspMaxCi()) {
       const cam = camFilter === "all" ? t("CAM") : camFilter === "any" ? t("With CI")
         : camFilter === "none" ? t("Without CI") : "CI " + camFilter;
-      defs.push({ col: "cam", name: t("CAM"), cls: "w-28", active: camFilter !== "all", label: cam,
+      defs.push({ col: "cam", name: t("CAM"), cls: "w-26", active: camFilter !== "all", label: cam,
         tip: t("Descrambling via CI slot"), grid: tspCamGrid("grid-cols-3 w-44") });
     }
     renderBarFilters(searchLabel, defs, bp);
@@ -799,22 +800,23 @@
   // buttons, mode-dependent 4th block) to the current filter state. The
   // modal has no Apply/Cancel — it's pure reflection of the same state the
   // filter bar/chip row read, refreshed on every render.
-  // Option lists shared by the filter modal and the filter row under the table head.
-  // `compact` = short labels for the narrow table cells.
-  function tspDeviceOptions(compact) {
-    // Every headend is offered; with mixed output types the labels say which
-    // (another type means another table, see filterHeadend).
-    const mixed = LIST_HES.length < HEADENDS.length;
+  // Device filter, shared by the toolbar popover and the filter modal. With mixed
+  // output types every headend is offered and the buttons name the type (another
+  // type means another table, see filterHeadend).
+  const tspMixed = () => LIST_HES.length < HEADENDS.length;
+  // The device the table is narrowed to, 0 = all.
+  const tspShownDevice = () => heFilter || (tspMixed() && LIST_HES.length === 1 ? LIST_HES[0] : 0);
+  function tspDeviceGrid() {
+    const shown = tspShownDevice();
     // With only one headend of this type, "all" would just be that one.
-    const single = mixed && LIST_HES.length === 1;
-    const label = (h) => compact ? window.headendTag(h) + (mixed ? " · " + CFGS[h].output.tstype.toUpperCase() : "")
-      : window.headendLabel(h) + (mixed ? " · " + CFGS[h].output.tstype.toUpperCase() : "");
-    const all = compact ? t("All") : t("All devices") + (mixed ? " (" + TSTYPE.toUpperCase() + ")" : "");
-    return {
-      html: (single ? "" : `<option value="0">${all}</option>`) +
-        HEADENDS.map((h) => `<option value="${h}">${escapeHtml(label(h))}</option>`).join(""),
-      value: String(heFilter || (single ? LIST_HES[0] : 0)),
-    };
+    const all = tspMixed() && LIST_HES.length === 1
+      ? "" : gridBtn("filterHeadend", 0, t("All devices"), shown === 0, "w-full");
+    return all + window.deviceButtons(HEADENDS, {
+      pressed: shown,
+      suffix: (h) => (tspMixed() ? " · " + CFGS[h].output.tstype.toUpperCase() : ""),
+      // A second click on the pressed device shows all again.
+      attrs: (h) => `onclick="filterHeadend(${h === shown ? 0 : h})"`,
+    });
   }
   // CI slots to offer (largest headend); 0 = no CAM hardware, the CAM filter is hidden.
   const tspMaxCi = () => Math.max(...HEADENDS.map(MipConfig.ciSlots));
@@ -866,11 +868,8 @@
   function syncTspFilterModal() {
     const heWrap = document.getElementById("tsp-fm-he-wrap");
     if (heWrap) {
-      heWrap.classList.toggle("hidden", !DEV_COL);
-      const heSel = document.getElementById("tsp-fm-he");
-      const he = tspDeviceOptions(false);
-      heSel.innerHTML = he.html;
-      heSel.value = he.value;
+      heWrap.classList.toggle("hidden", !MULTI);
+      document.getElementById("tsp-fm-he").innerHTML = tspDeviceGrid();
     }
     paintModalGrid("tsp-fm-tuner", tspTunerGrid("grid-cols-8 w-full"));
 
@@ -1514,8 +1513,8 @@
   // === MPTS modulator panel =========================================================
   // Beside the table from 80rem (#mpts-inline-host, 15rem); below that the same
   // content opens in the right drawer from the MPTS button above the table. It
-  // belongs to the page's device (HID): a click assigns the
-  // selection, without one it filters by modulator.
+  // holds one block of modulators per headend of the table (no multiplexing
+  // across devices): a click assigns the selection, without one it filters.
   function fillMptsPanel(el) {
     el.innerHTML = buildMptsBody(el.id === "mpts-inline-host");
   }
@@ -1540,14 +1539,8 @@
 
   // `titled`: the side panel carries its own title, the drawer has one already.
   function buildMptsBody(titled) {
-    const br = mptsBitrates();
     const hasSel = selection.size > 0;
     const cap = 100;   // Mbit/s fill reference (renderCapacityBar's max on Output/Overview)
-
-    // Assigned-program count per modulator.
-    const cnt = {};
-    MPTS.forEach((m) => { cnt[m.id] = 0; });
-    TUNERS.forEach((tu) => (CFG.services[tu.n] || []).forEach((s) => { if (s.mpts) cnt[s.mpts] = (cnt[s.mpts] || 0) + 1; }));
 
     let h = '<div class="flex flex-col gap-2 px-3 py-3 border-b border-divider">';
     if (titled) h += '<h3 class="font-semibold">' + t("MPTS") + "</h3>";
@@ -1561,44 +1554,55 @@
         '<button type="button" class="btn btn-outline btn-error grow text-sm" onclick="unassignSelection()">' + t("Unassign") + "</button>" +
         "</div>";
     }
-    h += '</div><div class="tsp-chip-list">';
-    MPTS.forEach((m) => {
-      const mbit = br[m.id] || 0;
-      // Fill vs the cap reference; percentage is NOT capped — an over-full mux
-      // must report >100%.
-      const pct = Math.round((mbit / cap) * 100);
-      const brTitle = mbit.toFixed(1) + " " + t("of") + " " + cap + " Mbit/s — " + pct + "% " + t("full");
-      // No selection → aria-current marks the mux the Output filter is on
-      // (pressed). With a selection → muxes locked by Remux mode dim; no pressed state.
-      const filtering = +outputFilter === m.id;
-      const aria = (!hasSel && filtering) ? "true" : "false";
-      const dim = (hasSel && !muxAssignable(m.id)) ? " opacity-40" : "";
-      const clickTitle = hasSel
-        ? t("Assign selection to") + " M" + m.id
-        : (filtering
-            ? t("Filtering by") + " M" + m.id + " — " + t("click to clear")
-            : t("Filter by") + " M" + m.id);
-      h += '<button type="button" class="btn tsp-chip' + dim + '" aria-current="' + aria +
-        '" data-mpts="' + m.id + '" title="' + clickTitle + '" onclick="onMuxClick(' + m.id + ')">' +
-        '<span class="tsp-chip-id">M' + m.id + "</span>" +
-        "<span>" + (cnt[m.id] || 0) + "</span>" +
-        '<span class="opacity-55">·</span>' +
-        '<span class="tsp-chip-br" title="' + brTitle + '">' + mbit.toFixed(1) + " " + t("Mbps") + "</span>" +
-        "</button>";
-    });
     h += "</div>";
+    LIST_HES.forEach((he) => {
+      const { cnt, br } = mptsLoad(he);
+      if (LIST_HES.length > 1) {
+        h += '<h4 class="px-3 pt-3 text-sm font-semibold" title="' + escapeHtml(window.headendLabel(he)) + '">' +
+          window.headendTag(he) + " · " + escapeHtml(MipConfig.model(he)) + "</h4>";
+      }
+      h += '<div class="tsp-chip-list">';
+      CFGS[he].mpts.forEach((m) => {
+        const mbit = br[m.id] || 0;
+        // Fill vs the cap reference; percentage is NOT capped — an over-full mux
+        // must report >100%.
+        const pct = Math.round((mbit / cap) * 100);
+        const brTitle = mbit.toFixed(1) + " " + t("of") + " " + cap + " Mbit/s — " + pct + "% " + t("full");
+        // No selection → aria-current marks the mux the Output filter is on
+        // (pressed). With a selection → muxes locked by Remux mode dim; no pressed state.
+        const filtering = isMuxFilter(he, m.id);
+        const aria = (!hasSel && filtering) ? "true" : "false";
+        const dim = (hasSel && !muxAssignable(he, m.id)) ? " opacity-40" : "";
+        const clickTitle = hasSel
+          ? t("Assign selection to") + " M" + m.id
+          : (filtering
+              ? t("Filtering by") + " M" + m.id + " — " + t("click to clear")
+              : t("Filter by") + " M" + m.id);
+        h += '<button type="button" class="btn tsp-chip' + dim + '" aria-current="' + aria +
+          '" data-mpts="' + m.id + '" title="' + clickTitle + '" onclick="onMuxClick(' + m.id + ", " + he + ')">' +
+          '<span class="tsp-chip-id">M' + m.id + "</span>" +
+          "<span>" + (cnt[m.id] || 0) + "</span>" +
+          '<span class="opacity-55">·</span>' +
+          '<span class="tsp-chip-br" title="' + brTitle + '">' + mbit.toFixed(1) + " " + t("Mbps") + "</span>" +
+          "</button>";
+      });
+      h += "</div>";
+    });
     return h;
   }
 
-  // Whether clicking mux M{id} would highlight it as the assignment target for the
-  // current selection. In Cross Multiplex mode everything is assignable;
-  // under the 1:1 lock only the mux of the single selected tuner highlights (the
-  // click still assigns each service to its own tuner's mux — tolerant, not blocking).
-  function muxAssignable(muxId) {
-    if (crossMultiplexActive()) return true;
+  const isMuxFilter = (he, muxId) => +outputFilter === muxId && (!MULTI || heFilter === he);
+  const crossActiveOf = (he) => (he === HID ? crossMultiplexActive() : nitCross(CFGS[he]));
+
+  // Whether clicking mux M{id} of headend `he` would highlight it as the assignment
+  // target: only devices with a selected program; in Cross Multiplex mode every mux,
+  // under the 1:1 lock only the mux of the single selected tuner (the click still
+  // assigns each service to its own tuner's mux — tolerant, not blocking).
+  function muxAssignable(he, muxId) {
     const selTuners = new Set(filteredRowOrder()
-      .filter((r) => isSelected(r.tN, r.sid) && hidOf(r.tN) === HID).map((r) => numOf(r.tN)));
-    return selTuners.size === 1 && [...selTuners][0] === muxId;
+      .filter((r) => isSelected(r.tN, r.sid) && hidOf(r.tN) === he).map((r) => numOf(r.tN)));
+    if (!selTuners.size) return false;
+    return crossActiveOf(he) || (selTuners.size === 1 && [...selTuners][0] === muxId);
   }
 
   // Panel mux click: no selection → toggle the Output filter to this mux (the
@@ -1607,18 +1611,19 @@
   // mode a click that doesn't match every selected service's own tuner is
   // refused outright (no partial/silent reroute) — the Cross Multiplex modal
   // explains why instead.
-  window.onMuxClick = function (muxId) {
+  window.onMuxClick = function (muxId, he) {
     if (selection.size === 0) {
-      const on = +outputFilter === muxId;
+      const on = isMuxFilter(he, muxId);
       outputFilter = on ? "all" : String(muxId);
+      if (MULTI) heFilter = on ? 0 : he;
       closeModDrawer();
       renderTable();
       return;
     }
     const picked = filteredRowOrder().filter((r) => isSelected(r.tN, r.sid));
-    const selected = picked.filter((r) => hidOf(r.tN) === HID);
+    const selected = picked.filter((r) => hidOf(r.tN) === he);
     const skipped = picked.length - selected.length;
-    if (!crossMultiplexActive() && selected.some((r) => numOf(r.tN) !== muxId)) {
+    if (!crossActiveOf(he) && selected.some((r) => numOf(r.tN) !== muxId)) {
       showCrossMultiplexModal();
       return;
     }
@@ -1631,7 +1636,7 @@
       touched = true;
     });
     if (touched) mark();
-    if (skipped) window.showToast(t("Modulators only take programs of their device") + " (" + window.headendTag(HID) + ")", { variant: "warning" });
+    if (skipped) window.showToast(t("Modulators only take programs of their device") + " (" + window.headendTag(he) + ")", { variant: "warning" });
     clearSelection();
     closeModDrawer();
     renderTable();
@@ -1756,7 +1761,7 @@
         "</div>" +
         "</div>";
       nitHtml = collapseSection(t("Transport Streams and Network"),
-        nitInner);
+        '<div data-nit-he class="xl:hidden mb-4 empty:hidden"></div>' + nitInner);
     }
 
     // EIT / SDT (+ Unreferenced PIDs in MPTS) — collapsible cards inside the
@@ -3011,7 +3016,7 @@
   function lcnSyncFilterModal(counts) {
     const heWrap = document.getElementById("ov-lcn-fm-he-wrap");
     if (heWrap) {
-      heWrap.classList.toggle("hidden", !DEV_COL);
+      heWrap.classList.toggle("hidden", !MULTI);
       const heSel = document.getElementById("ov-lcn-fm-he");
       heSel.innerHTML = `<option value="0">${t("All devices")}</option>` +
         HEADENDS.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}</option>`).join("");
@@ -3622,7 +3627,7 @@
     const tuner = parseInt(params.get("tuner"), 10);
     if (tuner >= 1 && tuner <= MipConfig.tunerCount(HID)) {
       currentFilter = tuner;
-      if (LIST_HES.length > 1) heFilter = HID;
+      if (MULTI) heFilter = HID;
     }
   })();
 
@@ -3780,6 +3785,7 @@
   const sipsiBody = document.querySelector("[data-sipsi-body]");
   const nitHost = document.querySelector("[data-nit-host]");
   if (sipsiBody) renderSipsiPanel(nitHost, sipsiBody);
+  window.renderHeadendSelect({ container: nitHost?.querySelector("[data-nit-he]") });
   // Discard-on-close for the Advanced-settings modal — see openSipsiModal/
   // applySipsiModal/cancelSipsiModal above.
   document.getElementById("tsp-advanced-modal")?.addEventListener("close", () => {

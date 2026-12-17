@@ -458,11 +458,8 @@
   function initFilters() {
     if (MULTI) {
       $("f-device-wrap").hidden = false;
-      const dev = (h) => `<button type="button" class="btn join-item flex-1 flex-col gap-0 h-auto py-1" data-he="${h}" aria-pressed="false" title="${window.escapeHtml(window.headendTag(h))}">` +
-        `<span class="text-sm">${window.escapeHtml(window.MipConfig.model(h))}</span>` +
-        `<span class="text-xs font-mono font-normal">${window.escapeHtml(window.MipConfig.info(h).ip)}</span></button>`;
-      $("f-device").innerHTML = HEADENDS.map((_, i) => i % 2 ? "" :
-        `<div class="join w-full">${HEADENDS.slice(i, i + 2).map(dev).join("")}</div>`).join("");
+      $("f-device").innerHTML = `<button type="button" class="btn btn-sm w-full" data-he="all" aria-pressed="false">${window.escapeHtml(t("All devices"))}</button>` +
+        window.deviceButtons(HEADENDS);
     }
     const count = Math.max(...HEADENDS.map((h) => window.MipConfig.tunerCount(h)));
     const btn = (n) => `<button type="button" class="btn btn-sm join-item flex-1 px-0" data-tuner="${n}" aria-pressed="false">${n}</button>`;
@@ -473,7 +470,8 @@
     $("f-device").addEventListener("click", (e) => {
       const value = e.target.closest("button")?.dataset.he;
       if (value === undefined) return;
-      filter = filter === +value ? "all" : +value;
+      // A second click on the pressed device shows all again.
+      filter = value === "all" || filter === +value ? "all" : +value;
       localStorage.setItem("mip-headend-filter", String(filter));
       applyFilters();
     });
@@ -490,7 +488,10 @@
         applyFilters();
       });
     }
-    $("f-open").addEventListener("click", () => $("tuner-filter-modal").showModal());
+    $("f-open").addEventListener("click", () => {
+      $("tuner-filter-modal").showModal();
+      document.activeElement?.blur();   // no button preselected
+    });
     const reset = () => {
       colFilter = { ...NO_FILTERS };
       filter = "all";
@@ -505,7 +506,7 @@
   function paintFilters() {
     const mark = (el, on, cls) => el.classList.toggle(cls, on);
     $("f-device").querySelectorAll("button").forEach((btn) => {
-      const on = filter === +btn.dataset.he;
+      const on = String(filter) === btn.dataset.he;
       btn.setAttribute("aria-pressed", String(on));
       mark(btn, on, "btn-active");
       mark(btn, on, "border-warning");
