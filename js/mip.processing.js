@@ -2738,6 +2738,14 @@
     saveLcnView();
     renderLcn();
   };
+  // "All devices" or one of them (a second click on it shows all again).
+  function lcnDeviceGrid() {
+    return gridBtn("lcnFilterHeadend", 0, t("All devices"), lcnHeFilter === 0, "w-full") +
+      window.deviceButtons(HEADENDS, {
+        pressed: lcnHeFilter,
+        attrs: (h) => `onclick="lcnFilterHeadend(${h === lcnHeFilter ? 0 : h})"`,
+      });
+  }
   window.lcnFilterHeadend = function (v) {
     lcnHeFilter = HEADENDS.indexOf(+v) !== -1 ? +v : 0;
     saveLcnView();
@@ -2949,8 +2957,10 @@
   function renderLcnToolbarFilters(searchLabel, bp) {
     const defs = [];
     if (MULTI) {
-      defs.push({ col: "he", name: t("Device"), cls: "w-28", handler: "lcnFilterHeadend", value: lcnHeFilter, active: lcnHeFilter !== 0,
-        opts: barHead(0, t("Device")) + HEADENDS.map((h) => barOpt(h, window.headendTag(h))).join("") });
+      // Own column id: the Programs toolbar already owns the popover "tsp-pop-he".
+      defs.push({ col: "lcnhe", name: t("Device"), cls: "w-26", active: lcnHeFilter !== 0,
+        label: lcnHeFilter ? window.headendTag(lcnHeFilter) : t("Device"),
+        grid: '<div class="flex flex-col gap-2 w-72">' + lcnDeviceGrid() + "</div>" });
     }
     const states = [["all", "All"], ["with", "With LCN"], ["without", "Without LCN"], ["duplicates", "Duplicates"],
       ["external", "External"], ["unassigned", "Not in output"]];
@@ -3017,10 +3027,7 @@
     const heWrap = document.getElementById("ov-lcn-fm-he-wrap");
     if (heWrap) {
       heWrap.classList.toggle("hidden", !MULTI);
-      const heSel = document.getElementById("ov-lcn-fm-he");
-      heSel.innerHTML = `<option value="0">${t("All devices")}</option>` +
-        HEADENDS.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}</option>`).join("");
-      heSel.value = String(lcnHeFilter);
+      document.getElementById("ov-lcn-fm-he").innerHTML = lcnDeviceGrid();
     }
     const syncJoin = window.syncFilterJoin;
     syncJoin("ov-lcn-fm-type", "data-lcn-type", lcnTypeFilter);

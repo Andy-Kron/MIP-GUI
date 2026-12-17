@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** LCN: Gerätefilter in Leiste (Popover) und Dialog als Buttons mit Gerätetyp und IP, wie bei den Programmen.
 - **12-17** Geräte-Kürzel heißt G-1 (EN D-1) statt KS-1 / HE-1. Warum: die Oberfläche spricht durchgängig von „Gerät“ / „Device“.
 - **12-17** Verarbeitung: bei 1280 px stehen die Filter einzeln in der Leiste (etwas schmaler, früher umgeschaltet).
 - **12-17** Verarbeitung, Filter-Dialog und -Leiste (Popover): Geräte als Buttons (Gerätetyp + IP) und „Alle Geräte“ statt Auswahlliste.
