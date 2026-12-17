@@ -22,23 +22,20 @@
   const MipConfig = window.MipConfig;
 
   // === State ========================================================
-  // All devices on one page. Tuners and modulators are addressed by a running
-  // id: (headend - 1) * 16 + local number.
-  const TC = MipConfig.TUNER_COUNT;
-  const hidOf = (id) => Math.floor((id - 1) / TC) + 1;
-  const numOf = (id) => ((id - 1) % TC) + 1;
+  // All devices on one page. Tuners and modulators are addressed by a running id.
+  const { runId, hidOf, numOf } = MipConfig;
   const HEADENDS = MipConfig.headends();
   const MULTI = HEADENDS.length > 1;
   const CFGS = {};
   HEADENDS.forEach((h) => { CFGS[h] = MipConfig.buildServicesFromScan(MipConfig.load(h)); });
   const modeOfHeadend = (h) => CFGS[h].output.tstype;
   const ALL_TUNERS = HEADENDS.flatMap((h) =>
-    MipConfig.loadTuners(h).map((tn) => ({ n: (h - 1) * TC + tn.n, hid: h })));
+    MipConfig.loadTuners(h).map((tn) => ({ n: runId(h, tn.n), hid: h })));
   const TUNERS = ALL_TUNERS.filter((tn) => modeOfHeadend(tn.hid) === "spts");
   const svcsOf = (id) => CFGS[hidOf(id)].services[numOf(id)] || [];
   // Modulators of all MPTS headends; `uid` is non-enumerable so it is never saved.
   const MPTS = HEADENDS.filter((h) => modeOfHeadend(h) === "mpts").flatMap((h) =>
-    CFGS[h].mpts.map((m) => Object.defineProperty(m, "uid", { value: (h - 1) * TC + m.id, configurable: true })));
+    CFGS[h].mpts.map((m) => Object.defineProperty(m, "uid", { value: runId(h, m.id), configurable: true })));
   // Headend filter: "all" or an id (shared with the Input page).
   let heFilter = +localStorage.getItem("mip-headend-filter") || "all";
   if (heFilter !== "all" && HEADENDS.indexOf(heFilter) === -1) heFilter = "all";
@@ -57,7 +54,6 @@
   let ovModeFilter = "all"; // 'all'|'off'|'UDP'|'RTP'
   let ovDestFilter = "all"; // 'all'|'missing'|'duplicate'
   let ovNameFilter = "all"; // 'all'|'duplicate' — program names that occur more than once
-  let sptsConflictSet = new Set(); // "T{n}_{sid}" keys with a duplicate active destination, recomputed by checkDestDuplicates
   let mptsSelected = null;   // modulator open in the detail (running id), none on load
   let detail = null;         // the mounted clone of #mpts-detail-template, or null
   let mptsSnap = null;       // saved state of the open modulator (detail Discard)
@@ -76,9 +72,7 @@
   // now. Initial value gets overwritten by renderConfigTabs() based on ?sec=.
   let currentSec = "streams";
   // Transient SPTS row selection — pure UI multi-pick, NOT persisted, untouched
-  // by Apply/Discard model state. Keys "T{n}_{sid}". Drives Quick settings'
-  // target set: non-empty selection narrows the batch to the picked rows,
-  // empty selection falls back to every visible (filtered) row as before.
+  // by Apply/Discard model state. Keys "T{n}_{sid}". The target set of Quick settings.
   // Mirrors Processing's MPTS/LCN selection pattern (mip.processing.js).
   const sptsSelection = new Set();
   let sptsLastPick = null;  // {tN, sid} anchor for shift-range
@@ -153,23 +147,8 @@
     const n = +v;
     el.classList.toggle("input-error", v !== "" && (!Number.isInteger(n) || n < 1000 || n > 65535));
   };
-  // "ip:port" of every switched-on SPTS stream, across all headends; `skip`
-  // holds "tunerId_sid" rows that are checked from their live inputs instead.
-  function sptsDestKeys(skip) {
-    const keys = [];
-    TUNERS.forEach((tu) => svcsOf(tu.n).forEach((s) => {
-      if (!s.select || s.streamOn === false || !s.ip || (skip && skip.has(tu.n + "_" + s.id))) return;
-      keys.push(s.ip + ":" + svcPort(s));
-    }));
-    return keys;
-  }
-  // The same for the switched-on modulators; a shared IP with different ports
-  // is not a duplicate. `skip` leaves one modulator out.
-  const mptsDestKey = (ip, port) => ip + ":" + (+port || 0);
-  const mptsDestKeys = (skip) => MPTS.filter((m) => m.uid !== skip && m.active !== false && m.ip)
-    .map((m) => mptsDestKey(m.ip, m.port));
-
   // Destinations share one network, so every headend counts, visible or not.
+  const destCounts = (skip) => window.destCounts(Object.values(CFGS), skip);
   function checkDestDuplicates() {
     checkSptsDuplicates();
     checkMptsDuplicates();
@@ -182,7 +161,9 @@
       // from the model.
       const rows = [...document.querySelectorAll("#ov-streams-tbody [data-spts]")]
         .filter((el) => el.querySelector("[data-ov-mode]"));
-      const seen = new Map();
+      const programOf = (row) => getService(...row.dataset.spts.split("_").map(Number));
+      const counts = destCounts(new Set(rows.map(programOf)));
+      const keys = new Map();
       rows.forEach((row) => {
         const modeEl = row.querySelector("[data-ov-mode]");
         if (!modeEl || modeEl.value === "off") return;   // off rows can't conflict
@@ -191,16 +172,9 @@
         const ip = ipEl ? ipEl.value.trim() : "";
         const port = portEl ? portEl.value.trim() : "";
         if (!ip || !window.isValidDestIp(ip) || !port || !window.isValidPort(port)) return;
-        const key = ip + ":" + port;
-        if (!seen.has(key)) seen.set(key, []);
-        seen.get(key).push(row);
-      });
-      sptsConflictSet = new Set();
-      const inDom = new Set(rows.map((row) => row.dataset.spts));
-      const elsewhere = new Set(sptsDestKeys(inDom).concat(mptsDestKeys()));
-      seen.forEach((rowsForKey, key) => {
-        if (rowsForKey.length <= 1 && !elsewhere.has(key)) return;
-        rowsForKey.forEach((row) => sptsConflictSet.add(row.dataset.spts));
+        const key = window.destKey({ ip, port: +port });
+        keys.set(row, key);
+        counts[key] = (counts[key] || 0) + 1;
       });
       // A shared destination is informational only (input-warning) — duplicate
       // multicast addresses are legitimate and stay switchable/applyable;
@@ -208,7 +182,7 @@
       rows.forEach((row) => {
         const ipEl = row.querySelector("[data-ov-dest]");
         const portEl = row.querySelector("[data-ov-port]");
-        const conflict = sptsConflictSet.has(row.dataset.spts);
+        const conflict = counts[keys.get(row)] > 1;
         const v = ipEl ? ipEl.value.trim() : "";
         const rangeBad = v !== "" && !window.isValidDestIp(v);
         if (ipEl) {
@@ -228,9 +202,7 @@
     const m = MPTS.find((x) => x.uid === mptsSelected);
     if (!inp || !m) return;
     const v = inp.value.trim();
-    const key = mptsDestKey(v, m.port);
-    const isDup = !!v && m.active !== false
-      && (mptsDestKeys(m.uid).includes(key) || sptsDestKeys().includes(key));
+    const isDup = m.active !== false && destCounts(new Set([m]))[window.destKey({ ip: v, port: m.port })] > 0;
     const isInvalidRange = !!v && !window.isValidDestIp(v);
     inp.classList.toggle("input-error", isInvalidRange);
     inp.classList.toggle("input-warning", !isInvalidRange && isDup);
@@ -343,28 +315,6 @@
     syncToolButtons();
   }
 
-  // Effective output port. Old scanned services keep model port 0 (the field
-  // shows 1234 as a fallback, no load-time normalize) — treat 0/empty as the
-  // 1234 default so conflicts match what the user sees.
-  function svcPort(s) { return +s.port || 1234; }
-
-  // Model-based duplicate-destination lookup ("ip:port" keys shared by 2+ on
-  // services) — used by the Destination-status filter. Independent of
-  // checkDestDuplicates()'s DOM-based conflict detection, which stays scoped
-  // to live-edit feedback (red/yellow input borders while typing); an off
-  // service can't conflict, same rule both places use.
-  function sptsDupDestKeys() {
-    const counts = {};
-    TUNERS.forEach((tu) => svcsOf(tu.n).forEach((s) => {
-      if (!s.select || s.streamOn === false || !s.ip || !s.port) return;
-      const k = s.ip + ":" + s.port;
-      counts[k] = (counts[k] || 0) + 1;
-    }));
-    const dup = new Set();
-    Object.keys(counts).forEach((k) => { if (counts[k] > 1) dup.add(k); });
-    return dup;
-  }
-
   // Every routed (select) SPTS program, ignoring all filters — the "{total}"
   // half of the filter bar's/modal's "{visible} of {total}" counter.
   function sptsRawCount() {
@@ -375,9 +325,8 @@
 
   // Selected programs (as rendered on the Output tab), filtered by the filter
   // bar (Type/Output/Duplicate) + search and sorted — the
-  // single source of truth for both the table body and the Quick Settings
-  // batch targets. sptsBatchTargets() narrows this to the picked rows —
-  // Quick settings only ever act on the selection.
+  // single source of truth for both the table body and the Quick settings,
+  // which only ever act on the picked rows of it.
   function sptsRows() {
     let list = [];
     TUNERS.forEach((tu) => {
@@ -402,8 +351,8 @@
     if (ovDestFilter === "missing") {
       list = list.filter((x) => !x.ip || !x.port);
     } else if (ovDestFilter === "duplicate") {
-      const dupKeys = sptsDupDestKeys();
-      list = list.filter((x) => x.ip && x.port && dupKeys.has(x.ip + ":" + x.port));
+      const counts = destCounts();
+      list = list.filter((x) => x.streamOn && counts[window.destKey(x)] > 1);
     }
     if (ovNameFilter === "duplicate") {
       // Twins are counted across all tuners in view, so a tuner filter keeps a program whose twin sits elsewhere.
@@ -450,7 +399,6 @@
     else { toggleSptsSel(tN, sid); sptsLastPick = { tN, sid }; }
     render();
   };
-  window.clearSptsSelection = function () { sptsSelection.clear(); render(); };
   // Select-all checkbox (tri-state) + selection count in the table card's selection row.
   // Called at the end of every renderSpts().
   function refreshSptsSelectionBar() {
@@ -608,7 +556,14 @@
     if (totalEl) totalEl.textContent = total + " " + t("Programs");
   }
 
+  // An invalid value lives only in its field. If a redraw (filter, sort, search) drops it, say so.
   function renderSpts() {
+    const rejected = [...document.querySelectorAll("#ov-streams-tbody input.input-error")].map((el) => [el, el.value]);
+    paintSpts();
+    const lost = rejected.filter(([el, v]) => !el.isConnected || el.value !== v).map(([, v]) => v);
+    if (lost.length) window.showToast(t("Invalid value discarded") + ": " + lost.join(", "), { variant: "warning", duration: 5000 });
+  }
+  function paintSpts() {
     // Rows selected in Processing show up here even without an IP — the user
     // assigns destinations per-row or via Quick settings.
     // Fixed columns below 64rem, so long names truncate.
@@ -767,8 +722,7 @@
       `<span class="th-sort inline-flex items-center gap-1" onclick="sortSpts('${col}')">${t(label)}${window.sortIndicator(sptsSort, col)}</span>`;
     thead.innerHTML = `<tr><th><span class="flex flex-wrap gap-x-4">${sort("name", "Program name")}${sort("ip", "Destination IP")}</span></th><th class="w-24 text-center hidden sm:table-cell">${t("Mode")}</th><th class="w-16"></th></tr>`;
 
-    const counts = {};
-    sptsDestKeys().concat(mptsDestKeys()).forEach((k) => { counts[k] = (counts[k] || 0) + 1; });
+    const counts = destCounts();
     const html = list.map((s) => renderSptsCompactRow(s, dupSvcs, counts));
     const tbody = document.getElementById("ov-streams-tbody");
     const eit = HEADENDS.filter((h) => inView(h) && modeOfHeadend(h) === "spts")
@@ -783,7 +737,7 @@
   function renderSptsCompactRow(s, dupSvcs, counts) {
     const key = s.tN + "_" + s.sid;
     const on = s.streamOn && !!s.ip && !!s.port;
-    const dupDest = s.streamOn && !!s.ip && counts[s.ip + ":" + (+s.port || 1234)] > 1;
+    const dupDest = s.streamOn && counts[window.destKey(s)] > 1;
     const picked = isSptsSelected(s.tN, s.sid);
     const rowClasses = [sptsRowDirty(s.tN, s.sid) ? "ov-row-dirty" : "", picked ? "bg-primary/10" : ""]
       .filter(Boolean).join(" ");
@@ -960,13 +914,7 @@
   // Resolves true when the open detail may be left (unsaved changes dropped).
   async function confirmLeaveMpts() {
     if (!detailDirty()) return true;
-    const ok = await window.confirmDialog({
-      title: t("Unsaved changes"),
-      message: t("Discard unsaved changes to this output?"),
-      confirmText: t("Discard"),
-      cancelText: t("Cancel"),
-      variant: "warning",
-    });
+    const ok = await window.confirmDiscard("Discard unsaved changes to this output?");
     if (ok) revertMpts();
     return ok;
   }
@@ -1046,15 +994,8 @@
   // active modulator or SPTS stream — informational only (input-warning),
   // doesn't block Apply. Shared by the rail warning markers.
   function computeMptsDupes() {
-    const dup = new Set();
-    const dupKeys = window.findDuplicates(mptsDestKeys());
-    const spts = new Set(sptsDestKeys());
-    MPTS.forEach((m) => {
-      if (m.active === false || !m.ip) return;
-      const key = mptsDestKey(m.ip, m.port);
-      if (dupKeys[key] || spts.has(key)) dup.add(m.uid);
-    });
-    return dup;
+    const counts = destCounts();
+    return new Set(MPTS.filter((m) => m.active !== false && counts[window.destKey(m)] > 1).map((m) => m.uid));
   }
 
   function getMptsServices(id) {
@@ -1275,182 +1216,97 @@
     slot("programs").innerHTML = progs;
   }
 
-  // === MPTS batch (flat single-panel form) ==========================
-  // A singleton <dialog>, a fields region built once on open, a preview
-  // region refreshed live (same shape the SPTS batch below mirrors). Empty inputs /
-  // "— unchanged" selects leave the corresponding field untouched. One Apply
-  // writes only real diffs. No CAM (CAM is per-service, set in TS-Processing), no
-  // octet-replace mode.
-  const batchVals = { mode: "", ip: "", ipMode: "seq", port: "", portMode: "same", skip: false };
+  // === Quick settings (batch edit) ==================================
+  // One dialog (#ov-batch-modal) for both output types: every modulator in view
+  // (MPTS, saved at once) or the picked programs (SPTS, applied with the table's
+  // foot). Empty fields and "— unchanged" leave a value as it is.
+  const BATCH = {
+    mpts: { onKey: "active", targets: () => mptsView(), name: (m) => mptsName(m.uid),
+      scope: (n) => n + " " + t("Modulators") },
+    spts: { onKey: "streamOn", name: (s) => window.svcName(s),
+      targets: () => sptsRows().filter((r) => isSptsSelected(r.tN, r.sid)).map((r) => r.svc),
+      scope: (n) => n + " " + t("programs") + " · " + t("selected") },
+  };
+  let batch = null;   // BATCH entry the dialog is open for
+  const batchFields = () => $("ov-batch-form").elements;
 
   function numToIp(v) {
     v = v >>> 0;
     return [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255].join(".");
   }
+  // Address `i` places after the start address.
+  const batchIp = (i) => numToIp(window.ipToNum(batchFields().ip.value.trim()) + i);
 
-  function ensureMptsBatchModal() {
-    let dlg = document.getElementById("ov-batch-modal");
-    if (dlg) return dlg;
-    dlg = document.createElement("dialog");
-    dlg.id = "ov-batch-modal";
-    dlg.className = "modal";
-    dlg.innerHTML =
-      '<div class="modal-box max-w-[30rem] max-h-[calc(100dvh-2rem)]" id="ov-batch-box"></div>' +
-      '<form method="dialog" class="modal-backdrop"><button>close</button></form>';
-    document.body.appendChild(dlg);
-    return dlg;
-  }
-
-  // All 16 modulators — batch changes always apply to every modulator (no scope
-  // split; the whole set is small enough to act on as one).
-  function batchTargets() {
-    return mptsView();
-  }
-
-  // Intended new {ip,port,proto,active} for target i (index in the target list).
-  // Starts from the modulator's current values; only set batch fields override.
-  // "off" only flips `active` — proto is left as-is (mirrors setMptsOutputMode's
-  // last-protocol-preserved behavior at the row level).
-  function computeBatchMod(m, i) {
-    const out = { ip: m.ip || "", port: +m.port || 0, proto: m.proto || "UDP", active: m.active !== false };
-    const f = batchVals;
-    if (f.mode === "off") { out.active = false; }
-    else if (f.mode === "UDP" || f.mode === "RTP") { out.active = true; out.proto = f.mode; }
-    if (f.ip && window.isValidDestIp(f.ip)) {
-      out.ip = f.ipMode === "seq" ? numToIp(window.ipToNum(f.ip) + i) : f.ip;
-    }
-    if (f.port && window.isValidPort(f.port)) {
-      out.port = f.portMode === "seq" ? Math.min(65535, +f.port + i) : +f.port;
-    }
-    return out;
-  }
-
-  // Frequency map of resulting "ip:port" among active results + the dests of
-  // active modulators NOT in the target set. A key with count > 1 is a collision.
-  function batchCounts(results, targetIds) {
-    const counts = {};
-    MPTS.forEach((m) => {
-      if (targetIds.has(m.uid)) return;
-      if (m.active !== false && m.ip) {
-        const k = m.ip + ":" + (+m.port || 0);
-        counts[k] = (counts[k] || 0) + 1;
-      }
+  // What each target is now and will be, and whether its new destination is shared.
+  // "Off" keeps the protocol, like the mode field of a single output.
+  function batchPlan() {
+    const f = batchFields();
+    const targets = batch.targets();
+    const counts = destCounts(new Set(targets));
+    const plan = targets.map((o, i) => {
+      const now = { ip: o.ip || "", port: +o.port || 0, proto: o.proto || "UDP", on: o[batch.onKey] !== false };
+      const next = { ...now };
+      if (f.mode.value) next.on = f.mode.value !== "off";
+      if (next.on && f.mode.value) next.proto = f.mode.value;
+      if (window.isValidDestIp(f.ip.value)) next.ip = batchIp(f.ipMode.value === "seq" ? i : 0);
+      if (window.isValidPort(f.port.value)) next.port = +f.port.value + (f.portMode.value === "seq" ? i : 0);
+      if (next.on && next.ip && next.port) counts[window.destKey(next)] = (counts[window.destKey(next)] || 0) + 1;
+      return { o, now, next };
     });
-    results.forEach((r) => {
-      if (r.active && r.ip && r.port) {
-        const k = r.ip + ":" + r.port;
-        counts[k] = (counts[k] || 0) + 1;
-      }
-    });
-    return counts;
+    plan.forEach((x) => { x.collides = x.next.on && counts[window.destKey(x.next)] > 1; });
+    return plan;
   }
 
-  function renderBatchFieldsHtml() {
-    const opt = (k, val, label) =>
-      '<option value="' + val + '"' + (batchVals[k] === val ? " selected" : "") + ">" + label + "</option>";
-    const bf = (label, inner, span2) =>
-      '<fieldset class="fieldset' + (span2 ? " sm:col-span-2" : "") + '"><legend class="fieldset-legend">' +
-      label + "</legend>" + inner + "</fieldset>";
-    const bIn = (k, ph) =>
-      '<input type="text" class="input w-full" value="' + window.escapeHtml(batchVals[k]) +
-      '" placeholder="' + window.escapeHtml(ph) + '" oninput="batchInput(\'' + k + "',this.value)\">";
-    const mode = (k) =>
-      "<select class=\"select w-full\" onchange=\"batchInput('" + k + "',this.value)\">" +
-      opt(k, "same", t("Same for all")) + opt(k, "seq", t("Sequential")) + "</select>";
-    const outputModeSelect =
-      "<select class=\"select w-full\" onchange=\"batchInput('mode',this.value)\">" +
-      opt("mode", "", "— " + t("unchanged")) + opt("mode", "off", t("Off")) +
-      opt("mode", "UDP", "UDP") + opt("mode", "RTP", "RTP") + "</select>";
-    return '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-      bf(t("Destination IP"), bIn("ip", t("Destination IP"))) +
-      bf(t("Assignment"), mode("ipMode")) +
-      bf(t("Dest. Port"), bIn("port", t("Dest. Port"))) +
-      bf(t("Assignment"), mode("portMode")) +
-      bf(t("Output mode"), outputModeSelect, true) +
-      "</div>";
-  }
-
-  // Live preview + collision warning. Recomputed on every field change; the
-  // fields region stays untouched so typing keeps focus.
+  // Live preview + collision warning; the fields stay untouched so typing keeps focus.
   window.refreshBatchPreview = function () {
-    const box = document.getElementById("ov-batch-preview");
-    if (!box) return;
-    const targets = batchTargets();
-    const ids = new Set(targets.map((m) => m.uid));
-    const results = targets.map((m, i) => computeBatchMod(m, i));
-    const counts = batchCounts(results, ids);
-    let collide = 0;
-    const rows = targets.map((m, i) => {
-      const r = results[i];
-      const coll = !!(r.active && r.ip && r.port && counts[r.ip + ":" + r.port] > 1);
-      if (coll) collide++;
-      const dest = (r.ip ? r.ip + ":" + r.port : "—") + " · " + (r.active ? r.proto : t("Off"));
-      return { name: mptsName(m.uid), dest, coll };
-    });
-    const shown = rows.slice(0, 8);
-    let list = shown.map((r) =>
-      '<div class="flex items-center justify-between gap-2 tabular-nums' + (r.coll ? " text-error" : "") + '">' +
-        '<span class="shrink-0">' + window.escapeHtml(r.name) + "</span>" +
-        '<span class="truncate text-right">' + window.escapeHtml(r.dest) + "</span></div>").join("");
-    if (rows.length > shown.length) list += '<div class="text-base-content/50">+' + (rows.length - shown.length) + "</div>";
-    let html = '<div class="fieldset-legend mt-3">' + t("Result") + "</div>" +
-      '<div class="rounded-box bg-base-200 p-2 text-sm flex flex-col gap-1 max-h-40 overflow-y-auto">' +
-      (list || '<span class="text-base-content/50">—</span>') + "</div>";
-    if (collide > 0) {
-      html += '<div class="mt-2 text-sm text-warning">' + collide + "/" + targets.length + " " +
-        t("collide with an existing destination") + "</div>" +
-        '<label class="flex items-center gap-2 cursor-pointer text-sm mt-1">' +
-        '<input type="checkbox" class="checkbox checkbox-primary"' + (batchVals.skip ? " checked" : "") +
-        " onchange=\"batchInput('skip',this.checked)\">" + t("Skip colliding services") + "</label>";
-    }
-    box.innerHTML = html;
+    const plan = batchPlan(), max = 8;
+    $("ov-batch-preview").innerHTML = plan.slice(0, max).map(({ o, next, collides }) =>
+      `<div class="flex items-center justify-between gap-2 tabular-nums${collides ? " text-error" : ""}">
+        <span class="truncate">${window.escapeHtml(batch.name(o))}</span>
+        <span class="shrink-0">${window.escapeHtml(next.ip ? next.ip + ":" + (next.port || "—") : "—")} · ${next.on ? next.proto : t("Off")}</span>
+      </div>`).join("")
+      + (plan.length > max ? `<div class="text-base-content/50">+${plan.length - max}</div>` : "");
+    const collide = plan.filter((x) => x.collides).length;
+    $("ov-batch-collide").hidden = !collide;
+    $("ov-batch-collide-count").textContent = collide + "/" + plan.length + " " + t("collide with an existing destination");
   };
 
-  window.batchInput = function (k, v) { batchVals[k] = v; window.refreshBatchPreview(); };
-
-  // Build the modal shell once, fill fields + preview, show it.
-  window.openMptsBatch = async function () {
-    // Batch changes are saved at once; an unsaved detail is settled first.
-    if (!(await confirmLeaveMpts())) return;
-    render();
-    const dlg = ensureMptsBatchModal();
-    const box = document.getElementById("ov-batch-box");
-    const n = batchTargets().length;
-    box.innerHTML =
-      '<h3 class="font-semibold text-lg mb-1">' + t("Quick settings") + "</h3>" +
-      '<p class="text-sm text-base-content/70 mb-4">' + n + " " + t("Modulators") + "</p>" +
-      '<div id="ov-batch-fields"></div>' +
-      '<div id="ov-batch-preview"></div>' +
-      '<div class="modal-action sticky -bottom-6 -mx-6 -mb-6 border-t border-divider bg-base-100 px-6 py-3">' +
-        '<button type="button" class="btn btn-ghost" ' +
-          "onclick=\"document.getElementById('ov-batch-modal').close()\">" + t("Close") + "</button>" +
-        '<button type="button" class="btn btn-primary px-8" onclick="applyMptsBatch()">' + t("Apply") + "</button>" +
-      "</div>";
-    document.getElementById("ov-batch-fields").innerHTML = renderBatchFieldsHtml();
+  window.openBatch = async function (type) {
+    // MPTS is saved at once, so an unsaved detail is settled first.
+    if (type === "mpts") {
+      if (!(await confirmLeaveMpts())) return;
+      render();
+    }
+    if (batch !== BATCH[type]) $("ov-batch-form").reset();
+    batch = BATCH[type];
+    const n = batch.targets().length;
+    if (!n) return;
+    $("ov-batch-scope").textContent = batch.scope(n);
     window.refreshBatchPreview();
-    if (window.translatePage) window.translatePage(box);
-    dlg.showModal();
+    $("ov-batch-modal").showModal();
     document.activeElement?.blur();   // no field preselected: the phone keyboard stays closed
   };
 
-  window.applyMptsBatch = function () {
-    const targets = batchTargets();
-    const ids = new Set(targets.map((m) => m.uid));
-    const results = targets.map((m, i) => computeBatchMod(m, i));
-    const counts = batchCounts(results, ids);
+  window.applyBatch = function () {
+    const f = batchFields(), plan = batchPlan(), last = plan.length - 1;
+    // A sequence has to stay valid up to its last output.
+    const valid = (el) => !el.value.trim() || (el === f.ip
+      ? window.isValidDestIp(el.value) && (f.ipMode.value !== "seq" || window.isValidDestIp(batchIp(last)))
+      : window.isValidPort(el.value) && (f.portMode.value !== "seq" || window.isValidPort(+el.value + last)));
+    if (!window.checkFields([f.ip, f.port], valid)) return;
     let touched = false;
-    targets.forEach((m, i) => {
-      const r = results[i];
-      if (batchVals.skip && r.active && r.ip && r.port && counts[r.ip + ":" + r.port] > 1) return;
-      if (r.ip !== (m.ip || "")) { m.ip = r.ip; touched = true; }
-      if (r.port !== (+m.port || 0)) { m.port = r.port; touched = true; }
-      if (r.proto !== (m.proto || "UDP")) { m.proto = r.proto; touched = true; }
-      if (r.active !== (m.active !== false)) { m.active = r.active; touched = true; }
+    plan.forEach(({ o, now, next, collides }) => {
+      if ((collides && f.skip.checked) || JSON.stringify(now) === JSON.stringify(next)) return;
+      Object.assign(o, { ip: next.ip, port: next.port, proto: next.proto, [batch.onKey]: next.on });
+      touched = true;
     });
-    document.getElementById("ov-batch-modal")?.close();
-    if (touched) {
+    $("ov-batch-modal").close();
+    if (batch === BATCH.spts) {
+      if (touched) mark();
+      sptsSelection.clear();
+    } else if (touched) {
       let autoOff = 0;
-      targets.forEach((m) => { if (m.active !== false && (!m.ip || !m.port)) { m.active = false; autoOff++; } });
+      plan.forEach(({ o: m }) => { if (m.active !== false && (!m.ip || !m.port)) { m.active = false; autoOff++; } });
       if (autoOff) window.showToast?.(autoOff + " " + t("stream(s) auto-disabled — missing IP or port"), { variant: "warning", duration: 5000 });
       if (saveConfig("mpts")) {
         window.showToast?.(t("Output configuration applied"), { variant: "success" });
@@ -1458,181 +1314,6 @@
       }
       if (detail) mptsSnap = mptsState(openMpts());
     }
-    render();
-  };
-
-  // === SPTS batch (flat single-panel form) ==========================
-  // Mirrors the MPTS batch above: same fields (Destination IP/Port with a
-  // Same-for-all/Sequential assignment mode each, plus a combined Output mode
-  // select — Off/UDP/RTP), same modal shell, same collision preview. Targets
-  // are the picked rows (sptsSelection)
-  // when any are selected, otherwise every currently VISIBLE (filtered) row —
-  // same "act on the whole relevant set, no separate picking step" fallback
-  // the MPTS batch uses for its fixed 16 modulators.
-  const sptsBatchVals = { mode: "", ip: "", ipMode: "seq", port: "", portMode: "same", skip: false };
-
-  function ensureSptsBatchModal() {
-    let dlg = document.getElementById("ov-spts-batch-modal");
-    if (dlg) return dlg;
-    dlg = document.createElement("dialog");
-    dlg.id = "ov-spts-batch-modal";
-    dlg.className = "modal";
-    dlg.innerHTML =
-      '<div class="modal-box max-w-[30rem] max-h-[calc(100dvh-2rem)]" id="ov-spts-batch-box"></div>' +
-      '<form method="dialog" class="modal-backdrop"><button>close</button></form>';
-    document.body.appendChild(dlg);
-    return dlg;
-  }
-
-  function sptsBatchTargets() {
-    const rows = sptsRows();
-    return rows.filter((r) => isSptsSelected(r.tN, r.sid)).map((r) => r.svc);
-  }
-
-  // Intended new {ip,port,proto,on} for target i (index in the target list).
-  // Starts from the service's current values; only set batch fields override.
-  // "off" only flips `on` — proto is left as-is (mirrors setSvcOutputMode's
-  // last-protocol-preserved behavior at the row level).
-  function computeSptsBatchMod(svc, i) {
-    const out = { ip: svc.ip || "", port: svcPort(svc), proto: svc.proto || "UDP", on: svc.streamOn !== false };
-    const f = sptsBatchVals;
-    if (f.mode === "off") { out.on = false; }
-    else if (f.mode === "UDP" || f.mode === "RTP") { out.on = true; out.proto = f.mode; }
-    if (f.ip && window.isValidDestIp(f.ip)) {
-      out.ip = f.ipMode === "seq" ? numToIp(window.ipToNum(f.ip) + i) : f.ip;
-    }
-    if (f.port && window.isValidPort(f.port)) {
-      out.port = f.portMode === "seq" ? Math.min(65535, +f.port + i) : +f.port;
-    }
-    return out;
-  }
-
-  // Frequency map of resulting "ip:port" among streamable (on) results + the
-  // dests of streamOn services NOT in the target set (mirrors batchCounts
-  // above — an off result can't conflict, same as an off modulator).
-  // Targets are matched by object identity — service ids are only unique
-  // within a tuner, not globally, so an id-keyed Set would misfire here.
-  function sptsBatchCounts(targets, results) {
-    const counts = {};
-    TUNERS.forEach((tu) => svcsOf(tu.n).forEach((s) => {
-      if (targets.includes(s)) return;
-      if (s.select && s.streamOn !== false && s.ip) {
-        const k = s.ip + ":" + svcPort(s);
-        counts[k] = (counts[k] || 0) + 1;
-      }
-    }));
-    results.forEach((r) => {
-      if (r.on && r.ip && r.port) {
-        const k = r.ip + ":" + r.port;
-        counts[k] = (counts[k] || 0) + 1;
-      }
-    });
-    return counts;
-  }
-
-  function renderSptsBatchFieldsHtml() {
-    const opt = (k, val, label) =>
-      '<option value="' + val + '"' + (sptsBatchVals[k] === val ? " selected" : "") + ">" + label + "</option>";
-    const bf = (label, inner, span2) =>
-      '<fieldset class="fieldset' + (span2 ? " sm:col-span-2" : "") + '"><legend class="fieldset-legend">' +
-      label + "</legend>" + inner + "</fieldset>";
-    const bIn = (k, ph) =>
-      '<input type="text" class="input w-full" value="' + window.escapeHtml(sptsBatchVals[k]) +
-      '" placeholder="' + window.escapeHtml(ph) + '" oninput="sptsBatchInput(\'' + k + "',this.value)\">";
-    const mode = (k) =>
-      "<select class=\"select w-full\" onchange=\"sptsBatchInput('" + k + "',this.value)\">" +
-      opt(k, "same", t("Same for all")) + opt(k, "seq", t("Sequential")) + "</select>";
-    const outputModeSelect =
-      "<select class=\"select w-full\" onchange=\"sptsBatchInput('mode',this.value)\">" +
-      opt("mode", "", "— " + t("unchanged")) + opt("mode", "off", t("Off")) +
-      opt("mode", "UDP", "UDP") + opt("mode", "RTP", "RTP") + "</select>";
-    return '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-      bf(t("Destination IP"), bIn("ip", t("Destination IP"))) +
-      bf(t("Assignment"), mode("ipMode")) +
-      bf(t("Dest. Port"), bIn("port", t("Dest. Port"))) +
-      bf(t("Assignment"), mode("portMode")) +
-      bf(t("Output mode"), outputModeSelect, true) +
-      "</div>";
-  }
-
-  // Live preview + collision warning. Recomputed on every field change; the
-  // fields region stays untouched so typing keeps focus.
-  window.refreshSptsBatchPreview = function () {
-    const box = document.getElementById("ov-spts-batch-preview");
-    if (!box) return;
-    const targets = sptsBatchTargets();
-    const results = targets.map((svc, i) => computeSptsBatchMod(svc, i));
-    const counts = sptsBatchCounts(targets, results);
-    let collide = 0;
-    const rows = targets.map((svc, i) => {
-      const r = results[i];
-      const coll = !!(r.on && r.ip && r.port && counts[r.ip + ":" + r.port] > 1);
-      if (coll) collide++;
-      const dest = (r.ip ? r.ip + ":" + r.port : "—") + " · " + (r.on ? r.proto : t("Off"));
-      return { name: window.svcName(svc), dest, coll };
-    });
-    const shown = rows.slice(0, 8);
-    let list = shown.map((r) =>
-      '<div class="flex items-center justify-between gap-2 tabular-nums' + (r.coll ? " text-error" : "") + '">' +
-        '<span class="truncate">' + window.escapeHtml(r.name) + "</span>" +
-        '<span class="shrink-0">' + window.escapeHtml(r.dest) + "</span></div>").join("");
-    if (rows.length > shown.length) list += '<div class="text-base-content/50">+' + (rows.length - shown.length) + "</div>";
-    let html = '<div class="fieldset-legend mt-3">' + t("Result") + "</div>" +
-      '<div class="rounded-box bg-base-200 p-2 text-sm flex flex-col gap-1 max-h-40 overflow-y-auto">' +
-      (list || '<span class="text-base-content/50">—</span>') + "</div>";
-    if (collide > 0) {
-      html += '<div class="mt-2 text-sm text-warning">' + collide + "/" + targets.length + " " +
-        t("collide with an existing destination") + "</div>" +
-        '<label class="flex items-center gap-2 cursor-pointer text-sm mt-1">' +
-        '<input type="checkbox" class="checkbox checkbox-primary"' + (sptsBatchVals.skip ? " checked" : "") +
-        " onchange=\"sptsBatchInput('skip',this.checked)\">" + t("Skip colliding services") + "</label>";
-    }
-    box.innerHTML = html;
-  };
-
-  window.sptsBatchInput = function (k, v) { sptsBatchVals[k] = v; window.refreshSptsBatchPreview(); };
-
-  // Build the modal shell once, fill fields + preview, show it. No-op without
-  // a selection (the trigger is disabled then, this is just a guard).
-  window.openSptsBatch = function () {
-    const n = sptsBatchTargets().length;
-    if (!n) return;
-    const dlg = ensureSptsBatchModal();
-    const box = document.getElementById("ov-spts-batch-box");
-    const scopeHint = " · " + t("selected");
-    box.innerHTML =
-      '<h3 class="font-semibold text-lg mb-1">' + t("Quick settings") + "</h3>" +
-      '<p class="text-sm text-base-content/70 mb-4">' + n + " " + t("programs") + scopeHint + "</p>" +
-      '<div id="ov-spts-batch-fields"></div>' +
-      '<div id="ov-spts-batch-preview"></div>' +
-      '<div class="modal-action sticky -bottom-6 -mx-6 -mb-6 border-t border-divider bg-base-100 px-6 py-3">' +
-        '<button type="button" class="btn btn-ghost" ' +
-          "onclick=\"document.getElementById('ov-spts-batch-modal').close()\">" + t("Close") + "</button>" +
-        '<button type="button" class="btn btn-primary px-8" onclick="applySptsBatch()">' + t("Apply") + "</button>" +
-      "</div>";
-    document.getElementById("ov-spts-batch-fields").innerHTML = renderSptsBatchFieldsHtml();
-    window.refreshSptsBatchPreview();
-    if (window.translatePage) window.translatePage(box);
-    dlg.showModal();
-    document.activeElement?.blur();   // no field preselected: the phone keyboard stays closed
-  };
-
-  window.applySptsBatch = function () {
-    const targets = sptsBatchTargets();
-    const results = targets.map((svc, i) => computeSptsBatchMod(svc, i));
-    const counts = sptsBatchCounts(targets, results);
-    let touched = false;
-    targets.forEach((svc, i) => {
-      const r = results[i];
-      if (sptsBatchVals.skip && r.on && r.ip && r.port && counts[r.ip + ":" + r.port] > 1) return;
-      if (r.ip !== (svc.ip || "")) { svc.ip = r.ip; touched = true; }
-      if (r.port !== svcPort(svc)) { svc.port = r.port; touched = true; }
-      if (r.proto !== (svc.proto || "UDP")) { svc.proto = r.proto; touched = true; }
-      if (r.on !== (svc.streamOn !== false)) { svc.streamOn = r.on; touched = true; }
-    });
-    if (touched) mark();
-    sptsSelection.clear();
-    document.getElementById("ov-spts-batch-modal")?.close();
     render();
   };
 
@@ -1825,7 +1506,7 @@
   // default) so the initial showSec() below lands on the right section.
   const tabsHost = document.querySelector("[data-tabs-host]");
   if (tabsHost && window.renderConfigTabs) {
-    const tabsCtl = window.renderConfigTabs({ container: tabsHost, onChange: showSec, variant: "box" });
+    const tabsCtl = window.renderConfigTabs({ container: tabsHost, onChange: showSec });
     if (tabsCtl) currentSec = tabsCtl.getActive();
   }
 

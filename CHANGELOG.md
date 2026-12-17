@@ -8,6 +8,15 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** Ausgang, Quick settings: ein gemeinsamer Dialog für MPTS und SPTS (`outputip.html`, `openBatch` in `mip.output.js`) statt zwei fast gleicher. Ungültige IP oder Port werden rot und blockieren (bisher still ignoriert); ein Programm ohne Port bekommt in der Vorschau nicht mehr 1234 angezeigt.
+- **12-17** Gemeinsame Regeln statt Kopien (`outputStreams`/`destCounts`/`confirmDiscard` in `mip.shell.js`, `loadScan`/`runId` in `mip.config.js`): Geräteinfo und Dokumentation zeigen dieselbe Ausgangsrate wie die Übersicht (bisher die Nutzlast); ein Ausgang ohne Port gilt überall als aus und nie als doppelt; der Filter „Doppelt: Adresse“ und die Quick settings beachten SPTS und MPTS gemeinsam.
+- **12-17** Toter Code entfernt: ungenutzte Funktionen und Optionen (u. a. `mountActionBar`, `renderSearchInput`, Teile von `renderTabs`/`renderCapacityBar`), doppelte Drawer-Steuerung in `axing.js`, CSS-Klassen und 60 Texte in `lang/de.json`. Keine sichtbare Änderung.
+- **12-17** Geschwindigkeit: Typ, Name und IP je Gerät (`mip.config.js`) und die CI-Slots (`mip.processing.js`) bleiben im Speicher, statt pro Tabellenzeile neu gelesen zu werden. Suche mit 1280 Programmen: rund 1,8 s → 0,4 s.
+- **12-17** Eingaben: „Speichern“ prüft Netzwerk, SNMP, SAP, Tuner-Werte, Network ID, TSID/ONID und PIDs, markiert falsche Felder rot und speichert dann nicht (`checkFields` in `mip.shell.js`). Wartung: jede Karte speichert nur ihre eigenen Felder, beim Verlassen mit offenen Änderungen wird gefragt.
+- **12-17** LCN endet überall bei 999; Ziehen ist bei Filter oder Suche gesperrt (ergab doppelte Nummern). Ohne SAT-Datenbank endet der Suchlauf mit Meldung statt zu hängen; CSV mit Sonderzeichen in Namen korrigiert.
+- **12-17** Wartung (`mip.maintenance.js`): „Gerät“ und „Netzwerk“ laden vor dem Speichern frisch. Warum: sie überschrieben sich gegenseitig mit alten Werten.
+- **12-17** Verarbeitung: „Unreferenced PIDs“ werden gespeichert; manuelle TSID/ONID kommen im Export an; die Netzwerk-Werte (Network ID, TSID/ONID) überstehen ein Speichern im SPTS-Modus.
+- **12-17** Geräte (`mip.config.js`): der Typ wird beim Hinzufügen gespeichert statt aus der IP abgeleitet. Warum: eine IP-Änderung machte aus einem 8-00 ein 16-06 oder löschte Tuner 9–16.
 - **12-17** Verarbeitung (`mip.processing.js`): „Erweiterte Einstellungen“ ohne Speichern schließen behält die EIT-Werte (fielen auf Standard zurück); „Verwerfen“ der Netzwerk-Karte setzt auch Zuweisungen zurück, die im Remux-Modus nicht erlaubt sind.
 - **12-17** Verarbeitung (MPTS): Klick auf den Modulator eines anderen Geräts behält die Auswahl; „Tuner - MPTS zuweisen“ und Aufheben ist keine Änderung mehr; die Auswahl-Tönung verschwindet nicht mehr nach 3 s.
 - **12-17** Eingang (`mip.input.js`): bei aktivem Filter folgt die Tuner-Liste dem Suchlauf-Ergebnis. Warum: Zeilen reagierten sonst nicht mehr auf Klicks.

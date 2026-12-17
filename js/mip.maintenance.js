@@ -38,31 +38,18 @@
 
   function computeIpOutputBitrate() {
     const cfg = MipConfig.buildServicesFromScan(MipConfig.load(HID));
-    const tstype = cfg.output.tstype;
-    let total = 0;
-    if (tstype === "spts") {
-      for (let ti = 1; ti <= MipConfig.tunerCount(HID); ti++) {
-        (cfg.services[ti] || []).forEach((s) => {
-          if (!s.select || !s.ip || s.streamOn === false) return;
-          total += (s.br || 0);
-        });
-      }
-    } else {
-      const mptsBr = {}, mptsSvcCount = {};
-      for (let ti = 1; ti <= MipConfig.tunerCount(HID); ti++) {
-        (cfg.services[ti] || []).forEach((s) => {
-          if (!s.select || !s.mpts) return;
-          mptsBr[s.mpts] = (mptsBr[s.mpts] || 0) + (s.br || 0);
-          mptsSvcCount[s.mpts] = (mptsSvcCount[s.mpts] || 0) + 1;
-        });
-      }
-      (cfg.mpts || []).forEach((m) => {
-        const cnt = mptsSvcCount[m.id] || 0;
-        if (m.active === false || cnt === 0) return;
-        total += (mptsBr[m.id] || 0);
-      });
-    }
-    return total;
+    return window.outputStreams(cfg).reduce((sum, s) => sum + s.br, 0);
+  }
+
+  // Cards with edits that are not applied yet; feeds the shell's leave-page guard.
+  const dirtyCards = new Set();
+  function markCard(e) {
+    dirtyCards.add(e.currentTarget.closest("article"));
+    window.MIP_DIRTY = true;
+  }
+  function clearCard(card) {
+    dirtyCards.delete(card);
+    window.MIP_DIRTY = dirtyCards.size > 0;
   }
 
   // === Device area =================================================================
@@ -70,34 +57,31 @@
   // Output type cards share one init. Each editable article carries its own inline submit; no
   // page-wide action bar.
   function initDevice() {
-    let _devCfg = MipConfig.load(HID);
-    let _savedTsType = _devCfg.output.tstype;
-    let _savedTsip   = _devCfg.output.tsip;
-    let dirty = false;
+    // Every Apply loads the stored config afresh and sets only the fields of its own card.
+    const stored = MipConfig.load(HID);
+    let _savedTsType = stored.output.tstype;
+    let _savedTsip   = stored.output.tsip;
 
     function setVal(id, v)   { const el = $(id); if (el) el.value = (v == null ? "" : v); }
     function getVal(id)      { const el = $(id); return el ? el.value : ""; }
 
-    function mark()  { dirty = true;  }
-    function clear() { dirty = false; }
-
     function loadForm() {
-      setVal("dev-name-setting", (_devCfg.device && _devCfg.device.name) || MipConfig.model(HID));
-      setVal("tstype-sel",       _devCfg.output.tstype || "spts");
-      setVal("tsip-sel",         _devCfg.output.tsip   || 7);
-      setVal("cooling-sel",      (_devCfg.device && _devCfg.device.cooling) || "standard");
+      setVal("dev-name-setting", stored.device.name);
+      setVal("tstype-sel",       stored.output.tstype);
+      setVal("tsip-sel",         stored.output.tsip);
+      setVal("cooling-sel",      stored.device.cooling);
     }
 
-    function applyF() {
-      const name = (getVal("dev-name-setting") || "").trim() || MipConfig.model(HID);
-      if (!_devCfg.device) _devCfg.device = {};
-      _devCfg.device.name = name;
-
-      _devCfg.device.cooling = getVal("cooling-sel") || "standard";
-
-      const ok = MipConfig.save(_devCfg);
+    function applyF(e) {
+      const cfg = MipConfig.load(HID);
+      if (e.currentTarget.id === "btn-name-apply") {
+        cfg.device.name = getVal("dev-name-setting").trim() || MipConfig.model(HID);
+      } else {
+        cfg.device.cooling = getVal("cooling-sel");
+      }
+      const ok = MipConfig.save(cfg);
       if (!ok) return;  // quota toast already shown by safeLocalStorageSet
-      clear();
+      clearCard(e.currentTarget.closest("article"));
 
       if (typeof window.applyConfigToShell === "function") window.applyConfigToShell();
 
@@ -129,11 +113,12 @@
       });
       if (!ok) return;
 
-      if (dirtyType) _devCfg.output.tstype = newMode;
-      _devCfg.output.tsip = newTsip;
-      if (!MipConfig.save(_devCfg)) return;
-      _savedTsType = _devCfg.output.tstype;
-      _savedTsip   = _devCfg.output.tsip;
+      const cfg = MipConfig.load(HID);
+      if (dirtyType) cfg.output.tstype = newMode;
+      cfg.output.tsip = newTsip;
+      if (!MipConfig.save(cfg)) return;
+      _savedTsType = cfg.output.tstype;
+      _savedTsip   = cfg.output.tsip;
       if (window.showToast) {
         const msg = dirtyType
           ? t("Output type changed to") + " " + newMode.toUpperCase()
@@ -152,14 +137,14 @@
 
     function runRebootCountdown() {
       if (!window.showCountdown) {
-        setTimeout(() => { window.location.href = "index.html"; }, 1000);
+        setTimeout(() => { window.MIP_DIRTY = false; window.location.href = "index.html"; }, 1000);
         return;
       }
       window.showCountdown({
         title: t("Rebooting") + "…",
         message: t("Reconnecting") + " " + t("after reboot") + "…",
         duration: 10,
-        onComplete: () => { window.location.href = "index.html"; },
+        onComplete: () => { window.MIP_DIRTY = false; window.location.href = "index.html"; },
       });
     }
 
@@ -234,8 +219,8 @@
     }
 
     function wireEvents() {
-      const devName = $("dev-name-setting");
-      if (devName) devName.addEventListener("input", mark);
+      $("dev-name-setting").addEventListener("input", markCard);
+      ["cooling-sel", "tstype-sel", "tsip-sel"].forEach((id) => $(id).addEventListener("change", markCard));
 
       const applyRebootBtn = $("btn-apply-reboot");
       if (applyRebootBtn) applyRebootBtn.addEventListener("click", applyAndReboot);
@@ -268,25 +253,20 @@
   }
 
   // === Network form ==================================================================
-  // Interfaces (Ethernet, Neighbors), SMARTPortal, SNMP and SAP (Output group)
-  // share one form. Each editable article carries its own inline Apply button;
-  // no page-wide action bar.
+  // Ethernet, SMARTPortal, SNMP and SAP (Output group) share this code. Each card
+  // carries its own inline Apply button, which checks and saves that card only.
   function initNetwork() {
     $("neighbor-list").innerHTML = window.MIP_NEIGHBORS.map((n) =>
       `<tr><td class="font-mono">${n.ip}</td><td class="font-medium">${n.device}</td><td class="font-mono text-base-content/70">${n.inputs}</td></tr>`).join("");
-    let _nwCfg = MipConfig.load(HID);
-    let dirty = false;
 
     function setVal(id, v)  { const el = $(id); if (el) el.value = (v == null ? "" : v); }
     function setChk(id, v)  { const el = $(id); if (el) el.checked = !!v; }
     function getVal(id)     { const el = $(id); return el ? el.value : ""; }
     function getChk(id)     { const el = $(id); return el ? el.checked : false; }
 
-    function mark()  { dirty = true;  }
-    function clear() { dirty = false; }
-
     function loadForm() {
-      const nw = _nwCfg.network || {};
+      const cfg = MipConfig.load(HID);
+      const nw = cfg.network || {};
       const e1 = nw.eth1 || {};
       const e2 = nw.eth2 || {};
 
@@ -315,7 +295,7 @@
       setChk("portal-support",  sp.support);
 
       // SAP announces the output streams, so it lives in cfg.output.sap.
-      const sap = (_nwCfg.output && _nwCfg.output.sap) || {};
+      const sap = cfg.output.sap || {};
       setChk("sap-enable",   !!sap.enabled);
       setVal("sap-interval", sap.interval || 300);
 
@@ -344,44 +324,69 @@
       if (wrap) wrap.hidden = !on;
     }
 
+    function isNetmask(v) {
+      const host = ~window.ipToNum(v) >>> 0;   // must be ones only: 0…01…1
+      return v.split(".").length === 4 && v.split(".").every((x) => /^\d{1,3}$/.test(x) && +x <= 255)
+        && host !== 0xffffffff && (host & (host + 1)) === 0;
+    }
+    // Gateway, DNS and trap host may stay empty.
+    function fieldOk(el) {
+      if (el.type === "number") return window.numberInRange(el);
+      const v = el.value.trim();
+      if (/^eth\d-ip$/.test(el.id))   return window.isHostIp(v);
+      if (/^eth\d-mask$/.test(el.id)) return isNetmask(v);
+      if (/^eth\d-/.test(el.id))      return v === "" || window.isHostIp(v);
+      if (el.id === "snmp-trap-host") return v === "" || window.isHostIp(v) || /^(?=.*[a-z])[a-z\d.-]+$/i.test(v);
+      return true;
+    }
+
     function applyF(e) {
-      _nwCfg.network = {
-        eth1: {
-          dhcp: getVal("dhcp-1") === "dhcp",
-          ip: getVal("eth1-ip"), mask: getVal("eth1-mask"), gw: getVal("eth1-gw"),
-          dns1: getVal("eth1-dns1"), dns2: getVal("eth1-dns2"),
-        },
-        eth2: {
-          dhcp: getVal("dhcp-2") === "dhcp",
-          ip: getVal("eth2-ip"), mask: getVal("eth2-mask"), gw: getVal("eth2-gw"),
-          dns1: getVal("eth2-dns1"), dns2: getVal("eth2-dns2"),
-        },
-        snmp: {
-          enabled: getVal("snmp-en") === "enabled",
-          version: getVal("snmp-ver"),
-          readCommunity: getVal("snmp-read"),
-          rwCommunity:   getVal("snmp-rw"),
-          trapHost:      getVal("snmp-trap-host"),
-          trapPort: (+getVal("snmp-trap-port")) || 162,
-        },
-        smartportal: {
-          username: getVal("portal-user"),
-          key:      getVal("portal-key"),
-          location: getVal("portal-location"),
-          country:  getVal("portal-country"),
-          town:     getVal("portal-town"),
-          postal:   getVal("portal-postal"),
-          support:  getChk("portal-support"),
-        },
-      };
-      if (!_nwCfg.output) _nwCfg.output = {};
-      _nwCfg.output.sap = {
-        enabled:  getChk("sap-enable"),
-        interval: (+getVal("sap-interval")) || 300,
-      };
-      const ok = MipConfig.save(_nwCfg);
+      const card = e.currentTarget.closest("article");
+      if (!window.checkFields(card.querySelectorAll("input"), fieldOk)) return;
+      const cfg = MipConfig.load(HID);   // fresh, see initDevice
+      const nw = cfg.network;
+      // A locked or hidden number is not checked above, so only a valid one replaces the stored value.
+      const num = (id, stored) => window.numberInRange($(id)) ? +getVal(id) : stored;
+      const ip = (id) => getVal(id).trim();
+      switch (card.dataset.sec) {
+        case "ethernet":
+          ["1", "2"].forEach((n) => {
+            const eth = nw["eth" + n];
+            eth.dhcp = getVal("dhcp-" + n) === "dhcp";
+            if (!eth.dhcp) ["ip", "mask", "gw", "dns1", "dns2"].forEach((k) => { eth[k] = ip("eth" + n + "-" + k); });
+          });
+          break;
+        case "snmp":
+          nw.snmp = {
+            enabled: getVal("snmp-en") === "enabled",
+            version: getVal("snmp-ver"),
+            readCommunity: getVal("snmp-read"),
+            rwCommunity:   getVal("snmp-rw"),
+            trapHost:      ip("snmp-trap-host"),
+            trapPort:      num("snmp-trap-port", nw.snmp.trapPort),
+          };
+          break;
+        case "portal":
+          nw.smartportal = {
+            username: getVal("portal-user"),
+            key:      getVal("portal-key"),
+            location: getVal("portal-location"),
+            country:  getVal("portal-country"),
+            town:     getVal("portal-town"),
+            postal:   getVal("portal-postal"),
+            support:  getChk("portal-support"),
+          };
+          break;
+        case "sap":
+          cfg.output.sap = {
+            enabled:  getChk("sap-enable"),
+            interval: num("sap-interval", cfg.output.sap.interval),
+          };
+          break;
+      }
+      const ok = MipConfig.save(cfg);
       if (!ok) return;  // quota toast already shown by safeLocalStorageSet
-      clear();
+      clearCard(card);
       // SAP sits in the Output group, so its Apply gets its own wording.
       const isSap = e && e.currentTarget && e.currentTarget.id === "btn-sap-apply";
       if (window.showToast) window.showToast(t(isSap ? "SAP settings applied" : "Network configuration applied"), { variant: "success" });
@@ -389,26 +394,12 @@
     }
 
     function wireEvents() {
-      const dhcpSels = ["dhcp-1", "dhcp-2"];
-      dhcpSels.forEach((id) => {
-        const el = $(id);
-        if (el) el.addEventListener("change", () => { onDhcp(id.endsWith("-1") ? 1 : 2); mark(); });
-      });
-      const snmpEn = $("snmp-en");
-      if (snmpEn) snmpEn.addEventListener("change", () => { onSnmp(); mark(); });
+      ["1", "2"].forEach((n) => $("dhcp-" + n).addEventListener("change", () => onDhcp(n)));
+      $("snmp-en").addEventListener("change", onSnmp);
+      $("sap-enable").addEventListener("change", onSapToggle);
 
-      const sapEn = $("sap-enable");
-      if (sapEn) sapEn.addEventListener("change", () => { onSapToggle(); mark(); });
-
-      // Ethernet, Neighbors, SMARTPortal, SNMP and SAP sit in different areas but are one form.
-      document.querySelectorAll('article:is([data-sec="ethernet"], [data-sec="neighbors"], [data-sec="portal"], [data-sec="snmp"], [data-sec="sap"]) :is(input, select)')
-        .forEach((el) => {
-          if (dhcpSels.indexOf(el.id) >= 0) return;
-          if (el.id === "snmp-en") return;
-          if (el.id === "sap-enable") return;
-          const evt = (el.tagName === "SELECT" || el.type === "checkbox") ? "change" : "input";
-          el.addEventListener(evt, mark);
-        });
+      document.querySelectorAll('article:is([data-sec="ethernet"], [data-sec="portal"], [data-sec="snmp"], [data-sec="sap"]) :is(input, select)')
+        .forEach((el) => el.addEventListener("input", markCard));
 
       ["btn-eth-apply", "btn-portal-apply", "btn-snmp-apply", "btn-sap-apply"]
         .forEach((id) => { const b = $(id); if (b) b.addEventListener("click", applyF); });
@@ -469,8 +460,7 @@
       let hasUnicable = false;
       for (let i = 1; i <= MipConfig.tunerCount(HID); i++) {
         const tc = cfg.tuners[String(i)] || null;
-        let sc = null;
-        try { sc = JSON.parse(localStorage.getItem(MipConfig.scanKey(HID, i))); } catch (e) {}
+        const sc = MipConfig.loadScan(HID, i);
         const en = tc ? tc.inputSignal !== "off" : false;
         const sig = sc ? sc.signal : null;
         const locked = window.isLocked(sig && sig.status);
@@ -520,17 +510,11 @@
       const svcName = window.svcName, svcSid = window.svcSid;
       if (TSTYPE === "spts") {
         streamCols = 9;
-        const rows = [];
-        for (let t2 = 1; t2 <= MipConfig.tunerCount(HID); t2++) {
-          (cfg.services[t2] || []).forEach((s) => {
-            if (!s.select || !s.ip) return;
-            rows.push({
-              lcn: +s.lcn || 0, ip: s.ip, port: s.port, proto: s.proto || "UDP",
-              on: s.streamOn !== false, name: svcName(s), sid: svcSid(s) || "",
-              br: s.br || 0, tsId: s.tsId || 0, onId: s.onId || 0,
-            });
-          });
-        }
+        const rows = window.outputStreams(cfg).filter(({ src }) => src.ip).map(({ src: s, on, br }) => ({
+          lcn: +s.lcn || 0, ip: s.ip, port: s.port, proto: s.proto || "UDP",
+          on, name: svcName(s), sid: svcSid(s) || "",
+          br, tsId: s.tsId || 0, onId: s.onId || 0,
+        }));
         rows.sort((a, b) => {
           const la = a.lcn || Infinity, lb = b.lcn || Infinity;
           return la - lb || window.ipToNum(a.ip) - window.ipToNum(b.ip) || a.port - b.port;
@@ -539,23 +523,13 @@
           const modeLabel = r.on ? r.proto : t("Off");
           streamRows += "<tr" + (r.on ? "" : ' class="row-dim"') + "><td>S" + (i + 1) + "</td><td>"
             + escapeHtml(modeLabel) + "</td><td>" + escapeHtml(r.ip) + "</td><td>" + escapeHtml(r.port) + "</td><td>"
-            + escapeHtml(r.name) + "</td><td>" + (r.on ? r.br : 0).toFixed(1) + " Mbps</td><td>"
+            + escapeHtml(r.name) + "</td><td>" + r.br.toFixed(1) + " Mbps</td><td>"
             + escapeHtml(r.sid) + "</td><td>" + escapeHtml(r.tsId) + "</td><td>" + escapeHtml(r.onId) + "</td></tr>";
         });
       } else {
         streamCols = 7;
-        const mptsBr = {};
-        for (let t3 = 1; t3 <= MipConfig.tunerCount(HID); t3++) {
-          (cfg.services[t3] || []).forEach((s) => {
-            if (!s.select || !s.mpts) return;
-            mptsBr[s.mpts] = (mptsBr[s.mpts] || 0) + (s.br || 0);
-          });
-        }
-        (cfg.mpts || []).slice().sort((a, b) => a.id - b.id).forEach((m) => {
-          const on = m.active !== false && window.isValidDestIp(m.ip) && window.isValidPort(m.port)
-            && (m.proto === "UDP" || m.proto === "RTP");
+        window.outputStreams(cfg).sort((a, b) => a.src.id - b.src.id).forEach(({ src: m, on, br }) => {
           const mIds = MipConfig.resolveMptsIds(cfg, m.id);
-          const br = on ? (mptsBr[m.id] || 0) : 0;
           const modeLabel = on ? (m.proto || "UDP") : t("Off");
           streamRows += "<tr" + (on ? "" : ' class="row-dim"') + "><td>M" + m.id + "</td><td>"
             + escapeHtml(modeLabel) + "</td><td>" + escapeHtml(m.ip || "") + "</td><td>" + escapeHtml(m.port || "") + "</td><td>"
@@ -696,7 +670,7 @@
         MipConfig.applyImport(imported);
         if (window.showToast) window.showToast(t("Configuration imported from") + " " + file.name, { variant: "success" });
         if (window.addLog)    window.addLog("warn", "Config imported from " + file.name + " — all settings overwritten");
-        setTimeout(() => { window.location.href = "inputrf.html?autoscan=1"; }, 500);
+        setTimeout(() => { window.MIP_DIRTY = false; window.location.href = "inputrf.html?autoscan=1"; }, 500);
       };
       reader.readAsText(file);
     }
@@ -714,7 +688,7 @@
       MipConfig.clearAll(HID);
       if (window.showToast) window.showToast(t("Configuration cleared"), { variant: "warning" });
       if (window.addLog)    window.addLog("warn", "Configuration cleared by admin — all inputs/outputs deactivated");
-      setTimeout(() => { window.location.reload(); }, 500);
+      setTimeout(() => { window.MIP_DIRTY = false; window.location.reload(); }, 500);
     }
 
     // Manual file upload is disabled — SAT-DB is only updatable via the
@@ -1314,14 +1288,14 @@
 
     function runRebootCountdown() {
       if (!window.showCountdown) {
-        setTimeout(() => { window.location.href = "index.html"; }, 1000);
+        setTimeout(() => { window.MIP_DIRTY = false; window.location.href = "index.html"; }, 1000);
         return;
       }
       window.showCountdown({
         title: t("Rebooting") + "…",
         message: t("Reconnecting") + " " + t("after reboot") + "…",
         duration: 10,
-        onComplete: () => { window.location.href = "index.html"; },
+        onComplete: () => { window.MIP_DIRTY = false; window.location.href = "index.html"; },
       });
     }
 

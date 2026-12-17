@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.610">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.611">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -109,6 +109,7 @@ code {
         <li><em>Apply</em> saves your changes. <em>Discard</em> restores the saved state.</li>
         <li>A yellow line above the buttons means there are unsaved changes.</li>
         <li>If you leave the page before saving, you are asked.</li>
+        <li>Invalid values are marked red. Nothing is saved until everything is correct.</li>
       </ul>
     </section>
     <section>
@@ -259,7 +260,7 @@ code {
 <ul class="list-disc">
   <li>The list holds all selected programs.</li>
   <li><strong>Change a number:</strong> type into the field. If it is taken, you are asked.</li>
-  <li><strong>Change the order:</strong> drag the handle. Under <em>Options</em> choose insert or swap.</li>
+  <li><strong>Change the order:</strong> drag the handle. Under <em>Options</em> choose insert or swap. Not possible while a filter or search is active.</li>
   <li><strong>Many at once:</strong> click programs, then <em>Number selected…</em>.</li>
   <li><strong>Programs from elsewhere:</strong> add them with <strong>+</strong>.</li>
   <li><strong>Filter:</strong> for example programs without a number or with duplicate numbers.</li>

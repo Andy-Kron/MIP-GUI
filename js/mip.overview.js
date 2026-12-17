@@ -19,8 +19,7 @@
 
   const t = window.t;
   const $ = window.$;
-  const TC = window.MipConfig.TUNER_COUNT;
-  const runningId = (h, n) => (h - 1) * TC + n;   // id used by Input/Output deep links
+  const runId = window.MipConfig.runId;   // id used by Input/Output deep links
   // Headend filter: "all" or an id (shared with Input and Output).
   let heFilter = +localStorage.getItem("mip-headend-filter") || "all";
   if (heFilter !== "all" && !window.MipConfig.headends().includes(heFilter)) heFilter = "all";
@@ -35,9 +34,7 @@
   // === Data model ================================================================
 
   function loadTunerView(h, ti, cfg) {
-    let scan = null;
-    const scanRaw = localStorage.getItem(MipConfig.scanKey(h, ti));
-    if (scanRaw) { try { scan = JSON.parse(scanRaw); } catch (e) {} }
+    const scan = MipConfig.loadScan(h, ti);
     return {
       hid: h,
       n: ti,
@@ -57,25 +54,16 @@
     };
   }
 
+  // Selected + a destination is enough to list a program — including ones whose
+  // Output mode is Off, so the table doubles as a full routing overview. The
+  // program total counts ON streams only, matching what is transmitted.
   function buildSptsStreams(mipCfg) {
-    const streams = [];
-    for (let ti = 1; ti <= MipConfig.tunerCount(mipCfg.hid); ti++) {
-      (mipCfg.services[ti] || []).forEach((s) => {
-        // Selected + a destination is enough to list the row — including ones
-        // whose Output mode is Off, so the table doubles as a full routing
-        // overview. Bitrate/program totals count ON streams only, matching
-        // what's actually being transmitted.
-        if (!s.select || !s.ip) return;
-        const on = s.streamOn !== false;
-        streams.push({
-          hid: mipCfg.hid, tuner: runningId(mipCfg.hid, ti), id: s.id,
-          sid: window.svcSid(s), name: window.svcName(s),
-          ip: s.ip, port: s.port, proto: s.proto || "UDP", on,
-          type: "SPTS", br: s.br || 0, lcn: +s.lcn || 0,
-        });
-      });
-    }
-    return streams;
+    return window.outputStreams(mipCfg).filter(({ src }) => src.ip).map(({ src, tuner, on, br }) => ({
+      hid: mipCfg.hid, tuner: runId(mipCfg.hid, tuner), id: src.id,
+      sid: window.svcSid(src), name: window.svcName(src),
+      ip: src.ip, port: src.port, proto: src.proto || "UDP", on,
+      type: "SPTS", br, lcn: +src.lcn || 0,
+    }));
   }
 
   // Combined EIT multicast (Processing EIT-card, SPTS only) — a monitoring
@@ -90,37 +78,15 @@
 
   // A model has a fixed number of hardware outputs (mptsCount) — mirror SPTS' "list everything,
   // dim what's off" so the table doubles as a full routing overview here too.
-  // An output counts as ON when toggled on (active !== false) with a valid
-  // destination IP + port + protocol; empty modulators (cnt === 0) still
-  // qualify as ON — a valid empty MPTS is a real active output.
+  // Empty modulators still qualify as ON — a valid empty MPTS is a real active output.
   function buildMptsStreams(mipCfg) {
-    const streams = [];
-    const mptsBr = {}, mptsSvcCount = {};
-    for (let ti = 1; ti <= MipConfig.tunerCount(mipCfg.hid); ti++) {
-      (mipCfg.services[ti] || []).forEach((s) => {
-        if (!s.select || !s.mpts) return;
-        mptsBr[s.mpts] = (mptsBr[s.mpts] || 0) + (s.br || 0);
-        mptsSvcCount[s.mpts] = (mptsSvcCount[s.mpts] || 0) + 1;
-      });
-    }
-    (mipCfg.mpts || []).forEach((m) => {
-      const cnt = mptsSvcCount[m.id] || 0;
-      const on = m.active !== false && window.isValidDestIp(m.ip) && window.isValidPort(m.port)
-        && (m.proto === "UDP" || m.proto === "RTP");
-      const br = +window.mptsOutputBitrate(m, mptsBr[m.id] || 0);   // output rate, not payload
-      streams.push({
-        hid: mipCfg.hid, t: "M" + m.id, mptsId: runningId(mipCfg.hid, m.id),
-        name: m.alias || (cnt + " " + t("programs")),
-        ip: m.ip, port: m.port, proto: m.proto || "UDP", on,
-        type: "MPTS", br,
-      });
-    });
-    return streams;
+    return window.outputStreams(mipCfg).map(({ src: m, programs, on, br }) => ({
+      hid: mipCfg.hid, t: "M" + m.id, mptsId: runId(mipCfg.hid, m.id),
+      name: m.alias || (programs + " " + t("programs")),
+      ip: m.ip, port: m.port, proto: m.proto || "UDP", on,
+      type: "MPTS", br,
+    }));
   }
-
-  // Same rule as Output: a destination is IP and port, and only streams that are
-  // on can collide.
-  const destKey = (s) => s.ip + ":" + (+s.port || 1234);
 
   // Tuners and streams of every headend in view; duplicate destinations are
   // determined over all headends, filtered or not.
@@ -128,17 +94,15 @@
     const headends = window.MipConfig.headends();
     const cfgs = headends.map((h) => window.MipConfig.buildServicesFromScan(window.MipConfig.load(h)));
     const inView = (h) => heFilter === "all" || heFilter === h;
-    const tuners = [], spts = [], mpts = [], combinedEit = [], destCount = {};
+    const tuners = [], spts = [], mpts = [], combinedEit = [];
     cfgs.forEach((cfg) => {
       const h = cfg.hid;
       const isSpts = cfg.output.tstype === "spts";
-      const streams = isSpts ? buildSptsStreams(cfg) : buildMptsStreams(cfg);
-      streams.forEach((s) => { if (s.on && s.ip) destCount[destKey(s)] = (destCount[destKey(s)] || 0) + 1; });
       if (!inView(h)) return;
       for (let ti = 1; ti <= MipConfig.tunerCount(h); ti++) {
         tuners.push(loadTunerView(h, ti, cfg.tuners[String(ti)] || null));
       }
-      (isSpts ? spts : mpts).push(...streams);
+      if (isSpts) spts.push(...buildSptsStreams(cfg)); else mpts.push(...buildMptsStreams(cfg));
       const eit = isSpts ? buildCombinedEitRow(cfg) : null;
       if (eit) combinedEit.push(Object.assign({ hid: h }, eit));
     });
@@ -148,12 +112,10 @@
     });
     spts.forEach((s, i) => { s.t = "S" + (i + 1); });
     const streams = spts.concat(mpts);
-    const dupDests = {};
-    for (const key in destCount) if (destCount[key] > 1) dupDests[key] = true;
     // Columns follow SPTS as soon as one SPTS headend is in view.
     const mode = cfgs.some((c) => inView(c.hid) && c.output.tstype === "spts") ? "spts" : "mpts";
     return {
-      cfgs: cfgs.filter((c) => inView(c.hid)), mode, tuners, streams, dupDests, combinedEit,
+      cfgs: cfgs.filter((c) => inView(c.hid)), mode, tuners, streams, destCounts: window.destCounts(cfgs), combinedEit,
       activeStreamCount: streams.filter((s) => s.on).length,
     };
   }
@@ -265,7 +227,7 @@
                 || tu.lnbMode === "en50607-sky"   || tu.lnbMode === "unicable-custom";
     const hasSat = isSat && (tu.lnbMode === "diseqc" || isJess);
 
-    const levelText = hasSignal ? Math.round(tu.sig.level) + " dBµV" : "—";
+    const levelText = hasSignal && tu.sig.level != null ? Math.round(tu.sig.level) + " dBµV" : "—";
     const merRaw = tu.sig ? tu.sig.mer : null;
     const merText = hasSignal && merRaw != null ? Math.round(merRaw) + " dB" : "—";
     let berText = "—";
@@ -329,7 +291,7 @@
     thead.innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>`;
   }
 
-  function renderStreamRow(s, TSTYPE, dupDests) {
+  function renderStreamRow(s, TSTYPE, destCounts) {
     // Both modes land on the Output tab (editable there) — deep-link with a
     // highlight so the target row flashes, same effect Output's own
     // "Open in Processing" link uses. mip.output.js already parses
@@ -348,11 +310,11 @@
     const idCell = `<td><a class="link font-mono" href="${href}" title="${label}">${s.t}</a></td>`;
     const modeCell = `<td>${modeLabel}</td>`;
     // Duplicate destination: warning colour + tooltip
-    const ipCell = !off && dupDests[destKey(s)]
+    const ipCell = !off && destCounts[window.destKey(s)] > 1
       ? `<td class="text-warning" title="${t("Duplicate destination")}">${s.ip}</td>`
       : `<td>${s.ip}</td>`;
     const portCell = `<td>${s.port}</td>`;
-    const bitrateCell = `<td>${(off ? 0 : s.br).toFixed(1)} Mbps</td>`;
+    const bitrateCell = `<td>${s.br.toFixed(1)} Mbps</td>`;
 
     if (TSTYPE === "spts") {
       const nameCell = `<td>${window.escapeHtml(s.name)}</td>`;
@@ -381,7 +343,7 @@
       </tr>`;
   }
 
-  function renderStreamsTable({ streams, mode, dupDests, activeStreamCount, combinedEit }) {
+  function renderStreamsTable({ streams, mode, destCounts, activeStreamCount, combinedEit }) {
     const tbody = $("overview-streams-tbody");
     const countEl = $("overview-streams-count");
     if (!tbody) return;
@@ -393,9 +355,9 @@
       tbody.innerHTML = window.emptyRow(colspan, `${t("No output streams")} — ${t("scan tuners in Input first")}`);
     } else {
       // Off MPTS outputs may have no destination at all (empty string); those
-      // never enter dupDests. EIT rows are monitoring-only and excluded from the
+      // never enter destCounts. EIT rows are monitoring-only and excluded from the
       // "{active} / {total}" count — same convention as the Output tab.
-      tbody.innerHTML = streams.map((s) => renderStreamRow(s, mode, dupDests)).join("")
+      tbody.innerHTML = streams.map((s) => renderStreamRow(s, mode, destCounts)).join("")
         + combinedEit.map(renderCombinedEitOverviewRow).join("");
     }
     // Active/total hint mirrors the Tuner inputs card ("N / M").

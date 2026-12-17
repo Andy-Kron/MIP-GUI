@@ -37,19 +37,16 @@
   }
 
   // === All devices (LCN tab) ========================================================
-  // LCN and the program table span several headends and address tuners by a
-  // running id: (headend - 1) * 16 + tuner number.
-  const TC = MipConfig.TUNER_COUNT;
+  // LCN and the program table span several headends and address tuners by a running id.
+  const { runId, hidOf, numOf } = MipConfig;
   const HEADENDS = MipConfig.headends();
   const MULTI = HEADENDS.length > 1;
   const CFGS = {};
   HEADENDS.forEach((h) => {
     CFGS[h] = h === HID ? CFG : MipConfig.buildServicesFromScan(MipConfig.load(h));
   });
-  const hidOf = (id) => Math.floor((id - 1) / TC) + 1;
-  const numOf = (id) => ((id - 1) % TC) + 1;
   const LCN_TUNERS = HEADENDS.flatMap((h) =>
-    (h === HID ? TUNERS : MipConfig.loadTuners(h)).map((tn) => ({ n: (h - 1) * TC + tn.n })));
+    (h === HID ? TUNERS : MipConfig.loadTuners(h)).map((tn) => ({ n: runId(h, tn.n) })));
   const lcnCfg = (id) => CFGS[hidOf(id)];
   const lcnSvcs = (id) => lcnCfg(id).services[numOf(id)] || [];
   const lcnService = (id, sid) => lcnSvcs(id).find((s) => s.id === +sid);
@@ -60,9 +57,9 @@
   // Program rows by tuner id; the arrays are the headends' own service lists.
   const SVC = {};
   LIST_HES.forEach((h) => {
-    for (const tk in CFGS[h].services) SVC[(h - 1) * TC + +tk] = CFGS[h].services[tk];
+    for (const tk in CFGS[h].services) SVC[runId(h, +tk)] = CFGS[h].services[tk];
   });
-  const ownId = (n) => (HID - 1) * TC + n;   // tuner n of HID
+  const ownId = (n) => runId(HID, n);   // tuner n of HID
   const tunerOn = (id) => {
     const tc = CFGS[hidOf(id)].tuners[String(numOf(id))];
     return !!tc && tc.inputSignal !== "off";
@@ -91,21 +88,17 @@
     return MipConfig.save(CFG) && others.every((h) => MipConfig.save(CFGS[h])) && MipConfig.saveSite(SITE);
   }
 
-  let CAM_SLOTS = {};
-  function loadCamSlots() {
-    try {
-      const d = JSON.parse(localStorage.getItem(MipConfig.camKey(HID)));
-      CAM_SLOTS = (d && d.slots) ? d.slots : {};
-    } catch (e) { CAM_SLOTS = {}; }
-  }
-  loadCamSlots();
+  // CI hardware per headend, read once; the storage listener below drops it.
+  let camSlots = {};
   function camSlotsOf(h) {
-    if (h === HID) return CAM_SLOTS;
-    try { return JSON.parse(localStorage.getItem(MipConfig.camKey(h))).slots || {}; } catch (e) { return {}; }
+    if (!camSlots[h]) {
+      try { camSlots[h] = JSON.parse(localStorage.getItem(MipConfig.camKey(h))).slots || {}; } catch (e) { camSlots[h] = {}; }
+    }
+    return camSlots[h];
   }
 
   // `slots` = CI hardware of the service's headend (default: the current one).
-  function isDescrambling(svc, slots = CAM_SLOTS) {
+  function isDescrambling(svc, slots = camSlotsOf(HID)) {
     if (svc.crypt !== "CA" || !svc.decrypt) return false;
     const slot = slots[String(svc.decrypt)];
     return slot && slot.status === "active";
@@ -142,7 +135,6 @@
   let cryptFilter = "all"; // 'all' | 'FTA' | 'CA'
   let camFilter = "all"; // 'all' | 'any' (assigned to some CI) | 'none' (assigned to no CI) | CI slot number
   let outputFilter = "all"; // 'all' | 'unassigned' | modulator id (MPTS mode only)
-  let dirty = false;
 
   // Active sub-section (mirrors ?sec=). Initialised from URL in init().
   let currentSec = "services";
@@ -421,20 +413,6 @@
     document.getElementById("tsp-mpts-assign-pop")?.hidePopover();
   };
 
-  // Inner content of the program-name cell — name truncate + type/crypt sub-line.
-  // Shared by the MPTS table (<td>) and the SPTS grid (<div>). Thin wrapper over
-  // the shell's renderSvcNameCell; the tuner link is emitted only in MPTS mode.
-  // The caller owns the dim state (opacity-80 when deselected) on its wrapper.
-  function nameCellInner(svc, withBitrate, tN) {
-    return window.renderSvcNameCell(svc, {
-      withBitrate: !!withBitrate,
-      tuner: (TSTYPE === "mpts" && tN) ? tN : null,
-      // Both SPTS and MPTS grids have dedicated Type/Encryption columns now —
-      // the sub-line would just repeat them.
-      showTypeCrypt: false,
-    });
-  }
-
   // Edit button — opens the service-detail modal. Shared by table + grid.
   // Grid (SPTS) uses btn-sm, table (MPTS) stays btn-xs.
   function editControlHtml(tN, svc, size = "btn-xs") {
@@ -476,15 +454,6 @@
     s.select = on ? 1 : 0;
     renderTable();
   };
-
-  // Empty-state block shown when an active filter/search matches no
-  // services. No reset button — the chip row above already has "Reset all"
-  // whenever a filter is active, a button here would be redundant.
-  function emptyStateHtml() {
-    return '<div class="tsp-grid-empty flex flex-col items-center gap-3 py-10 text-center">' +
-      '<span class="text-base-content/70">' + t("No services match the current filters") + "</span>" +
-      "</div>";
-  }
 
   // Clear the program search + every filter (tuner, type, crypt, selection, MPTS
   // output/filter) and re-render.
@@ -534,8 +503,7 @@
   const COL_LG = "hidden lg:table-cell";
   // Columns of the detail row (only shown below 48rem).
   // (MPTS has no checkbox column.)
-  const colCount = () => !window.matchMedia("(min-width: 40rem)").matches ? (TSTYPE === "mpts" ? 2 : 3)
-    : TSTYPE === "mpts" ? 4 : 4;
+  const colCount = () => !window.matchMedia("(min-width: 40rem)").matches ? (TSTYPE === "mpts" ? 2 : 3) : 4;
 
   // Detail row: one clone of #program-detail-template, placed under its program.
   // MPTS button and CAM select come from the same builders as the table cells.
@@ -565,6 +533,7 @@
     // MPTS: no checkbox, a click on the name cell selects (Shift = range), the tint shows it (see
     // wireMgridRowPick). SPTS: the checkbox is the output flag (pending until Apply).
     const boxLabel = t("Include in TS output") + ": " + svcName(svc);
+    const name = escapeHtml(svcName(svc));
     const tm = window.svcTypeMeta(svc);
     const crypt = window.svcCryptMeta(svc).label;
     return `<tr class="${cls}" data-key="${key}" data-tn="${tN}" data-sid="${svc.id}"${mpts ? ` aria-selected="${checked}"` : ""}>
@@ -574,7 +543,7 @@
       ${MULTI ? `<td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>` : ""}
       <td class="${COL_MD}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
-      <td class="tsp-c-name text-base${mpts ? " cursor-pointer" : ""}">${nameCellInner(svc, false)}
+      <td class="tsp-c-name text-base${mpts ? " cursor-pointer" : ""}"><span class="truncate min-w-0" title="${name}">${name}</span>
         <div class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_LG} ${tm.cls}">${tm.label}</td>
       <td class="${COL_LG}">${crypt}</td>
@@ -825,9 +794,9 @@
     `<button type="button" class="btn btn-sm px-0 ${on ? "btn-active border-warning" : ""} ${span}" data-v="${value}" aria-pressed="${on}" onclick="${handler}('${value}')">${label}</button>`;
   function tspTunerGrid(cols) {
     // The filtered headend's tuners, else the largest headend's.
-    const TC = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
+    const tuners = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
     let h = gridBtn("filterTuner", 0, t("All tuners"), currentFilter === 0, "col-span-full");
-    for (let i = 1; i <= TC; i++) h += gridBtn("filterTuner", i, i, currentFilter === i);
+    for (let i = 1; i <= tuners; i++) h += gridBtn("filterTuner", i, i, currentFilter === i);
     return `<div class="grid gap-2 ${cols}">${h}</div>`;
   }
   function tspCamGrid(cols) {
@@ -972,12 +941,7 @@
       renderTable();
       return;
     }
-    if (window.MIP_DIRTY && !(await window.confirmDialog({
-      title: t("Unsaved changes"),
-      message: t("Discard unsaved changes and switch the device?"),
-      confirmText: t("Discard"),
-      variant: "warning",
-    }))) { syncTspFilterModal(); return; }
+    if (window.MIP_DIRTY && !(await window.confirmDiscard("Discard unsaved changes and switch the device?"))) { syncTspFilterModal(); return; }
     window.MIP_DIRTY = false;
     const url = new URL(window.location.href);
     url.searchParams.set("he", h);
@@ -999,7 +963,6 @@
   const selection = new Set();
   const selKey = (tN, sid) => "T" + tN + "_" + sid;
   const isSelected = (tN, sid) => selection.has(selKey(tN, sid));
-  const selectionCount = () => selection.size;
   function toggleSel(tN, sid) {
     const k = selKey(tN, sid);
     if (selection.has(k)) selection.delete(k); else selection.add(k);
@@ -1204,10 +1167,6 @@
     });
   }
 
-  // Rebuild the action-bar selection segment (pill · unassign · hint — MPTS
-  // only; SPTS has no bulk action left in Processing, destination edits live
-  // on the Output tab). Called at the end of every renderTable(); uses t()
-  // inline so it re-resolves per call.
   // Dirty cue on the two table-card feet (Programs incl. SI/PSI · LCN), the sub-tab pips and the leave guard.
   // Discard/Apply stay clickable regardless — no disabled-gating, same as Input/Output.
   const servicesDirty = () => changeCountServices() > 0 || (!ownSipsiApply() && sipsiDirty());
@@ -1274,19 +1233,6 @@
     else s.select = unassignedSelect(t, +sid);
     renderTable();
     flashSvcRow(t, +sid);
-    mark();
-  };
-
-  window.setGroupMpts = function (t, v) {
-    if (v === "" || v == null) return;
-    const next = +v || 0;
-    (SVC[t] || []).forEach((s) => {
-      s.mpts = next;
-      if (next) s.select = 1;
-      else s.select = 0;
-    });
-    renderTable();
-    (SVC[t] || []).forEach((s) => flashSvcRow(t, s.id));
     mark();
   };
 
@@ -1735,7 +1681,7 @@
         '<div class="join w-full">' +
         '<button type="button" id="netid-mode-auto" class="btn join-item flex-1" onclick="setNetIdMode(false)" data-i18n="Auto">' + t("Auto") + "</button>" +
         '<button type="button" id="netid-mode-manual" class="btn join-item flex-1" onclick="setNetIdMode(true)" data-i18n="Manual">' + t("Manual") + "</button>" +
-        '<input type="text" inputmode="numeric" id="netid-val" class="join-item input flex-1 basis-0 min-w-18" value="Auto" disabled oninput="validateNetId(this)" onchange="netIdChanged()">' +
+        '<input type="text" inputmode="numeric" id="netid-val" class="join-item input flex-1 basis-0 min-w-18" value="Auto" min="1" max="65535" disabled oninput="validateNetId(this)" onchange="netIdChanged()">' +
         "</div></fieldset>" +
         '<fieldset class="fieldset min-[576px]:col-span-2">' +
         '<legend class="fieldset-legend">' + t("Network name") + "</legend>" +
@@ -1861,23 +1807,6 @@
     renderNitModTable();
   }
 
-  function getScanTsParams(tunerNum) {
-    try {
-      const raw = localStorage.getItem(MipConfig.scanKey(HID, tunerNum));
-      if (!raw) return null;
-      const scan = JSON.parse(raw);
-      return { tsId: scan.tsId || 0, onId: scan.onId || 0 };
-    } catch (e) { return null; }
-  }
-
-  // Remux mode (Auto Network ID) ties M{n} to tuner n 1:1, so the auto TSID/
-  // ONID source is unambiguous: tuner n's own scanned transponder. No scanned
-  // transponder (tuner never locked, or no scan cache) → 0/0, not a
-  // synthesized placeholder id.
-  function getAutoNitValues(mptsId) {
-    return getScanTsParams(mptsId) || { tsId: 0, onId: 0 };
-  }
-
   function renderNitModTable() {
     const grid = document.getElementById("nit-mod-grid");
     if (!grid) return;
@@ -1887,7 +1816,8 @@
     MPTS.forEach((m) => {
       // TSID/ONID follow the single global Auto/Manual select (next to Network ID).
       const modCfg = mods[String(m.id)] || {};
-      const autoVals = getAutoNitValues(m.id);
+      // Remux mode ties M{n} to tuner n, so its ids are those of that tuner's scan (0/0 without one).
+      const autoVals = MipConfig.getTunerScanIds(m.id, CFG);
       const tsidVal = mode === "auto" ? autoVals.tsId : (modCfg.tsidVal || 0);
       const onidVal = mode === "auto" ? autoVals.onId : (modCfg.onidVal || 0);
       html +=
@@ -2060,6 +1990,11 @@
     if (netidVal && manual) validateNetId(netidVal);
     const netName = document.getElementById("net-name");
     if (netName) netName.value = nit.netname || "";
+    const unrefBody = document.getElementById("unref-tbody");
+    if (unrefBody) {
+      unrefBody.replaceChildren(...(sipsi.unrefPids || []).map(unrefRow));
+      syncUnrefEmpty();
+    }
   }
 
   // Read the SI/PSI form straight from the DOM into a plain object — shared by
@@ -2082,25 +2017,19 @@
     return {
       eit: collectEitValues(),
       sdt: collectSdtValues(),
-      nit: {
+      // SPTS has no NIT form: keep what is stored for a later switch back to MPTS.
+      nit: !netidManual ? CFG.sipsi.nit : {
         mode: manual ? "manual" : "auto",
         netid: manual && netidVal ? (+netidVal.value || 0) : 0,
         netname: netName ? netName.value : "",
         modulators,
       },
+      unrefPids: collectUnrefPids(),
     };
   }
 
   function saveSipsiToConfig() {
-    if (!CFG.sipsi) CFG.sipsi = {};
-    const v = collectSipsiValues();
-    CFG.sipsi.eit = v.eit;
-    CFG.sipsi.sdt = v.sdt;
-    if (!CFG.sipsi.nit) CFG.sipsi.nit = {};
-    CFG.sipsi.nit.mode = v.nit.mode;
-    CFG.sipsi.nit.netid = v.nit.netid;
-    CFG.sipsi.nit.netname = v.nit.netname;
-    CFG.sipsi.nit.modulators = v.nit.modulators;
+    CFG.sipsi = collectSipsiValues();
   }
 
   // Dirty-tracking baseline for the SI/PSI form — parallels the service-row
@@ -2113,14 +2042,7 @@
   }
   function restoreSipsiSnapshot() {
     if (!_snapSipsi) return;
-    if (!CFG.sipsi) CFG.sipsi = {};
-    CFG.sipsi.eit = _snapSipsi.eit;
-    CFG.sipsi.sdt = _snapSipsi.sdt;
-    if (!CFG.sipsi.nit) CFG.sipsi.nit = {};
-    CFG.sipsi.nit.mode = _snapSipsi.nit.mode;
-    CFG.sipsi.nit.netid = _snapSipsi.nit.netid;
-    CFG.sipsi.nit.netname = _snapSipsi.nit.netname;
-    CFG.sipsi.nit.modulators = _snapSipsi.nit.modulators;
+    CFG.sipsi = JSON.parse(JSON.stringify(_snapSipsi));
     loadSipsiValues();
     renderNitModTable();
   }
@@ -2142,13 +2064,13 @@
     _sipsiModalSnapshot = body && {
       fields: [...body.querySelectorAll("input,select")].map((el) => [el, el.value, el.checked]),
       unrefNodes: [...(document.getElementById("unref-tbody")?.children || [])],
-      unrefRows,
     };
     _sipsiModalApplied = false;
     document.getElementById("tsp-advanced-modal")?.showModal();
   };
 
   window.applySipsiModal = function () {
+    if (!window.checkFields(document.querySelectorAll("[data-sipsi-body] input[type=number]"))) return;
     _sipsiModalApplied = true;
     document.getElementById("tsp-advanced-modal")?.close();
   };
@@ -2157,35 +2079,53 @@
     document.getElementById("tsp-advanced-modal")?.close();
   };
 
-  let unrefRows = [], unrefId = 0;
-  window.addUnrefPid = function () {
-    const id = ++unrefId;
-    unrefRows = [...unrefRows, id];
-    const e = document.getElementById("unref-empty-row");
-    if (e) e.remove();
+  // Unreferenced PIDs: the table rows are the form; one row = {tuner, pid, mpts, outPid},
+  // an empty PID field is null.
+  function unrefRow({ tuner, pid, mpts, outPid }) {
+    const options = (list, prefix, sel) => list.map((x) => {
+      const n = x.n || x.id;
+      return '<option value="' + n + '"' + (n === sel ? " selected" : "") + ">" + prefix + n + "</option>";
+    }).join("");
+    const pidInput = (v) => '<input class="input font-mono w-24" type="number" placeholder="0" min="0" max="8190" value="' +
+      escapeHtml(v ?? "") + '" onchange="mark()">';
     const tr = document.createElement("tr");
-    tr.id = "unref-row-" + id;
-    const tunerOpts = TUNERS.map((tn) => '<option value="' + tn.n + '">T' + tn.n + "</option>").join("");
-    const mptsOpts = MPTS.map((m) => '<option value="' + m.id + '">M' + m.id + "</option>").join("");
+    tr.dataset.unref = "";
+    // All tuners, not just the enabled ones: a saved row keeps its tuner while that is off.
     tr.innerHTML =
-      '<td><select class="select" onchange="mark()">' + tunerOpts + "</select></td>" +
-      '<td><input class="input font-mono w-24" type="number" placeholder="0" min="0" max="8190" onchange="mark()"></td>' +
-      '<td><select class="select" onchange="mark()">' + mptsOpts + "</select></td>" +
-      '<td><input class="input font-mono w-24" type="number" placeholder="0" min="0" max="8190" onchange="mark()"></td>' +
+      '<td><select class="select" onchange="mark()">' + options(ALL_TUNERS, "T", tuner) + "</select></td>" +
+      "<td>" + pidInput(pid) + "</td>" +
+      '<td><select class="select" onchange="mark()">' + options(MPTS, "M", mpts) + "</select></td>" +
+      "<td>" + pidInput(outPid) + "</td>" +
       '<td class="text-right"><button class="btn btn-ghost btn-xs btn-square text-error" aria-label="' + t("Remove") + '" title="' + t("Remove") +
-      '" onclick="removeUnrefPid(' + id + ')"><span class="ico ico-trash ico-14"></span></button></td>';
-    document.getElementById("unref-tbody").appendChild(tr);
+      '" onclick="removeUnrefPid(this)"><span class="ico ico-trash ico-14"></span></button></td>';
+    return tr;
+  }
+  function collectUnrefPids() {
+    const body = document.getElementById("unref-tbody");
+    if (!body) return CFG.sipsi.unrefPids;   // SPTS: no such table
+    const num = (el) => el.value === "" ? null : +el.value;
+    return [...body.querySelectorAll("tr[data-unref]")].map((tr) => {
+      const [tuner, pid, mpts, outPid] = tr.querySelectorAll("select, input");
+      return { tuner: +tuner.value, pid: num(pid), mpts: +mpts.value, outPid: num(outPid) };
+    });
+  }
+  // The "none configured" row stands in while there is no other.
+  function syncUnrefEmpty() {
+    const body = document.getElementById("unref-tbody");
+    document.getElementById("unref-empty-row")?.remove();
+    if (!body.children.length) {
+      body.innerHTML = window.emptyRow(5, t("No unreferenced PIDs configured."), { compact: true, id: "unref-empty-row" });
+    }
+  }
+  window.addUnrefPid = function () {
+    document.getElementById("unref-tbody").appendChild(
+      unrefRow({ tuner: TUNERS[0]?.n || 1, pid: null, mpts: 1, outPid: null }));
+    syncUnrefEmpty();
     mark();
   };
-
-  window.removeUnrefPid = function (id) {
-    const tr = document.getElementById("unref-row-" + id);
-    if (tr) tr.remove();
-    unrefRows = unrefRows.filter((r) => r !== id);
-    if (!unrefRows.length) {
-      document.getElementById("unref-tbody").insertAdjacentHTML("beforeend",
-        window.emptyRow(5, t("No unreferenced PIDs configured."), { compact: true, id: "unref-empty-row" }));
-    }
+  window.removeUnrefPid = function (btn) {
+    btn.closest("tr").remove();
+    syncUnrefEmpty();
     mark();
   };
 
@@ -2356,8 +2296,9 @@
     if (n === 0) { previewEl.textContent = t("Select services first"); return; }
     const start = parseInt(document.getElementById("lcn-numsel-start")?.value, 10);
     if (!start || start < 1) { previewEl.textContent = t("Enter a start value"); return; }
+    if (start + n - 1 > LCN_MAX) { previewEl.textContent = t("LCNs end at") + " " + LCN_MAX; return; }
     const vals = [];
-    for (let i = 0; i < n; i++) vals.push(Math.min(999, start + i));
+    for (let i = 0; i < n; i++) vals.push(start + i);
     previewEl.textContent = n === 1 ? String(vals[0]) : (vals[0] + " · " + vals[1] + " … " + vals[n - 1]);
     const used = new Set(lcnUsedExcludingSelection());
     const collisions = vals.filter((v) => used.has(v)).length;
@@ -2375,14 +2316,14 @@
   // every other bulk action in this tab.
   window.applyLcnNumberSelected = function () {
     const start = parseInt(document.getElementById("lcn-numsel-start")?.value, 10);
-    if (!start || start < 1) {
+    const order = lcnVisibleOrder().filter((e) => lcnSelection.has(e.key));
+    if (!start || start < 1 || start + order.length - 1 > LCN_MAX) {
       if (window.showToast) window.showToast(t("Invalid LCN range"), { variant: "warning" });
       return;
     }
-    const order = lcnVisibleOrder().filter((e) => lcnSelection.has(e.key));
     document.getElementById("ov-lcn-numsel-modal")?.close();
     if (!order.length) return;
-    order.forEach((entry, i) => { entry.svc.lcn = Math.min(999, start + i); });
+    order.forEach((entry, i) => { entry.svc.lcn = start + i; });
     clearLcnSelection();
     mark();
     renderLcn();
@@ -2496,11 +2437,12 @@
     return used;
   }
 
-  function findFirstFreeLcn(used, near) {
-    const set = {};
-    used.forEach((v) => { set[v] = true; });
-    for (let i = 1; i < 10000; i++) { if (!set[i]) return i; }
-    return (near || 0) + 1;
+  const LCN_MAX = 999;
+  // 0 = none left.
+  function findFirstFreeLcn(used) {
+    const set = new Set(used);
+    for (let i = 1; i <= LCN_MAX; i++) { if (!set.has(i)) return i; }
+    return 0;
   }
 
   // Look up the LCN-tab svc object for a pending edit. lcnPending carries
@@ -2534,7 +2476,7 @@
     input.value = input.value.replace(/\D/g, "");
     if (input.value.length > 3) input.value = input.value.slice(0, 3);
     const val = parseInt(input.value, 10);
-    if (input.value && (val < 1 || val > 999)) input.classList.add("input-error");
+    if (input.value && (val < 1 || val > LCN_MAX)) input.classList.add("input-error");
     else input.classList.remove("input-error");
   };
 
@@ -2562,7 +2504,7 @@
     const actions = document.getElementById("lcn-actions");
     actions.innerHTML =
       '<button class="btn btn-primary w-full" data-lcn-action="keep" data-default>' + t("Keep duplicate") + "</button>" +
-      '<button class="btn btn-outline btn-primary w-full" data-lcn-action="free">' + t("Use first free LCN") + ": " + free + "</button>" +
+      '<button class="btn btn-outline btn-primary w-full" data-lcn-action="free"' + (free ? "" : " disabled") + ">" + t("Use first free LCN") + ": " + (free || "—") + "</button>" +
       '<button class="btn btn-outline btn-primary w-full" data-lcn-action="shift">' + t("Insert & shift others") + "</button>" +
       '<button class="btn btn-ghost w-full" data-lcn-action="cancel">' + t("Cancel") + "</button>";
     actions.querySelectorAll("[data-lcn-action]").forEach((b) => {
@@ -2616,6 +2558,13 @@
       others.sort((a, b) => a.lcn - b.lcn);
       const occupied = {};
       others.forEach((s) => { occupied[s.lcn] = true; });
+      let gap = val;
+      while (occupied[gap]) gap++;
+      if (gap > LCN_MAX) {
+        // Stay in the dialog: the other choices are still open.
+        document.getElementById("lcn-msg").textContent = t("Not possible: no free LCN above") + " " + val + ".";
+        return;
+      }
       const toShift = others.filter((s) => s.lcn >= val);
       for (let i = 0; i < toShift.length; i++) {
         const cur = toShift[i].lcn;
@@ -2632,7 +2581,7 @@
     }
     if (action === "free") {
       const used = getAllLcns(ctx);
-      const free = findFirstFreeLcn(used, ctx.val);
+      const free = findFirstFreeLcn(used);
       const svc = getPendingSvc(ctx);
       if (svc) svc.lcn = free;
       lcnPending = null;
@@ -2656,7 +2605,7 @@
     const clean = input.value.replace(/\D/g, "");
     if (clean !== input.value) input.value = clean;
     let val = parseInt(clean, 10) || 0;
-    if (val > 999) { val = 999; input.value = "999"; }
+    if (val > LCN_MAX) { val = LCN_MAX; input.value = String(LCN_MAX); }
     const current = +svc.lcn || 0;
     // Capture the LCN-input the user is clicking into so focus can be restored
     // after renderLcn() rebuilds <tbody> (the click's mouseup would otherwise
@@ -2671,7 +2620,7 @@
       if (val) {
         const usedNow = getAllLcns(entry);
         if (usedNow.indexOf(val) !== -1) {
-          const freeNow = findFirstFreeLcn(usedNow.concat([val]), val);
+          const freeNow = findFirstFreeLcn(usedNow.concat([val]));
           lcnPending = Object.assign({}, entry, { val: val, oldLcn: current });
           showLcnModal(val, freeNow);
           return;
@@ -2684,7 +2633,7 @@
     if (val) {
       const used = getAllLcns(entry);
       if (used.indexOf(val) !== -1) {
-        const free = findFirstFreeLcn(used.concat([val]), val);
+        const free = findFirstFreeLcn(used.concat([val]));
         lcnPending = Object.assign({}, entry, { val: val, oldLcn: oldLcn });
         showLcnModal(val, free);
         renderLcn();
@@ -2796,17 +2745,22 @@
     const name = (nameInp.value || "").trim();
     const serviceType = parseInt(typeSel.value, 10) || 1;
     const sid = parseInt(sidInp.value, 10) || 0;
-    const tsId = parseInt(tsidInp ? tsidInp.value : "", 10) || 0;
-    const onId = parseInt(onidInp ? onidInp.value : "", 10) || 0;
+    const tsId = +tsidInp.value;   // optional, empty = 0
+    const onId = +onidInp.value;
     const source = ((srcInp ? srcInp.value : "") || "").trim();
 
     // Clear stale invalid-state markers before re-validating.
-    [lcnInp, nameInp, sidInp].forEach((el) => el && el.classList.remove("input-error"));
+    [lcnInp, nameInp, sidInp, tsidInp, onidInp].forEach((el) => el.classList.remove("input-error"));
 
     const errors = [];
-    if (lcn < 1 || lcn > 999) { lcnInp.classList.add("input-error"); errors.push("LCN"); }
+    if (lcn < 1 || lcn > LCN_MAX) { lcnInp.classList.add("input-error"); errors.push("LCN"); }
     if (!name)                { nameInp.classList.add("input-error"); errors.push(t("Program name")); }
     if (sid < 1 || sid > 65535) { sidInp.classList.add("input-error"); errors.push("SID"); }
+    [[tsidInp, tsId, "TSID"], [onidInp, onId, "ONID"]].forEach(([el, v, name]) => {
+      if (Number.isInteger(v) && v >= 0 && v <= 65535) return;
+      el.classList.add("input-error");
+      errors.push(name);
+    });
     if (errors.length) {
       if (typeof window.showToast === "function") {
         window.showToast(t("Missing or invalid") + ": " + errors.join(", "),
@@ -3139,14 +3093,20 @@
       </tr>`);
   }
 
+  // Dragging is single-row-only — with 2+ rows selected, "which row actually moves" is
+  // ambiguous. With a filter or search, the shift and the saved order would skip the
+  // hidden rows and create duplicate numbers.
+  const lcnFilterActive = () => lcnHeFilter !== 0 || lcnTypeFilter !== "all" || lcnCryptFilter !== "all" ||
+    lcnLcnFilter !== "all" || !!lcnNameSearch;
+  const lcnDragBlocked = () => lcnSelection.size > 1 || lcnFilterActive();
+
   function renderLcnRow(entry) {
     const svc = entry.svc;
     const rowKey = entry.key;
     const isExt = entry.kind === "ext";
-    // Mirrors the `disabled` condition in initLcnSortable() — same rule,
-    // just applied per-row for the handle's visual state.
-    const dragDisabled = lcnSelection.size > 1;
-    const dragHandleLabel = dragDisabled ? t("Disabled during multi-selection") : t("Drag to reorder");
+    const dragDisabled = lcnDragBlocked();
+    const dragHandleLabel = lcnSelection.size > 1 ? t("Disabled during multi-selection")
+      : dragDisabled ? t("Disabled while a filter or search is active") : t("Drag to reorder");
     // Same per-type colour coding as the Programs table (svcTypeMeta, shared
     // via renderSvcNameCell's sub-line). Encryption reuses the Programs
     // table's CAM-aware pip (renderLockIcon) instead of the raw crypt-flag
@@ -3181,7 +3141,6 @@
     // default state; in tinted states the override is dropped so the row's
     // color carries through cleanly.
     const hasLcn = (+svc.lcn || 0) > 0;
-    const inactiveAttr = entry.inactive ? ' data-lcn-inactive="1"' : "";
     let rowTint = "";
     if (entry.inactive) rowTint = "text-warning";
     else if (!hasLcn) rowTint = "text-base-content/80";
@@ -3189,14 +3148,13 @@
     // bg-primary/10 the Programs-tab grid rows use for isSelected().
     const rowClasses = [rowTint, lcnSelection.has(rowKey) ? "bg-primary/10" : ""].filter(Boolean).join(" ");
     const rowCls = rowClasses ? ` class="${rowClasses}"` : "";
-    const monoDim = rowTint ? "font-mono" : "font-mono text-base-content/70";
     // Drag-handle (grip icon) is the SortableJS handle — explicit trigger so
     // tapping the program-name text next to it doesn't start a drag. Sits in
     // the Program-name cell so the visual association "this row I'm dragging"
     // is by the most identifying value (name, not the numeric LCN). Cursor
     // flips to grabbing on :active via CSS.
     return `
-      <tr data-lcn-key="${rowKey}"${isExt ? ' data-lcn-ext="1"' : ""}${inactiveAttr}${rowCls}>
+      <tr data-lcn-key="${rowKey}"${rowCls}>
         ${deviceCell}
         <td>
           <input class="input w-16 ov-lcn-in" type="text" inputmode="numeric"
@@ -3297,9 +3255,7 @@
 
     let html = "";
     if (flat.length === 0) {
-      const filtersActive = lcnHeFilter !== 0 || lcnTypeFilter !== "all" || lcnCryptFilter !== "all" ||
-        lcnLcnFilter !== "all" || !!lcnNameSearch;
-      const msg = filtersActive
+      const msg = lcnFilterActive()
         ? t("No programs match")
         : t("No programs selected for output — select programs in the Programs tab first");
       html = window.emptyRow(MULTI ? 6 : 5, msg);
@@ -3365,11 +3321,7 @@
     if (lcnSortable) lcnSortable.destroy();
     const opts = {
       handle: ".ov-lcn-handle",
-      // Dragging is single-row-only — with 2+ rows selected, "which row
-      // actually moves" is ambiguous (drag mutates just the dragged row's
-      // LCN, not the whole selection), so turn it off rather than leave that
-      // undefined. Re-evaluated every render, i.e. every selection change.
-      disabled: lcnSelection.size > 1,
+      disabled: lcnDragBlocked(),   // re-evaluated every render
       animation: 150,
       ghostClass: "ov-lcn-ghost",
       chosenClass: "ov-lcn-chosen",
@@ -3469,14 +3421,14 @@
           // shift -1 (they filled the gap left by moved as it passed them).
           for (let i = ev.oldIndex; i <= ev.newIndex - 1; i++) {
             const s = visible[i].svc;
-            if (+s.lcn > 0) s.lcn = +s.lcn - 1;
+            if (+s.lcn > 1) s.lcn = +s.lcn - 1;
           }
         } else {
           // Moved up: entries at new positions [newIndex+1 .. oldIndex]
           // shift +1.
           for (let i = ev.newIndex + 1; i <= ev.oldIndex; i++) {
             const s = visible[i].svc;
-            if (+s.lcn > 0) s.lcn = +s.lcn + 1;
+            if (+s.lcn > 0 && +s.lcn < LCN_MAX) s.lcn = +s.lcn + 1;
           }
         }
         moved.svc.lcn = targetLcn;
@@ -3531,8 +3483,12 @@
     }
   }
 
+  // Network ID and TSID/ONID (the fields of the modal are checked when it closes).
+  const networkFieldsOk = () => window.checkFields(document.querySelectorAll("#netid-val, #nit-mod-grid input"));
+
   // Network card: saves SI/PSI only, program and LCN edits stay pending.
   window.applySipsi = function () {
+    if (!networkFieldsOk()) return;
     const pendingSvc = captureSvcFields();
     restoreServices();
     const pendingLcn = captureLcn();
@@ -3572,6 +3528,7 @@
     // Assignments depend on the network-ID mode, so a changed mode is saved along with them.
     const modeChanged = !!_snapSipsi && collectSipsiValues().nit.mode !== _snapSipsi.nit.mode;
     const withSipsi = !ownSipsiApply() || modeChanged;
+    if (withSipsi && !networkFieldsOk()) return;
     if (withSipsi) syncSipsiForSave();
     const pendingLcn = captureLcn();
     restoreLcn();
@@ -3720,7 +3677,7 @@
   // is effectively a no-op on this page since it's the strip's only tab here.
   const tabsHost = document.querySelector("[data-tabs-host]");
   if (tabsHost && window.renderConfigTabs) {
-    window.renderConfigTabs({ container: tabsHost, onChange: showSec, variant: "box" });
+    window.renderConfigTabs({ container: tabsHost, onChange: showSec });
   }
 
   // TS Processing's own sub-nav — Programs / LCN — as a tabs-box bar below the
@@ -3741,15 +3698,9 @@
       if (newSec === currentSec) return true;
       const lcn = currentSec === "lcn";
       if (!(lcn ? changeCountLcn() > 0 : servicesDirty())) return true;
-      const ok = await window.confirmDialog({
-        title: t("Unsaved changes"),
-        message: t(lcn ? "LCN has unsaved changes. Switching to Programs discards them."
-                       : "Programs have unsaved changes. Switching to LCN discards them."),
-        confirmText: t("Discard and switch"),
-        cancelText: t("Stay"),
-        variant: "warning",
-      });
-      if (!ok) return false;
+      if (!(await window.confirmDiscard(lcn ? "LCN has unsaved changes. Switching to Programs discards them."
+                                            : "Programs have unsaved changes. Switching to LCN discards them.",
+        "Discard and switch", "Stay"))) return false;
       if (lcn) resetLcn(); else resetServices();
       return true;
     };
@@ -3776,12 +3727,7 @@
     advancedHeHost.addEventListener("click", async (e) => {
       const tab = e.target.closest("[data-he]");
       if (!tab || +tab.dataset.he === HID) return;
-      if (window.MIP_DIRTY && !(await window.confirmDialog({
-        title: t("Unsaved changes"),
-        message: t("Discard unsaved changes and switch the device?"),
-        confirmText: t("Discard"),
-        variant: "warning",
-      }))) return;
+      if (window.MIP_DIRTY && !(await window.confirmDiscard("Discard unsaved changes and switch the device?"))) return;
       window.MIP_DIRTY = false;
       const url = new URL(window.location.href);
       url.searchParams.set("he", tab.dataset.he);
@@ -3800,7 +3746,7 @@
   // column's Descrambling / Not-descrambling status doesn't show stale data —
   // now also on the LCN tab, which shares the same CAM-aware pip (renderLockIcon).
   window.addEventListener("storage", (e) => {
-    if (e.key === MipConfig.camKey(HID)) { loadCamSlots(); renderTable(); renderLcn(); }
+    if (HEADENDS.some((h) => e.key === MipConfig.camKey(h))) { camSlots = {}; renderTable(); renderLcn(); }
   });
   // Render SI/PSI once into the static section container. The form lives in
   // the DOM (hidden when sec !== sipsi) so values persist across tab switches
@@ -3819,7 +3765,6 @@
         if (el.matches("input")) el.checked = checked;
       });
       document.getElementById("unref-tbody")?.replaceChildren(...snap.unrefNodes);
-      unrefRows = snap.unrefRows;
       syncEitVisibility();
       syncEitCombinedVisibility();
       document.querySelectorAll("#eit-combined-ip").forEach(validateEitCombinedIp);
@@ -3837,26 +3782,10 @@
   // round-trip (saveSipsiToConfig + renderNitModTable) has settled.
   takeSipsiSnapshot();
 
-  // Re-render on the breakpoints JS depends on: the LCN action-bar hint (64rem)
-  // and the detail rows' column span (40rem).
-  const xlQuery = window.matchMedia("(min-width: 64rem)");
-  const onXlChange = () => refreshActionBar();
   // From 80rem the panel is beside the table, so an open drawer is redundant.
   window.matchMedia("(min-width: 80rem)").addEventListener?.("change", (e) => { if (e.matches) closeModDrawer(); });
-  if (typeof xlQuery.addEventListener === "function") xlQuery.addEventListener("change", onXlChange);
-  else if (typeof xlQuery.addListener === "function") xlQuery.addListener(onXlChange);
+  // The column span of the detail rows changes at 40rem.
   window.matchMedia("(min-width: 40rem)").addEventListener?.("change", () => { if (openRows.size) renderTable(); });
-
-  // Rebuild the action bar on crossing 40rem (two-row ↔ single-row) without a
-  // selection change. The 64rem crossing is already handled by onXlChange above.
-  const attachBar = (query) => {
-    const mq = window.matchMedia(query);
-    const cb = () => refreshActionBar();
-    if (typeof mq.addEventListener === "function") mq.addEventListener("change", cb);
-    else if (typeof mq.addListener === "function") mq.addListener(cb);
-  };
-  attachBar("(min-width: 36rem)");
-  attachBar("(min-width: 40rem)");
 
   // Highlight + scroll to the row from ?svc= (e.g. arriving from the LCN
   // Source link, which passes ?tuner=&svc=). Generic [data-key] attribute

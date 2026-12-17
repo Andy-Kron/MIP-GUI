@@ -3,15 +3,13 @@
  *
  * Injects header, sidebar, drawer-right and footer into every page so per-page
  * HTML stays focused on actual content. Also exposes shell-level helpers used
- * by per-page modules: openDrawer/closeDrawer, renderTabs, mountActionBar,
- * setupFocusTrap, setLang.
+ * by per-page modules: openDrawer/closeDrawer, renderTabs, setupFocusTrap, setLang.
  *
  * Load order in HTML: mip.init.js + theme-init.js (sync) → mip.shell.js (defer)
  * → theme-switcher.js (defer, kit) → axing.js (defer). mip.shell.js MUST run first
- * so the later scripts' querySelectors (#sidebar-toggle, #drawer-right-close,
- * [data-set-theme], …) find the injected markup. axing.js then owns sidebar
- * push/scroll-anchor, range-fill sync, toast/confirm/countdown. mip.shell.js owns
- * what's MIP-specific: drawer-right API with context-aware toggle, action-bar,
+ * so the later scripts' querySelectors (#sidebar-toggle, [data-set-theme], …) find the injected markup. axing.js then owns sidebar
+ * push, toast/confirm/countdown. mip.shell.js owns
+ * what's MIP-specific: drawer-right API with context-aware toggle,
  * sub-section tabs, language switching, logout timer.
  */
 (function () {
@@ -44,28 +42,14 @@
       // No header — Overview sits at the same indent as group headings.
       noHeader: true,
       items: [
-        { id: "overview", label: "Overview", icon: "ico-table-of-contents", href: "index.html", sysTarget: true },
+        { id: "overview", label: "Overview", icon: "ico-table-of-contents", href: "index.html" },
       ],
     },
     {
-      // Output is reachable in both modes now — SPTS gets its own destination
-      // tab (mirrors MPTS' modulator destinations), only SI/PSI stays
-      // mptsOnly. TS Processing is a plainLink with subItems (same pattern as
-      // Device/Network/CAM below) — SI/PSI and LCN live inside it as
-      // sub-sections, reachable via its own tabs-lift bar on the page, not
-      // as separate sidebar destinations. ?sec=lcn resolves to it (see
-      // CONFIG_TABS' secAliases in renderConfigTabs); the breadcrumb sub-trail
-      // picks the matching subItems entry from the current ?sec.
       group: "Configuration",
       items: [
         { id: "input",    label: "Input",      icon: "ico-square-arrow-right-enter", href: "inputrf.html" },
-        { id: "services", label: "Processing", icon: "ico-mux",                      href: "tsprocessing.html",
-          plainLink: true,
-          subItems: [
-            { label: "Programs", sec: "services" },
-            { label: "LCN",      sec: "lcn" },
-          ],
-        },
+        { id: "services", label: "Processing", icon: "ico-mux",                      href: "tsprocessing.html" },
         { id: "streams",  label: "Output",     icon: "ico-square-arrow-right-exit",  href: "outputip.html" },
       ],
     },
@@ -77,21 +61,12 @@
         // single source for the area list and order (MAINT_AREAS derives from
         // it). Device, Network, Output signal and Data stack their cards;
         // the rest are single tasks. `feature` hides the entry unless that
-        // FEATURES entry is active. Only CAM has subItems — its article tabs
-        // set ?sec, which feeds the breadcrumb sub-trail.
+        // FEATURES entry is active.
         { id: "device",   label: "Device",          icon: "ico-server",          href: "maintenance.html?area=device" },
         { id: "network",  label: "Network",         icon: "ico-network",         href: "maintenance.html?area=network" },
         { id: "output",   label: "Output signal",   icon: "ico-sliders",         href: "maintenance.html?area=output" },
         { id: "data",     label: "Data",            icon: "ico-database",        href: "maintenance.html?area=data" },
-        { id: "cam",      label: "CAM",             icon: "ico-lock-open",       href: "maintenance.html?area=cam",
-          feature: "cam",
-          plainLink: true,
-          subItems: [
-            { label: "Services", sec: "services" },
-            { label: "CI Menu",  sec: "menu"     },
-            { label: "Log",      sec: "log"      },
-          ],
-        },
+        { id: "cam",      label: "CAM",             icon: "ico-lock-open",       href: "maintenance.html?area=cam", feature: "cam" },
         { id: "cas",      label: "CAS",             icon: "ico-lock-filled",     href: "maintenance.html?area=cas", feature: "simulcrypt" },
         { id: "portal",   label: "SMARTPortal",     icon: "ico-cloud",           href: "maintenance.html?area=portal" },
         { id: "config",   label: "Configuration file", icon: "ico-files",        href: "maintenance.html?area=config" },
@@ -101,19 +76,12 @@
     },
   ];
 
-  // Mode- and feature-filtered view of NAV: mptsOnly items (SI/PSI) are
-  // dropped in SPTS mode, feature-bound items (CAM, CAS) without an active
-  // feature, so they disappear from the sidebar, header popover, breadcrumb,
-  // PAGE_TITLES and the maintenance rail consistently — the same items
-  // renderConfigTabs hides from the tab strip. A mode switch requires a
-  // reboot+reload, so evaluating once per page-load is sufficient.
-  const VISIBLE_NAV = (function () {
-    const mpts = configTstype() === "mpts";
-    return NAV.map((g) => ({
-      ...g,
-      items: g.items.filter((it) => (!it.mptsOnly || mpts) && (!it.feature || featureActive(it.feature))),
-    }));
-  })();
+  // NAV without the feature-bound items (CAM, CAS) whose feature is inactive,
+  // for the sidebar, header, PAGE_TITLES and the maintenance rail alike.
+  const VISIBLE_NAV = NAV.map((g) => ({
+    ...g,
+    items: g.items.filter((it) => !it.feature || featureActive(it.feature)),
+  }));
 
   // Page-name lookup driven by NAV plus pages that have a shell but no nav
   // entry (none yet — help.html stays standalone per CLAUDE.md §7.8).
@@ -157,41 +125,15 @@
     return last && last.length ? last : "index.html";
   }
 
-  // Find the most-specific NAV item matching the current URL. Items whose
-  // href carries a "?sec=" segment match the current URL only if both path
-  // and sec match; items with path-only href match the path. When both
-  // kinds match the same path, the sec-specific item wins. Used for both
-  // the sidebar's aria-current marker and the header breadcrumb so the
-  // two stay consistent.
+  // NAV item for the current URL. Maintenance items share maintenance.html and
+  // are told apart by ?area=; everything else matches on the page alone.
   function findActiveNavItem() {
     const page = currentPage();
-    const qp = new URLSearchParams(window.location.search);
-    const sec = qp.get("sec");
-    const area = qp.get("area");
-    let best = null;
-    for (const group of VISIBLE_NAV) {
-      for (const item of group.items) {
-        const parts = (item.href || "").split("?");
-        if (parts[0] !== page) continue;
-        const itQuery = parts[1] ? new URLSearchParams(parts[1]) : null;
-        // Maintenance items all share maintenance.html now — an item whose
-        // own href carries ?area= only matches the current ?area= (the
-        // former standalone pages are now disambiguated this way instead of
-        // by filename).
-        const itArea = itQuery ? itQuery.get("area") : null;
-        if (itArea !== null && itArea !== area) continue;
-        const itSec = itQuery ? itQuery.get("sec") : null;
-        let score = itArea !== null ? 1 : 0;
-        if (itSec) {
-          if (itSec !== sec) continue;   // sec-specific item; only matches its sec
-          score += 2;
-        } else if (score === 0) {
-          score = 1;
-        }
-        if (!best || score > best.score) best = { group, item, score };
-      }
-    }
-    return best;
+    const area = new URLSearchParams(window.location.search).get("area");
+    return VISIBLE_NAV.flatMap((g) => g.items).find((item) => {
+      const [path, query] = item.href.split("?");
+      return path === page && (!query || new URLSearchParams(query).get("area") === area);
+    }) || null;
   }
 
   // Re-apply the sidebar aria-current marker to the single item matching the
@@ -203,7 +145,7 @@
     const sidebar = document.getElementById("sidebar");
     if (!sidebar) return;
     const active = findActiveNavItem();
-    const activeHref = active ? active.item.href : null;
+    const activeHref = active ? active.href : null;
     sidebar.querySelectorAll("a[href]").forEach((a) => {
       if (a.getAttribute("href") === activeHref) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -337,7 +279,7 @@
     // a page only the one matching the current URL is marked.
     const activeMatch = findActiveNavItem();
     const link = (it, sub) => {
-      const current = activeMatch && activeMatch.item === it ? ' aria-current="page"' : "";
+      const current = activeMatch === it ? ' aria-current="page"' : "";
       const cls = sub ? ' class="ps-6"' : "";
       return `<li><a href="${it.href}"${cls}${current}><span data-i18n="${it.label}">${it.label}</span></a></li>`;
     };
@@ -497,8 +439,7 @@
 
   // === Sidebar ====================================================================
   // Markup mirrors CLAUDE.md §4.2 with NAV-driven group rendering. Active link
-  // is auto-derived from pathname; overview item carries data-sys-target so
-  // updateSystemStatus() can recolor its icon via data-sys.
+  // is auto-derived from pathname; see findActiveNavItem().
   function injectSidebar() {
     // Overlay drawer at every viewport width, opened via the always-visible
     // header hamburger (axing.js owns open/collapsed + backdrop). Content
@@ -539,7 +480,6 @@
     drawer.innerHTML = `
       <div class="p-4 flex items-center gap-2 border-b border-divider">
         <h3 data-drawer-title class="flex-1 min-w-0 truncate"></h3>
-        <div data-drawer-actions class="flex items-center gap-1 shrink-0"></div>
         <button id="drawer-right-close" class="btn btn-ghost btn-sm btn-square shrink-0" data-i18n-aria-label="Close" aria-label="Close">
           <span class="ico ico-muted ico-close ico-16"></span>
         </button>
@@ -653,6 +593,44 @@
     const n = +v;
     return isFinite(n) && Math.floor(n) === n && n >= 1234 && n <= 65535;
   };
+  // Address of a device (not multicast).
+  window.isHostIp = function (v) {
+    const p = String(v).split(".");
+    return p.length === 4 && p.every((x) => /^\d{1,3}$/.test(x) && +x <= 255) && +p[0] > 0 && +p[0] < 224;
+  };
+  // A whole number within the field's min/max. Not el.validity: that calls every disabled field valid.
+  window.numberInRange = function (el) {
+    const v = el.value.trim(), n = +v;
+    return v !== "" && Number.isInteger(n) && (el.min === "" || n >= +el.min) && (el.max === "" || n <= +el.max);
+  };
+  // Gate for an Apply: marks invalid fields, says so and focuses the first one (opening its
+  // collapsed section). Locked and hidden fields don't count, those in a collapsed section do.
+  window.checkFields = function (fields, isValid = window.numberInRange) {
+    const bad = [...fields].filter((el) => {
+      const wrong = !el.matches(":disabled, [readonly]") && !el.closest("[hidden], .hidden") && !isValid(el);
+      const box = el.closest("label.input") || el;
+      box.classList.toggle("input-error", wrong);
+      if (wrong) el.addEventListener("input", () => box.classList.remove("input-error"), { once: true });
+      return wrong;
+    });
+    if (!bad.length) return true;
+    const section = bad[0].closest(".collapse")?.querySelector(":scope > input[type=checkbox]");
+    const opens = section && !section.checked;
+    if (opens) section.checked = true;
+    setTimeout(() => bad[0].focus(), opens ? 250 : 0);   // not focusable until the section has opened
+    window.showToast(window.t("Fix invalid values before applying"), { variant: "warning" });
+    return false;
+  };
+  // "Unsaved changes" question; resolves true to go on and drop them. Takes i18n keys.
+  window.confirmDiscard = function (message, confirmText = "Discard", cancelText = "Cancel") {
+    return window.confirmDialog({
+      title: window.t("Unsaved changes"),
+      message: window.t(message),
+      confirmText: window.t(confirmText),
+      cancelText: window.t(cancelText),
+      variant: "warning",
+    });
+  };
   window.findDuplicates = function (arr) {
     const count = {}, dups = {};
     arr.forEach((v) => { count[v] = (count[v] || 0) + 1; });
@@ -736,48 +714,6 @@
     return window.svcCryptMeta(svc).label;
   };
 
-  // Program-name cell inner: name-truncate span + colored "type · crypt"
-  // sub-line (optionally "· <mbps>", optionally a leading tuner link). Shared
-  // by the TS-Processing grid/table (mip.processing.js), the MPTS detail program
-  // list (mip.output.js) and the Input services list (mip.input.js). The caller
-  // owns the flex-col wrapper and any dim (opacity) state around this content.
-  window.renderSvcNameCell = function (svc, { withBitrate = false, tuner = null, showTypeCrypt = true } = {}) {
-    const name = window.escapeHtml(window.svcName(svc));
-    const tm = window.svcTypeMeta(svc);
-    const cm = window.svcCryptMeta(svc);
-    // Bitrate rides in the sub-line ("type · crypt · mbps") when asked — the
-    // SPTS grid uses this instead of a dedicated Mbps column.
-    const brPart = withBitrate
-      ? `<span class="text-base-content/40">·</span>
-        <span class="text-base-content/80">${(svc.br || 0).toFixed(1)} Mbps</span>`
-      : "";
-    // Optional leading tuner reference ("T2 · …") linking to the Input page.
-    const tunerPart = tuner
-      ? `<a class="link-hover" href="inputrf.html?tuner=${tuner}" title="${window.t("Go to Input")} T${tuner}">T${tuner}</a>
-        <span class="text-base-content/40">·</span>`
-      : "";
-    // showTypeCrypt=false when the caller shows Type/Encryption as their own
-    // columns (Processing's SPTS grid) — repeating them here would be noise.
-    const typeCryptPart = showTypeCrypt
-      ? `<span class="${tm.cls}">${tm.label}</span>
-        <span class="text-base-content/40">·</span>
-        <span class="${cm.cls}">${cm.label}</span>`
-      : "";
-    const subLine = (tunerPart || typeCryptPart || brPart)
-      ? `<span class="flex items-center gap-1 text-xs leading-tight">
-          ${tunerPart}${typeCryptPart}${brPart}
-        </span>`
-      : "";
-    return `<span class="truncate min-w-0" title="${name}">${name}</span>
-      ${subLine}`;
-  };
-
-  // MPTS transport-stream capacity reference (DVB-C 256QAM ~50 Mbps usable) and
-  // the capacity-bar full scale (60 Mbps). Shared by the fill-rate bars in
-  // Processing (MPTS panel) and Output (MPTS detail).
-  window.MPTS_REF_MBIT = 50;
-  window.MPTS_MAX_MBIT = 60;
-
   // Output rate of a modulator in Mbps, as text with one decimal. VBR: sum of
   // the services (no padding); CBR auto: services + SI/PSI overhead + ~5% null
   // padding + PCR; CBR: user-defined fixed rate. `payload` = sum of services.
@@ -791,18 +727,51 @@
     return (payload + sipsiOverhead + nullPadding + pcrOverhead).toFixed(1);
   };
 
-  // Fill-rate / capacity bar. `used` = current Mbps. In CBR mode pass the
-  // configured `cap` (overflow → red, label handled by the caller). With explicit
-  // `warn`/`err` Mbps thresholds the tone steps at those values (success below
-  // `warn`, warning up to `err`, error above). Otherwise the bar fills against
-  // `max` and the tone steps against `ref` (<=80% success, <=95% warning, else
-  // error). `showRef` adds the DVB-C reference marker. Returns the bar HTML.
-  window.renderCapacityBar = function (used, { cap = null, ref = window.MPTS_REF_MBIT, max = window.MPTS_MAX_MBIT, showRef = false, warn = null, err = null } = {}) {
+  // Every output of one headend, the one rule for "on", rate and destination:
+  // the selected programs (SPTS) or the modulators (MPTS). `src` = the service or
+  // modulator itself; `on` = switched on with a complete destination; `br` = Mbps
+  // on the wire, 0 while off; `tuner` (SPTS) / `programs` (MPTS, count).
+  window.outputStreams = function (cfg) {
+    const on = (o, sw) => sw !== false && window.isValidDestIp(o.ip) && window.isValidPort(o.port);
+    const svcs = [];
+    for (let ti = 1; ti <= MipConfig.tunerCount(cfg.hid); ti++) {
+      (cfg.services[ti] || []).forEach((src) => { if (src.select) svcs.push({ src, tuner: ti }); });
+    }
+    if (cfg.output.tstype === "spts") {
+      return svcs.map(({ src, tuner }) => {
+        const sends = on(src, src.streamOn);
+        return { src, tuner, on: sends, br: sends ? src.br || 0 : 0 };
+      });
+    }
+    return (cfg.mpts || []).map((src) => {
+      const own = svcs.filter((x) => x.src.mpts === src.id);
+      const sends = on(src, src.active);
+      const payload = own.reduce((sum, x) => sum + (x.src.br || 0), 0);
+      return { src, programs: own.length, on: sends, br: sends ? +window.mptsOutputBitrate(src, payload) : 0 };
+    });
+  };
+  // Duplicate destinations: how many outputs that are on send to each destKey, over
+  // all given headends (one network). An output without IP or port never counts.
+  // `skip` = Set of services / modulators to leave out.
+  window.destKey = (o) => o.ip + ":" + o.port;
+  window.destCounts = function (cfgs, skip) {
+    const counts = {};
+    cfgs.flatMap(window.outputStreams).forEach(({ src, on }) => {
+      if (!on || (skip && skip.has(src))) return;
+      const key = window.destKey(src);
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+  };
+
+  // Fill-rate / capacity bar. `used` = current Mbps. With a configured `cap`
+  // (CBR) the bar fills against it and overflow is red; otherwise it fills
+  // against 60 Mbps and the tone follows the ~50 Mbps a DVB-C 256QAM channel
+  // carries (<=80% success, <=95% warning, else error). Returns the bar HTML.
+  window.renderCapacityBar = function (used, { cap = null } = {}) {
+    const ref = 50, max = 60;
     let pct, tone;
-    if (warn != null && err != null) {
-      pct = Math.min(100, (used / max) * 100);
-      tone = used > err ? "error" : used >= warn ? "warning" : "success";
-    } else if (cap != null) {
+    if (cap != null) {
       const ratio = cap > 0 ? used / cap : (used > 0 ? Infinity : 0);
       pct = Math.min(100, ratio * 100);
       tone = ratio > 1 ? "error" : ratio > 0.95 ? "warning" : "success";
@@ -810,32 +779,7 @@
       pct = Math.min(100, (used / max) * 100);
       tone = used <= ref * 0.8 ? "success" : used <= ref * 0.95 ? "warning" : "error";
     }
-    const refMarker = showRef
-      ? `<div class="mpts-cap-ref" style="left:${(ref / max * 100).toFixed(1)}%" title="${window.t("DVB-C 256QAM reference:")} ${ref} ${window.t("Mbps")}"></div>`
-      : "";
-    return `<div class="mpts-cap-bar"><div class="mpts-cap-fill mpts-cap-${tone}" style="width:${pct.toFixed(1)}%"></div>${refMarker}</div>`;
-  };
-
-  // Inline search input with a clear-button to the right. Canonical pattern
-  // used by table headers across Processing + Output (Service name, LCN name).
-  // Drift consolidation per AUDIT-DAISYUI-2026-06-13: ico-14 + ico-muted +
-  // data-i18n-title="Clear" wins as the canonical sub-pattern.
-  window.renderSearchInput = function ({ id, value, oninput, onclear, width = "w-40" }) {
-    const t = window.t;
-    const v = window.escapeHtml(value || "");
-    return `<span class="relative" onclick="event.stopPropagation()">
-      <input type="text" class="input ${width} pr-6 text-xs font-normal"
-             id="${id}" value="${v}"
-             placeholder="${t("Search…")}" data-i18n-placeholder="Search…"
-             oninput="${oninput}">
-      <button type="button"
-              class="absolute right-1 top-1/2 -translate-y-1/2 btn btn-ghost btn-xs btn-square"
-              onclick="${onclear}"
-              data-i18n-aria-label="Clear" aria-label="${t("Clear")}"
-              data-i18n-title="Clear" title="${t("Clear")}" tabindex="-1">
-        <span class="ico ico-muted ico-close ico-14"></span>
-      </button>
-    </span>`;
+    return `<div class="mpts-cap-bar"><div class="mpts-cap-fill mpts-cap-${tone}" style="width:${pct.toFixed(1)}%"></div></div>`;
   };
 
   // Minimal HTML-escape for string-concat into innerHTML.
@@ -936,9 +880,6 @@
   // detail, MPTS modulator list) and Output (SPTS/MPTS detail). Same-context
   // re-open toggles closed; different-context re-open swaps content (the user
   // is shifting focus to a new item, not requesting to dismiss the panel).
-  // axing.js wires the close button, backdrop click and Escape — those still
-  // run, but our handlers fire first so focus-trap cleanup runs before
-  // axing.js' idempotent state-set.
   let drawerContext = null;
   let drawerReleaseFocus = null;
 
@@ -949,7 +890,7 @@
     if (backdrop) backdrop.dataset.state = state;
   }
 
-  window.openDrawer = function ({ title = "", body = "", context = null, actions = "" } = {}) {
+  window.openDrawer = function ({ title = "", body = "", context = null } = {}) {
     const drawer = document.getElementById("drawer-right");
     if (!drawer) return;
     // Same-context toggle: caller clicked the same trigger twice → dismiss.
@@ -959,19 +900,11 @@
     }
     const titleEl = drawer.querySelector("[data-drawer-title]");
     const bodyEl = drawer.querySelector("[data-drawer-body]");
-    const actionsEl = drawer.querySelector("[data-drawer-actions]");
     if (titleEl) {
       titleEl.textContent = title;
       titleEl.title = title;   // tooltip exposes the full name when truncated
     }
-    if (bodyEl) {
-      if (body instanceof Node) {
-        bodyEl.replaceChildren(body);
-      } else {
-        bodyEl.innerHTML = body;
-      }
-    }
-    if (actionsEl) actionsEl.innerHTML = actions;
+    if (bodyEl) bodyEl.innerHTML = body;
     drawerContext = context;
     drawer.dataset.context = context || "";
     setDrawerState("open");
@@ -986,11 +919,6 @@
   window.closeDrawer = function () {
     const drawer = document.getElementById("drawer-right");
     if (!drawer) return;
-    // Idempotent on state — but always release context + focus-trap, because
-    // axing.js' close-button handler fires on the target before our document
-    // delegate sees the bubble, so by the time we get here data-state may
-    // already be "collapsed". Guarding on state would skip cleanup and leak
-    // the focus-trap listener.
     setDrawerState("collapsed");
     drawerContext = null;
     if (drawerReleaseFocus) {
@@ -1010,10 +938,7 @@
     return drawerContext;
   };
 
-  // Hook close paths so external Esc / backdrop / close-btn dismissals also
-  // clean up focus-trap + context. axing.js wires the same paths; ours runs
-  // first (registered earlier — see index.html script order) so cleanup is
-  // complete by the time axing.js' idempotent state-set fires.
+  // Close paths: Escape, backdrop and the close button.
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     const drawer = document.getElementById("drawer-right");
@@ -1332,28 +1257,21 @@
   // Without onChange it switches the page's headend (?he=, full reload — the
   // page modules are built around one device). With `all`, an "All devices"
   // option is offered (value "all").
-  // `compact` shows just "D-<n>" (name and IP in the tooltip) for narrow panels.
-  window.renderHeadendSelect = function ({ container, value, all = false, compact = false, onChange } = {}) {
+  window.renderHeadendSelect = function ({ container, value, all = false, onChange } = {}) {
     if (!container || !window.hasMultipleHeadends()) return null;
     const current = value ?? window.MipConfig.current();
     const options = (all ? [`<option value="all">${window.t("All devices")}</option>`] : [])
       .concat(window.MipConfig.headends().map((h) =>
-        `<option value="${h}">${compact ? window.headendTag(h) : window.escapeHtml(window.headendLabel(h))}</option>`));
+        `<option value="${h}">${window.escapeHtml(window.headendLabel(h))}</option>`));
     const label = document.createElement("label");
-    label.className = compact ? "select select-primary w-full" : "select select-primary w-full sm:w-96";
-    if (compact) label.title = window.headendLabel(current);
-    label.innerHTML = (compact ? "" : `<span class="label">${window.t("Device")}</span>`) +
+    label.className = "select select-primary w-full sm:w-96";
+    label.innerHTML = `<span class="label">${window.t("Device")}</span>` +
       `<select aria-label="${window.t("Device")}">${options.join("")}</select>`;
     const select = label.querySelector("select");
     select.value = String(current);
     select.addEventListener("change", async () => {
       if (onChange) { onChange(select.value === "all" ? "all" : +select.value); return; }
-      if (window.MIP_DIRTY && !(await window.confirmDialog({
-        title: window.t("Unsaved changes"),
-        message: window.t("Discard unsaved changes and switch the device?"),
-        confirmText: window.t("Discard"),
-        variant: "warning",
-      }))) { select.value = String(current); return; }
+      if (window.MIP_DIRTY && !(await window.confirmDiscard("Discard unsaved changes and switch the device?"))) { select.value = String(current); return; }
       window.MIP_DIRTY = false;
       const url = new URL(window.location.href);
       url.searchParams.set("he", select.value);
@@ -1366,11 +1284,6 @@
 
   // --- Manage-headends dialog ------------------------------------------------
   let headendsChanged = false;
-
-  function isHostIp(v) {
-    const p = String(v).split(".");
-    return p.length === 4 && p.every((x) => /^\d{1,3}$/.test(x) && +x <= 255) && +p[0] > 0 && +p[0] < 224;
-  }
 
   function renderHeadendDialog() {
     const M = window.MipConfig, t = window.t, esc = window.escapeHtml;
@@ -1397,7 +1310,7 @@
   function addHeadendFromDialog(ip) {
     const M = window.MipConfig, t = window.t;
     let error = "";
-    if (!isHostIp(ip)) error = t("Enter a valid IP address");
+    if (!window.isHostIp(ip)) error = t("Enter a valid IP address");
     else if (M.headends().some((h) => M.info(h).ip === ip)) error = t("This IP address is already in the list");
     else if (M.addHeadend(ip) === null) error = t("The device could not be added");
     $("he-error").textContent = error;
@@ -1480,60 +1393,30 @@
   });
 
   // === Sub-section tabs ===========================================================
-  // CAM/Network/Device use this (default variant "tabs-border") to swap
-  // sub-sections. The helper owns just the tab UI + URL-state sync; the page
-  // is responsible for show/hide of the actual section bodies via the
-  // onChange callback. ?sec=ID is the URL contract; history.pushState swaps
-  // it without a page reload, popstate re-renders.
-  window.renderTabs = function ({ tabs, container, activeSec, onChange, beforeChange, tabClass, variant, size } = {}) {
+  // The tab bars of Processing and CAM. The helper owns just the tab UI +
+  // URL-state sync; the page is responsible for show/hide of the actual
+  // section bodies via the onChange callback. ?sec=ID is the URL contract;
+  // history.pushState swaps it without a page reload, popstate re-renders.
+  window.renderTabs = function ({ tabs, container, onChange, beforeChange, variant, size } = {}) {
     if (!Array.isArray(tabs) || !tabs.length || !container) return null;
     const params = new URLSearchParams(window.location.search);
-    let active = activeSec || params.get("sec") || tabs[0].id;
+    let active = params.get("sec") || tabs[0].id;
     if (!tabs.some((t) => t.id === active)) active = tabs[0].id;
 
     const wrap = document.createElement("div");
-    // tabs-border + .mip-main-tabs gives the same primary-underline + primary-
-    // labelled active tab as the maintenance main-tabs strip (see input.css).
-    // An explicit size (e.g. TS Processing's tabs-box/tabs-lg sub-nav) opts
-    // out of .mip-main-tabs entirely — that bar stays plain DaisyUI markup,
-    // sized by DaisyUI's own size variant, only the active-tab font-semibold
-    // below is kept.
-    // bg-base-300: DaisyUI's tabs-box defaults to a base-200 background,
-    // identical to <body>'s — without the override the box is invisible
-    // (the box would otherwise be invisible on the body). w-full + each .tab's flex-1
-    // below stretch the tabs evenly across the available width.
-    const boxBg = variant === "tabs-box" ? " bg-base-300 w-full" : "";
-    wrap.className = "tabs " + (variant || "tabs-border") + (size ? " " + size : " mip-main-tabs") + boxBg + " mt-2";
+    wrap.className = `tabs ${variant} ${size} mt-2`;
     wrap.setAttribute("role", "tablist");
 
     function render() {
-      // text-base lifts DaisyUI's default 0.875rem tab font to 1rem (page-base
-      // size), matching .mip-main-tabs' own font-size override — skipped when
-      // a size variant already sets the font-size itself.
-      // Active tab gets font-semibold for emphasis — minor layout
-      // shift on activation is acceptable for the small tab counts here.
-      // Optional t.icon enables a responsive icon/label swap: icon visible
-      // below sm (640px), label visible from sm up. Label stays sr-only on
-      // mobile so screen readers still get it.
-      wrap.innerHTML = tabs.map((t) => {
-        // sm:hidden! beats .ico's unlayered `display:inline-block` from
-        // axing-icons.css (unlayered rules win against @layer utilities
-        // regardless of layer order — same family as Stolperstein S21).
-        const iconHtml = t.icon
-          ? `<span class="ico ${t.icon} ico-20 sm:hidden!" aria-hidden="true"></span>`
-          : "";
-        const labelClass = t.icon ? "sr-only sm:not-sr-only" : "";
-        const stretchClass = variant === "tabs-box" ? " flex-1 justify-center" : "";
-        return `
-        <a class="tab ${tabClass || (size ? "" : "text-base")}${stretchClass}${t.id === active ? " tab-active font-semibold" : ""}"
+      wrap.innerHTML = tabs.map((t) => `
+        <a class="tab${t.id === active ? " tab-active font-semibold" : ""}"
            data-sec="${t.id}"
            href="?sec=${t.id}"
            role="tab"
            aria-selected="${t.id === active}">
-          ${iconHtml}<span class="${labelClass}" data-i18n="${t.label}">${t.label}</span>
+          <span data-i18n="${t.label}">${t.label}</span>
         </a>
-      `;
-      }).join("");
+      `).join("");
       // Tab-bar is re-rendered on every click (active marker changes), so the
       // freshly-emitted [data-i18n] literals need re-translation each time —
       // the shell IIFE's initial translatePage only covered the first render.
@@ -1578,19 +1461,7 @@
     }
     window.addEventListener("popstate", onPopState);
 
-    return {
-      el: wrap,
-      getActive: () => active,
-      setActive(id) {
-        if (id === active || !tabs.some((t) => t.id === id)) return;
-        active = id;
-        render();
-      },
-      dispose() {
-        window.removeEventListener("popstate", onPopState);
-        wrap.remove();
-      },
-    };
+    return { getActive: () => active };
   };
 
   // === Row flash ==================================================================
@@ -1877,6 +1748,13 @@
     return { text: lines.join("\n"), tstype: bundle.tstype, count: entries.length };
   };
 
+  // Program names and aliases are free text: double the quotes, and keep a leading
+  // = + - @ from being read as a formula by the spreadsheet.
+  function csvText(v) {
+    const s = String(v ?? "");
+    return '"' + (/^[=+\-@]/.test(s) ? "'" : "") + s.replace(/"/g, '""') + '"';
+  }
+
   // LCN-list CSV export. Shell-level so both the Backup/Documentation export
   // article and the Processing LCN-tab action-bar button can trigger it.
   // Mirrors Active Streams: in MPTS mode the effective routing (proto/ip/port)
@@ -1905,7 +1783,7 @@
       const proto = m ? (m.proto || "UDP") : (s.proto || "UDP");
       const ip    = m ? (m.ip   || "")    : (s.ip   || "");
       const port  = m ? (m.port || "")    : (s.port || "");
-      lines.push([s.lcn, ...(bundle.multi ? [window.headendTag(h)] : []), '"' + svcName(s) + '"', proto, ip, port, stl + " (" + (s.serviceType || 1) + ")", svcSid(s) || "", s.tsId || 0, s.onId || 0].join(sep));
+      lines.push([s.lcn, ...(bundle.multi ? [window.headendTag(h)] : []), csvText(svcName(s)), proto, ip, port, stl + " (" + (s.serviceType || 1) + ")", svcSid(s) || "", s.tsId || 0, s.onId || 0].join(sep));
     });
     if (lines.length <= 1) {
       if (window.showToast) window.showToast(t("No LCN assignments found"), { variant: "info" });
@@ -1938,7 +1816,7 @@
           (cfg.services[ti] || []).forEach((s) => {
             if (!s.select || !s.ip || s.streamOn === false) return;
             idx++;
-            lines.push(["S" + idx, ...headendCol, '"' + svcName(s) + '"', "SPTS", s.proto || "UDP", s.ip, s.port, svcSid(s) || "", s.tsId || 0, s.onId || 0].join(sep));
+            lines.push(["S" + idx, ...headendCol, csvText(svcName(s)), "SPTS", s.proto || "UDP", s.ip, s.port, svcSid(s) || "", s.tsId || 0, s.onId || 0].join(sep));
           });
         }
       } else {
@@ -1950,7 +1828,7 @@
           }
           if (cnt === 0) return;
           const ids = d.mptsIds(m.id);
-          lines.push(["M" + m.id, ...headendCol, '"' + (m.alias || "") + '"', "MPTS", m.proto || "UDP", m.ip, m.port, "", ids.tsId, ids.onId].join(sep));
+          lines.push(["M" + m.id, ...headendCol, csvText(m.alias), "MPTS", m.proto || "UDP", m.ip, m.port, "", ids.tsId, ids.onId].join(sep));
         });
       }
     });
@@ -1962,17 +1840,12 @@
 
   // Canonical sub-section switcher. Each page with sub-sections (CAM, Network,
   // System, Device, Processing, Output) used to hand-roll this — same shape,
-  // mechanical drift on selector scope ("section[data-sec]" vs "main > …"),
-  // action-bar hide-vs-maxW handling, and on-enter dispatch. Consolidate.
+  // mechanical drift on selector scope ("section[data-sec]" vs "main > …")
+  // and on-enter dispatch. Consolidate.
   //
   // Options:
   //   sections     — selector for the section nodes (default "main > section[data-sec]")
-  //   actionBar    — mountActionBar return value, or a () => actionBar lazy getter
-  //                  (lazy needed when the action bar is mounted later in init())
-  //   readOnlySecs — Set<string> of section ids on which the action bar is hidden
-  //   secMaxW      — { [id]: cssWidth } so the action bar's max-width tracks the
-  //                  currently visible card cap (Discard/Apply align under it)
-  //   onEnter      — (id) => void, called after the visibility flip + bar sync
+  //   onEnter      — (id) => void, called after the visibility flip
   //                  for refresh-on-enter dispatch (renderLog, renderLcn, …)
   //
   // Returns { showSec(id) } — call from renderTabs's onChange and for the
@@ -1988,67 +1861,7 @@
         document.querySelectorAll(sel).forEach((s) => {
           s.hidden = s.dataset.sec !== id;
         });
-        const bar = typeof opts.actionBar === "function" ? opts.actionBar() : opts.actionBar;
-        if (bar && bar.el) {
-          if (opts.readOnlySecs) bar.el.hidden = opts.readOnlySecs.has(id);
-          if (opts.secMaxW) bar.el.style.maxWidth = opts.secMaxW[id] || "";
-        }
         if (opts.onEnter) opts.onEnter(id);
-      },
-    };
-  };
-
-  // === Action-bar helper ==========================================================
-  // Sticky bottom bar with Discard/Apply for editable pages. Per CLAUDE.md §10
-  // rule 11 read-only pages don't mount one, so this lives as a per-page
-  // factory not a shell-injection. Returns markDirty/clearDirty so the page
-  // can drive the unsaved-changes surface (.action-bar-dirty toggles a soft
-  // warning tint + one-shot warning pulse, defined in input.css).
-  window.mountActionBar = function ({
-    container,
-    onDiscard,
-    onApply,
-    applyLabel = "Apply",
-    applyI18n = "Apply",
-  } = {}) {
-    const host = container || document.getElementById("main-content");
-    if (!host) return null;
-    const bar = document.createElement("div");
-    bar.className = "action-bar rounded-box mt-6";
-    bar.innerHTML = `
-      <div class="ms-auto flex items-center gap-3">
-        <button class="btn btn-ghost" data-action-discard data-i18n="Discard">Discard</button>
-        <button class="btn btn-primary" data-action-apply>
-          <span data-i18n="${applyI18n}">${applyLabel}</span>
-        </button>
-      </div>
-    `;
-    host.appendChild(bar);
-    // Bar is mounted by page modules AFTER the shell IIFE's translatePage() has
-    // already run — so the dynamically-injected [data-i18n] attrs on Discard/
-    // Apply wouldn't be resolved. Translate the subtree explicitly.
-    if (window.translatePage) window.translatePage(bar);
-    bar.querySelector("[data-action-discard]")
-      .addEventListener("click", () => { if (typeof onDiscard === "function") onDiscard(); });
-    bar.querySelector("[data-action-apply]")
-      .addEventListener("click", () => { if (typeof onApply === "function") onApply(); });
-    let isDirty = false;
-    return {
-      el: bar,
-      markDirty() {
-        if (isDirty) return;       // re-entry guard so the dirty edge fires once
-        isDirty = true;
-        window.MIP_DIRTY = true;   // global flag — leave-page guard reads this
-        bar.classList.add("action-bar-dirty");
-      },
-      clearDirty() {
-        isDirty = false;
-        window.MIP_DIRTY = false;
-        bar.classList.remove("action-bar-dirty");
-      },
-      dispose() {
-        if (isDirty) window.MIP_DIRTY = false;
-        bar.remove();
       },
     };
   };
@@ -2085,15 +1898,7 @@
     if (url.origin !== window.location.origin) return;     // external — let browser handle
     if (url.pathname === window.location.pathname) return; // same page, sub-section switch
     ev.preventDefault();
-    const ok = await window.confirmDialog({
-      title: window.t ? window.t("Unsaved changes") : "Unsaved changes",
-      message: window.t
-        ? window.t("Discard unsaved changes and leave this page?")
-        : "Discard unsaved changes and leave this page?",
-      confirmText: window.t ? window.t("Leave") : "Leave",
-      variant: "warning",
-    });
-    if (ok) {
+    if (await window.confirmDiscard("Discard unsaved changes and leave this page?", "Leave")) {
       window.MIP_DIRTY = false;
       window.location.href = a.href;
     }
@@ -2193,8 +1998,7 @@
 
   // === Sidebar Escape (mobile) ====================================================
   // axing.js wires sidebar toggle and backdrop (it runs after mip.shell.js —
-  // see index.html script order). The one thing it doesn't cover for the
-  // sidebar is Escape-to-close (its Escape handler only targets drawer-right).
+  // see index.html script order), but not Escape-to-close.
   // Plug that gap by re-triggering the toggle button click, which routes
   // through axing.js' own state handling. Escape closes the overlay only —
   // under the push layout (>= 80rem + .shell-row) the aside is persistent.
@@ -2212,9 +2016,7 @@
 
   // === System status indicator ====================================================
   // Computes overall device health from tuner scan + CAM hardware state and
-  // paints data-sys onto the sidebar entry tagged [data-sys-target] (the
-  // Overview item). CSS in input.css recolors the icon based on the
-  // attribute.
+  // shows it as the pip in the header.
   //
   // Three states:
   //   err  — any enabled tuner without a Locked scan, or any CAM slot in error
@@ -2230,13 +2032,7 @@
       for (let ti = 1; ti <= MipConfig.tunerCount(h); ti++) {
         const tc = cfg.tuners[String(ti)] || null;
         if (!tc || tc.inputSignal === "off") continue;
-        const scanRaw = localStorage.getItem(MipConfig.scanKey(h, ti));
-        if (!scanRaw) { hasErr = true; continue; }
-        try {
-          const scan = JSON.parse(scanRaw);
-          const st = scan.signal && scan.signal.status;
-          if (!window.isLocked(st)) hasErr = true;
-        } catch (e) { hasErr = true; }
+        if (!window.isLocked(MipConfig.loadScan(h, ti)?.signal?.status)) hasErr = true;
       }
       try {
         const camObj = JSON.parse(localStorage.getItem(MipConfig.camKey(h)));
@@ -2254,9 +2050,6 @@
       } catch (e) {}
     });
     const status = hasErr ? "err" : hasWarn ? "warn" : "ok";
-    const target = document.querySelector("[data-sys-target]");
-    if (target) target.setAttribute("data-sys", status);
-    // Header pip mirrors the same status (success / warning / error variants).
     const pip = document.querySelector("[data-sys-header-pip]");
     if (pip) {
       pip.classList.remove("pip-success", "pip-warning", "pip-error");
@@ -2274,7 +2067,6 @@
   });
 
   // === MipConfig wiring ===========================================================
-  // Header breadcrumb always shows the static product name (DEVICE_TYPE).
   // Footer reflects the user-custom device name (with the product type appended
   // when they diverge).
   function applyConfigToShell() {
@@ -2283,11 +2075,6 @@
     const DEVICE_TYPE = "MIP 16-06";
     const customName = cfg.device?.name || DEVICE_TYPE;
     const FW = "v5.02";  // static until Phase 6 wires the real firmware string
-
-    // Header breadcrumb: always the device type, never the custom name.
-    document.querySelectorAll("[data-device-name]").forEach((el) => {
-      el.textContent = DEVICE_TYPE;
-    });
 
     // Device-info block: footer + any opt-in consumer (e.g. Overview's
     // sub-title under <h1>). Show device-type alongside the custom name only

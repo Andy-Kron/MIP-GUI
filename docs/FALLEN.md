@@ -85,9 +85,7 @@ IDs bleiben stabil, weil Code-Kommentare darauf verweisen.
 - **S40** — DaisyUIs `.tabs-box` hat `background-color: var(--color-base-200)` —
   sitzt die Leiste direkt auf `<body class="bg-base-200">` (kein Card-Wrapper
   dazwischen), ist die Box unsichtbar; nur die aktive Pille + Text-Dimming
-  fallen auf. Fix ist `bg-base-300` auf dem `.tabs-box`-Element selbst
-  (`.mip-quicknav` macht das schon, `renderTabs()` setzt es automatisch bei
-  `variant: "tabs-box"`). Symptom: „Klasse steht im Markup, aber nichts
+  fallen auf. Fix ist `bg-base-300` auf dem `.tabs-box`-Element selbst. Symptom: „Klasse steht im Markup, aber nichts
   sichtbar verändert" — kein Cache-/Build-Problem, keine fehlende Utility-
   Klasse im Minify-Output.
 - **S41** — DaisyUI 5.5.19 kompiliert für `.btn-soft` nur `:hover`/`:active`-
@@ -135,4 +133,4 @@ IDs bleiben stabil, weil Code-Kommentare darauf verweisen.
   stehen (nach Apply/Discard). Fix: vor dem Neuzeichnen `blur()`.
 - **S49** — `vh` zählt auf iOS Safari den Bereich hinter den Browserleisten mit: Ein Dialog mit
   `max-h-[96vh]` ragt oben und unten aus dem sichtbaren Bild, die Buttons sind unerreichbar. Fix:
-  `max-h-[calc(100dvh-2rem)]` und die Aktionsleiste `sticky` am unteren Rand der Box.
+  Höhe in `dvh` (`.modal-box` hat global `max-height: 95dvh`) und die Aktionsleiste `sticky` am unteren Rand der Box.

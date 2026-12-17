@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.610">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.611">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -174,9 +174,9 @@
             <fieldset id="lof-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="LOF Low/High (MHz)">LOF Low/High (MHz)</legend>
               <div class="join w-full">
-                <input id="lof-low" type="number" class="input join-item flex-1 min-w-0" value="9750"
+                <input id="lof-low" type="number" class="input join-item flex-1 min-w-0" value="9750" min="5000" max="18000"
                        data-i18n-aria-label="LOF Low (MHz)" aria-label="LOF Low (MHz)">
-                <input id="lof-high" type="number" class="input join-item flex-1 min-w-0" value="10600"
+                <input id="lof-high" type="number" class="input join-item flex-1 min-w-0" value="10600" min="5000" max="18000"
                        data-i18n-aria-label="LOF High (MHz)" aria-label="LOF High (MHz)">
               </div>
             </fieldset>
@@ -235,7 +235,7 @@
               <div class="join w-full">
                 <select id="jess-ub" class="select join-item flex-1 min-w-0"
                         data-i18n-aria-label="User band (UB)" aria-label="User band (UB)"></select>
-                <input id="jess-freq" type="number" class="input join-item flex-1 min-w-0" value="975"
+                <input id="jess-freq" type="number" class="input join-item flex-1 min-w-0" value="975" min="950" max="2150"
                        data-i18n-aria-label="UB frequency (MHz)" aria-label="UB frequency (MHz)">
               </div>
             </fieldset>
@@ -330,10 +330,10 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.335" defer></script>
+  <script src="./js/mip.config.js?v=3.0.108" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.339" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
-  <script src="./js/axing.js?v=3.0.102" defer></script>
-  <script src="./js/mip.input.js?v=3.0.174" defer></script>
+  <script src="./js/axing.js?v=3.0.103" defer></script>
+  <script src="./js/mip.input.js?v=3.0.176" defer></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.610">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.611">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -100,6 +100,67 @@
         <form method="dialog" class="modal-backdrop"><button>close</button></form>
       </dialog>
 
+      <!-- Quick settings: one dialog for MPTS and SPTS; openBatch() fills scope and preview. -->
+      <dialog id="ov-batch-modal" class="modal">
+        <div class="modal-box max-w-[30rem]">
+          <h3 class="card-title" data-i18n="Quick settings">Quick settings</h3>
+          <p id="ov-batch-scope" class="text-sm text-base-content/70 mb-4"></p>
+          <form id="ov-batch-form" oninput="refreshBatchPreview()">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="fieldset">
+                <span class="fieldset-legend" data-i18n="Destination IP">Destination IP</span>
+                <input type="text" name="ip" class="input w-full" maxlength="15" autocomplete="off"
+                       placeholder="Destination IP" data-i18n-placeholder="Destination IP">
+              </label>
+              <label class="fieldset">
+                <span class="fieldset-legend" data-i18n="Assignment">Assignment</span>
+                <select name="ipMode" class="select w-full">
+                  <option value="same" data-i18n="Same for all">Same for all</option>
+                  <option value="seq" data-i18n="Sequential" selected>Sequential</option>
+                </select>
+              </label>
+              <label class="fieldset">
+                <span class="fieldset-legend" data-i18n="Dest. Port">Dest. Port</span>
+                <input type="text" name="port" class="input w-full" inputmode="numeric" maxlength="5" autocomplete="off"
+                       placeholder="Dest. Port" data-i18n-placeholder="Dest. Port">
+              </label>
+              <label class="fieldset">
+                <span class="fieldset-legend" data-i18n="Assignment">Assignment</span>
+                <select name="portMode" class="select w-full">
+                  <option value="same" data-i18n="Same for all">Same for all</option>
+                  <option value="seq" data-i18n="Sequential">Sequential</option>
+                </select>
+              </label>
+              <label class="fieldset sm:col-span-2">
+                <span class="fieldset-legend" data-i18n="Output mode">Output mode</span>
+                <select name="mode" class="select w-full">
+                  <option value="" data-i18n="unchanged">unchanged</option>
+                  <option value="off" data-i18n="Off">Off</option>
+                  <option value="UDP">UDP</option>
+                  <option value="RTP">RTP</option>
+                </select>
+              </label>
+            </div>
+            <div class="fieldset-legend mt-3" data-i18n="Result">Result</div>
+            <div id="ov-batch-preview" class="rounded-box bg-base-200 p-2 text-sm flex flex-col gap-1 max-h-40 overflow-y-auto"></div>
+            <div id="ov-batch-collide" hidden>
+              <div id="ov-batch-collide-count" class="mt-2 text-sm text-warning"></div>
+              <label class="flex items-center gap-2 cursor-pointer text-sm mt-1">
+                <input type="checkbox" name="skip" class="checkbox checkbox-primary">
+                <span data-i18n="Skip colliding outputs">Skip colliding outputs</span>
+              </label>
+            </div>
+          </form>
+          <div class="modal-action sticky -bottom-6 -mx-6 -mb-6 border-t border-divider bg-base-100 px-6 py-3">
+            <form method="dialog" class="contents">
+              <button type="submit" class="btn btn-ghost" data-i18n="Close">Close</button>
+            </form>
+            <button type="button" class="btn btn-primary px-8" onclick="applyBatch()" data-i18n="Apply">Apply</button>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+      </dialog>
+
       <!-- SPTS: per-program destination table in its own card. render() hides
            it in MPTS mode. Program selection stays owned by TS Processing —
            this tab only edits IP/Port/Protocol/on-off + shows the resulting
@@ -151,7 +212,7 @@
             </label>
             <span id="ov-spts-sel-count" class="text-sm text-base-content/70"></span>
             <button type="button" class="btn btn-sm btn-outline btn-primary ms-auto" data-quick="spts"
-                    onclick="openSptsBatch()">
+                    onclick="openBatch('spts')">
               <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
             </button>
           </div>
@@ -187,7 +248,7 @@
             <div class="rail-detail-head flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-xl font-semibold text-base-content" data-i18n="Outputs">Outputs</h3>
               <button type="button" class="btn btn-sm btn-outline btn-primary" data-quick="mpts"
-                      onclick="openMptsBatch()">
+                      onclick="openBatch('mpts')">
                 <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
               </button>
             </div>
@@ -357,10 +418,10 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.335" defer></script>
+  <script src="./js/mip.config.js?v=3.0.108" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.339" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
-  <script src="./js/axing.js?v=3.0.102" defer></script>
-  <script src="./js/mip.output.js?v=3.0.228" defer></script>
+  <script src="./js/axing.js?v=3.0.103" defer></script>
+  <script src="./js/mip.output.js?v=3.0.232" defer></script>
 </body>
 </html>

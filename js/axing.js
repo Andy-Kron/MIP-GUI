@@ -84,32 +84,6 @@ backdrop?.addEventListener("click", () => {
   setSidebarState("collapsed");
 });
 
-// Clicking a same-page sidebar link closes the overlay after navigation; under
-// push the column is persistent, so leave it open.
-sidebar?.querySelectorAll('a[href^="#"]').forEach((link) => {
-  link.addEventListener("click", () => {
-    if (!isPush()) setSidebarState("collapsed");
-  });
-});
-
-// === Range track fill sync ===
-// Daisyui paints the range fill via a giant box-shadow on the thumb. The CSS
-// override disables that (--range-fill: 0) and uses a linear-gradient on the
-// track keyed off --range-pct so fill and empty bars stay 1rem each. Mirror
-// the input's current value (0..1) onto --range-pct so the gradient stop
-// follows the thumb. Delegated input listener covers dynamically added ranges.
-function syncRange(r) {
-  const min = parseFloat(r.min) || 0;
-  const max = parseFloat(r.max);
-  const span = (isFinite(max) ? max : 100) - min;
-  const pct = span > 0 ? (parseFloat(r.value) - min) / span : 0;
-  r.style.setProperty("--range-pct", pct);
-}
-document.querySelectorAll('input[type="range"].range').forEach((r) => {
-  syncRange(r);
-  r.addEventListener("input", () => syncRange(r));
-});
-
 // === Toast system ===
 // JS-driven toast notifications. Markup is created on the fly into #toast-host,
 // 4 variants (success/warning/error/info) get a colored left border via CSS.
@@ -165,7 +139,6 @@ function confirmDialog({
   confirmText = "Confirm",
   cancelText = window.t ? window.t("Cancel") : "Cancel",
   variant = "primary",
-  confirmClass = "",
   infoOnly = false,
 } = {}) {
   return new Promise((resolve) => {
@@ -176,10 +149,7 @@ function confirmDialog({
     const okBtn = document.getElementById("confirm-ok");
     const cancelBtn = document.getElementById("confirm-cancel");
     okBtn.textContent = confirmText;
-    // confirmClass wins over variant — gives callers escape hatch for compound
-    // styles like "btn btn-outline btn-primary" that don't fit the single-token
-    // variant pattern.
-    okBtn.className = confirmClass || `btn btn-${variant}`;
+    okBtn.className = `btn btn-${variant}`;
     cancelBtn.textContent = cancelText;
     // infoOnly: purely informational dialogs (nothing to confirm/decline) hide
     // Cancel — only OK dismisses. Reset on every call so the shared dialog
@@ -218,10 +188,9 @@ function confirmDialog({
 // === Countdown overlay (full-screen blocking) ===
 // For long blocking operations (reboot, factory-reset). Shows spinner +
 // title + message + progress + remaining seconds. duration in seconds.
-// Returns a controller with cancel() so the caller can abort early.
 function showCountdown({ title = "", message = "", duration = 30, onComplete } = {}) {
   const overlay = document.getElementById("countdown-overlay");
-  if (!overlay) return { cancel: () => {} };
+  if (!overlay) return;
   document.getElementById("countdown-title").textContent = title;
   document.getElementById("countdown-message").textContent = message;
   const fill = document.getElementById("countdown-progress-fill");
@@ -249,67 +218,12 @@ function showCountdown({ title = "", message = "", duration = 30, onComplete } =
       if (onComplete) onComplete();
     }
   }, 1000);
-
-  return {
-    cancel: () => {
-      clearInterval(interval);
-      overlay.hidden = true;
-    },
-  };
 }
 
 // Expose globally so demos / external scripts can use them
 window.showToast = showToast;
 window.confirmDialog = confirmDialog;
 window.showCountdown = showCountdown;
-
-// === Right drawer (overlay) ===
-// Mirror of the left sidebar's state-driven pattern (data-state="open|collapsed"),
-// but always overlays (no responsive push behavior). Toggle button in the header,
-// backdrop click + Escape close it.
-const drawerRight = document.getElementById("drawer-right");
-const drawerRightBackdrop = document.getElementById("drawer-right-backdrop");
-const drawerRightToggle = document.getElementById("drawer-right-toggle");
-const drawerRightClose = document.getElementById("drawer-right-close");
-
-const drawerRightIcon = drawerRightToggle?.querySelector("[data-drawer-right-icon]");
-function setDrawerRightState(state) {
-  if (!drawerRight) return;
-  drawerRight.dataset.state = state;
-  if (drawerRightBackdrop) drawerRightBackdrop.dataset.state = state;
-  if (drawerRightIcon) {
-    drawerRightIcon.classList.toggle("ico-layout-sidebar-right-collapse", state === "open");
-    drawerRightIcon.classList.toggle("ico-layout-sidebar-right-expand", state !== "open");
-  }
-}
-
-drawerRightToggle?.addEventListener("click", () => {
-  setDrawerRightState(drawerRight.dataset.state === "open" ? "collapsed" : "open");
-});
-
-drawerRightClose?.addEventListener("click", () => setDrawerRightState("collapsed"));
-drawerRightBackdrop?.addEventListener("click", () => setDrawerRightState("collapsed"));
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && drawerRight?.dataset.state === "open") {
-    setDrawerRightState("collapsed");
-  }
-});
-
-// === Expandable table rows ===
-// Click a row with [data-expand-target=ID] to toggle .is-open on the row with
-// that id (the detail <tr>). Delegated on document so dynamic rows work. Skips
-// clicks that originate inside an input/button/select/anchor so inline form
-// controls still function normally.
-document.addEventListener("click", (e) => {
-  const row = e.target.closest("[data-expand-target]");
-  if (!row) return;
-  if (e.target.closest("input, button, a, select")) return;
-  const target = document.getElementById(row.dataset.expandTarget);
-  if (!target) return;
-  const isOpen = target.classList.toggle("is-open");
-  row.setAttribute("aria-expanded", isOpen ? "true" : "false");
-});
 
 // === Wheel stepping for focused number inputs ===
 // Browser-native wheel stepping is unreliable: it stops at min/max and lets

@@ -20,13 +20,10 @@
 /* Project tokens (not in the kit) */
 @theme {
   /* Symmetric primary-tinted halo, stronger sibling of the kit's shadow-around-sm:
-   * sticky / floating elements (action bar, LCN drag clone). */
+   * floating elements (LCN drag clone). */
   --shadow-around:
     0 0 28px -4px color-mix(in oklab, var(--color-primary) 20%, transparent),
     0 0 10px -3px color-mix(in oklab, var(--color-primary) 15%, transparent);
-
-  /* Faint primary wash for the action bar */
-  --tint-primary-faint: color-mix(in oklab, var(--color-primary) 5%, var(--color-base-100));
 }
 
 /* Light only: stronger surface steps than the kit (midpoints "slate-75" / "slate-150") */
@@ -64,11 +61,8 @@
 
 /* Font-size tokens used by the MIP classes below */
 :root {
-  --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
   --fs-base: 1rem;
-  --fs-lg: 1.125rem;
-  --fs-xl: 1.25rem;
 }
 
 /* Heading scale — Tailwind's preflight resets h1–h6 to inherit; many MIP headings are bare tags.
@@ -85,17 +79,6 @@
 /* Cards carry a divider border everywhere (the kit spells it card-border; MIP builds many cards in JS) */
 .card {
   border: var(--border) solid var(--color-divider);
-}
-
-/* Input-page collapsibles (Signal monitor + Tuner programs, the only elements with
- * data-collapse-key): same inner spacing as the card bodies beside them (daisyUI 1.5rem). */
-[data-collapse-key] > .collapse-title {
-  padding: 1.5rem;
-  padding-inline-end: 3rem;
-}
-[data-collapse-key] > .collapse-content {
-  padding-inline: 1.5rem;
-  padding-bottom: 1.5rem;
 }
 
 /*
@@ -197,16 +180,6 @@ input[type="number"]::-webkit-outer-spin-button {
   min-width: max-content;
 }
 
-/* Processing services table opts out of the wrapper's max-content min-width
- * so it stays flexible inside the Services card. The Service name and CAM
- * <th> carry their own min-w-[…] so those columns can't collapse. Selector
- * is double-class to beat the unlayered wrapper rule above (specificity tie
- * → source-order wins; .tsp-svc-table appears later so it takes precedence). */
-.overflow-x-auto > .tsp-svc-table {
-  min-width: 0;
-}
-
-
 /* ============================================================
  * Group A — Foundation primitives
  * Status-Pip, Empty-State, Key-Value-List, Status-tinted Card.
@@ -238,10 +211,6 @@ input[type="number"]::-webkit-outer-spin-button {
 .pip-success { background-color: var(--color-success); }
 .pip-warning { background-color: var(--color-warning); }
 .pip-error   { background-color: var(--color-error);   }
-/* .pip-muted — dims relative to currentColor instead of the divider token.
- * Use when the pip sits next to dimmed text and should match its weight
- * (e.g. dashboard alarm rows where the row itself is text-base-content/70). */
-.pip-muted   { background-color: color-mix(in oklab, currentColor 30%, transparent); }
 /* .pip-lg — 1rem size variant for pips that need to read as their own table
  * cell content rather than a small inline marker next to text (e.g. the
  * CAM/descrambling-status pip in the Programs and LCN tables). */
@@ -307,39 +276,8 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* ============================================================
  * Group B — Layout & data patterns
- * Sticky-Action-Bar, Right-Drawer, Expandable Table-Row.
- * (Table-Responsive-Swap is markup-only — see index.html demo.)
+ * Right-Drawer, chevron of the expandable table rows.
  * ============================================================ */
-
-/*
- * .action-bar — page-footer-style sticky surface for form pages. Sits at
- * the end of <main> (or any scrollable container) and stays glued to the
- * bottom while the user scrolls long forms. Left slot = status (e.g. pip
- * + "ungespeicherte Änderungen"), right slot = Discard/Apply buttons.
- *
- * Opaque base-100 surface + symmetric ambient shadow (--shadow-around, see
- * @theme) so the bar reads as "raised above" the scrolling content rather
- * than "dropped below" — a directional shadow-lg would push the visible
- * blur toward the bottom edge where it gets clipped by the viewport.
- * z-index sits above page content but below modals + toasts.
- */
-.action-bar {
-  position: sticky;
-  bottom: 0.75rem;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding-block: 0.75rem;
-  padding-inline: 0.75rem;
-  /* Faint primary tint (5%) over base-100 — keeps the bar visually distinct
-     from page-bg without competing with the primary-glow shadow halo. */
-  background-color: var(--tint-primary-faint);
-  box-shadow: var(--shadow-around);
-  margin-inline: 0;
-  border: 1px solid var(--color-divider);
-  /* Border-radius via the .rounded-box utility on the markup (DaisyUI token). */
-}
 
 /*
  * .drawer-right — mirror of the left sidebar but defaults to collapsed
@@ -389,30 +327,8 @@ input[type="number"]::-webkit-outer-spin-button {
   pointer-events: none;
 }
 
-/*
- * Expandable table row. The detail <tr> is hidden by default and toggled
- * via .is-open. The trigger row gets a chevron that rotates 90° on open.
- * Click handler in axing.js delegates on the document, so dynamic content
- * works without re-binding.
- *
- * NOTE: place the chevron on the parent row, not inside the detail row —
- * the click area is the whole row (input/button/select/a descendants are
- * excluded by the JS handler so inline form controls still work).
- */
-.expand-row {
-  display: none;
-}
-.expand-row.is-open {
-  display: table-row;
-}
-[data-expand-target] {
-  cursor: pointer;
-}
 .expand-chevron {
   transition: transform 0.15s ease;
-}
-[data-expand-target][aria-expanded="true"] .expand-chevron {
-  transform: rotate(90deg);
 }
 
 /* ============================================================
@@ -574,27 +490,13 @@ input[type="number"]::-webkit-outer-spin-button {
   background-color: color-mix(in oklab, var(--color-warning) 10%, var(--color-base-100));
 }
 
-/*
- * .action-bar.action-bar-dirty — surface state for unsaved-changes on form
- * pages. 2 px warning-coloured outline sits outside the border-box (no
- * layout shift) and reads as a quiet but unmistakable "this surface has
- * pending changes" cue. Replaces the earlier bg-tint + pulse-animation:
- * border-style state is calmer and doesn't compete with the .action-bar's
- * own primary-tinted shadow-around halo.
- */
-.action-bar.action-bar-dirty {
-  outline: 2px solid var(--color-warning);
-  outline-offset: 0;
-}
-
 /* ============================================================
  * Group E — Print baseline (@media print)
  * Sensible defaults for printing any page built with this template.
- * Hides chrome (sidebar, drawer, header, overlays, action bars), drops
+ * Hides chrome (sidebar, drawer, header, overlays), drops
  * the dark-theme bg, strips form-control chrome to plain text, and keeps
- * status colors intact via print-color-adjust: exact. Projects override
- * locally with .no-print / .print-only utilities or section-specific
- * @media print rules.
+ * status colors intact via print-color-adjust: exact. Pages override
+ * with section-specific @media print rules.
  * ============================================================ */
 
 @media print {
@@ -616,9 +518,7 @@ input[type="number"]::-webkit-outer-spin-button {
   .drawer-right,
   .drawer-right-backdrop,
   #toast-host,
-  .countdown-overlay,
-  .action-bar,
-  .no-print {
+  .countdown-overlay {
     display: none !important;
   }
 
@@ -631,9 +531,6 @@ input[type="number"]::-webkit-outer-spin-button {
   #main-content {
     margin: 0 !important;
     padding: 0 !important;
-  }
-  .pt-14 {
-    padding-top: 0 !important;
   }
 
   /* Cards: drop shadow + tint, add a thin neutral border so the box is
@@ -681,14 +578,6 @@ input[type="number"]::-webkit-outer-spin-button {
   textarea {
     white-space: pre-line;
   }
-
-  /* Visibility utilities for print-specific content. */
-  .print-only { display: revert !important; }
-}
-
-/* Hide .print-only on screen — only visible during printing. */
-@media screen {
-  .print-only { display: none !important; }
 }
 
 /* Inline <code> — base-content color so code chips stay readable in both
@@ -856,8 +745,6 @@ body {
   [data-page="output"] .rail-detail-body { overflow: auto; padding-inline: 1rem; }
   [data-page="output"] .rail-detail-head { padding-inline: 1rem; }
 }
-/* Output: no sticky action bar while modulators are in view. */
-[data-page="output"] .action-bar.is-static { position: static; }
 @media (min-width: 64rem) {
   [data-page="output"] .rail-detail-rail { max-height: calc(100vh - 2rem); }
 }
@@ -969,23 +856,21 @@ body {
   min-width: 0;
 }
 
-/* Tuner inputs + Active streams + LCN overview tables: tighter row padding
+/* Tuner inputs + Active streams tables: tighter row padding
  * (0.25rem vertical, matching .table-flat's recipe) but the header stays a
  * fixed 2.5rem regardless. Not done via the .table-flat class itself —
  * .table-tight.table's own `padding: 0.5rem` rule outspecifies .table-flat's
  * single-class padding-top/-bottom (two classes beat one), so combining the
  * classes would silently do nothing; .table-flat also has no way to exempt
- * <thead>. Dedicated overrides on all three tables instead, same pattern as
+ * <thead>. Dedicated overrides on both tables instead, same pattern as
  * #tsp-mgrid-wrap/#ov-lcn-table above. */
 #overview-tuner-table > tbody > tr > td,
-#overview-streams-table > tbody > tr > td,
-#overview-lcn-table > tbody > tr > td {
+#overview-streams-table > tbody > tr > td {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
 }
 #overview-tuner-table > thead > tr > th,
-#overview-streams-table > thead > tr > th,
-#overview-lcn-table > thead > tr > th {
+#overview-streams-table > thead > tr > th {
   height: 2.5rem;
 }
 
@@ -1265,18 +1150,6 @@ header .join .btn:active {
   color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
 }
 
-/* DVB-C reference marker — vertical line at the reference Mbit/s position.
- * Sits above the fill so it remains visible regardless of fill width. */
-.mpts-cap-ref {
-  position: absolute;
-  top: -2px;
-  bottom: -2px;
-  width: 2px;
-  background-color: var(--color-base-content);
-  opacity: 0.6;
-  pointer-events: none;
-}
-
 /* `.text-warning` — pinned to a fixed vivid orange for the warning TEXT
  * utility. DaisyUI's default is just `color: var(--color-warning)`, and our
  * --color-warning token is tuned as a FILL color (badges, pips, progress bars,
@@ -1443,24 +1316,8 @@ header .join .btn:active {
   filter: saturate(0.9) brightness(0.9);
 }
 
-/* Dashed outline for the "Mixed" routing badge in the MPTS group header. */
-.tsp-badge-dashed { border-style: dashed; }
-
-/* Main-tab strips (.mip-main-tabs): bigger label (1rem instead of DaisyUI
- * default 0.875rem) and a less aggressive fade on inactive tabs (80% instead
- * of 50%). Same :not()-gate DaisyUI uses so only non-active chips pick up the
- * override. Covers the Maintenance tabs-border strip and tabs-box strip.
- * renderTabs() skips this class entirely when called with an explicit
- * size (e.g. TS Processing's tabs-lift/tabs-lg sub-nav) — that bar stays
- * plain DaisyUI, sized by DaisyUI's own size variant. */
-.mip-main-tabs .tab { font-size: 1rem; }
-.mip-main-tabs .tab:not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
-  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
-}
-/* TS Processing's plain-DaisyUI tabs-lift/tabs-lg sub-nav ([data-subtabs-host])
- * doesn't carry .mip-main-tabs, so its inactive tabs run on DaisyUI's own
- * 50%-opacity dimming — too faint at the larger size. Same :not()-gate as
- * DaisyUI's own rule, just bumped to 70%. */
+/* tabs-lift sub-nav ([data-subtabs-host]): DaisyUI dims inactive tabs to 50% — too
+ * faint at this size. Same :not()-gate as DaisyUI's own rule, just bumped to 70%. */
 [data-subtabs-host] .tab:not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
   color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
@@ -1474,41 +1331,16 @@ header .join .btn:active {
 [data-subtabs-host] .tabs-lift > .tab:not(.tab-active, [aria-selected="true"]) {
   border-bottom-color: transparent;
 }
-/* DaisyUI's tabs-md sizes the label at 0.875rem — bump to page-base (1rem)
- * to match .mip-main-tabs' own font-size override above. tabs-lg keeps
- * DaisyUI's own 1.125rem. */
+/* DaisyUI's tabs-md sizes the label at 0.875rem — bump to page-base (1rem).
+ * tabs-lg keeps DaisyUI's own 1.125rem. */
 [data-subtabs-host] .tabs-md > .tab {
   font-size: 1rem;
-}
-/* Active main-tab in tabs-border mode: primary-coloured underline + label.
- * DaisyUI's tabs-border renders a 3px ::before underline whose colour comes
- * from --tab-border-color (default base-300). Override to primary on the
- * active tab and pull the label colour up too so underline + text match. */
-.mip-main-tabs.tabs-border > .tab.tab-active,
-.mip-main-tabs.tabs-border > .tab[aria-selected="true"],
-.mip-main-tabs.tabs-border > .tab[aria-current="page"] {
-  color: var(--color-primary);
-  --tab-border-color: var(--color-primary);
-  font-weight: 600;
-}
-
-/* Maintenance main-tab strip uses tabs-box (pill). DaisyUI's tabs-box only
- * tints the container; give the active tab the default neutral pill
- * (base-100 fill on the base-300 container) with default text — no primary
- * tint. The active affordance is the lighter pill + the semibold label. */
-.mip-main-tabs.tabs-box > .tab.tab-active,
-.mip-main-tabs.tabs-box > .tab[aria-selected="true"] {
-  background-color: var(--color-base-100);
-  color: var(--color-base-content);
-  border-radius: var(--radius-field);
 }
 
 /* LCN-tab drag-and-drop reorder visuals. SortableJS attaches the ghost /
  * chosen / drag classes to the row at runtime; we paint them so the user
- * has clear feedback about source, target and floating clone. The shadow
- * token reuses --shadow-around from the action-bar surface — gives the
- * floating drag-clone the same ambient lift as a sticky surface, reads
- * as "this is detached and moving over the page". */
+ * has clear feedback about source, target and floating clone. The
+ * --shadow-around halo lifts the floating drag-clone off the page. */
 .ov-lcn-handle:active {
   cursor: grabbing;
 }

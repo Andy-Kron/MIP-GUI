@@ -24,14 +24,30 @@ var MipConfig = (function() {
   function readJson(key) {
     try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
   }
+  /* Last scan of a tuner, or null (never locked, unreadable). */
+  function loadScan(h, n) { return readJson(scanKey(h, n)); }
+
+  /* Pages over several headends address tuners and modulators by a running id. */
+  function runId(h, n) { return (h - 1) * TUNER_COUNT + n; }
+  function hidOf(id) { return Math.floor((id - 1) / TUNER_COUNT) + 1; }
+  function numOf(id) { return (id - 1) % TUNER_COUNT + 1; }
+  /* Identity per headend (see info). Tables ask for it in every row, so it is kept
+     in memory until a config is written: here, or in another tab (storage event;
+     pagehide, because a page in the back/forward cache gets no events). */
+  var _info = {};
+  function forgetInfo() { _info = {}; }
+  window.addEventListener('storage', forgetInfo, true);   // capture: before the pages redraw
+  window.addEventListener('pagehide', forgetInfo);
+
   function write(key, value, label) {
+    forgetInfo();
     var str = JSON.stringify(value);
     if (window.safeLocalStorageSet) return window.safeLocalStorageSet(key, str, label);
     try { localStorage.setItem(key, str); return true; } catch (e) { return false; }
   }
 
-  /* Device models. TUNER_COUNT / MPTS_COUNT are the largest model's sizes: the
-     width of a headend's block in running IDs ((h-1)*TUNER_COUNT+n) and the
+  /* Device models. TUNER_COUNT is the largest model's size: the
+     width of a headend's block in running IDs (runId) and the
      default shape. Loops over one headend use tunerCount(h) / mptsCount(h);
      CI/CAM exists only where ciSlots(h) > 0. */
   var MODELS = {
@@ -40,7 +56,6 @@ var MipConfig = (function() {
   };
   var DEFAULT_MODEL = 'MIP 16-06';
   var TUNER_COUNT = 16;
-  var MPTS_COUNT = 16;
 
   /* Devices found on the subnet (demo data until the real API exists). The
      discovered type decides the model of a headend added under that IP. */
@@ -179,15 +194,13 @@ var MipConfig = (function() {
   function saveSite(site) { return write(SITE_KEY, site, 'site data'); }
   function headends() { return loadSite().headends; }
 
-  /* Model of a headend: the host is a MIP 16-06; a further headend is whatever
-     the neighbor list reports for its control IP. */
-  function model(h) {
-    if (!h || h === HOST) return DEFAULT_MODEL;
-    var c = readJson(cfgKey(h)) || {};
-    var ip = c.network && c.network.eth1 && c.network.eth1.ip;
-    var n = NEIGHBORS.filter(function(x) { return x.ip === ip; })[0];
-    return n && MODELS[n.device] ? n.device : DEFAULT_MODEL;
+  /* Model of a headend: the host is a MIP 16-06; a further headend keeps the
+     model it was added with (device.model), whatever its IP becomes. */
+  function modelOf(stored, h) {
+    var m = stored && stored.device && stored.device.model;
+    return h && h !== HOST && MODELS.hasOwnProperty(m) ? m : DEFAULT_MODEL;
   }
+  function model(h) { return info(h).model; }
   function tunerCount(h) { return MODELS[model(h)].tuners; }
   function mptsCount(h) { return MODELS[model(h)].mpts; }
   function ciSlots(h) { return MODELS[model(h)].ci; }
@@ -206,16 +219,21 @@ var MipConfig = (function() {
 
   /* Identity for labels and lists. */
   function info(h) {
+    h = h || HOST;
+    if (_info[h]) return _info[h];
     var c = readJson(cfgKey(h)) || {};
-    return {
+    var type = modelOf(c, h);
+    return _info[h] = {
       id: h,
-      name: (c.device && c.device.name && c.device.name !== DEFAULTS.device.name) ? c.device.name : model(h),
+      model: type,
+      name: (c.device && c.device.name && c.device.name !== DEFAULTS.device.name) ? c.device.name : type,
       ip: (c.network && c.network.eth1 && c.network.eth1.ip) || DEFAULTS.network.eth1.ip
     };
   }
 
   /* Register a further headend under its control IP. Returns the new id, or
-     null if the list is full or the IP is taken. A new headend starts empty. */
+     null if the list is full or the IP is taken. A new headend starts empty;
+     its model is what the neighbor list reports for the IP. */
   function addHeadend(ip) {
     var site = loadSite();
     if (site.headends.length >= MAX_HEADENDS) return null;
@@ -223,13 +241,16 @@ var MipConfig = (function() {
     var id = 1;
     while (site.headends.indexOf(id) !== -1) id++;
     purge(id);
-    if (!write(cfgKey(id), { network: { eth1: { ip: ip } } }, 'device configuration')) return null;
+    var found = NEIGHBORS.filter(function(n) { return n.ip === ip && MODELS[n.device]; })[0];
+    var fresh = { device: { model: found ? found.device : DEFAULT_MODEL }, network: { eth1: { ip: ip } } };
+    if (!write(cfgKey(id), fresh, 'device configuration')) return null;
     site.headends.push(id);
     site.headends.sort();
     return saveSite(site) ? id : null;
   }
 
   function purge(h) {
+    forgetInfo();
     localStorage.removeItem(cfgKey(h));
     localStorage.removeItem(camKey(h));
     for (var t = 1; t <= TUNER_COUNT; t++) {
@@ -280,9 +301,9 @@ var MipConfig = (function() {
   }
 
   /* Default multicast groups differ per headend (239.1.<h>.<n>). */
-  function initMpts(h) {
+  function initMpts(h, count) {
     var arr = [];
-    for (var i = 1; i <= mptsCount(h); i++) arr.push({id:i, ip:'239.1.'+(h || HOST)+'.'+i, port:1234, proto:'UDP', rate:'CBR auto', cbr:38, srcPort:1000, active:false, alias:''});
+    for (var i = 1; i <= count; i++) arr.push({id:i, ip:'239.1.'+(h || HOST)+'.'+i, port:1234, proto:'UDP', rate:'CBR auto', cbr:38, srcPort:1000, active:false, alias:''});
     return arr;
   }
 
@@ -336,10 +357,11 @@ var MipConfig = (function() {
     // Fresh copy: deepMerge hands out base objects by reference, and several
     // headends are loaded side by side.
     var cfg = deepMerge(JSON.parse(JSON.stringify(DEFAULTS)), stored || {});
-    var tc = tunerCount(h);
-    if (!cfg.mpts || !cfg.mpts.length) cfg.mpts = initMpts(h);
-    cfg.mpts = cfg.mpts.slice(0, mptsCount(h));
-    cfg.device.name = cfg.device.name === DEFAULTS.device.name ? model(h) : cfg.device.name;
+    // From `stored`, not model(h): an import is not in localStorage yet.
+    var type = modelOf(stored, h), size = MODELS[type], tc = size.tuners;
+    if (!cfg.mpts || !cfg.mpts.length) cfg.mpts = initMpts(h, size.mpts);
+    cfg.mpts = cfg.mpts.slice(0, size.mpts);
+    cfg.device.name = cfg.device.name === DEFAULTS.device.name ? type : cfg.device.name;
     for (var t = 1; t <= TUNER_COUNT; t++) {
       var k = String(t);
       if (t > tc) {
@@ -381,8 +403,8 @@ var MipConfig = (function() {
      Fallback: the first service cached in cfg.services[tN] (same values,
      copied there by buildServicesFromScan). */
   function getTunerScanIds(tN, cfg) {
-    var raw = localStorage.getItem(scanKey(cfg && cfg.hid, tN));
-    if (raw) { try { var s = JSON.parse(raw); return {tsId: s.tsId || 0, onId: s.onId || 0}; } catch(e) {} }
+    var s = loadScan(cfg && cfg.hid, tN);
+    if (s) return {tsId: s.tsId || 0, onId: s.onId || 0};
     if (cfg) {
       var svcs = cfg.services[String(tN)] || cfg.services[tN] || [];
       if (svcs.length > 0 && svcs[0].tsId !== undefined) return {tsId: svcs[0].tsId || 0, onId: svcs[0].onId || 0};
@@ -390,10 +412,18 @@ var MipConfig = (function() {
     return {tsId: 0, onId: 0};
   }
 
+  /* Network ID "Manual" (Cross Multiplex): the TSID/ONID entered per modulator
+     replace the scanned ids. */
+  function applyNitIds(cfg, mptsId, ids) {
+    var nit = (cfg.sipsi && cfg.sipsi.nit) || {};
+    var m = nit.mode === 'manual' && nit.modulators && nit.modulators[String(mptsId)];
+    return m ? {tsId: m.tsidVal || 0, onId: m.onidVal || 0} : ids;
+  }
+
   /* Resolve the effective {tsId, onId} for an MPTS modulator.
      Walks all tuners to find the first one with a selected service assigned
-     to this modulator, reads that tuner's scan IDs, then applies any NIT
-     per-modulator manual overrides from cfg.sipsi.nit.modulators. */
+     to this modulator, reads that tuner's scan IDs, then applies the manual
+     ids (applyNitIds). */
   function resolveMptsIds(cfg, mptsId) {
     var base = {tsId: 0, onId: 0};
     for (var t = 1; t <= tunerCount(cfg.hid); t++) {
@@ -403,18 +433,11 @@ var MipConfig = (function() {
         break;
       }
     }
-    var mods = cfg.sipsi && cfg.sipsi.nit && cfg.sipsi.nit.modulators || {};
-    var modCfg = mods[String(mptsId)];
-    if (modCfg) {
-      if (modCfg.tsid && modCfg.tsid.mode === 'manual') base.tsId = modCfg.tsid.val || 0;
-      if (modCfg.onid && modCfg.onid.mode === 'manual') base.onId = modCfg.onid.val || 0;
-    }
-    return base;
+    return applyNitIds(cfg, mptsId, base);
   }
 
   /* Compute effective tsId/onId for each MPTS modulator */
   function enrichMptsIds(cfg) {
-    var mods = cfg.sipsi && cfg.sipsi.nit && cfg.sipsi.nit.modulators || {};
     (cfg.mpts || []).forEach(function(m) {
       // Base: find first assigned service's tsId/onId
       var baseTs = 0, baseOn = 0;
@@ -429,14 +452,9 @@ var MipConfig = (function() {
         });
         if (found) break;
       }
-      // Apply NIT per-modulator overrides
-      var modCfg = mods[String(m.id)];
-      if (modCfg) {
-        if (modCfg.tsid && modCfg.tsid.mode === 'manual') baseTs = modCfg.tsid.val || 0;
-        if (modCfg.onid && modCfg.onid.mode === 'manual') baseOn = modCfg.onid.val || 0;
-      }
-      m.tsId = baseTs;
-      m.onId = baseOn;
+      var ids = applyNitIds(cfg, m.id, {tsId: baseTs, onId: baseOn});
+      m.tsId = ids.tsId;
+      m.onId = ids.onId;
     });
     return cfg;
   }
@@ -587,9 +605,7 @@ var MipConfig = (function() {
       var k = String(t);
       var tc = cfg.tuners[k];
       if (!tc || tc.inputSignal === 'off') { cfg.services[k] = []; continue; }
-      var raw = localStorage.getItem(scanKey(cfg.hid, t));
-      var scan = null;
-      if (raw) { try { scan = JSON.parse(raw); } catch (e) { scan = null; } }
+      var scan = loadScan(cfg.hid, t);
       if (!scan || !scan.services || !scan.services.length) { cfg.services[k] = []; continue; }
       scans[t] = scan;
     }
@@ -612,7 +628,7 @@ var MipConfig = (function() {
 
       // Per-service br is derived from the transponder's BR (Mbit/s from
       // SAT-DB) distributed by serviceType weight. 95% factor leaves room
-      // for SI/PSI + null-packet overhead so a TP that fits MPTS_REF_MBIT
+      // for SI/PSI + null-packet overhead so a TP that fits 50 Mbps
       // also fits after summing the service brs. Falls back to the
       // round-robin BITRATES table when the scan has no BR (BR=0 in some
       // SAT-DB entries). */
@@ -672,9 +688,7 @@ var MipConfig = (function() {
     for (var t = 1; t <= tunerCount(h); t++) {
       var tc = cfg.tuners[String(t)];
       if (!tc || tc.inputSignal === 'off') continue;
-      var raw = localStorage.getItem(scanKey(cfg.hid, t));
-      var scan = null;
-      if (raw) { try { scan = JSON.parse(raw); } catch (e) { scan = null; } }
+      var scan = loadScan(cfg.hid, t);
       if (scan && scan.services && scan.services.length) {
         tuners.push({n: t, freq: String(scan.freq), pol: scan.pol, std: scan.std || 'DVB-S2'});
       }
@@ -683,14 +697,15 @@ var MipConfig = (function() {
   }
 
   /* Clear one headend's configuration and scans; output type and network
-     (incl. its control IP) stay. With a single headend the site-wide LCN data
+     (incl. its control IP) and the device model stay. With a single headend the site-wide LCN data
      goes too. */
   function clearAll(h) {
     h = h || HOST;
     var stored = readJson(cfgKey(h)) || {};
     var kept = { output: { tstype: (stored.output && stored.output.tstype) || DEFAULTS.output.tstype } };
     if (stored.network) kept.network = stored.network;
-    localStorage.setItem(cfgKey(h), JSON.stringify(kept));
+    if (stored.device && stored.device.model) kept.device = { model: stored.device.model };
+    write(cfgKey(h), kept, 'device configuration');
     for (var t = 1; t <= TUNER_COUNT; t++) {
       localStorage.removeItem(scanKey(h, t));
       localStorage.removeItem(noLockKey(h, t));
@@ -765,6 +780,10 @@ var MipConfig = (function() {
     scanKey: scanKey,
     noLockKey: noLockKey,
     camKey: camKey,
+    loadScan: loadScan,
+    runId: runId,
+    hidOf: hidOf,
+    numOf: numOf,
     buildServicesFromScan: buildServicesFromScan,
     loadTuners: loadTuners,
     isTunerEnabled: isTunerEnabled,
@@ -774,18 +793,14 @@ var MipConfig = (function() {
     lnbModeLabel: lnbModeLabel,
     getTunerScanIds: getTunerScanIds,
     resolveMptsIds: resolveMptsIds,
-    BITRATES: BITRATES,
     TUNER_EMPTY: TUNER_EMPTY,
     CAM_DEFAULTS: CAM_DEFAULTS,
-    ensureCamSeed: ensureCamSeed,
-    TUNER_COUNT: TUNER_COUNT,
     MODELS: MODELS,
     NEIGHBORS: NEIGHBORS,
     model: model,
     tunerCount: tunerCount,
     mptsCount: mptsCount,
     ciSlots: ciSlots,
-    MPTS_COUNT: MPTS_COUNT,
     MAX_HEADENDS: MAX_HEADENDS,
     HOST: HOST
   };

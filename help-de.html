@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.610">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.611">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -109,6 +109,7 @@ code {
         <li><em>Speichern</em> übernimmt deine Änderungen. <em>Verwerfen</em> stellt den gespeicherten Stand wieder her.</li>
         <li>Eine gelbe Linie über den Buttons zeigt: Es gibt ungespeicherte Änderungen.</li>
         <li>Verlässt du die Seite vorher, wirst du gefragt.</li>
+        <li>Ungültige Werte werden rot markiert. Gespeichert wird erst, wenn alles stimmt.</li>
       </ul>
     </section>
     <section>
@@ -259,7 +260,7 @@ code {
 <ul class="list-disc">
   <li>Die Liste enthält alle ausgewählten Programme.</li>
   <li><strong>Nummer ändern:</strong> ins Feld tippen. Ist sie belegt, fragt die Oberfläche nach.</li>
-  <li><strong>Reihenfolge ändern:</strong> am Griff-Symbol ziehen. Unter <em>Optionen</em> wählst du Einfügen oder Tauschen.</li>
+  <li><strong>Reihenfolge ändern:</strong> am Griff-Symbol ziehen. Unter <em>Optionen</em> wählst du Einfügen oder Tauschen. Bei aktivem Filter oder aktiver Suche ist das gesperrt.</li>
   <li><strong>Viele auf einmal:</strong> Programme anklicken, dann <em>Auswahl nummerieren…</em>.</li>
   <li><strong>Fremde Programme:</strong> mit <strong>+</strong> hinzufügen.</li>
   <li><strong>Filter:</strong> unter anderem nach Programmen ohne Nummer oder doppelten Nummern.</li>

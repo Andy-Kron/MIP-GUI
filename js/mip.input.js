@@ -18,25 +18,22 @@
   const $ = window.$;
 
   // === State =====================================================================
-  // Tuners are addressed by a running id across all headends:
-  // id = (headend - 1) * 16 + tuner number.
-  const TC = window.MipConfig.TUNER_COUNT;
-  const hidOf = (id) => Math.floor((id - 1) / TC) + 1;
-  const numOf = (id) => ((id - 1) % TC) + 1;
-  const tunerId = (h, n) => (h - 1) * TC + n;
+  // Tuners are addressed by a running id across all headends.
+  const { runId, hidOf, numOf } = window.MipConfig;
   const HEADENDS = window.MipConfig.headends();
   const MULTI = HEADENDS.length > 1;
   const cfgs = {};
   HEADENDS.forEach((h) => { cfgs[h] = window.MipConfig.load(h); });
   const cfgOf = (id) => cfgs[hidOf(id)];
   const scanKeyOf = (id) => window.MipConfig.scanKey(hidOf(id), numOf(id));
+  const scanOf = (id) => window.MipConfig.loadScan(hidOf(id), numOf(id));
   const noLockKeyOf = (id) => window.MipConfig.noLockKey(hidOf(id), numOf(id));
   const tunerName = (id) => (MULTI ? window.headendTag(hidOf(id)) + " · " : "") + t("Tuner") + " " + numOf(id);
   const tunerTag = (id) => (MULTI ? window.headendTag(hidOf(id)) + " " : "") + "T" + numOf(id);   // log entries
   // Rail filter: "all" or a headend id.
   let filter = +localStorage.getItem("mip-headend-filter") || "all";
   if (filter !== "all" && HEADENDS.indexOf(filter) === -1) filter = "all";
-  const allIds = () => HEADENDS.flatMap((h) => Array.from({ length: window.MipConfig.tunerCount(h) }, (_, i) => tunerId(h, i + 1)));
+  const allIds = () => HEADENDS.flatMap((h) => Array.from({ length: window.MipConfig.tunerCount(h) }, (_, i) => runId(h, i + 1)));
   // Column filters (not persisted); "" = off. status is a railStatus rank.
   const NO_FILTERS = { tuner: "", freq: "", pol: "", status: "" };
   let colFilter = { ...NO_FILTERS };
@@ -192,27 +189,29 @@
   function signalValue() {
     return $("tuner-on").checked ? signalType() : "off";
   }
-  function readFormConfig() {
+  function readFormConfig(saved) {
     const inputSignal = signalValue();
+    // A hidden or locked number is not checked by applyF: only a valid one replaces the saved value.
+    const int = (id, key) => window.numberInRange($(id)) ? +$(id).value : saved[key];
     return {
       inputSignal,
       // Off preserves whatever concrete type the form last knew about
       // (formLastSignalType, seeded on load/switch); any real type just
       // records itself as its own "last" value.
       lastSignalType: inputSignal !== "off" ? inputSignal : formLastSignalType,
-      lofLow:     parseInt($("lof-low").value, 10) || 9750,
-      lofHigh:    parseInt($("lof-high").value, 10) || 10600,
+      lofLow:     int("lof-low", "lofLow"),
+      lofHigh:    int("lof-high", "lofHigh"),
       lnbMode:    $("lnb-mode").value,
       diseqcSat:  $("diseqc-sat").value,
       jessUb:     parseInt($("jess-ub").value, 10) || 1,
-      jessFreq:   parseInt($("jess-freq").value, 10) || 975,
+      jessFreq:   int("jess-freq", "jessFreq"),
       lnbVoltage: $("lnb-voltage").value,
       freq:       parseInt($("tp-freq").value, 10) || 0,
       pol:        $("tp-pol").value,
       plsMode:    $("pls-mode").value,
-      plsCode:    parseInt($("pls-code").value, 10) || 0,
-      isi:        parseInt($("tp-isi").value, 10) || 0,
-      plp:        parseInt($("tp-plp").value, 10) || 0,
+      plsCode:    int("pls-code", "plsCode"),
+      isi:        int("tp-isi", "isi"),
+      plp:        int("tp-plp", "plp"),
     };
   }
 
@@ -284,7 +283,7 @@
   }
 
   function saveFormToTuner(tunerNum) {
-    const cfg = readFormConfig();
+    const cfg = readFormConfig(tunerConfigs[tunerNum]);
     tunerConfigs[tunerNum] = cfg;
     cfgOf(tunerNum).tuners[String(numOf(tunerNum))] = JSON.parse(JSON.stringify(cfg));
     return window.MipConfig.save(cfgOf(tunerNum));
@@ -300,10 +299,7 @@
   // rank = sort order by urgency: Not locked, Locked, Off.
   function railStatus(tunerNum) {
     if (tunerConfigs[tunerNum]?.inputSignal === "off") return { rank: 2, cls: "", label: "Off" };
-    let status;
-    try { status = JSON.parse(localStorage.getItem(scanKeyOf(tunerNum)))?.signal?.status; }
-    catch (e) { /* unreadable scan counts as not locked */ }
-    if (window.isLocked(status)) return { rank: 1, cls: "badge-success", label: "Locked" };
+    if (window.isLocked(scanOf(tunerNum)?.signal?.status)) return { rank: 1, cls: "badge-success", label: "Locked" };
     return { rank: 0, cls: "badge-error", label: "Not locked" };
   }
 
@@ -434,13 +430,7 @@
 
   function confirmDiscard() {
     if (!dirty) return Promise.resolve(true);
-    return window.confirmDialog({
-      title: t("Unsaved changes"),
-      message: t("Discard unsaved changes to this tuner?"),
-      confirmText: t("Discard"),
-      cancelText: t("Cancel"),
-      variant: "warning",
-    });
+    return window.confirmDiscard("Discard unsaved changes to this tuner?");
   }
 
   // Rail row click: the active row closes the detail, another row switches.
@@ -671,6 +661,10 @@
       .then((r) => r.json())
       .then((data) => { satDb = data; return data; });
   }
+  function satdbFailed() {
+    window.showToast(t("SAT database could not be loaded"), { variant: "warning", duration: 5000 });
+    window.addLog("warn", "SAT database could not be loaded");
+  }
   // Label suffix with the DB date — set on every mounted detail.
   function labelSatdb() {
     loadSatDb().then((data) => {
@@ -723,7 +717,7 @@
       buildSatdbOptions();
       renderSatdbMenu();
       show($("satdb-menu"), true);
-    });
+    }).catch(satdbFailed);
   }
   function closeSatdbMenu() {
     show($("satdb-menu"), false);
@@ -1107,11 +1101,7 @@
     // list can still be shown, flagged as a "last scan" snapshot.
     if (cfg.inputSignal === "off") {
       renderSignalPanel(null, "disabled");
-      let lastServices = null;
-      const raw = localStorage.getItem(scanKeyOf(tunerNum));
-      if (raw) {
-        try { lastServices = JSON.parse(raw).services || null; } catch (e) { lastServices = null; }
-      }
+      const lastServices = scanOf(tunerNum)?.services || null;
       renderProgramsPanel(lastServices, lastServices && lastServices.length ? "lastscan" : "empty");
       updateProgramsCount(lastServices ? lastServices.length : 0);
       return;
@@ -1121,22 +1111,11 @@
     let variant, sig, services;
     if (opts.sig) {
       variant = "ok"; sig = opts.sig; services = opts.services || [];
-    } else if (opts.variant === "empty") {
-      variant = "empty"; sig = null; services = [];
     } else {
-      const raw = localStorage.getItem(scanKeyOf(tunerNum));
-      if (raw) {
-        try {
-          const scan = JSON.parse(raw);
-          variant = "ok";
-          sig = restoreSigFromScan(scan);
-          services = scan.services || [];
-        } catch (e) {
-          variant = "empty"; sig = null; services = [];
-        }
-      } else {
-        variant = "empty"; sig = null; services = [];
-      }
+      const scan = opts.variant === "empty" ? null : scanOf(tunerNum);
+      variant = scan ? "ok" : "empty";
+      sig = scan ? restoreSigFromScan(scan) : null;
+      services = scan?.services || [];
     }
 
     renderSignalPanel(sig, variant);
@@ -1211,6 +1190,7 @@
         $(lookup ? "satdb-input" : "tp-freq").focus();
         return;
       }
+      if (!window.checkFields(detail.querySelectorAll("#tuner-config input[type=number]:not(#tp-freq)"))) return;
     }
     clearDirty();
     clearSatdbSearch();
@@ -1255,9 +1235,15 @@
           setTimeout(() => runStep(i + 1), steps[i].delay);
           return;
         }
-        loadSatDb().then(() => {
+        // Only satellite needs the database. Without it the scan ends and the last result stays.
+        (inputSignal === "DVB-S/S2/S2X" ? loadSatDb() : Promise.resolve()).then(() => {
           setScanStep(tunerNum, t("Matching transponder…"));
           setTimeout(() => { finishScan(tunerNum, freq, pol, inputSignal); resolve(); }, 400);
+        }, () => {
+          delete scanSteps[tunerNum];
+          paintTuner(tunerNum);
+          satdbFailed();
+          resolve();
         });
       }
       setTimeout(() => runStep(0), 300);
@@ -1481,7 +1467,7 @@
     // Deep link ?he=H&tuner=N (he defaults to the last used headend).
     const urlTuner = parseInt(new URLSearchParams(window.location.search).get("tuner"), 10);
     if (urlTuner >= 1 && urlTuner <= window.MipConfig.tunerCount(window.MipConfig.current())) {
-      const id = tunerId(window.MipConfig.current(), urlTuner);
+      const id = runId(window.MipConfig.current(), urlTuner);
       if (!visibleIds().includes(id)) filter = "all", renderTunerList();
       openDetail(id);
     }
