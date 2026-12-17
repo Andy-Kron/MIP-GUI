@@ -427,6 +427,7 @@ Identität.
 
 ## 10. Offene Punkte
 
+- [ ] Offene Punkte aus dem Code-Review: [docs/REVIEW_OFFEN.md](docs/REVIEW_OFFEN.md)
 - [ ] v2-Call-Sites von `confirmDialog` vollständig auf `await` migrieren
 - [ ] `manifest.webmanifest` validieren
 - [ ] Cross-Browser-Smoke-Test (Chromium, Firefox, Safari)
