@@ -1499,7 +1499,7 @@
     LIST_HES.forEach((he) => {
       const { cnt, br } = mptsLoad(he);
       if (LIST_HES.length > 1) {
-        h += '<h4 class="px-3 pt-3 text-sm font-semibold" title="' + escapeHtml(window.headendLabel(he)) + '">' +
+        h += '<h4 class="px-3 pt-3" title="' + escapeHtml(window.headendLabel(he)) + '">' +
           window.headendTag(he) + " · " + escapeHtml(MipConfig.model(he)) + "</h4>";
       }
       h += '<div class="tsp-chip-list">';

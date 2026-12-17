@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.611">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.612">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -50,7 +50,7 @@
            JS fills #tuner-list (tbody). -->
       <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Tuner selector" aria-label="Tuner selector">
         <div class="rail-detail-head flex items-center justify-between gap-2">
-          <h3 class="text-xl font-semibold text-base-content" data-i18n="Tuner inputs">Tuner inputs</h3>
+          <h3 data-i18n="Tuner inputs">Tuner inputs</h3>
           <button type="button" id="f-open" class="btn btn-sm btn-outline btn-primary" aria-haspopup="dialog">
             <span class="ico ico-filter ico-16" aria-hidden="true"></span>
             <span data-i18n="Filter">Filter</span>
@@ -96,7 +96,7 @@
              freq/pol already shown in the rail, so not duplicated here. -->
         <div class="flex flex-col gap-3">
           <div class="flex items-center gap-2 flex-wrap">
-            <h3 id="detail-name" class="text-xl font-semibold">Tuner 1</h3>
+            <h3 id="detail-name">Tuner 1</h3>
             <label class="label cursor-pointer gap-2 ms-6 text-base-content">
               <input id="tuner-on" type="checkbox" class="checkbox checkbox-primary">
               <span data-i18n="Enabled">Enabled</span>
@@ -123,7 +123,7 @@
              one heading; #tp-hint note still switches by input signal. -->
         <div id="detail-settings">
           <hr class="rail-detail-hr border-divider">
-          <h3 class="text-lg font-semibold mb-4" data-i18n="Tuner settings">Tuner settings</h3>
+          <h4 class="mb-4" data-i18n="Tuner settings">Tuner settings</h4>
           <p id="tp-hint" hidden class="text-sm text-base-content/70 mb-4"
              data-i18n="The remaining parameters are detected automatically during the scan.">The remaining parameters are detected automatically during the scan.</p>
 
@@ -249,14 +249,14 @@
           <hr class="rail-detail-hr border-divider">
           <div class="rail-detail-split">
             <div>
-              <h3 class="text-lg font-medium mb-2" data-i18n="Signal parameters">Signal parameters</h3>
+              <h4 class="mb-2" data-i18n="Signal parameters">Signal parameters</h4>
               <div id="signal-panel"></div>
             </div>
             <hr class="rail-detail-hr border-divider">
             <div>
-              <h3 class="text-lg font-medium mb-2">
+              <h4 class="mb-2">
                 <span data-i18n="Programs">Programs</span>&nbsp;(<span id="programs-count">0</span>)
-              </h3>
+              </h4>
               <div id="programs-panel"></div>
             </div>
           </div>

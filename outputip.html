@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.611">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.612">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -246,7 +246,7 @@
                Input tuner rail. renderMpts() fills #ov-mrail-host. -->
           <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Output selector" aria-label="Output selector">
             <div class="rail-detail-head flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-xl font-semibold text-base-content" data-i18n="Outputs">Outputs</h3>
+              <h3 data-i18n="Outputs">Outputs</h3>
               <button type="button" class="btn btn-sm btn-outline btn-primary" data-quick="mpts"
                       onclick="openBatch('mpts')">
                 <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
@@ -326,7 +326,7 @@
         <div class="rail-detail-panel overflow-clip rounded-box border border-divider">
           <div class="ov-mdetail">
             <div class="flex items-center gap-2">
-              <h3 class="text-xl font-semibold" data-slot="title"></h3>
+              <h3 data-slot="title"></h3>
               <button type="button" class="detail-close btn btn-ghost btn-square ms-auto -me-2"
                       data-i18n-aria-label="Close" aria-label="Close">
                 <span class="ico ico-close ico-20"></span>
@@ -337,7 +337,7 @@
 
             <hr class="rail-detail-hr border-divider">
 
-            <h3 class="text-lg font-semibold mb-4" data-i18n="Settings">Settings</h3>
+            <h4 class="mb-4" data-i18n="Settings">Settings</h4>
             <div class="rail-detail-field-grid">
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Output mode">Output mode</legend>
@@ -376,7 +376,7 @@
 
             <hr class="rail-detail-hr border-divider">
 
-            <h3 class="text-lg font-semibold mb-4" data-i18n="Fill rate">Fill rate</h3>
+            <h4 class="mb-4" data-i18n="Fill rate">Fill rate</h4>
             <div class="w-full">
               <div class="flex items-center justify-between text-sm mb-1">
                 <span class="tabular-nums" data-slot="rate"></span>
@@ -387,9 +387,9 @@
             <hr class="rail-detail-hr border-divider">
 
             <div>
-              <h3 class="text-lg font-medium mb-2">
+              <h4 class="mb-2">
                 <span data-i18n="Programs">Programs</span>&nbsp;(<span data-slot="count"></span>)
-              </h3>
+              </h4>
               <div data-slot="programs"></div>
             </div>
 

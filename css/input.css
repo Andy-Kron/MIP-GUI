@@ -66,11 +66,12 @@
 }
 
 /* Heading scale — Tailwind's preflight resets h1–h6 to inherit; many MIP headings are bare tags.
+ * Three steps: page title (h1), card and dialog title (h2/h3, same as card-title), title inside a card (h4).
  * Semibold like every emphasis in the kit; margins come from the layout (gap), not the heading. */
 @layer base {
   h1 { font-size: 1.75rem;  font-weight: 600; line-height: 1.25; }
-  h2 { font-size: 1.5rem;   font-weight: 600; line-height: 1.3;  }
-  h3 { font-size: 1.25rem;  font-weight: 600; line-height: 1.4;  }
+  h2 { font-size: 1.125rem; font-weight: 600; line-height: 1.4;  }
+  h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.4;  }
   h4 { font-size: 1rem;     font-weight: 600; line-height: 1.4;  }
   h5 { font-size: 0.875rem; font-weight: 600; line-height: 1.5;  }
   h6 { font-size: 0.875rem; font-weight: 600; line-height: 1.5;  }
