@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.601">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.602">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -283,8 +283,9 @@
         <div id="f-modal-body">
           <div id="tuner-filterset" class="tuner-filterset flex flex-col gap-4">
             <div id="f-device-wrap" hidden>
-              <label class="fieldset-legend mb-1" for="f-device" data-i18n="Device">Device</label>
-              <select id="f-device" class="select select-sm w-full"></select>
+              <div class="fieldset-legend mb-1" aria-hidden="true" data-i18n="Device">Device</div>
+              <!-- Rows of 2 toggle buttons (model + IP), filled by mip.input.js. -->
+              <div id="f-device" class="flex flex-col gap-1" role="group" aria-label="Device" data-i18n-aria-label="Device"></div>
             </div>
             <div>
               <div class="fieldset-legend mb-1" aria-hidden="true" data-i18n="Tuner">Tuner</div>
@@ -333,6 +334,6 @@
   <script src="./js/mip.shell.js?v=5.0.329" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.102" defer></script>
-  <script src="./js/mip.input.js?v=3.0.167" defer></script>
+  <script src="./js/mip.input.js?v=3.0.170" defer></script>
 </body>
 </html>

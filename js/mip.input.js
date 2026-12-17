@@ -456,10 +456,13 @@
 
   // === Filter row ===============================================================
   function initFilters() {
-    const { barOpt } = window.barFilters;
     if (MULTI) {
       $("f-device-wrap").hidden = false;
-      $("f-device").innerHTML = barOpt("all", t("All")) + HEADENDS.map((h) => barOpt(h, window.headendTag(h))).join("");
+      const dev = (h) => `<button type="button" class="btn join-item flex-1 flex-col gap-0 h-auto py-1" data-he="${h}" aria-pressed="false" title="${window.escapeHtml(window.headendTag(h))}">` +
+        `<span class="text-sm">${window.escapeHtml(window.MipConfig.model(h))}</span>` +
+        `<span class="text-xs font-mono font-normal">${window.escapeHtml(window.MipConfig.info(h).ip)}</span></button>`;
+      $("f-device").innerHTML = HEADENDS.map((_, i) => i % 2 ? "" :
+        `<div class="join w-full">${HEADENDS.slice(i, i + 2).map(dev).join("")}</div>`).join("");
     }
     const count = Math.max(...HEADENDS.map((h) => window.MipConfig.tunerCount(h)));
     const btn = (n) => `<button type="button" class="btn btn-sm join-item flex-1 px-0" data-tuner="${n}" aria-pressed="false">${n}</button>`;
@@ -467,8 +470,10 @@
     $("f-tuner").innerHTML = [0, 8].filter((from) => from < count)
       .map((from) => `<div class="join w-full">${nums.slice(from, from + 8).map(btn).join("")}</div>`).join("");
 
-    $("f-device").addEventListener("change", (e) => {
-      filter = e.target.value === "all" ? "all" : +e.target.value;
+    $("f-device").addEventListener("click", (e) => {
+      const value = e.target.closest("button")?.dataset.he;
+      if (value === undefined) return;
+      filter = filter === +value ? "all" : +value;
       localStorage.setItem("mip-headend-filter", String(filter));
       applyFilters();
     });
@@ -499,8 +504,12 @@
   // Mirrors the filter state into the controls and the "x of y" line.
   function paintFilters() {
     const mark = (el, on, cls) => el.classList.toggle(cls, on);
-    $("f-device").value = String(filter);
-    mark($("f-device"), filter !== "all", "select-warning");
+    $("f-device").querySelectorAll("button").forEach((btn) => {
+      const on = filter === +btn.dataset.he;
+      btn.setAttribute("aria-pressed", String(on));
+      mark(btn, on, "btn-active");
+      mark(btn, on, "border-warning");
+    });
     $("f-freq").value = colFilter.freq;
     mark($("f-freq"), colFilter.freq !== "", "input-warning");
     for (const key of ["tuner", "pol", "status"]) {
