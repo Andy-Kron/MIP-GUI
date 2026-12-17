@@ -1192,9 +1192,8 @@
   function syncSubtabDirtyPips() {
     const host = document.querySelector("[data-subtabs-host]");
     if (!host) return;
-    // SI/PSI edits (NIT card + Advanced-settings modal) now happen on the
-    // Programs tab, so sipsiDirty folds into the services pip.
-    const dirtyFor = { services: changeCountServices() > 0 || sipsiDirty(), lcn: changeCountLcn() > 0 };
+    // In SPTS, SI/PSI edits belong to the Programs tab's pip; in MPTS the network card has its own cue.
+    const dirtyFor = { services: servicesDirty(), lcn: changeCountLcn() > 0 };
     host.querySelectorAll("a[data-sec]").forEach((a) => {
       const want = !!dirtyFor[a.dataset.sec];
       let pip = a.querySelector(".tsp-subtab-dirty-pip");
@@ -1215,12 +1214,17 @@
   // inline so it re-resolves per call.
   // Dirty cue on the two table-card feet (Programs incl. SI/PSI · LCN), the sub-tab pips and the leave guard.
   // Discard/Apply stay clickable regardless — no disabled-gating, same as Input/Output.
+  const servicesDirty = () => changeCountServices() > 0 || (!ownSipsiApply() && sipsiDirty());
+
   function refreshActionBar() {
-    const dirtyServices = changeCountServices() > 0 || sipsiDirty();
+    const dirtyServices = servicesDirty();
+    const dirtySipsi = sipsiDirty();
+    document.getElementById("tsp-sipsi-apply")?.classList.toggle("outline-2", dirtySipsi);
+    document.getElementById("tsp-sipsi-apply")?.classList.toggle("outline", dirtySipsi);
     const dirtyLcn = changeCountLcn() > 0;
     document.getElementById("tsp-foot-services")?.classList.toggle("is-dirty", dirtyServices);
     document.getElementById("tsp-foot-lcn")?.classList.toggle("is-dirty", dirtyLcn);
-    window.MIP_DIRTY = dirtyServices || dirtyLcn;
+    window.MIP_DIRTY = dirtyServices || dirtyLcn || dirtySipsi;
     syncSubtabDirtyPips();
   }
 
@@ -1743,10 +1747,15 @@
         // below-table twin (#tsp-advanced-btn) is hidden in MPTS and only
         // serves SPTS, where this card doesn't render.
         '<span id="netid-mode-badge" class="badge badge-lg badge-soft badge-info mt-4">' + t("Remux mode") + "</span>" +
-        '<div class="flex justify-end mt-4">' +
-        '<button type="button" class="btn w-full sm:w-auto" onclick="openSipsiModal()">' +
+        // Foot of the card: Advanced settings left, the card's own Apply right (both MPTS only).
+        '<div class="flex flex-wrap items-center justify-between gap-2 mt-4">' +
+        '<button type="button" class="btn" onclick="openSipsiModal()">' +
         '<span class="ico ico-sliders ico-16"></span>' +
         '<span data-i18n="Advanced settings">' + t("Advanced settings") + "</span></button>" +
+        '<div class="flex gap-2 ms-auto">' +
+        '<button type="button" class="btn btn-ghost" data-i18n="Discard" onclick="discardSipsi()">' + t("Discard") + "</button>" +
+        '<button type="button" id="tsp-sipsi-apply" class="btn btn-primary outline-warning outline-offset-2" data-i18n="Apply" onclick="applySipsi()">' + t("Apply") + "</button>" +
+        "</div>" +
         "</div>";
       nitHtml = collapseSection(t("Transport Streams and Network"),
         '<div data-nit-he class="xl:hidden mb-4 empty:hidden"></div>' + nitInner);
@@ -3491,7 +3500,11 @@
   // Programs (incl. SI/PSI) and LCN are applied and discarded independently. Saving a
   // scope persists the whole config, so the other scope's pending edits are put back to
   // their baseline for the write and re-applied afterwards.
-  function applyServices() {
+  // MPTS: SI/PSI has its own Apply in the network card, apart from the programs below. SPTS has no
+  // card, there SI/PSI is applied and discarded together with the programs.
+  const ownSipsiApply = () => TSTYPE === "mpts";
+
+  function syncSipsiForSave() {
     // The SI/PSI form is always in the DOM — sync it into CFG before persisting.
     saveSipsiToConfig();
     // TS-Processing is selection/assignment-only: destinations are owned by the Output
@@ -3505,6 +3518,35 @@
         window.showToast(t("Combined EIT multicast needs a valid destination — disabled"), { variant: "warning" });
       }
     }
+  }
+
+  // Network card: saves SI/PSI only, program and LCN edits stay pending.
+  window.applySipsi = function () {
+    const pendingSvc = captureSvcFields();
+    restoreServices();
+    const pendingLcn = captureLcn();
+    restoreLcn();
+    syncSipsiForSave();
+    const ok = saveConfig();
+    putLcn(pendingLcn);
+    putSvcFields(pendingSvc);
+    if (ok) takeSipsiSnapshot();
+    afterScopeChange(ok, "Processing configuration applied", "Processing config saved by admin");
+  };
+
+  // Network card: back to the saved SI/PSI values, program and LCN edits stay.
+  window.discardSipsi = function () {
+    restoreSipsiSnapshot();
+    renderTable();
+    renderMpts();
+    refreshActionBar();
+  };
+
+  function applyServices() {
+    // Assignments depend on the network-ID mode, so a changed mode is saved along with them.
+    const modeChanged = !!_snapSipsi && collectSipsiValues().nit.mode !== _snapSipsi.nit.mode;
+    const withSipsi = !ownSipsiApply() || modeChanged;
+    if (withSipsi) syncSipsiForSave();
     const pendingLcn = captureLcn();
     restoreLcn();
     const ok = saveConfig();
@@ -3517,7 +3559,7 @@
         const s = getService(+tk.slice(1), +sid);
         if (s) { const n = JSON.parse(svcSnap(s)); n.lcn = o.lcn; _snap[k] = JSON.stringify(n); }
       }
-      takeSipsiSnapshot();
+      if (withSipsi) takeSipsiSnapshot();
       clearSelection();
     }
     afterScopeChange(ok, "Processing configuration applied", "Processing config saved by admin");
@@ -3558,7 +3600,7 @@
   // Discard = restore that scope's baseline in place (no reload), keeping filter and tab.
   function resetServices() {
     restoreServices();
-    restoreSipsiSnapshot();
+    if (!ownSipsiApply()) restoreSipsiSnapshot();
     clearSelection();
     document.getElementById("tsp-svc-modal")?.close();
     renderTable();
@@ -3672,7 +3714,7 @@
     const confirmSwitchSec = async (newSec) => {
       if (newSec === currentSec) return true;
       const lcn = currentSec === "lcn";
-      if (!(lcn ? changeCountLcn() > 0 : changeCountServices() > 0 || sipsiDirty())) return true;
+      if (!(lcn ? changeCountLcn() > 0 : servicesDirty())) return true;
       const ok = await window.confirmDialog({
         title: t("Unsaved changes"),
         message: t(lcn ? "LCN has unsaved changes. Switching to Programs discards them."

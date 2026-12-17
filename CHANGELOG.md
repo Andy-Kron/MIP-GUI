@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** Programme (MPTS): Netzwerk-Karte mit eigenem „Verwerfen“ / „Speichern“ (rechts), „Erweiterte Einstellungen“ links; Programme und SI/PSI werden getrennt gespeichert.
+- **12-17** Programme (MPTS): „Eigenem M zuweisen“ heißt „Tuner - MPTS zuweisen“, mit erklärendem Tooltip (alter Text war missverständlich).
 - **12-17** Programme (MPTS): „Keine Zuweisung“ bei einem nicht zugewiesenen Programm zeigt keine Änderung mehr an.
 - **12-17** System- und CAM-Log: „Leeren“ heißt jetzt „Löschen“ (Button, Rückfrage, Hilfe).
 - **12-17** Hilfe (DE/EN): alle Kapitel neu geschrieben – kurz, Stichpunkte, ohne Fachjargon, auf dem heutigen Stand.

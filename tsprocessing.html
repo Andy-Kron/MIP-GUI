@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.589">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.592">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -49,7 +49,7 @@
          tabs, so it is visible on Programs and LCN alike: the per-modulator
          TSID/ONID grid derives from the service→modulator assignments. Static
          host so it survives every table re-render. Empty in SPTS mode. -->
-    <div data-nit-host class="mb-6 max-w-screen-xl mx-auto empty:hidden"></div>
+    <div data-nit-host class="mb-8 max-w-screen-xl mx-auto empty:hidden"></div>
 
     <!-- TS Processing's own sub-nav: Programs / LCN (renderTabs, variant
          "tabs-lift", wired in mip.processing.js). Below sm the tabs share the
@@ -174,7 +174,7 @@
               </div>
             </div>
 
-            <!-- (De)select all visible rows. MPTS: "Assign to own M" + the panel button. -->
+            <!-- (De)select all visible rows. MPTS: "Assign tuner - MPTS" + the panel button. -->
             <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-4 py-1 min-h-12 border-b border-divider sticky top-0 z-10 bg-base-100">
               <label class="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-primary"
@@ -184,7 +184,8 @@
               <span id="tsp-sel-count" class="badge badge-soft badge-info hidden"></span>
               <div id="tsp-mpts-actions" class="flex gap-2 ms-auto">
                 <button type="button" id="tsp-own-mux" class="btn btn-sm btn-outline btn-primary"
-                        onclick="assignOwnMux()" data-i18n="Assign to own M">Assign to own M</button>
+                        onclick="assignOwnMux()" title="Each program goes to the modulator with its tuner number. Click again to remove the assignment." data-i18n-title="Each program goes to the modulator with its tuner number. Click again to remove the assignment."
+                        data-i18n="Assign tuner - MPTS">Assign tuner - MPTS</button>
                 <button type="button" class="btn btn-sm btn-outline btn-primary xl:hidden" aria-haspopup="dialog"
                         onclick="openModDrawer()">
                   <span data-i18n="MPTS">MPTS</span>
@@ -667,11 +668,11 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.322" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.323" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.102" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.441" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.443" defer></script>
 </body>
 </html>

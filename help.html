@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.589">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.592">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -220,7 +220,7 @@ code {
 <ul class="list-disc">
   <li><strong>SPTS:</strong> tick the box in the first column.</li>
   <li><strong>MPTS:</strong> click the field in the <em>MPTS</em> column and pick a modulator.</li>
-  <li><strong>Several at once (MPTS):</strong> click program names (Shift for a range). Then click a modulator on the right or <em>Assign to own M</em>.</li>
+  <li><strong>Several at once (MPTS):</strong> click program names (Shift for a range). Then click a modulator on the right or <em>Assign tuner - MPTS</em>.</li>
   <li><strong>CAM:</strong> pick a slot for decrypting. The dot next to it shows: yellow = no CAM, green = decrypting, red = error.</li>
   <li><strong>Pencil icon:</strong> change name, program number (SID) and PIDs.</li>
 </ul>
@@ -240,6 +240,7 @@ code {
 
 <h3>Transport streams and network (MPTS)</h3>
 <ul class="list-disc">
+  <li>This card has its own <em>Apply</em> and <em>Discard</em> buttons.</li>
   <li><strong>TSID / ONID:</strong> IDs per modulator.</li>
   <li><strong>Network ID automatic:</strong> each tuner belongs to its modulator (tuner 1 to M1).</li>
   <li><strong>Network ID manual:</strong> programs can go to any modulator.</li>

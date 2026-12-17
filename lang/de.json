@@ -1,7 +1,8 @@
 {
   "Click a modulator to filter the list or to assign selected programs.": "Klicke auf einen Modulator, um die Liste zu filtern oder ausgewählte Programme zuzuweisen.",
   "Encrypt": "Verschl.",
-  "Assign to own M": "Eigenem M zuweisen",
+  "Assign tuner - MPTS": "Tuner - MPTS zuweisen",
+  "Each program goes to the modulator with its tuner number. Click again to remove the assignment.": "Jedes Programm kommt auf den Modulator mit der Nummer seines Tuners. Erneuter Klick hebt die Zuweisung auf.",
   "No programs — scan tuners in Input first": "Keine Programme — zuerst im Eingang die Tuner scannen",
   "Modulators only take programs of their device": "Modulatoren nehmen nur Programme ihres Geräts an",
   "All active streams will be interrupted.": "Alle aktiven Streams werden unterbrochen.",
