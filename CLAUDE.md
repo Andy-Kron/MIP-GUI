@@ -417,7 +417,7 @@ Identität.
 20. **Zieladresse heißt „Destination IP"** (Unicast erlaubt), Quell- und Zielport sind getrennt.
 21. **Farbe nach Folge**, für Button und Bestätigungsdialog gleich: Primary = normales Speichern,
     Warning = Unterbrechung (Neustart, Import), Error nur, wenn etwas gelöscht wird.
-22. **Karten-Rhythmus:** Beschreibung `mb-4`, Inhaltsblöcke in einer `flex flex-col gap-4`-Hülle,
+22. **Karten-Rhythmus:** Beschreibung unter dem Titel 16 px (`text-base`, sonst erbt sie 14 px von `.card-body`) und `mb-4`, Inhaltsblöcke in einer `flex flex-col gap-4`-Hülle,
     Aktionen `mt-4` in `.card-actions`.
 23. **Status nur bei Abweichung markieren** (Warnfarbe, `title`; **nie ein Warndreieck**, ein anderes Icon nur, wenn ausdrücklich gewünscht), Normalwerte bleiben neutral. **Toasts und Alerts tragen keine Icons.**
 24. **Tabellen-Interaktion — eine Regel je Zweck.** *Master-Detail-Listen* (Tuner-Rail, MPTS-Rail): Zeilenklick öffnet, Hover-Tönung, aktive Zeile = Primary-Balken links (3 px), nie ein Rahmen. *Programmtabelle Verarbeitung:* die Checkbox ist die Zuweisung (SPTS: Ausgabe-Haken, erst mit Apply wirksam, Beschriftung „In den Ausgang“; MPTS wie LCN: Klick auf die Namenszelle wählt aus (Shift = Bereich), Tönung `bg-primary/10`, keine Checkbox-Spalte; sonst Zeilenklick und Hover entfallen. *LCN und Output (Mehrfachauswahl zum schnellen Bearbeiten):* Klick auf die Namenszelle wählt aus (Shift = Bereich), ausgewählte Zeile = `bg-primary/10`, keine Checkbox-Spalte, kein Hover; Details nur per Chevron bzw. „…“-Button. Hover nur, wo ein Klick etwas auslöst. Geändert (erst mit Apply wirksam) = Amber-Akzent links. Toggles gibt es nicht (sie stehen für sofort wirksam).
