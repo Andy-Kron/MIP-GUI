@@ -1388,18 +1388,16 @@
     }
 
     function wireEvents() {
-      // Toggle groups: one button pressed per group.
-      for (const [id, apply] of [["log-mode", refreshLog], ["log-level", filterLog]]) {
-        $(id)?.addEventListener("click", (e) => {
-          const picked = e.target.closest("button");
-          if (!picked) return;
-          $(id).querySelectorAll("button").forEach((b) => {
-            b.classList.toggle("btn-active", b === picked);
-            b.setAttribute("aria-pressed", String(b === picked));
-          });
-          apply();
+      // Toggle group: one button pressed.
+      $("log-level")?.addEventListener("click", (e) => {
+        const picked = e.target.closest("button");
+        if (!picked) return;
+        $("log-level").querySelectorAll("button").forEach((b) => {
+          b.classList.toggle("btn-active", b === picked);
+          b.setAttribute("aria-pressed", String(b === picked));
         });
-      }
+        filterLog();
+      });
       const logClear = $("btn-log-clear");    if (logClear) logClear.addEventListener("click", clearLogLocal);
       const logDown  = $("btn-log-download"); if (logDown)  logDown.addEventListener("click", downloadLog);
       window.addEventListener("storage", (e) => {

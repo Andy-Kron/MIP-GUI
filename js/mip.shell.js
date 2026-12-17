@@ -1640,8 +1640,8 @@
 
   window.flashRow = function (el, ms = 3000) {
     if (!el) return;
-    el.classList.add("bg-primary/10");
-    setTimeout(() => el.classList.remove("bg-primary/10"), ms);
+    el.classList.add("row-flash");   // own class: the selection tint uses bg-primary/10
+    setTimeout(() => el.classList.remove("row-flash"), ms);
   };
 
   // Trigger a browser download of arbitrary content as a file. Wraps the

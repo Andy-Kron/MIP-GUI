@@ -1214,6 +1214,9 @@ header .join .btn:active {
   color: var(--color-primary);
 }
 
+/* Brief highlight of a table row (window.flashRow). */
+.row-flash { background-color: color-mix(in oklab, var(--color-primary) 10%, transparent); }
+
 /* .th-sort — applied to the element that triggers the sort cycle. Sits on the
  * whole <th> when the cell is the click target, or on an inner <span> when the
  * cell hosts other interactive widgets (e.g. a search input alongside the

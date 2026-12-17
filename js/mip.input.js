@@ -533,6 +533,18 @@
     placeDetail();   // the inline detail row was rebuilt away
   }
 
+  // After Apply or a scan. With a filter on, the tuner may have to enter or leave the list.
+  function refreshRail(tunerNum) {
+    updateRailRow(tunerNum);
+    const listed = !!document.querySelector(`#tuner-list [data-tuner="${tunerNum}"]`);
+    if (listed === visibleIds().includes(tunerNum)) { paintFilters(); return; }
+    const focused = document.activeElement;
+    renderTunerList();
+    if (wide.matches) return;
+    placeDetail();   // the inline detail row was rebuilt away
+    if (detail?.contains(focused)) focused.focus({ preventScroll: true });
+  }
+
   async function requestClose() {
     if (await confirmDiscard()) closeDetails();
   }
@@ -1204,7 +1216,7 @@
     clearSatdbSearch();
 
     if (!saveFormToTuner(activeTuner)) return;   // quota toast already shown
-    updateRailRow(activeTuner);
+    refreshRail(activeTuner);
 
     if (signalValue() === "off") {
       paintTuner(activeTuner);
@@ -1291,7 +1303,7 @@
 
     paintTuner(tunerNum, { sig, services: normalizedServices });
     storeScanResult(tunerNum, tp, services, sig);
-    updateRailRow(tunerNum);
+    refreshRail(tunerNum);
     if (window.updateSystemStatus) window.updateSystemStatus();
 
     if (window.showToast) {
@@ -1340,7 +1352,7 @@
 
     paintTuner(tunerNum, { sig, services: [] });
     storeScanResult(tunerNum, tp, [], sig);
-    updateRailRow(tunerNum);
+    refreshRail(tunerNum);
     if (window.updateSystemStatus) window.updateSystemStatus();
 
     if (window.showToast) {
@@ -1358,7 +1370,7 @@
     localStorage.removeItem(scanKeyOf(tunerNum));
     // Mark as scanned-without-lock so the header reads "Not locked" (not "Not scanned").
     window.safeLocalStorageSet(noLockKeyOf(tunerNum), "1", tunerTag(tunerNum) + " no-lock flag");
-    updateRailRow(tunerNum);
+    refreshRail(tunerNum);
     if (window.updateSystemStatus) window.updateSystemStatus();
     if (window.showToast) {
       window.showToast(tunerName(tunerNum) + " — " + t("No signal at") + " " + freq + " MHz", { variant: "error" });

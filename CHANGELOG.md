@@ -8,6 +8,10 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** Verarbeitung (`mip.processing.js`): „Erweiterte Einstellungen“ ohne Speichern schließen behält die EIT-Werte (fielen auf Standard zurück); „Verwerfen“ der Netzwerk-Karte setzt auch Zuweisungen zurück, die im Remux-Modus nicht erlaubt sind.
+- **12-17** Verarbeitung (MPTS): Klick auf den Modulator eines anderen Geräts behält die Auswahl; „Tuner - MPTS zuweisen“ und Aufheben ist keine Änderung mehr; die Auswahl-Tönung verschwindet nicht mehr nach 3 s.
+- **12-17** Eingang (`mip.input.js`): bei aktivem Filter folgt die Tuner-Liste dem Suchlauf-Ergebnis. Warum: Zeilen reagierten sonst nicht mehr auf Klicks.
+- **12-17** Wartung → Log: Auswahl „Quelle“ entfernt, sie hatte keine Wirkung (es gibt nur ein gemeinsames Log). Titel „SAT-Datenbank“ wieder übersetzt; Hilfe EN: „Manage devices“.
 - **12-17** LCN: Gerätefilter in Leiste (Popover) und Dialog als Buttons mit Gerätetyp und IP, wie bei den Programmen.
 - **12-17** Geräte-Kürzel heißt G-1 (EN D-1) statt KS-1 / HE-1. Warum: die Oberfläche spricht durchgängig von „Gerät“ / „Device“.
 - **12-17** Verarbeitung: bei 1280 px stehen die Filter einzeln in der Leiste (etwas schmaler, früher umgeschaltet).

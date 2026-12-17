@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.609">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.610">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -916,7 +916,7 @@
     <!-- LOGS ============================================================= -->
     <section data-area="logs" hidden>
       <!-- Read-only system log (static demo entries merged with live entries from
-           mip-log via getLiveLogs). Mode/Level filters; clear is local
+           mip-log via getLiveLogs). Level filter; clear is local
            only, download grabs the merged buffer as plain text. Single
            article — no article-tabs. -->
       <article class="card bg-base-100 border border-divider rounded-box">
@@ -930,10 +930,6 @@
                    line) filters and actions each take their own row and stretch
                    to fill it. -->
               <div class="flex flex-wrap gap-2 w-full @2xl:w-auto">
-              <div id="log-mode" class="join w-full @2xl:w-auto" role="group" aria-label="Log source" data-i18n-aria-label="Log source">
-                <button type="button" class="btn btn-sm join-item flex-auto px-2 @2xl:flex-none @2xl:px-3 btn-active" data-v="system" aria-pressed="true" data-i18n="System">System</button>
-                <button type="button" class="btn btn-sm join-item flex-auto px-2 @2xl:flex-none @2xl:px-3" data-v="status" aria-pressed="false" data-i18n="Status">Status</button>
-              </div>
               <div id="log-level" class="join w-full @2xl:w-auto" role="group" aria-label="Log level filter" data-i18n-aria-label="Log level filter">
                 <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap @2xl:flex-none @2xl:px-3 btn-active" data-v="all" aria-pressed="true" data-i18n="All">All</button>
                 <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap @2xl:flex-none @2xl:px-3" data-v="info" aria-pressed="false" data-i18n="Info">Info</button>
@@ -1042,9 +1038,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.104" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.334" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.335" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.102" defer></script>
-  <script src="./js/mip.maintenance.js?v=1.0.66" defer></script>
+  <script src="./js/mip.maintenance.js?v=1.0.67" defer></script>
 </body>
 </html>

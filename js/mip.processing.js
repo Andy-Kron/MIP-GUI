@@ -676,7 +676,7 @@
     const off = picked.every((x) => +x.svc.mpts === numOf(x.t));
     picked.forEach((x) => {
       x.svc.mpts = off ? 0 : numOf(x.t);
-      x.svc.select = off ? 0 : 1;
+      x.svc.select = off ? unassignedSelect(x.t, x.svc.id) : 1;
     });
     mark();
     renderTable();
@@ -849,11 +849,6 @@
         ` data-mpts="${m}" data-v="${m}" aria-pressed="${is(m)}" onclick="filterOutput('${m}')">M${m}</button>`;
     }
     return `<div class="grid gap-2 ${cols}">${h}</div>`;
-  }
-  function tspCamOptions() {
-    let opts = `<option value="all">${t("All")}</option><option value="any">${t("With CI")}</option><option value="none">${t("Without CI")}</option>`;
-    for (let i = 1; i <= tspMaxCi(); i++) opts += `<option value="${i}">CI ${i}</option>`;
-    return opts;
   }
 
   // Redraws a grid in the filter modal; a pick keeps the focus on its button.
@@ -1637,6 +1632,7 @@
     });
     if (touched) mark();
     if (skipped) window.showToast(t("Modulators only take programs of their device") + " (" + window.headendTag(he) + ")", { variant: "warning" });
+    if (!selected.length) return;   // wrong device: keep the selection
     clearSelection();
     closeModDrawer();
     renderTable();
@@ -2132,7 +2128,7 @@
   // Advanced settings modal (EIT/SDT/Unref PIDs) — Cancel/Apply ---------------------
   // The modal body [data-sipsi-body] holds live DOM fields shared with the
   // page-wide sipsi form above — Apply just leaves them as-is (still only
-  // persisted via the page-wide action bar). Cancel restores the innerHTML
+  // persisted via the page-wide action bar). Cancel restores the field values
   // captured on open. Backdrop/ESC/the header close button all fire the
   // dialog's native "close" event (bound in the init sequence below) and are
   // treated the same as Cancel, mirroring the service-detail modal's
@@ -2142,7 +2138,12 @@
 
   window.openSipsiModal = function () {
     const body = document.querySelector("[data-sipsi-body]");
-    _sipsiModalSnapshot = body ? body.innerHTML : null;
+    // Live values, not innerHTML: that would lose everything set by script.
+    _sipsiModalSnapshot = body && {
+      fields: [...body.querySelectorAll("input,select")].map((el) => [el, el.value, el.checked]),
+      unrefNodes: [...(document.getElementById("unref-tbody")?.children || [])],
+      unrefRows,
+    };
     _sipsiModalApplied = false;
     document.getElementById("tsp-advanced-modal")?.showModal();
   };
@@ -2159,7 +2160,7 @@
   let unrefRows = [], unrefId = 0;
   window.addUnrefPid = function () {
     const id = ++unrefId;
-    unrefRows.push(id);
+    unrefRows = [...unrefRows, id];
     const e = document.getElementById("unref-empty-row");
     if (e) e.remove();
     const tr = document.createElement("tr");
@@ -3544,9 +3545,24 @@
     afterScopeChange(ok, "Processing configuration applied", "Processing config saved by admin");
   };
 
-  // Network card: back to the saved SI/PSI values, program and LCN edits stay.
+  // Network card: back to the saved SI/PSI values, program and LCN edits stay. Exception: back in
+  // Remux mode, pending assignments to another tuner's modulator are not allowed and are reset too.
   window.discardSipsi = function () {
     restoreSipsiSnapshot();
+    if (!crossMultiplexActive()) {
+      let reset = 0;
+      for (const tk in SVC) {
+        if (hidOf(+tk) !== HID) continue;
+        SVC[tk].forEach((s) => {
+          const base = JSON.parse(_snap[selKey(+tk, s.id)]);
+          if (!s.mpts || +s.mpts === numOf(+tk) || s.mpts === base.m) return;
+          s.mpts = base.m;
+          s.select = base.sel;
+          reset++;
+        });
+      }
+      if (reset) window.showToast(reset + " " + t("assignment(s) reset — not possible in Remux mode"), { variant: "info" });
+    }
     renderTable();
     renderMpts();
     refreshActionBar();
@@ -3797,8 +3813,18 @@
   // applySipsiModal/cancelSipsiModal above.
   document.getElementById("tsp-advanced-modal")?.addEventListener("close", () => {
     if (!_sipsiModalApplied && _sipsiModalSnapshot !== null) {
-      const body = document.querySelector("[data-sipsi-body]");
-      if (body) body.innerHTML = _sipsiModalSnapshot;
+      const snap = _sipsiModalSnapshot;
+      snap.fields.forEach(([el, value, checked]) => {
+        el.value = value;
+        if (el.matches("input")) el.checked = checked;
+      });
+      document.getElementById("unref-tbody")?.replaceChildren(...snap.unrefNodes);
+      unrefRows = snap.unrefRows;
+      syncEitVisibility();
+      syncEitCombinedVisibility();
+      document.querySelectorAll("#eit-combined-ip").forEach(validateEitCombinedIp);
+      document.querySelectorAll("#eit-combined-port").forEach(validateEitCombinedPort);
+      refreshActionBar();
     }
     _sipsiModalSnapshot = null;
     _sipsiModalApplied = false;
