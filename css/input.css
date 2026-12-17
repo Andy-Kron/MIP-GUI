@@ -1298,6 +1298,7 @@ header .join .btn:active {
   font-family: var(--font-sans);
   font-variant-numeric: slashed-zero tabular-nums;
   font-size: 1rem;
+  font-weight: 500;
 }
 /* The cells fill the button edge-to-edge. */
 .tsp-chip { padding: 0; }
@@ -1306,7 +1307,7 @@ header .join .btn:active {
 .tsp-chip-id {
   background: var(--mpts-c);
   color: var(--mpts-fg);
-  font-weight: 700;
+  font-weight: 500;
   border-start-start-radius: calc(var(--radius-field) - 1px);
   border-end-start-radius: calc(var(--radius-field) - 1px);
 }
