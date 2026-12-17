@@ -55,8 +55,10 @@
   const lcnService = (id, sid) => lcnSvcs(id).find((s) => s.id === +sid);
   const modeOf = (id) => lcnCfg(id).output.tstype;
   const tunerTag = (id) => (MULTI ? window.headendTag(hidOf(id)) + " · " : "") + "T" + numOf(id);
-  // The program table lists every headend of the current output type.
-  const LIST_HES = HEADENDS.filter((h) => CFGS[h].output.tstype === TSTYPE);
+  // Program table: MPTS shows the page's device only (no multiplexing across devices),
+  // SPTS lists every headend with SPTS output.
+  const LIST_HES = TSTYPE === "mpts" ? [HID] : HEADENDS.filter((h) => CFGS[h].output.tstype === TSTYPE);
+  const DEV_COL = MULTI && TSTYPE !== "mpts";   // device column and filter
   // Program rows by tuner id; the arrays are the headends' own service lists.
   const SVC = {};
   LIST_HES.forEach((h) => {
@@ -546,7 +548,7 @@
     else f("mpts").parentElement.remove();
     f("cam").innerHTML = renderCamSelect(tN, svc);
     f("camstate").innerHTML = renderLockIcon(svc, camSlotsOf(hidOf(tN)));
-    if (MULTI) f("he").innerHTML = window.deviceChip(hidOf(tN));
+    if (DEV_COL) f("he").innerHTML = window.deviceChip(hidOf(tN));
     else f("he").parentElement.remove();
     f("tuner").textContent = numOf(tN);
     f("edit").addEventListener("click", () => window.openServiceDetail(tN, svc.id));
@@ -569,7 +571,7 @@
       ${mpts ? "" : `<td><input type="checkbox" class="checkbox checkbox-primary"${checked ? " checked" : ""}
         aria-label="${escapeHtml(boxLabel)}" title="${escapeHtml(boxLabel)}"
         onclick="setState(${tN},${svc.id},this.checked)"></td>`}
-      ${MULTI ? `<td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>` : ""}
+      ${DEV_COL ? `<td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>` : ""}
       <td class="${COL_MD}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
       <td class="tsp-c-name text-base${mpts ? " cursor-pointer" : ""}">${nameCellInner(svc, false)}
@@ -599,7 +601,7 @@
   function renderMgridHead() {
     return `<tr>
       ${TSTYPE === "mpts" ? "" : `<th><span class="sr-only">${t("Include in TS output")}</span></th>`}
-      ${MULTI ? `<th class="${COL_MD}">${t("Device")}</th>` : ""}
+      ${DEV_COL ? `<th class="${COL_MD}">${t("Device")}</th>` : ""}
       <th class="${COL_MD}">${t("Tuner")}</th>
       ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
       ${sortTh("name", "", t("Program name"))}
@@ -739,7 +741,7 @@
     // -sm like the rest of the bar; once the table card is wide enough the selects replace it (container query,
     // so an open side nav or the MPTS panel narrowing the card switches back to the button instead of wrapping).
     // Needs (measured, search at its 12rem minimum): 56.3rem, +8rem with the Device select, plus some air.
-    const bp = MULTI ? BAR_BP[66] : BAR_BP[58];
+    const bp = DEV_COL ? BAR_BP[66] : BAR_BP[58];
     searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
     renderTspToolbarSelects(searchLabel, bp);
     syncTspFilterModal();
@@ -752,7 +754,7 @@
   function renderTspToolbarSelects(searchLabel, bp) {
     const mpts = TSTYPE === "mpts";
     const defs = [];
-    if (MULTI) {
+    if (DEV_COL) {
       const he = tspDeviceOptions(true);
       defs.push({ col: "he", name: t("Device"), cls: "w-28", handler: "filterHeadend", value: he.value, active: heFilter !== 0,
         opts: he.html.replace(`<option value="0">${t("All")}</option>`, barHead("0", t("Device"))) });
@@ -864,7 +866,7 @@
   function syncTspFilterModal() {
     const heWrap = document.getElementById("tsp-fm-he-wrap");
     if (heWrap) {
-      heWrap.classList.toggle("hidden", !MULTI);
+      heWrap.classList.toggle("hidden", !DEV_COL);
       const heSel = document.getElementById("tsp-fm-he");
       const he = tspDeviceOptions(false);
       heSel.innerHTML = he.html;
@@ -1512,12 +1514,10 @@
   // === MPTS modulator panel =========================================================
   // Beside the table from 80rem (#mpts-inline-host, 15rem); below that the same
   // content opens in the right drawer from the MPTS button above the table. It
-  // belongs to the headend chosen in its head (HID): a click assigns the
+  // belongs to the page's device (HID): a click assigns the
   // selection, without one it filters by modulator.
   function fillMptsPanel(el) {
     el.innerHTML = buildMptsBody(el.id === "mpts-inline-host");
-    const heHost = el.querySelector("[data-panel-he]");
-    if (heHost) window.renderHeadendSelect({ container: heHost, compact: true });
   }
   const drawerPanel = () => document.querySelector("#drawer-right [data-mpts-drawer]");
   const closeModDrawer = () => { if (window.getDrawerContext() === "mpts") window.closeDrawer(); };
@@ -1554,7 +1554,6 @@
     h += '<p class="text-sm text-base-content/80">' + (hasSel
       ? t("Click a modulator to route the selection")
       : t("Click a modulator to filter the list or to assign selected programs.")) + "</p>";
-    if (MULTI) h += "<div data-panel-he></div>";
     if (hasSel) {
       h += '<div class="flex flex-wrap items-center gap-2">' +
         '<span class="w-full"><span class="badge badge-soft badge-info">' + selection.size + " " + t("selected") + "</span></span>" +
@@ -1571,7 +1570,7 @@
       const brTitle = mbit.toFixed(1) + " " + t("of") + " " + cap + " Mbit/s — " + pct + "% " + t("full");
       // No selection → aria-current marks the mux the Output filter is on
       // (pressed). With a selection → muxes locked by Remux mode dim; no pressed state.
-      const filtering = +outputFilter === m.id && (!MULTI || heFilter === HID);
+      const filtering = +outputFilter === m.id;
       const aria = (!hasSel && filtering) ? "true" : "false";
       const dim = (hasSel && !muxAssignable(m.id)) ? " opacity-40" : "";
       const clickTitle = hasSel
@@ -1610,9 +1609,8 @@
   // explains why instead.
   window.onMuxClick = function (muxId) {
     if (selection.size === 0) {
-      const on = +outputFilter === muxId && (!MULTI || heFilter === HID);
+      const on = +outputFilter === muxId;
       outputFilter = on ? "all" : String(muxId);
-      if (MULTI) heFilter = on ? 0 : HID;
       closeModDrawer();
       renderTable();
       return;
@@ -1758,7 +1756,7 @@
         "</div>" +
         "</div>";
       nitHtml = collapseSection(t("Transport Streams and Network"),
-        '<div data-nit-he class="xl:hidden mb-4 empty:hidden"></div>' + nitInner);
+        nitInner);
     }
 
     // EIT / SDT (+ Unreferenced PIDs in MPTS) — collapsible cards inside the
@@ -3013,7 +3011,7 @@
   function lcnSyncFilterModal(counts) {
     const heWrap = document.getElementById("ov-lcn-fm-he-wrap");
     if (heWrap) {
-      heWrap.classList.toggle("hidden", !MULTI);
+      heWrap.classList.toggle("hidden", !DEV_COL);
       const heSel = document.getElementById("ov-lcn-fm-he");
       heSel.innerHTML = `<option value="0">${t("All devices")}</option>` +
         HEADENDS.map((h) => `<option value="${h}">${escapeHtml(window.headendLabel(h))}</option>`).join("");
@@ -3624,7 +3622,7 @@
     const tuner = parseInt(params.get("tuner"), 10);
     if (tuner >= 1 && tuner <= MipConfig.tunerCount(HID)) {
       currentFilter = tuner;
-      if (MULTI) heFilter = HID;
+      if (LIST_HES.length > 1) heFilter = HID;
     }
   })();
 
@@ -3782,7 +3780,6 @@
   const sipsiBody = document.querySelector("[data-sipsi-body]");
   const nitHost = document.querySelector("[data-nit-host]");
   if (sipsiBody) renderSipsiPanel(nitHost, sipsiBody);
-  window.renderHeadendSelect({ container: nitHost?.querySelector("[data-nit-he]") });
   // Discard-on-close for the Advanced-settings modal — see openSipsiModal/
   // applySipsiModal/cancelSipsiModal above.
   document.getElementById("tsp-advanced-modal")?.addEventListener("close", () => {
