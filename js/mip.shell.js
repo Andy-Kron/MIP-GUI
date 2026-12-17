@@ -481,7 +481,7 @@
       <div class="p-4 flex items-center gap-2 border-b border-divider">
         <h3 data-drawer-title class="flex-1 min-w-0 truncate"></h3>
         <button id="drawer-right-close" class="btn btn-ghost btn-sm btn-square shrink-0" data-i18n-aria-label="Close" aria-label="Close">
-          <span class="ico ico-muted ico-close ico-16"></span>
+          <span class="ico ico-close ico-16"></span>
         </button>
       </div>
       <div class="p-4 pt-0 flex flex-col gap-3" data-drawer-body></div>

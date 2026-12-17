@@ -1409,9 +1409,8 @@
         escapeHtml(svcName(svc)) + "</h3>" +
       buildServiceDetailBody(svc) +
       '<div class="modal-action">' +
-        '<button type="button" class="btn btn-ghost btn-sm" onclick="closeServiceDetail()">' +
-          '<span class="ico ico-muted ico-close ico-16"></span><span>' + t("Close") + "</span></button>" +
-        '<button type="button" class="btn btn-primary btn-sm px-8" onclick="applyServiceDetail()">' +
+        '<button type="button" class="btn btn-ghost" onclick="closeServiceDetail()">' + t("Cancel") + "</button>" +
+        '<button type="button" class="btn btn-primary px-8" onclick="applyServiceDetail()">' +
           t("Apply") + "</button>" +
       "</div>";
     if (typeof window.translatePage === "function") window.translatePage(box);

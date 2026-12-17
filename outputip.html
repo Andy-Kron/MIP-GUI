@@ -48,7 +48,7 @@
 
       <!-- Filter modal (SPTS Output): Output toggles (No address/Off/UDP/RTP), Duplicates toggles (Name/Address),
            Type join; same order as the toolbar filters.
-           No Apply/Cancel — every control fires immediately, "Done" just
+           No Apply/Cancel — every control fires immediately, "Close" just
            closes. Controls kept in sync by syncOvFilterModal(). -->
       <dialog id="ov-filter-modal" class="modal">
         <div class="modal-box max-w-sm">
@@ -93,7 +93,7 @@
           <div class="modal-action justify-between items-center">
             <span id="ov-fm-total" class="tabular-nums text-sm text-base-content/70"></span>
             <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
+              <button type="submit" class="btn" data-i18n="Close">Close</button>
             </form>
           </div>
         </div>
@@ -153,7 +153,7 @@
           </form>
           <div class="modal-action sticky -bottom-6 -mx-6 -mb-6 border-t border-divider bg-base-100 px-6 py-3">
             <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-ghost" data-i18n="Close">Close</button>
+              <button type="submit" class="btn btn-ghost" data-i18n="Cancel">Cancel</button>
             </form>
             <button type="button" class="btn btn-primary px-8" onclick="applyBatch()" data-i18n="Apply">Apply</button>
           </div>
@@ -327,9 +327,9 @@
           <div class="ov-mdetail">
             <div class="flex items-center gap-2">
               <h3 data-slot="title"></h3>
-              <button type="button" class="detail-close btn btn-ghost btn-square ms-auto -me-2"
+              <button type="button" class="detail-close btn btn-ghost btn-sm btn-square ms-auto -me-2"
                       data-i18n-aria-label="Close" aria-label="Close">
-                <span class="ico ico-close ico-20"></span>
+                <span class="ico ico-close ico-16"></span>
               </button>
             </div>
             <input type="text" class="ov-mdetail-alias mt-2" maxlength="20" data-f="alias"
@@ -419,9 +419,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.109" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.343" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.344" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.103" defer></script>
-  <script src="./js/mip.output.js?v=3.0.233" defer></script>
+  <script src="./js/mip.output.js?v=3.0.234" defer></script>
 </body>
 </html>

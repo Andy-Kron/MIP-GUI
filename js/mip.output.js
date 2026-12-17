@@ -489,7 +489,7 @@
   }
 
   // Reflects the current filter state into the modal's controls. No Apply/
-  // Cancel — every control fires immediately via onchange/onclick, "Done"
+  // Cancel — every control fires immediately via onchange/onclick, "Close"
   // just closes.
   function syncOvFilterModal() {
     const syncJoin = window.syncFilterJoin;

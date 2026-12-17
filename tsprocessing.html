@@ -64,7 +64,7 @@
       <!-- Filter modal (Programs tab): replaces the Tuner/Type/Scrambled/
            Output-or-Selection selects with one grouped picker. No Apply/
            Cancel — every control fires immediately via onchange/onclick,
-           "Done" just closes. Controls are kept in sync by
+           "Close" just closes. Controls are kept in sync by
            syncTspFilterModal() (mip.processing.js). Twin of
            #ov-lcn-filter-modal. -->
       <dialog id="tsp-filter-modal" class="modal">
@@ -115,7 +115,7 @@
           <div class="modal-action justify-between items-center">
             <span id="tsp-fm-total" class="text-sm text-base-content/70"></span>
             <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
+              <button type="submit" class="btn" data-i18n="Close">Close</button>
             </form>
           </div>
         </div>
@@ -267,11 +267,6 @@
       <div class="modal-box max-w-2xl">
         <div class="flex items-center justify-between mb-4">
           <h3 class="card-title" data-i18n="Advanced settings">Advanced settings</h3>
-          <form method="dialog">
-            <button class="btn btn-ghost btn-sm btn-square" data-i18n-aria-label="Close" aria-label="Close">
-              <span class="ico ico-close ico-16"></span>
-            </button>
-          </form>
         </div>
         <!-- SPTS with several devices: the device these settings belong to is chosen here. -->
         <div id="tsp-advanced-he" class="empty:hidden mb-4"></div>
@@ -312,7 +307,7 @@
           </div>
           <div class="modal-action justify-end">
             <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
+              <button type="submit" class="btn" data-i18n="Close">Close</button>
             </form>
           </div>
         </div>
@@ -321,7 +316,7 @@
 
       <!-- Filter modal (LCN tab): replaces the Tuner/Type/Scrambled/LCN-status
            selects with one grouped picker. No Apply/Cancel — every control
-           fires immediately via onchange, "Done" just closes. Controls are
+           fires immediately via onchange, "Close" just closes. Controls are
            kept in sync by lcnSyncFilterModal() (see mip.processing.js). -->
       <dialog id="ov-lcn-filter-modal" class="modal">
         <div class="modal-box max-w-lg">
@@ -406,7 +401,7 @@
           <div class="modal-action justify-between items-center">
             <span id="ov-lcn-fm-total" class="text-sm text-base-content/70"></span>
             <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-primary px-8" data-i18n="Done">Done</button>
+              <button type="submit" class="btn" data-i18n="Close">Close</button>
             </form>
           </div>
         </div>
@@ -576,7 +571,7 @@
               <span data-i18n="Remove external entry">Remove external entry</span>
             </button>
             <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-primary px-8" data-i18n="Close">Close</button>
+              <button type="submit" class="btn" data-i18n="Close">Close</button>
             </form>
           </div>
         </div>
@@ -695,11 +690,11 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.109" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.343" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.344" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.103" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.463" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.464" defer></script>
 </body>
 </html>

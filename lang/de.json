@@ -632,7 +632,6 @@
   "tuners": "Tunern",
   "Reset": "Zurücksetzen",
   "Reset all": "Alles zurücksetzen",
-  "Done": "Fertig",
   "LCN status": "LCN-Status",
   "Scrambled": "Verschlüsselt",
   "Set a manual Network ID to enable Cross Multiplex mode — routing programs from the same tuner to different modulators. Leave Auto for Remux mode, where each tuner maps 1:1 to its own modulator.": "Eine manuelle Netzwerk-ID aktiviert den Cross-Multiplex-Modus — Programme desselben Tuners können dann unterschiedlichen Modulatoren zugeordnet werden. Bei Auto bleibt der Remux-Modus aktiv, in dem jeder Tuner fest auf seinen eigenen Modulator abgebildet wird.",
