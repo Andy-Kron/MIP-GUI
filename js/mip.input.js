@@ -170,24 +170,25 @@
 
   // === Form ↔ in-memory config ==================================================
   // Stored model keeps "off" as an inputSignal value; the form splits it into the
-  // #tuner-on checkbox + a three-type #input-signal button group (type stays put
-  // while the tuner is disabled).
-  // #input-signal is a button group; the chosen type lives in its data-value.
-  const signalType = () => $("input-signal").dataset.value;
+  // #tuner-on buttons (Off / On, state in data-on) + the three-type #input-signal
+  // select (type stays put while the tuner is off).
+  const signalType = () => $("input-signal").value;
 
-  function paintSignal(type, disabled) {
-    const group = $("input-signal");
-    group.dataset.value = type;
-    group.querySelectorAll("[data-signal]").forEach((btn) => {
-      const on = btn.dataset.signal === type;
-      btn.classList.toggle("btn-active", on);
-      btn.setAttribute("aria-pressed", String(on));
-      btn.disabled = !!disabled;
+  function paintSignal(type, isOff) {
+    const sel = $("input-signal");
+    sel.value = type;
+    sel.disabled = isOff;
+    const group = $("tuner-on");
+    group.dataset.on = isOff ? "0" : "1";
+    group.querySelectorAll("button").forEach((btn) => {
+      const active = btn.dataset.on === group.dataset.on;
+      btn.classList.toggle(btn.dataset.on === "1" ? "btn-primary" : "btn-active", active);
+      btn.setAttribute("aria-pressed", String(active));
     });
   }
 
   function signalValue() {
-    return $("tuner-on").checked ? signalType() : "off";
+    return $("tuner-on").dataset.on === "1" ? signalType() : "off";
   }
   function readFormConfig(saved) {
     const inputSignal = signalValue();
@@ -219,7 +220,6 @@
     const cfg = tunerConfigs[tunerNum];
     if (!cfg) return;
 
-    $("tuner-on").checked = cfg.inputSignal !== "off";
     paintSignal(cfg.inputSignal !== "off"
       ? cfg.inputSignal : (cfg.lastSignalType || "DVB-S/S2/S2X"), cfg.inputSignal === "off");
     // Off is a fourth signal value now (not a separate enabled flag). Off no
@@ -1386,13 +1386,13 @@
     });
 
     // Conditional handlers
-    $("input-signal").addEventListener("click", (e) => {
-      const picked = e.target.closest("[data-signal]");
-      if (!picked || picked.dataset.signal === signalType()) return;
-      paintSignal(picked.dataset.signal, false);
+    $("input-signal").addEventListener("change", onInputSignal);
+    $("tuner-on").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.dataset.on === $("tuner-on").dataset.on) return;
+      paintSignal(signalType(), btn.dataset.on === "0");
       onInputSignal();
     });
-    $("tuner-on").addEventListener("change", onInputSignal);
     $("lnb-mode").addEventListener("change", onLnbMode);
     $("jess-ub").addEventListener("change", onJessUb);
     $("pls-mode").addEventListener("change", () => { onPlsMode(); mark(); });

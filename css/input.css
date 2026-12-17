@@ -43,7 +43,7 @@
 [data-theme="axing-dark"] :is(.input, .select, .textarea, .file-input):not(.bg-primary) {
   background-color: var(--color-base-200);
 }
-[data-theme="axing-dark"] :is(.input, .select, .textarea, .file-input):is(:disabled, [disabled], fieldset:disabled *, :has(> input:disabled)) {
+[data-theme="axing-dark"] :is(.input, .select, .textarea, .file-input):is(:disabled, [disabled], fieldset:disabled *, :has(> :is(input, select):disabled)) {
   background-color: color-mix(in oklab, var(--color-base-content) 6%, var(--color-base-100));
   border-color: transparent;
 }
@@ -671,16 +671,19 @@ body {
 }
 /* Input detail card is narrower next to the 36rem rail, so its field grid
    follows the card's own width (container query on .rail-detail-panel), not the
-   viewport: 1 column, 2 columns from 30rem of card content — never 3. */
+   viewport. */
 :is([data-page="input"], [data-page="output"]) .rail-detail-panel { container-type: inline-size; }
 :is([data-page="input"], [data-page="output"]) .rail-detail-field-grid { grid-template-columns: minmax(0, 1fr); }
-@container (min-width: 29rem) {
+/* 32rem / 51rem: below that a column is too narrow for "DVB-Standard | S/S2/S2X". */
+@container (min-width: 32rem) {
   [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Tuner detail: three columns only where the card is really wide (under the
    list row below 64rem); beside the list it never gets this far. */
-@container (min-width: 46rem) {
+@container (min-width: 51rem) {
   [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Two columns at most: the place Frequency + Polarization take in manual mode. */
+  #satdb-lookup { grid-column: span 2; }
 }
 /* Output a bit later: "IP : Port" shares one column. */
 @container (min-width: 32rem) {
@@ -1384,12 +1387,22 @@ header .join .btn:active {
  * (matches our previous label-above-input convention) and tighten padding to
  * .25rem (default .5rem visually decoupled label from input too much in dense
  * forms). Color stays at DaisyUI's default (var(--color-base-content), full
- * opacity) — semibold-on-base reads as a deliberate field heading.
+ * opacity). Weight 500 instead of the kit's 600 (deliberate deviation): the many
+ * field labels looked heavy; 600 stays with titles and buttons.
  * Unlayered so it beats DaisyUI's nested @layer daisyui.l1.l2.l3 sublayer. */
 .fieldset-legend {
   font-size: 0.875rem;
+  font-weight: 500;
   padding-block: 0.25rem;
 }
+
+/* Label of a checkbox, radio or toggle: body text (kit: 0.875rem / 600, deliberate deviation),
+ * 0.875rem next to a -sm control. */
+label:has(> :is(.checkbox, .radio, .toggle)) {
+  font-size: 1rem;
+  font-weight: 400;
+}
+label:has(> :is(.checkbox-sm, .radio-sm, .toggle-sm)) { font-size: 0.875rem; }
 
 /* === Processing program table (#tsp-mgrid-wrap, flat, both output types) ====== */
 /* Programs, LCN and Output (SPTS) tables use plain .table-flat; only the fixed

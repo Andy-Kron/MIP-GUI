@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-17** Schrift (`input.css`): Titel einheitlich 28 / 18 / 16 px, alle 600; Label über dem Feld 14 px / 500, Label bei Checkbox, Radio und Toggle 16 px / 400 (`-sm` 14 px). Warum: viele 600er wirkten schwer.
+- **12-17** Eingang, Tuner-Detail (`inputrf.html`, `mip.input.js`): Off / On als Buttons statt Checkbox „Enabled“, Signaltyp als Select „DVB-Standard“; beide im Feldraster der Tuner-Einstellungen.
+- **12-17** Eingang, Tuner-Einstellungen: neue Reihenfolge LNB-Spannung · LOF · Switch-Typ (mit SAT-System und User-Band) · ISI · PLS, ISI und PLS stets zusammen in eigener Zeile. SAT-DB-Suche höchstens zwei Spalten breit; zwei Spalten ab 32 rem, drei ab 51 rem Kartenbreite.
 - **12-17** Ausgang, Quick settings: ein gemeinsamer Dialog für MPTS und SPTS (`outputip.html`, `openBatch` in `mip.output.js`) statt zwei fast gleicher. Ungültige IP oder Port werden rot und blockieren (bisher still ignoriert); ein Programm ohne Port bekommt in der Vorschau nicht mehr 1234 angezeigt.
 - **12-17** Gemeinsame Regeln statt Kopien (`outputStreams`/`destCounts`/`confirmDiscard` in `mip.shell.js`, `loadScan`/`runId` in `mip.config.js`): Geräteinfo und Dokumentation zeigen dieselbe Ausgangsrate wie die Übersicht (bisher die Nutzlast); ein Ausgang ohne Port gilt überall als aus und nie als doppelt; der Filter „Doppelt: Adresse“ und die Quick settings beachten SPTS und MPTS gemeinsam.
 - **12-17** Toter Code entfernt: ungenutzte Funktionen und Optionen (u. a. `mountActionBar`, `renderSearchInput`, Teile von `renderTabs`/`renderCapacityBar`), doppelte Drawer-Steuerung in `axing.js`, CSS-Klassen und 60 Texte in `lang/de.json`. Keine sichtbare Änderung.

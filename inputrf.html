@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.612">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.621">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -91,31 +91,30 @@
       <!-- Detail card (base-100). flex-col; major sections split by .rail-detail-hr. -->
       <div class="rail-detail-panel overflow-clip rounded-box border border-divider">
 
-        <!-- 1. Header: row 1 = name; row 2 = enable checkbox + signal-type
-             select (three types, no "Off" — Off = checkbox cleared). Status +
+        <!-- 1. Header: row 1 = name; row 2 = Off/On buttons + signal-type
+             select (three types, no "Off"). Status +
              freq/pol already shown in the rail, so not duplicated here. -->
         <div class="flex flex-col gap-3">
           <div class="flex items-center gap-2 flex-wrap">
             <h3 id="detail-name">Tuner 1</h3>
-            <label class="label cursor-pointer gap-2 ms-6 text-base-content">
-              <input id="tuner-on" type="checkbox" class="checkbox checkbox-primary">
-              <span data-i18n="Enabled">Enabled</span>
-            </label>
             <button id="detail-close" type="button" class="btn btn-ghost btn-square ms-auto -me-2"
                     data-i18n-aria-label="Close" aria-label="Close">
               <span class="ico ico-close ico-20"></span>
             </button>
           </div>
           <div class="rail-detail-field-grid">
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend" data-i18n="Input signal">Input signal</legend>
-              <div id="input-signal" class="join w-full" role="group" aria-label="Input signal" data-i18n-aria-label="Input signal">
-                <span class="btn join-item pointer-events-none font-normal text-base-content/60 px-2" aria-hidden="true">DVB</span>
-                <button type="button" class="btn join-item flex-auto px-2" data-signal="DVB-S/S2/S2X" aria-pressed="false">S/S2/S2X</button>
-                <button type="button" class="btn join-item flex-auto px-2" data-signal="DVB-T/T2" aria-pressed="false">T/T2</button>
-                <button type="button" class="btn join-item flex-auto px-2" data-signal="DVB-C" aria-pressed="false">C</button>
-              </div>
-            </fieldset>
+            <div id="tuner-on" class="join w-full" role="group" aria-label="Tuner" data-i18n-aria-label="Tuner">
+              <button type="button" class="btn join-item flex-1" data-on="0" aria-pressed="false" data-i18n="Off">Off</button>
+              <button type="button" class="btn join-item flex-1 hover:btn-primary" data-on="1" aria-pressed="false" data-i18n="On">On</button>
+            </div>
+            <label class="select w-full">
+              <span class="label" data-i18n="DVB standard">DVB standard</span>
+              <select id="input-signal">
+                <option value="DVB-S/S2/S2X">S/S2/S2X</option>
+                <option value="DVB-T/T2">T/T2</option>
+                <option value="DVB-C">C</option>
+              </select>
+            </label>
           </div>
         </div>
 
@@ -127,13 +126,13 @@
           <p id="tp-hint" hidden class="text-sm text-base-content/70 mb-4"
              data-i18n="The remaining parameters are detected automatically during the scan.">The remaining parameters are detected automatically during the scan.</p>
 
-          <!-- Deliberately small and muted, so it does not read like the "Enabled" switch of the tuner. -->
-          <label id="manual-field" class="label cursor-pointer gap-2 mb-3 text-sm whitespace-normal">
+          <!-- Deliberately small and neutral (no primary), so it does not read like the Off/On switch of the tuner. -->
+          <label id="manual-field" class="label cursor-pointer gap-2 mb-3 whitespace-normal">
             <input id="manual-tp" type="checkbox" class="toggle toggle-sm">
             <span data-i18n="Enter frequency and polarization manually">Enter frequency and polarization manually</span>
           </label>
           <div id="tuner-config" class="rail-detail-field-grid">
-            <!-- SAT-DB lookup — shown instead of Frequency/Polarization (toggle above), full grid width. -->
+            <!-- SAT-DB lookup — shown instead of Frequency/Polarization (toggle above), full grid width, two columns at most. -->
             <fieldset id="satdb-lookup" class="fieldset col-span-full relative">
               <legend class="fieldset-legend" id="satdb-lookup-label" data-i18n="SAT-DB lookup">SAT-DB lookup</legend>
               <div class="join w-full">
@@ -171,6 +170,14 @@
               </select>
             </fieldset>
 
+            <fieldset id="lnb-voltage-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="LNB voltage">LNB voltage</legend>
+              <select id="lnb-voltage" class="select w-full">
+                <option value="On" data-i18n="On">On</option>
+                <option value="Off" data-i18n="Off">Off</option>
+              </select>
+            </fieldset>
+
             <fieldset id="lof-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="LOF Low/High (MHz)">LOF Low/High (MHz)</legend>
               <div class="join w-full">
@@ -181,38 +188,7 @@
               </div>
             </fieldset>
 
-            <fieldset id="lnb-voltage-field" class="fieldset">
-              <legend class="fieldset-legend" data-i18n="LNB voltage">LNB voltage</legend>
-              <select id="lnb-voltage" class="select w-full">
-                <option value="On" data-i18n="On">On</option>
-                <option value="Off" data-i18n="Off">Off</option>
-              </select>
-            </fieldset>
-
-            <fieldset id="isi-field" class="fieldset">
-              <legend class="fieldset-legend" data-i18n="ISI (Stream ID)">ISI (Stream ID)</legend>
-              <input id="tp-isi" type="number" class="input w-full font-mono" value="0" min="0" max="255">
-            </fieldset>
-
-            <fieldset id="pls-field" class="fieldset">
-              <legend class="fieldset-legend" data-i18n="PLS mode / code">PLS mode / code</legend>
-              <div class="join w-full">
-                <select id="pls-mode" class="select join-item flex-1 min-w-0"
-                        data-i18n-aria-label="PLS mode" aria-label="PLS mode">
-                  <option value="None" data-i18n="None">None</option>
-                  <option value="Root" data-i18n="Root">Root</option>
-                  <option value="Gold" data-i18n="Gold">Gold</option>
-                </select>
-                <input id="pls-code" type="number" class="input join-item flex-1 min-w-0 font-mono" value="0" min="0" max="262143" disabled
-                       data-i18n-aria-label="PLS code" aria-label="PLS code">
-              </div>
-            </fieldset>
-
-            <fieldset id="plp-field" class="fieldset">
-              <legend class="fieldset-legend" data-i18n="PLP ID">PLP ID</legend>
-              <input id="tp-plp" type="number" class="input w-full font-mono" value="0" min="0" max="255">
-            </fieldset>
-
+            <!-- Switch type with its dependent fields. -->
             <fieldset id="lnb-mode-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="Switch type">Switch type</legend>
               <select id="lnb-mode" class="select w-full">
@@ -238,6 +214,31 @@
                 <input id="jess-freq" type="number" class="input join-item flex-1 min-w-0" value="975" min="950" max="2150"
                        data-i18n-aria-label="UB frequency (MHz)" aria-label="UB frequency (MHz)">
               </div>
+            </fieldset>
+
+            <!-- ISI always starts a new row, so ISI | PLS stay together, apart from the switch type. -->
+            <fieldset id="isi-field" class="fieldset col-start-1">
+              <legend class="fieldset-legend" data-i18n="ISI (Stream ID)">ISI (Stream ID)</legend>
+              <input id="tp-isi" type="number" class="input w-full font-mono" value="0" min="0" max="255">
+            </fieldset>
+
+            <fieldset id="pls-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="PLS mode / code">PLS mode / code</legend>
+              <div class="join w-full">
+                <select id="pls-mode" class="select join-item flex-1 min-w-0"
+                        data-i18n-aria-label="PLS mode" aria-label="PLS mode">
+                  <option value="None" data-i18n="None">None</option>
+                  <option value="Root" data-i18n="Root">Root</option>
+                  <option value="Gold" data-i18n="Gold">Gold</option>
+                </select>
+                <input id="pls-code" type="number" class="input join-item flex-1 min-w-0 font-mono" value="0" min="0" max="262143" disabled
+                       data-i18n-aria-label="PLS code" aria-label="PLS code">
+              </div>
+            </fieldset>
+
+            <fieldset id="plp-field" class="fieldset">
+              <legend class="fieldset-legend" data-i18n="PLP ID">PLP ID</legend>
+              <input id="tp-plp" type="number" class="input w-full font-mono" value="0" min="0" max="255">
             </fieldset>
           </div>
         </div>
@@ -331,9 +332,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.108" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.339" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.340" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.103" defer></script>
-  <script src="./js/mip.input.js?v=3.0.176" defer></script>
+  <script src="./js/mip.input.js?v=3.0.178" defer></script>
 </body>
 </html>

@@ -62,7 +62,7 @@
   "PLP ID": "PLP-ID",
   "The remaining parameters are detected automatically during the scan.": "Die übrigen Parameter werden beim Scan automatisch ermittelt.",
   "Tuner inputs": "Tuner-Eingänge",
-  "Input signal": "Eingangssignal",
+  "DVB standard": "DVB-Standard",
   "LOF Low/High (MHz)": "LOF Tief/Hoch (MHz)",
   "LOF Low (MHz)": "LOF Tief (MHz)",
   "LOF High (MHz)": "LOF Hoch (MHz)",

@@ -1666,7 +1666,7 @@
         '<p class="text-sm text-base-content/70 mb-4">' +
         t("Set a manual Network ID to enable Cross Multiplex mode — routing programs from the same tuner to different modulators. Leave Auto for Remux mode, where each tuner maps 1:1 to its own modulator.") +
         "</p>" +
-        '<div class="text-sm font-semibold mb-2">' + t("Per-modulator TSID / ONID") + "</div>" +
+        '<div class="text-sm font-medium mb-2">' + t("Per-modulator TSID / ONID") + "</div>" +
         '<div class="grid grid-cols-1 min-[576px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 w-full" id="nit-mod-grid"></div>' +
         // Network ID + Network name — each takes 2 of the 4 columns (fills the
         // row). Network ID uses the Auto/Fixed segmented-join idiom (hidden
@@ -1733,7 +1733,7 @@
       "</p>";
     eitContent +=
       '<div id="eit-default-wrap">' +
-      '<div class="text-sm font-semibold mb-2">' + t("Custom EIT") + "</div>" +
+      '<div class="text-sm font-medium mb-2">' + t("Custom EIT") + "</div>" +
       '<div class="grid grid-cols-1 min-[576px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 xl:gap-6" id="eit-pid-grid">' + tunerPidJoinsHtml("eit", eitPids, 18) + "</div>" +
       "</div>";
     if (TSTYPE === "mpts") {
@@ -1754,9 +1754,9 @@
       const cm = (CFG.sipsi && CFG.sipsi.eit && CFG.sipsi.eit.combinedMulticast) || {};
       eitContent +=
         '<div class="divider my-4"></div>' +
-        '<label class="label cursor-pointer justify-start gap-3 mb-2">' +
+        '<label class="label cursor-pointer justify-start gap-3 mb-2 whitespace-normal">' +
         '<input type="checkbox" id="eit-combined-enabled" class="checkbox checkbox-primary" onchange="onEitCombinedToggle()">' +
-        '<span class="text-sm font-semibold">' + t("Send combined EIT as separate multicast") + "</span></label>" +
+        '<span>' + t("Send combined EIT as separate multicast") + "</span></label>" +
         '<p class="text-sm text-base-content/70 mb-4">' +
         t("Merges the EIT of every program currently selected for output into one dedicated UDP stream.") +
         "</p>" +
@@ -1775,7 +1775,7 @@
     }
 
     const sdtContent =
-      '<div class="text-sm font-semibold mb-2">' + t("Custom SDT PID") + "</div>" +
+      '<div class="text-sm font-medium mb-2">' + t("Custom SDT PID") + "</div>" +
       '<div class="grid grid-cols-1 min-[576px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 xl:gap-6" id="sdt-pid-grid">' + tunerPidJoinsHtml("sdt", sdtPids, 17) + "</div>";
 
     h += collapseSection(t("EIT (Event Information Table)"), eitContent, "eit") +
