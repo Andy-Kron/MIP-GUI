@@ -494,8 +494,8 @@
     return flat;
   }
 
-  // Column visibility: below 40rem only checkbox, name and details; MPTS + CAM
-  // from 40rem; HE, Tuner and Edit from 48rem, without the details column; Type
+  // Column visibility: below 40rem only checkbox, name and details; Tuner + MPTS
+  // from 40rem; HE, CAM and Edit from 48rem, without the details column; Type
   // and Encrypt from 64rem, below that as the second line under the name. What
   // is hidden shows in the detail row.
   const COL_SM = "hidden sm:table-cell";
@@ -541,13 +541,13 @@
         aria-label="${escapeHtml(boxLabel)}" title="${escapeHtml(boxLabel)}"
         onclick="setState(${tN},${svc.id},this.checked)"></td>`}
       ${MULTI ? `<td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>` : ""}
-      <td class="${COL_MD}">${numOf(tN)}</td>
+      <td class="${COL_SM}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
       <td class="tsp-c-name text-base${mpts ? " cursor-pointer" : ""}"><span class="truncate min-w-0" title="${name}">${name}</span>
         <div class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_LG} ${tm.cls}">${tm.label}</td>
       <td class="${COL_LG}">${crypt}</td>
-      <td class="${COL_SM}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(hidOf(tN)))}</div></td>
+      <td class="${COL_MD}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(hidOf(tN)))}</div></td>
       <td class="${COL_MD}">${editControlHtml(tN, svc, "btn-sm")}</td>
       <td class="md:hidden"><button type="button" class="btn btn-ghost btn-sm btn-square" title="${t("Details")}" aria-label="${t("Details")}"
         aria-expanded="${open}" onclick="toggleProgDetails(${tN},${svc.id})">
@@ -571,12 +571,12 @@
     return `<tr>
       ${TSTYPE === "mpts" ? "" : `<th><span class="sr-only">${t("Include in TS output")}</span></th>`}
       ${MULTI ? `<th class="${COL_MD}">${t("Device")}</th>` : ""}
-      <th class="${COL_MD}">${t("Tuner")}</th>
+      <th class="${COL_SM}">${t("Tuner")}</th>
       ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
       ${sortTh("name", "", t("Program name"))}
       <th class="${COL_LG}">${t("Type")}</th>
       <th class="${COL_LG}">${t("Encrypt")}</th>
-      <th class="${COL_SM}" title="${escapeHtml(t("Descrambling via CI slot"))}">${t("CAM")}</th>
+      <th class="${COL_MD}" title="${escapeHtml(t("Descrambling via CI slot"))}">${t("CAM")}</th>
       <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
       <th class="md:hidden"><span class="sr-only">${t("Details")}</span></th>
     </tr>`;
@@ -804,7 +804,7 @@
       gridBtn("filterOutput", "unassigned", t("Unassigned"), is("unassigned"), "col-span-full") +
       gridBtn("filterOutput", "assigned", t("Assigned"), is("assigned"), "col-span-full");
     for (let m = 1; m <= mc; m++) {
-      h += `<button type="button" class="btn btn-sm px-0 border-none tsp-mpts-swatch ${is(m) ? "tsp-mpts-pressed" : "tsp-mpts-raised opacity-60 hover:opacity-100"}"` +
+      h += `<button type="button" class="btn btn-sm px-0 border-none tsp-mpts-swatch ${is(m) ? "tsp-mpts-pressed outline-2 outline-offset-2 outline-warning" : "tsp-mpts-raised"}"` +
         ` data-mpts="${m}" data-v="${m}" aria-pressed="${is(m)}" onclick="filterOutput('${m}')">M${m}</button>`;
     }
     return `<div class="grid gap-2 ${cols}">${h}</div>`;
