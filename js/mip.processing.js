@@ -346,10 +346,9 @@
     const svc = getService(tN, sid);
     if (!svc) return null;
     const current = +svc.mpts || 0;
-    // Remux mode: every M other than this row's own tuner is dimmed (opacity-40,
-    // same tone as the panel's muxAssignable dimming) — still clickable so
-    // pickMptsAssign can explain via the Cross Multiplex modal instead of a
-    // dead button.
+    // Remux mode: every M other than this row's own tuner is dimmed and flat —
+    // still clickable so pickMptsAssign can explain via the Cross Multiplex
+    // modal instead of a dead button.
     const locked = !crossMultiplexFor(hidOf(tN));
     let grid = '<div class="grid grid-cols-4 gap-2 w-44">' +
       '<button type="button" class="btn btn-sm btn-outline btn-dash btn-secondary col-span-4' +
@@ -358,10 +357,10 @@
       const active = m === current;
       const dimmed = locked && !active && m !== numOf(tN);
       const cls = "btn btn-sm border-none transition-opacity tsp-mpts-swatch" +
-        (active ? " tsp-mpts-pressed tsp-mpts-remove"
-          : " tsp-mpts-raised" + (dimmed ? " opacity-40" : " opacity-60 hover:opacity-100"));
+        (active ? " tsp-mpts-pressed tsp-mpts-remove outline-2 outline-offset-2 outline-base-content"
+          : dimmed ? " shadow-none opacity-30" : " tsp-mpts-raised");
       const title = active ? t("Click to remove from") + " M" + m : "M" + m;
-      grid += '<button type="button" class="' + cls + '" data-mpts="' + m +
+      grid += '<button type="button" class="' + cls + '" data-mpts="' + m + '" aria-pressed="' + active +
         '" title="' + title + '" onclick="pickMptsAssign(' + m + ')">M' + m + "</button>";
     }
     grid += "</div>";
