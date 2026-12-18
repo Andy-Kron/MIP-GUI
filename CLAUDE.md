@@ -322,8 +322,8 @@ Funktional identisch zur v2-Spec; hier nur die aktuelle Struktur.
 `mip.shell.js`), auf jeder Breite sichtbar, Klick navigiert seitenübergreifend via `?sec=`.
 Sie sitzt oben auf allen drei Seiten, kein zweites Vorkommen unter dem Inhalt.
 Output und Processing tauschen im SPTS-Modus ihren Beschreibungstext. Stattdessen sitzt dort
-(erst ab `md`/768 px) `renderStepNav()` (`mip.shell.js`): 1–3 schlanke
-Prev/Next-Kacheln (`.btn.btn-outline`, back linksbündig, forward rechtsbündig), die durch den
+(erst ab `md`/768 px) `renderStepNav()` (`mip.shell.js`): unter einer `divider`-Linie (32 px über, 16 px unter ihr) 1–3 schlanke
+Prev/Next-Kacheln (`.btn.btn-soft.btn-primary`, back linksbündig, forward rechtsbündig), die durch den
 Config-Flow leiten — Input→Programs, Processing↔Input/LCN/Output je nach aktivem Sub-Tab,
 Output→Processing. Kein `menu` (keine „aktive Auswahl", nur Punkt-zu-Punkt-Navigation).
 Processing trägt darunter eine eigene, page-lokale Sub-Nav (`renderTabs`,
