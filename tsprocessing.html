@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.645">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.660">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -76,10 +76,6 @@
               <div id="tsp-fm-he" class="flex flex-col gap-2" role="group" aria-label="Device" data-i18n-aria-label="Device"></div>
             </div>
             <div>
-              <div class="fieldset-legend mb-1" data-i18n="Tuner">Tuner</div>
-              <div id="tsp-fm-tuner"></div>
-            </div>
-            <div>
               <div class="fieldset-legend mb-1" data-i18n="Type">Type</div>
               <div id="tsp-fm-type" class="join w-full">
                 <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-type="all"
@@ -135,17 +131,20 @@
            re-anchors the sticky <th> to the panel instead of the viewport
            and the header scrolls away. `clip` clips without that side-effect.
            rounded-tl-none: the lifted tab above joins the panel's top-left corner. -->
-      <div class="bg-base-100 border border-divider rounded-box rounded-tl-none overflow-clip xl:flex xl:items-start">
+      <div class="bg-base-100 border border-divider rounded-box rounded-tl-none overflow-clip lg:flex lg:items-start">
 
-        <section class="@container min-w-0 xl:flex-1">
+        <section class="@container min-w-0 lg:flex-1">
           <div class="flex flex-col">
+
+            <!-- Tuner filter chips (All + one per tuner), painted by renderTspFilterBar(). -->
+            <div id="tsp-tunerbar" class="px-4 py-2 border-b border-divider"></div>
 
             <!-- Toolbar = first row of the table card: borderless search + the Filter
                  button, which renderTspFilterBar() inserts directly after the search
                  label. Static markup so typing focus survives table re-renders. -->
-            <div class="flex flex-wrap items-center gap-2 py-2 ps-1 pe-4 border-b border-divider">
+            <div id="tsp-toolbar" class="flex lg:hidden flex-wrap items-center gap-2 py-2 ps-1 pe-4 border-b border-divider">
               <!-- Program-name search; twin of #ov-lcn-search, keep in sync by hand. -->
-              <label class="input input-ghost input-sm flex-1 min-w-[10rem]">
+              <label class="input input-ghost input-sm flex-1 min-w-[7rem]">
                 <span class="ico ico-search ico-16 text-base-content/60"></span>
                 <input type="text" id="tsp-ab-search" placeholder="Search program…"
                        data-i18n-placeholder="Search program…" oninput="setNameSearch(this.value)">
@@ -184,7 +183,7 @@
                 <button type="button" id="tsp-own-mux" class="btn btn-outline btn-primary max-sm:px-2.5"
                         onclick="assignOwnMux()" title="Each program goes to the modulator with its tuner number. Click again to remove the assignment." data-i18n-title="Each program goes to the modulator with its tuner number. Click again to remove the assignment."
                         data-i18n="Assign tuner - MPTS">Assign tuner - MPTS</button>
-                <button type="button" class="btn btn-outline btn-primary max-sm:px-2.5 xl:hidden" aria-haspopup="dialog"
+                <button type="button" class="btn btn-outline btn-primary max-sm:px-2.5 lg:hidden" aria-haspopup="dialog"
                         onclick="openModDrawer()">
                   <span data-i18n="MPTS">MPTS</span>
                   <span class="ico ico-chevron-right ico-16"></span>
@@ -204,11 +203,11 @@
           </div>
         </section>
 
-        <!-- MPTS modulators panel from 80rem, filled by renderMpts(). Below that
+        <!-- MPTS modulators panel from 64rem, filled by renderMpts(). Below that
              it opens in the drawer (openModDrawer). -->
         <!-- The wrapper stretches over the full panel height and carries the divider line;
              the aside inside stays sticky. -->
-        <div class="hidden xl:block self-stretch w-60 shrink-0 border-s-4 border-divider">
+        <div class="hidden lg:block self-stretch w-60 shrink-0 border-s-4 border-divider">
           <aside id="mpts-inline-host" aria-label="MPTS" data-i18n-aria-label="MPTS"
                  class="sticky top-4 max-h-[calc(100vh-6rem)] overflow-y-auto bg-base-100"></aside>
         </div>
@@ -690,11 +689,11 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.109" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.348" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.349" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
-  <script src="./js/axing.js?v=3.0.105" defer></script>
+  <script src="./js/axing.js?v=3.0.106" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.473" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.497" defer></script>
 </body>
 </html>

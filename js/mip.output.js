@@ -59,7 +59,7 @@
   let mptsSnap = null;       // saved state of the open modulator (detail Discard)
   let sptsOpen = null;       // "tunerId_sid" of the open program
   let sptsDetail = null;     // the mounted clone of #spts-detail-template
-  const wide = window.matchMedia("(min-width: 64rem)");      // MPTS: detail beside the rail
+  const wide = window.matchMedia("(min-width: 63.5rem)");      // MPTS: detail beside the rail
   const sptsWide = window.matchMedia("(min-width: 48rem)");  // SPTS: table with inline fields
   let dirty = false;
   let actionBar = null;
@@ -1483,7 +1483,7 @@
     document.getElementById("ov-streams-table").classList.toggle("table-fixed", !wide.matches);
     syncSptsDeviceRow();
   });
-  ["(min-width: 40rem)", "(min-width: 64rem)"].forEach((q) =>
+  ["(min-width: 40rem)", "(min-width: 63.5rem)"].forEach((q) =>
     window.matchMedia(q).addEventListener("change", fitSptsDetailSpan));
   sptsWide.addEventListener("change", () => {
     closeSptsDetail();

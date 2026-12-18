@@ -463,7 +463,7 @@
         // Overlay only — under the push layout (>= 110rem + .shell-row) the
         // aside is persistent, so a nav click must not collapse it.
         if (sidebar.closest(".shell-row") &&
-            window.matchMedia("(min-width: 110rem)").matches) return;
+            window.matchMedia("(min-width: 109.5rem)").matches) return;
         sidebar.dataset.state = "collapsed";
         if (backdrop) backdrop.dataset.state = "collapsed";
       }
@@ -2007,7 +2007,7 @@
     const sidebar = document.getElementById("sidebar");
     if (!sidebar || sidebar.dataset.state !== "open") return;
     if (sidebar.closest(".shell-row") &&
-        window.matchMedia("(min-width: 110rem)").matches) return;
+        window.matchMedia("(min-width: 109.5rem)").matches) return;
     document.getElementById("sidebar-toggle")?.click();
   });
 

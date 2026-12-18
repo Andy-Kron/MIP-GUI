@@ -19,6 +19,11 @@
 
 /* Project tokens (not in the kit) */
 @theme {
+  /* Breakpoints from 1000px up sit 8px (0.5rem) lower: a maximised Edge on Windows loses 8px to the window border
+     (1280 screen -> 1272 viewport). Keep the JS matchMedia thresholds and @media rules in step. */
+  --breakpoint-lg: 63.5rem;
+  --breakpoint-xl: 79.5rem;
+  --breakpoint-2xl: 95.5rem;
   /* Symmetric primary-tinted halo, stronger sibling of the kit's shadow-around-sm:
    * floating elements (LCN drag clone). */
   --shadow-around:
@@ -629,7 +634,7 @@ body {
  * needs its own content height, not the detail card's, to have room to
  * stick against (S35). */
 .rail-detail-md { display: flex; align-items: flex-start; gap: 1rem; }
-@media (min-width: 64rem) { .rail-detail-md { gap: 1.5rem; } }
+@media (min-width: 63.5rem) { .rail-detail-md { gap: 1.5rem; } }
 
 /* Rail (master) card — hidden <36rem on Output (Input: always shown, see the
    [data-page="input"] block below).
@@ -661,7 +666,7 @@ body {
   width: 100%; flex: 0 0 auto;
   position: static; max-height: none;
 }
-@media (min-width: 64rem) {
+@media (min-width: 63.5rem) {
   :is([data-page="input"], [data-page="output"]) .rail-detail-md { flex-direction: row; align-items: flex-start; }
   :is([data-page="input"], [data-page="output"]) .rail-detail-rail {
     width: 36rem; flex: 0 0 36rem;
@@ -700,7 +705,7 @@ body {
    titles and the table edge line up. */
 :is([data-page="input"], [data-page="output"]) .rail-detail-head { padding: 1rem 1rem 0.5rem; border-bottom: 0; }
 :is([data-page="input"], [data-page="output"]) .rail-detail-body { padding: 0 1rem 1rem; }
-@media (min-width: 64rem) {
+@media (min-width: 63.5rem) {
   :is([data-page="input"], [data-page="output"]) .rail-detail-head { padding: 1.5rem 1.5rem 0.5rem; }
   :is([data-page="input"], [data-page="output"]) .rail-detail-body { padding: 0 1.5rem 1.5rem; }
 }
@@ -728,7 +733,7 @@ body {
 }
 /* Side by side from 64rem (shared rules above); no action bar to leave room for.
    34rem list: leaves the detail at least 25rem at 64rem for the program names. */
-@media (min-width: 64rem) {
+@media (min-width: 63.5rem) {
   [data-page="input"] .rail-detail-rail { width: 34rem; flex-basis: 34rem; max-height: calc(100vh - 2rem); }
   [data-page="input"] .rail-detail-head { padding-inline: 1rem; }
   [data-page="input"] .rail-detail-body { overflow-y: auto; padding-inline: 1rem; }
@@ -743,13 +748,13 @@ body {
   [data-page="output"] .rail-detail-head { padding-inline: 0.75rem; }
   [data-page="output"] .rail-detail-body { padding-inline: 0.5rem; }
 }
-@media (min-width: 64rem) {
+@media (min-width: 63.5rem) {
   /* Same width as the tuner list on Input. */
   [data-page="output"] .rail-detail-rail { width: 34rem; flex-basis: 34rem; }
   [data-page="output"] .rail-detail-body { overflow: auto; padding-inline: 1rem; }
   [data-page="output"] .rail-detail-head { padding-inline: 1rem; }
 }
-@media (min-width: 64rem) {
+@media (min-width: 63.5rem) {
   [data-page="output"] .rail-detail-rail { max-height: calc(100vh - 2rem); }
 }
 /* Tuner and output rows: 0.5rem vertical, 0.25rem horizontal (not the detail row). */
@@ -757,7 +762,7 @@ body {
 :is(#tuner-table, #mpts-table) > tbody > tr > td:not([colspan]) { padding: 0.5rem 0.25rem; }
 /* Row chevron: down/up where the detail opens under the row, right beside it. */
 :is(#tuner-list, #ov-mrail-host, #ov-streams-tbody) > tr[aria-current="true"] .row-chevron { rotate: 180deg; }
-@media (min-width: 64rem) {
+@media (min-width: 63.5rem) {
   :is(#tuner-list, #ov-mrail-host) > tr .row-chevron,
   :is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] .row-chevron { rotate: -90deg; }
 }
@@ -773,7 +778,7 @@ body {
   .multi-headend > #tuner-list > tr[aria-current="true"] > td:first-child { box-shadow: inset 3px 0 0 var(--color-primary); }
 }
 /* Below 64rem row and detail are one block: no card inside the card, no close button. */
-@media not all and (min-width: 64rem) {
+@media not all and (min-width: 63.5rem) {
   :is(#tuner-list, #ov-mrail-host) > tr[aria-current="true"] { border-bottom: 0; }
   .inline-detail-row .rail-detail-panel { border: 0; border-radius: 0; padding-inline: 0.75rem; }
   /* The row's bar runs on down the detail. A border, not the cell's inset shadow: the panel would cover that. */
@@ -798,7 +803,7 @@ body {
 /* Card foot with unsaved changes: a 2px warning line on top only (the inset
    shadow adds the second pixel without shifting the layout). */
 .detail-actions.is-dirty { border-top-color: var(--color-warning); box-shadow: inset 0 1px 0 var(--color-warning); }
-@media (min-width: 64rem) { .detail-actions { margin: 1.5rem -1.5rem -1.5rem; padding: 0.75rem 1.5rem; } }
+@media (min-width: 63.5rem) { .detail-actions { margin: 1.5rem -1.5rem -1.5rem; padding: 0.75rem 1.5rem; } }
 /* SPTS table card: foot flush with the card edge, 1rem like the table cells. */
 #ov-spts-card .detail-actions,
 #tsp-foot-services,
@@ -823,7 +828,7 @@ body {
    (Device/Network/Config apply per-article, CAM has none at all), so there's
    no bottom chrome to reserve room for. */
 .maint-aside { display: none; }
-@media (min-width: 64rem) {
+@media (min-width: 63.5rem) {
   /* The area column is as wide as the navigation sidebar (13rem): flush with
      the shell edge, 13rem wide, its line from the header to the footer. */
   .shell-row:has(> main[data-page="maintenance"]) { display: flex; width: 100%; }
@@ -845,7 +850,7 @@ body {
    brings the rail back and the page keeps its area navigation. Maintenance-only
    (Input/Output rails list per-tuner/per-modulator items, not nav links).
    Out-specifies the 48rem rule above (id+attr in :has() → wins). */
-@media (min-width: 110rem) {
+@media (min-width: 109.5rem) {
   .shell-row:has(> #sidebar[data-state="open"]) [data-page="maintenance"] .maint-aside {
     display: none;
   }
@@ -901,7 +906,7 @@ body {
   padding: 1rem;
   display: flex; flex-direction: column;
 }
-@media (min-width: 64rem) { .rail-detail-panel { padding: 1.5rem; } }
+@media (min-width: 63.5rem) { .rail-detail-panel { padding: 1.5rem; } }
 
 /* Section divider — asymmetric block margin (1rem top, 1.5rem bottom);
    full-bleed to the detail edges via negative inline margins matching the
@@ -911,7 +916,7 @@ body {
   margin-bottom: 1.5rem;
   margin-inline: -1rem;
 }
-@media (min-width: 64rem) {
+@media (min-width: 63.5rem) {
   .rail-detail-hr { margin-inline: -1.5rem; }
 }
 
@@ -929,7 +934,7 @@ body {
 @media (min-width: 48rem) {
   .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 64rem) { .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 63.5rem) { .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Signal parameters + Programs — always stacked (1 col) with an
    .rail-detail-hr divider between them. */
@@ -951,7 +956,7 @@ body {
   gap: 0.75rem;
   align-items: start;
 }
-@media (min-width: 64rem) {
+@media (min-width: 63.5rem) {
   .signal-params-grid { grid-template-columns: 3fr 2fr; gap: 1.5rem; }
 }
 
@@ -999,7 +1004,7 @@ body {
  * needed (only while a scrollbar eats into the 110rem). Custom component, so the responsive
  * switch lives here as an @media rule, not a Tailwind variant (§18). The
  * maintenance selector matches its 64rem flex rule above and wins by source order. */
-@media (min-width: 110rem) {
+@media (min-width: 109.5rem) {
   .shell-row,
   .shell-row:has(> main[data-page="maintenance"]) {
     display: grid;
@@ -1080,7 +1085,7 @@ header .join .btn:active {
  * over the card border). The :has(+ th.hidden:last-child) selector covers the
  * SPTS mode in Processing where the trailing MPTS column is hidden and CAM
  * becomes the visually-last cell. */
-@media (min-width: 64rem) {
+@media (min-width: 63.5rem) {
   .sticky-thead-card-lg > thead > tr > th {
     position: sticky;
     top: 0;

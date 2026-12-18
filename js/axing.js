@@ -13,7 +13,7 @@ const sidebar = document.getElementById("sidebar");
 const backdrop = document.getElementById("sidebar-backdrop");
 const toggleBtn = document.getElementById("sidebar-toggle");
 const NAV_ASIDE_KEY = "mip-nav-aside";
-const pushMql = window.matchMedia("(min-width: 110rem)");
+const pushMql = window.matchMedia("(min-width: 109.5rem)");
 // Push mode is opt-in per page via the .shell-row wrapper — this keeps every
 // non-wrapped page on the exact legacy overlay behaviour.
 const pushCapable = !!(sidebar && sidebar.closest(".shell-row"));

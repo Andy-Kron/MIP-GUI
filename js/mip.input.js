@@ -54,7 +54,7 @@
   let detail = null;        // the mounted template clone, or null
   let dirty = false;
   const scanSteps = {};     // tunerNum → progress text while a scan runs
-  const wide = window.matchMedia("(min-width: 64rem)");
+  const wide = window.matchMedia("(min-width: 63.5rem)");
   // Concrete signal type to show (disabled) while the form's Input-signal
   // select is on "off" — seeded from cfg.lastSignalType on load/tuner-switch,
   // updated live whenever the user picks a real type before Applying. Not

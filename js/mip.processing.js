@@ -128,6 +128,7 @@
 
   // === State =========================================================================
   let currentFilter = 0;   // tuner number, 0 = all
+  let tspBarOpen = false;  // toolbar filter controls shown (from lg; below, the Filter button opens the modal)
   let heFilter = 0;        // MPTS table: headend, 0 = all
   let svcSort = { col: null, dir: null };
   let nameSearch = "";
@@ -496,11 +497,11 @@
 
   // Column visibility: below 40rem only checkbox, name and details; Tuner + MPTS
   // from 40rem; HE, CAM and Edit from 48rem, without the details column; Type
-  // and Encrypt from 64rem, below that as the second line under the name. What
+  // and Encrypt from xl (79.5rem, see the breakpoint override in input.css), below that as the second line under the name. What
   // is hidden shows in the detail row.
   const COL_SM = "hidden sm:table-cell";
   const COL_MD = "hidden md:table-cell";
-  const COL_LG = "hidden lg:table-cell";
+  const COL_XL = "hidden xl:table-cell";
   // Columns of the detail row (only shown below 48rem).
   // (MPTS has no checkbox column.)
   const colCount = () => !window.matchMedia("(min-width: 40rem)").matches ? (TSTYPE === "mpts" ? 2 : 3) : 4;
@@ -544,9 +545,9 @@
       <td class="${COL_SM}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
       <td class="tsp-c-name text-base${mpts ? " cursor-pointer" : ""}"><span class="truncate min-w-0" title="${name}">${name}</span>
-        <div class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
-      <td class="${COL_LG} ${tm.cls}">${tm.label}</td>
-      <td class="${COL_LG}">${crypt}</td>
+        <div class="xl:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
+      <td class="${COL_XL} ${tm.cls}">${tm.label}</td>
+      <td class="${COL_XL}">${crypt}</td>
       <td class="${COL_MD}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(hidOf(tN)))}</div></td>
       <td class="${COL_MD}">${editControlHtml(tN, svc, "btn-sm")}</td>
       <td class="md:hidden"><button type="button" class="btn btn-ghost btn-sm btn-square" title="${t("Details")}" aria-label="${t("Details")}"
@@ -574,8 +575,8 @@
       <th class="${COL_SM}">${t("Tuner")}</th>
       ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
       ${sortTh("name", "", t("Program name"))}
-      <th class="${COL_LG}">${t("Type")}</th>
-      <th class="${COL_LG}">${t("Encrypt")}</th>
+      <th class="${COL_XL}">${t("Type")}</th>
+      <th class="${COL_XL}">${t("Encrypt")}</th>
       <th class="${COL_MD}" title="${escapeHtml(t("Descrambling via CI slot"))}">${t("CAM")}</th>
       <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
       <th class="md:hidden"><span class="sr-only">${t("Details")}</span></th>
@@ -693,19 +694,20 @@
   // Also keeps the filter modal's controls and the chip row in sync — all
   // three share one active-filter state, refreshed together on every render.
   function renderTspFilterBar() {
-    if (!window.mountFilterButton({
-      searchId: "tsp-ab-search", modalId: "tsp-filter-modal", activeCount: tspActiveFilterCount(), textFrom: "sm",
-    })) return;
-    const searchLabel = document.getElementById("tsp-ab-search").closest("label");
-    // -sm like the rest of the bar; once the table card is wide enough the selects replace it (container query,
-    // so an open side nav or the MPTS panel narrowing the card switches back to the button instead of wrapping).
-    // Needs (measured, search at its 12rem minimum): 56.3rem, +8rem with the Device select, plus some air.
-    const bp = MULTI ? BAR_BP[61] : BAR_BP[58];
-    searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
-    renderTspToolbarSelects(searchLabel, bp);
+    paintModalGrid("tsp-tunerbar", tspTunerChips());
+    const search = document.getElementById("tsp-ab-search");
+    if (!search) return;
+    // From lg the whole toolbar (search + controls) stays hidden until the Filter button (in the tuner row) opens it;
+    // below lg only the search shows and the button opens the modal.
+    document.getElementById("tsp-toolbar").classList.toggle("lg:hidden", !tspBarOpen);
+    renderTspToolbarSelects(search.closest("label"), { hideBar: tspBarOpen ? "max-lg:hidden" : "hidden" });
     syncTspFilterModal();
     renderTspChipRow();
   }
+  window.tspFilterClick = function () {
+    if (window.matchMedia("(min-width: 63.5rem)").matches) { tspBarOpen = !tspBarOpen; renderTspFilterBar(); }
+    else { document.getElementById("tsp-filter-modal").showModal(); document.activeElement?.blur(); }
+  };
 
   // Toolbar filters of Programs and LCN (shared with Output, see mip.shell.js).
   const { BAR_BP, barOpt, barHead, renderBarFilters } = window.barFilters;
@@ -719,12 +721,10 @@
         label: shown ? window.headendTag(shown) : t("Device"),
         grid: '<div class="flex flex-col gap-2 w-72">' + tspDeviceGrid() + "</div>" });
     }
-    defs.push({ col: "tuner", name: t("Tuner"), cls: "w-26", active: currentFilter !== 0,
-      label: currentFilter ? t("Tuner") + " " + currentFilter : t("Tuner"), grid: tspTunerGrid("grid-cols-4 w-44") });
     if (mpts) {
       const out = outputFilter === "all" ? t("MPTS") : outputFilter === "unassigned" ? t("Unassigned")
         : outputFilter === "assigned" ? t("Assigned") : t("MPTS") + " M" + outputFilter;
-      defs.push({ col: "out", name: t("MPTS"), cls: "w-40", active: outputFilter !== "all", label: out,
+      defs.push({ col: "out", name: t("MPTS"), cls: "w-24", active: outputFilter !== "all", label: out,
         grid: tspOutputGrid("grid-cols-4 w-44") });
     } else {
       defs.push({ col: "sel", name: t("Selection"), cls: "w-40", handler: "filterSelection", value: rowFilter, active: rowFilter !== "all",
@@ -782,12 +782,34 @@
   // Number filters as button grids: in the toolbar's popover and in the filter modal.
   const gridBtn = (handler, value, label, on, span = "") =>
     `<button type="button" class="btn btn-sm px-0 ${on ? "btn-active border-warning" : ""} ${span}" data-v="${value}" aria-pressed="${on}" onclick="${handler}('${value}')">${label}</button>`;
-  function tspTunerGrid(cols) {
-    // The filtered headend's tuners, else the largest headend's.
+  // Tuner filter as its own row above the toolbar: a select-look popover button below sm, from sm on chips — first line
+  // "Tuner" + "All", below it groups of 8 (equal chip width in each, ~3rem min): side by side if both fit, else one group per row.
+  function tspTunerChips() {
     const tuners = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
-    let h = gridBtn("filterTuner", 0, t("All tuners"), currentFilter === 0, "col-span-full");
-    for (let i = 1; i <= tuners; i++) h += gridBtn("filterTuner", i, i, currentFilter === i);
-    return `<div class="grid gap-2 ${cols}">${h}</div>`;
+    const chip = (v, label) => gridBtn("filterTuner", v, label, currentFilter === v, "flex-1 min-w-0");
+    let groups = "";
+    for (let from = 1; from <= tuners; from += 8) {
+      let g = "";
+      for (let i = from; i < from + 8 && i <= tuners; i++) g += chip(i, "T" + i);
+      groups += `<div class="flex gap-1 grow shrink basis-[26rem]">${g}</div>`;
+    }
+    let pop = gridBtn("filterTuner", 0, t("All tuners"), currentFilter === 0, "col-span-full");
+    for (let i = 1; i <= tuners; i++) pop += gridBtn("filterTuner", i, i, currentFilter === i);
+    const label = currentFilter ? t("Tuner") + " " + currentFilter : t("Tuner");
+    const n = tspActiveFilterCount(), fl = window.escapeHtml(t("Filter"));
+    const filterBtn = `<button type="button" data-v="filter" class="btn btn-sm btn-outline btn-primary shrink-0${n ? " btn-active" : ""}"` +
+      ` title="${fl}" aria-label="${fl}" aria-expanded="${tspBarOpen}" onclick="tspFilterClick()">` +
+      `<span class="ico ${n ? "ico-filter-solid" : "ico-filter"} ico-16"></span><span>${fl}</span></button>`;
+    // Row 1: tuner label + "All" (from sm; below, the popover button) and the Filter button on the right; row 2: the chips.
+    return `<div class="flex items-center gap-1">` +
+      `<button type="button" class="select select-sm w-26 sm:hidden${currentFilter ? " select-warning" : ""}" popovertarget="tsp-pop-tunerbar"` +
+      ` style="anchor-name:--tsp-pop-tunerbar" aria-haspopup="menu" title="${t("Tuner")}">${label}</button>` +
+      `<div popover id="tsp-pop-tunerbar" class="dropdown menu shadow-xl bg-base-100 rounded-box p-4" style="position-anchor:--tsp-pop-tunerbar">` +
+      `<div class="grid gap-2 grid-cols-4 w-44">${pop}</div></div>` +
+      `<span class="hidden sm:inline pe-1 text-sm text-base-content/70">${t("Tuner")}</span>` +
+      gridBtn("filterTuner", 0, t("All"), currentFilter === 0, "hidden sm:inline-flex").replace("px-0 ", "") +
+      `<span class="ms-auto">${filterBtn}</span></div>` +
+      `<div class="hidden sm:flex flex-wrap gap-1 mt-2" role="group" aria-label="${t("Tuner")}">${groups}</div>`;
   }
   function tspCamGrid(cols) {
     const btn = (v, label, span) => gridBtn("filterCam", v, label, String(camFilter) === String(v), span);
@@ -825,7 +847,6 @@
       heWrap.classList.toggle("hidden", !MULTI);
       document.getElementById("tsp-fm-he").innerHTML = tspDeviceGrid();
     }
-    paintModalGrid("tsp-fm-tuner", tspTunerGrid("grid-cols-8 w-full"));
 
     const camWrap = document.getElementById("tsp-fm-cam-wrap");
     if (camWrap) {
@@ -1445,7 +1466,7 @@
   };
 
   // === MPTS modulator panel =========================================================
-  // Beside the table from 80rem (#mpts-inline-host, 15rem); below that the same
+  // Beside the table from 64rem (#mpts-inline-host, 15rem); below that the same
   // content opens in the right drawer from the MPTS button above the table. It
   // holds one block of modulators per headend of the table (no multiplexing
   // across devices): a click assigns the selection, without one it filters.
@@ -1698,7 +1719,7 @@
         "</div>" +
         "</div>";
       nitHtml = collapseSection("<h3>" + t("Transport Streams and Network") + "</h3>",
-        '<div data-nit-he class="xl:hidden mb-4 empty:hidden"></div>' + nitInner);
+        '<div data-nit-he class="lg:hidden mb-4 empty:hidden"></div>' + nitInner);
     }
 
     // EIT / SDT (+ Unreferenced PIDs in MPTS) — collapsible cards inside the
@@ -3224,10 +3245,10 @@
             ${t("Program name")}${window.sortIndicator(lcnSort, "name")}
           </span>
         </th>
-        <th class="th-sort ${COL_LG}" onclick="lcnSortBy('type')">
+        <th class="th-sort ${COL_XL}" onclick="lcnSortBy('type')">
           <span class="inline-flex items-center gap-1">${t("Type")}${window.sortIndicator(lcnSort, "type")}</span>
         </th>
-        <th class="${COL_LG}">${t("Encrypt")}</th>
+        <th class="${COL_XL}">${t("Encrypt")}</th>
         <th></th>
       </tr>`);
   }
@@ -3312,12 +3333,12 @@
             <div class="flex flex-col min-w-0">
               <span class="text-base font-medium truncate max-w-80">${window.escapeHtml(window.svcName(svc))}</span>
               ${isGone ? `<span class="text-sm">${t("Not available")}</span>` : ""}
-              <span class="lg:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span>${isExt ? "" : " · " + window.svcCryptMeta(svc).label}</span>
+              <span class="xl:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span>${isExt ? "" : " · " + window.svcCryptMeta(svc).label}</span>
             </div>
           </div>
         </td>
-        <td class="${COL_LG}">${typeCell}</td>
-        <td class="${COL_LG}">${cryptCell}</td>
+        <td class="${COL_XL}">${typeCell}</td>
+        <td class="${COL_XL}">${cryptCell}</td>
         <td>${detailsBtn}</td>
       </tr>`;
   }
@@ -3917,8 +3938,8 @@
   // round-trip (saveSipsiToConfig + renderNitModTable) has settled.
   takeSipsiSnapshot();
 
-  // From 80rem the panel is beside the table, so an open drawer is redundant.
-  window.matchMedia("(min-width: 80rem)").addEventListener?.("change", (e) => { if (e.matches) closeModDrawer(); });
+  // From 64rem the panel is beside the table, so an open drawer is redundant.
+  window.matchMedia("(min-width: 63.5rem)").addEventListener?.("change", (e) => { if (e.matches) closeModDrawer(); });
   // The column span of the detail rows changes at 40rem.
   window.matchMedia("(min-width: 40rem)").addEventListener?.("change", () => { if (openRows.size) renderTable(); });
 
