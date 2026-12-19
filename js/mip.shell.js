@@ -2079,9 +2079,9 @@
     document.getElementById("user-menu-popover")?.hidePopover();
     const ok = await window.confirmDialog({
       title: window.t ? window.t("Logout?") : "Logout?",
-      message: window.t ? window.t("You will be returned to the sign-in screen.") : "You will be returned to the sign-in screen.",
+      message: window.t ? window.t("Changes you have not applied will be lost.") : "Changes you have not applied will be lost.",
       confirmText: window.t ? window.t("Logout") : "Logout",
-      variant: "neutral",
+      variant: "warning",
     });
     if (!ok) return;
     if (typeof window.addLog === "function") window.addLog("info", "admin signed out");

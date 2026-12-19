@@ -518,7 +518,7 @@
   "Active users": "Aktive Nutzer",
   "Logout": "Ausloggen",
   "Logout?": "Ausloggen?",
-  "You will be returned to the sign-in screen.": "Sie werden zur Anmeldeseite zurückgeleitet.",
+  "Changes you have not applied will be lost.": "Änderungen, die Sie nicht angewendet haben, gehen verloren.",
   "Signed out": "Abgemeldet",
   "Logged out": "Ausgeloggt",
   "Session expires soon": "Sitzung läuft gleich ab",
