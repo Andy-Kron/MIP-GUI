@@ -1286,7 +1286,7 @@
   // Headend tabs (daisyUI tabs-box, full width): one tab per device, switching
   // the page's headend like the select (?he=, full reload). Renders nothing
   // while there is only one headend.
-  window.renderHeadendTabs = function ({ container, value, all = false, onChange } = {}) {
+  window.renderHeadendTabs = function ({ container, value, all = false, onChange, suffix } = {}) {
     if (!container || !window.hasMultipleHeadends()) return null;
     const M = window.MipConfig, esc = window.escapeHtml;
     let current = value ?? M.current();
@@ -1299,7 +1299,7 @@
       `<button type="button" role="tab" class="tab flex-col gap-0 h-auto py-1${id === current ? " " + ACTIVE.join(" ") : ""}" data-he="${id}" aria-selected="${id === current}" title="${esc(title)}">` +
       `<span>${line1}</span>${line2 ? `<span class="text-sm font-normal">${esc(line2)}</span>` : ""}</button>`;
     list.innerHTML = M.headends().map((h) =>
-      tab(h, window.headendLabel(h), `<span class="font-semibold">${window.headendTag(h)}</span> · ${esc(M.info(h).name)}`, M.info(h).ip)).join("")
+      tab(h, window.headendLabel(h), `<span class="font-semibold">${window.headendTag(h)}</span> · ${esc(M.info(h).name)}`, M.info(h).ip + (suffix ? " · " + suffix(h) : ""))).join("")
       + (all ? tab("all", window.t("All devices"), `<span class="font-semibold">${esc(window.t("All devices"))}</span>`, "") : "");
     // Marks the active tab; also lets a page set it from code (list.paint).
     list.paint = (v) => {

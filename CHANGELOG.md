@@ -8,7 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-19** Overview, Input, Output: Geräte-Filter als Geräteleiste (`renderHeadendTabs`, dieselben Tabs wie Maintenance plus Tab „All devices“, Wechsel ohne Neuladen) statt Select bzw. Dialog-Filter (`mip.shell.js`, `mip.overview.js`, `mip.input.js`, `mip.output.js`). Warum: einheitliche Geräte-Navigation.
+- **12-19** Overview, Input, Output, Processing: Geräte-Filter als Geräteleiste (`renderHeadendTabs`, dieselben Tabs wie Maintenance plus Tab „All devices“, Wechsel ohne Neuladen) statt Select bzw. Dialog-Filter (`mip.shell.js`, `mip.overview.js`, `mip.input.js`, `mip.output.js`). Warum: einheitliche Geräte-Navigation.
 - **12-19** Maintenance: Geräteauswahl als `tabs-box`-Leiste (`renderHeadendTabs`, volle Inhaltsbreite, Typ + IP je Tab, aktiv Primary, bei Platzmangel horizontal scrollend) über Area-Spalte und Inhalt statt Select im Detailbereich (`mip.shell.js`, `mip.maintenance.js`, `maintenance.html`, `input.css`). Warum: zentral, übersichtlicher; die Area-Liste folgt dem Gerät.
 - **12-19** Output (SPTS): Spalte „LCN“ (ab `lg`) mit Sortierung (`mip.output.js`), nur sichtbar, wenn mindestens ein Programm eine LCN hat; Programme ohne LCN stehen unten nach Name. Reine Ansicht, nichts gespeichert; Processing unverändert.
 - **12-19** Sitzungs-Timer (`mip.shell.js`, `mip.config.js`, `de.json`): Ziel in `localStorage`, Warn-Dialog bei 60 s („Eingeloggt bleiben“), bei 0 nicht schließbarer „Ausgeloggt“-Dialog mit „Anmelden“ und „Ausgeloggt“ im Header; Speichern verlängert, Tippen nicht; Test-Haken `?logout=<s>`. Warum: Nutzer arbeiteten ausgeloggt weiter und merkten es erst beim Speichern.
