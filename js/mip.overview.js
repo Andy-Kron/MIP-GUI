@@ -389,7 +389,7 @@
     });
   });
 
-  window.renderHeadendSelect({
+  window.renderHeadendTabs({
     container: $("he-filter-host"), value: heFilter, all: true,
     onChange: (value) => {
       heFilter = value;

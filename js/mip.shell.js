@@ -1286,25 +1286,41 @@
   // Headend tabs (daisyUI tabs-box, full width): one tab per device, switching
   // the page's headend like the select (?he=, full reload). Renders nothing
   // while there is only one headend.
-  window.renderHeadendTabs = function ({ container } = {}) {
+  window.renderHeadendTabs = function ({ container, value, all = false, onChange } = {}) {
     if (!container || !window.hasMultipleHeadends()) return null;
     const M = window.MipConfig, esc = window.escapeHtml;
-    const current = M.current();
+    let current = value ?? M.current();
+    const ACTIVE = ["tab-active", "bg-primary", "text-primary-content"];
     const list = document.createElement("div");
     list.className = "tabs tabs-box he-tabs w-full bg-base-300";
     list.setAttribute("role", "tablist");
     list.setAttribute("aria-label", window.t("Device"));
+    const tab = (id, title, line1, line2) =>
+      `<button type="button" role="tab" class="tab flex-col gap-0 h-auto py-1${id === current ? " " + ACTIVE.join(" ") : ""}" data-he="${id}" aria-selected="${id === current}" title="${esc(title)}">` +
+      `<span>${line1}</span>${line2 ? `<span class="text-sm font-normal">${esc(line2)}</span>` : ""}</button>`;
     list.innerHTML = M.headends().map((h) =>
-      `<button type="button" role="tab" class="tab flex-col gap-0 h-auto py-1${h === current ? " tab-active bg-primary text-primary-content" : ""}" data-he="${h}" aria-selected="${h === current}" title="${esc(window.headendLabel(h))}">` +
-      `<span><span class="font-semibold">${window.headendTag(h)}</span> · ${esc(M.info(h).name)}</span>` +
-      `<span class="text-sm font-normal">${esc(M.info(h).ip)}</span></button>`).join("");
+      tab(h, window.headendLabel(h), `<span class="font-semibold">${window.headendTag(h)}</span> · ${esc(M.info(h).name)}`, M.info(h).ip)).join("")
+      + (all ? tab("all", window.t("All devices"), `<span class="font-semibold">${esc(window.t("All devices"))}</span>`, "") : "");
     list.addEventListener("click", async (e) => {
-      const tab = e.target.closest("[data-he]");
-      if (!tab || +tab.dataset.he === current) return;
+      const btn = e.target.closest("[data-he]");
+      if (!btn) return;
+      const next = btn.dataset.he === "all" ? "all" : +btn.dataset.he;
+      if (next === current) return;
+      if (onChange) {
+        // In-page switch: no reload, the caller redraws.
+        current = next;
+        list.querySelectorAll("[data-he]").forEach((b) => {
+          const on = b === btn;
+          ACTIVE.forEach((c) => b.classList.toggle(c, on));
+          b.setAttribute("aria-selected", String(on));
+        });
+        onChange(next);
+        return;
+      }
       if (window.MIP_DIRTY && !(await window.confirmDiscard("Discard unsaved changes and switch the device?"))) return;
       window.MIP_DIRTY = false;
       const url = new URL(window.location.href);
-      url.searchParams.set("he", tab.dataset.he);
+      url.searchParams.set("he", next);
       ["tuner", "svc", "slot"].forEach((k) => url.searchParams.delete(k));
       window.location.href = url.href;
     });
