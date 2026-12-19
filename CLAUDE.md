@@ -145,6 +145,7 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 - **Hauptnavigation** — im Header (`renderMainNav`): Overview · Configuration · Maintenance als `join`, je ein Link auf die
   erste Seite der Gruppe, alle gleich breit. Unter `sm` ein Select über die volle Breite (Primary-Hintergrund, helle Liste); ab `sm` horizontal in Normalgröße; unter `md` über die volle Breite gestreckt; ab `md`
   mit `w-44`, in der zweiten Reihe ungestreckt und zentriert, ab `lg` in der oberen Reihe, dort zwischen Logo und rechtem Icon-Cluster zentriert.
+- **Sitzungs-Timer** (Header, `startLogoutTimer` in `mip.shell.js`) — simulierte Sitzung, Ziel in `localStorage` (`mip-session` = `{deadline, duration}`), von allen Seiten und Tabs geteilt; Standard 10 min. Tippen verlängert nicht (erreicht das Gerät nicht), nur „Eingeloggt bleiben“ und ein erfolgreiches `MipConfig.save` (`MipSession.touch()`). Bei 60 s Warn-Dialog („Eingeloggt bleiben“ / „Jetzt ausloggen“), bei 0 ein nicht schließbarer „Ausgeloggt“-Dialog (`showModal` macht die Seite inert, Header zeigt „Ausgeloggt“) mit „Anmelden“ = Neuladen, bis dahin bleibt der Zustand über Seitenwechsel bestehen. Der Logout-Button im Benutzermenü beendet die Sitzung genauso. Test-Haken: `?logout=<Sekunden>` startet eine frische Sitzung dieser Länge (`?logout=600` = Standard).
 - **Popover-Dropdowns** (User, Settings) — Popover API + `anchor-name`/
   `position-anchor`, Trigger und Popover sind **Siblings**. Positionierung läuft
   nativ über CSS Anchor Positioning, kein JS-Fallback mehr (siehe S33).
@@ -220,7 +221,7 @@ Anlagenweit (`mip-site`): `headends` · `externalServices` · `lcnOrder` · `lcn
 
 localStorage-Keys: `mip-site` · `mip-config-<h>` · `mip-tuner-<h>-<n>` (Scan) · `mip-tuner-nolock-<h>-<n>` ·
 `mip-cam-<h>` · `mip-log` (max 200) · `mip-headend` · `mip-headend-filter` · `mip-lang` · `axing-theme` ·
-`mip-lcn-view` · `mip-nav-aside` (Push-Sidebar offen/zu).
+`mip-lcn-view` · `mip-session` · `mip-nav-aside` (Push-Sidebar offen/zu).
 
 Seiten über mehrere Kopfstellen adressieren Tuner/Modulatoren mit **laufender ID** `runId(h, n)` = `(h-1)*16+n`
 (Input, Output, LCN, Deep-Link `?highlight=`); `?tuner=` bleibt die lokale Nummer und kommt mit `?he=`.

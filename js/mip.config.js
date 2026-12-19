@@ -511,6 +511,7 @@ var MipConfig = (function() {
     var ok = write(cfgKey(h), toStored(cfg), 'device config');
 
     if (ok) {
+      if (window.MipSession) window.MipSession.touch();   // a save counts as activity for the session timer
       _seenMtime[h] = cfg.mtime;
       if (stale) {
         var tr = window.t || function(k) { return k; };

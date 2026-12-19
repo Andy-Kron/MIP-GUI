@@ -37,7 +37,6 @@ Kleinere Punkte, einzeln machbar.
 
 | Wo | Problem | Lösung |
 |---|---|---|
-| `mip.shell.js` (`startLogoutTimer`) | Nach festen 10 Minuten lädt die Seite neu, auch während der Eingabe. | Bei Aktivität zurücksetzen oder bis zur API nur anzeigen. |
 | `mip.processing.js` (`SAMPLE_PIDS`), `mip.maintenance.js` (`samplePids`, `cam.pidSettings`) | Zwei Listen mit Beispiel-PIDs und zwei Speicherorte. Dasselbe Programm zeigt je Seite andere PIDs. | Eine Quelle je Programm. Passt zu Schritt 7. |
 | `mip.output.js` (`pickSptsRow`) | Jeder Auswahlklick zeichnet die ganze Seite neu. | Nur Zeilentönung und Auswahlzeile anpassen. |
 | `mip.overview.js` (`storage`-Event) | Auch jeder Log-Eintrag eines anderen Tabs baut die Übersicht neu auf. | Auf `tuner`, `cam`, `config`, `site` beschränken, wie in `mip.shell.js`. |

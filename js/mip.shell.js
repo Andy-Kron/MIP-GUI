@@ -359,6 +359,7 @@
           :
           <span data-logout-secs style="--digits:2; --value:0;"></span>
         </span>
+        <span class="text-error hidden" data-logout-expired data-i18n="Logged out">Logged out</span>
         <span class="ico ico-muted ico-chevron-down ico-16"></span>
       </button>
       <!-- Popover container uses DaisyUI .menu class: it provides
@@ -1910,42 +1911,139 @@
     ev.returnValue = "";   // legacy spec, still needed for Chromium
   });
 
-  // === Logout timer ===============================================================
-  // 10-minute fixed countdown stub. Real activity-reset + server session sync
-  // lands with API integration in Phase 6. Date-based deadline (not a tick
-  // counter) so tab throttling and sleep/resume don't drift the timer.
+  // === Session / logout timer =====================================================
+  // Simulated session (no real auth yet, Phase 6). The deadline lives in localStorage
+  // ("mip-session" = {deadline, duration}) so page changes and tabs share it; an expired
+  // deadline stays expired until "Sign in". Typing does NOT extend it (it never reaches the
+  // device) — only "Stay logged in" and a successful save (MipConfig.save → touch()).
+  // At 60 s a warning dialog asks to stay; at 0 a blocking "logged out" dialog makes the page
+  // inert (showModal), so nothing can be edited that could not be saved anyway.
+  // Test hook: ?logout=<seconds> starts a fresh session of that length (?logout=600 = default).
+  // Date-based, not a tick counter, so tab throttling and sleep/resume don't drift.
   // Thresholds: < 2 min text-warning, < 1 min text-error + pulse.
-  const LOGOUT_DURATION_MS = 10 * 60 * 1000;
+  const SESSION_KEY = "mip-session";
+  const SESSION_DEFAULT_MS = 10 * 60 * 1000;
+  const SESSION_WARN_MS = 60 * 1000;
+  const sessionRead = () => {
+    try {
+      const o = JSON.parse(localStorage.getItem(SESSION_KEY));
+      if (o && +o.deadline > 0 && +o.duration > 0) return { deadline: +o.deadline, duration: +o.duration };
+    } catch (e) { /* fall through to a fresh session */ }
+    return null;
+  };
+  const sessionWrite = (duration, deadline) => {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ deadline, duration })); } catch (e) { /* private mode */ }
+  };
+  function sessionInit() {
+    const q = +new URLSearchParams(location.search).get("logout");
+    if (q >= 5) sessionWrite(q * 1000, Date.now() + q * 1000);
+    else if (!sessionRead()) sessionWrite(SESSION_DEFAULT_MS, Date.now() + SESSION_DEFAULT_MS);
+  }
+  function sessionDialog(id, html) {
+    let dlg = document.getElementById(id);
+    if (dlg) return dlg;
+    dlg = document.createElement("dialog");
+    dlg.id = id;
+    dlg.className = "modal";
+    dlg.innerHTML = '<div class="modal-box max-w-md">' + html + "</div>";
+    // Esc must not dismiss: the user has to choose (warning) or sign in (expired).
+    dlg.addEventListener("cancel", (e) => e.preventDefault());
+    document.body.appendChild(dlg);
+    return dlg;
+  }
+  const tr = (k) => (window.t ? window.t(k) : k);
+
+  window.MipSession = {
+    // A request that reached the device counts as activity.
+    touch() {
+      const s = sessionRead();
+      if (s && s.deadline > Date.now()) sessionWrite(s.duration, Date.now() + s.duration);
+    },
+    expire() {
+      const s = sessionRead() || { duration: SESSION_DEFAULT_MS };
+      sessionWrite(s.duration, Date.now());
+      window.MipSession.tick();
+    },
+    signIn() {
+      const s = sessionRead() || { duration: SESSION_DEFAULT_MS };
+      sessionWrite(s.duration, Date.now() + s.duration);
+      window.MIP_DIRTY = false;   // unapplied changes are gone anyway; no browser prompt
+      window.location.reload();
+    },
+    tick() {},
+  };
+
   function startLogoutTimer() {
-    // Multiple [data-logout-timer] wrappers exist (header trigger + user
-    // dropdown row). Each wraps a DaisyUI .countdown with mins/secs spans —
-    // driven by --value CSS variable, the digits animate (1s ease) between
-    // ticks. Wrappers carry the color classes; the pseudo-element digits
-    // inherit currentColor.
+    // Header trigger wraps a DaisyUI .countdown with mins/secs spans — driven by --value, the
+    // digits animate (1s ease) between ticks. The wrapper carries the color classes; the
+    // pseudo-element digits inherit currentColor.
     const wrappers = document.querySelectorAll("[data-logout-timer]");
     if (!wrappers.length) return;
+    sessionInit();
     const minsEls = document.querySelectorAll("[data-logout-mins]");
     const secsEls = document.querySelectorAll("[data-logout-secs]");
-    const deadline = Date.now() + LOGOUT_DURATION_MS;
+    const expiredEls = document.querySelectorAll("[data-logout-expired]");
+
+    const warn = () => sessionDialog("session-warn-dialog",
+      '<h3 class="text-lg font-semibold mb-4">' + tr("Session expires soon") + "</h3>" +
+      '<p data-session-msg></p>' +
+      '<div class="modal-action">' +
+        '<button type="button" class="btn btn-ghost" data-session-logout>' + tr("Log out now") + "</button>" +
+        '<button type="button" class="btn btn-primary" data-session-stay autofocus>' + tr("Stay logged in") + "</button>" +
+      "</div>");
+    const out = () => sessionDialog("session-expired-dialog",
+      '<h3 class="text-lg font-semibold mb-4">' + tr("You have been logged out") + "</h3>" +
+      "<p>" + tr("Your session expired. Changes you have not applied are lost. Sign in again to continue.") + "</p>" +
+      '<div class="modal-action">' +
+        '<button type="button" class="btn btn-primary" data-session-signin autofocus>' + tr("Sign in") + "</button>" +
+      "</div>");
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-session-stay]")) {
+        window.MipSession.touch();
+        document.getElementById("session-warn-dialog")?.close();
+        tick();
+      } else if (e.target.closest("[data-session-logout]")) {
+        window.MipSession.expire();
+      } else if (e.target.closest("[data-session-signin]")) {
+        window.MipSession.signIn();
+      }
+    });
+
     function tick() {
-      const remaining = Math.max(0, deadline - Date.now());
+      const s = sessionRead() || { deadline: Date.now() + SESSION_DEFAULT_MS };
+      const remaining = Math.max(0, s.deadline - Date.now());
+      const expired = remaining <= 0;
       const mins = Math.floor(remaining / 60000);
       const secs = Math.floor((remaining % 60000) / 1000);
       minsEls.forEach((el) => el.style.setProperty("--value", mins));
       secsEls.forEach((el) => el.style.setProperty("--value", secs));
       wrappers.forEach((el) => {
+        el.classList.toggle("hidden", expired);
         el.classList.remove("text-base-content/70", "text-warning", "text-error", "animate-pulse");
-        if (remaining < 60_000 && remaining > 0) el.classList.add("text-error", "animate-pulse");
+        if (remaining < SESSION_WARN_MS && !expired) el.classList.add("text-error", "animate-pulse");
         else if (remaining < 120_000) el.classList.add("text-warning");
         else el.classList.add("text-base-content/70");
       });
-      if (remaining <= 0) {
-        clearInterval(handle);
-        // Session expired — reload.
-        window.location.reload();
+      expiredEls.forEach((el) => el.classList.toggle("hidden", !expired));
+
+      const warnDlg = document.getElementById("session-warn-dialog");
+      if (expired) {
+        if (warnDlg?.open) warnDlg.close();
+        const dlg = out();
+        if (!dlg.open) dlg.showModal();
+      } else if (remaining < SESSION_WARN_MS) {
+        const dlg = warn();
+        dlg.querySelector("[data-session-msg]").textContent =
+          tr("You will be logged out in {s} s due to inactivity. Changes you have not applied will be lost.")
+            .replace("{s}", Math.ceil(remaining / 1000));
+        if (!dlg.open) dlg.showModal();
+      } else if (warnDlg?.open) {
+        warnDlg.close();   // extended from another tab
       }
     }
-    const handle = setInterval(tick, 1000);
+    window.MipSession.tick = tick;
+    setInterval(tick, 1000);
     tick();
   }
 
@@ -1971,9 +2069,8 @@
   });
 
   // === Sign-out (simulated) ======================================================
-  // No real auth yet — sign-out goes through the same code path the
-  // auto-logout timer uses (reload). Confirm first so an accidental click
-  // doesn't nuke unsaved form state.
+  // No real auth yet — signing out ends the simulated session like the timer does (blocking
+  // "logged out" dialog). Confirm first so an accidental click doesn't nuke unsaved form state.
   document.addEventListener("click", async (e) => {
     const trigger = e.target.closest("[data-action-logout]");
     if (!trigger) return;
@@ -1988,12 +2085,7 @@
     });
     if (!ok) return;
     if (typeof window.addLog === "function") window.addLog("info", "admin signed out");
-    if (typeof window.showToast === "function") {
-      window.showToast(window.t ? window.t("Signed out") : "Signed out", { variant: "success" });
-    }
-    // Brief delay so the toast is visible before the page reloads (and the
-    // toast queue resets).
-    setTimeout(() => { window.location.reload(); }, 500);
+    window.MipSession.expire();
   });
 
   // === Sidebar Escape (mobile) ====================================================
