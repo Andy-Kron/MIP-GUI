@@ -21,8 +21,7 @@
   const $ = window.$;
   const runId = window.MipConfig.runId;   // id used by Input/Output deep links
   // Headend filter: "all" or an id (shared with Input and Output).
-  let heFilter = +localStorage.getItem("mip-headend-filter") || "all";
-  if (heFilter !== "all" && !window.MipConfig.headends().includes(heFilter)) heFilter = "all";
+  let heFilter = window.MipConfig.headendFilter();
   const multi = () => window.hasMultipleHeadends();
   const headendCell = (h) => multi() ? `<td>${window.deviceChip(h)}</td>` : "";
 
@@ -137,24 +136,13 @@
 
   function camButtons(mipCfg) {
     const h_ = mipCfg.hid;
-    let camObj = null;
-    try { camObj = JSON.parse(localStorage.getItem(MipConfig.camKey(h_))); } catch (e) {}
-
-    // Orphan-decrypt count per slot: decrypt-assigned services that are
-    // deselected or sit on a disabled tuner. Surfaced as a warning tint.
-    const orphans = {};
-    for (let ct = 1; ct <= MipConfig.tunerCount(h_); ct++) {
-      const tc = mipCfg.tuners[String(ct)];
-      const tEnabled = !!tc && tc.inputSignal !== "off";
-      (mipCfg.services[String(ct)] || []).forEach((s) => {
-        if (!s.decrypt) return;
-        if (!s.select || !tEnabled) orphans[s.decrypt] = (orphans[s.decrypt] || 0) + 1;
-      });
-    }
+    const camObj = MipConfig.loadCam(h_);
+    // Decrypting services that miss the output, per slot: warning tint.
+    const orphans = MipConfig.orphanDecrypts(mipCfg);
 
     let h = "";
     for (let ci = 1; ci <= MipConfig.ciSlots(h_); ci++) {
-      const slot = camObj && camObj.slots && camObj.slots[String(ci)];
+      const slot = camObj.slots[String(ci)];
       const isEmpty = !slot || slot.status === "empty";
       const isErr = slot && slot.status === "error";
       const hasOrphan = orphans[ci] > 0;
@@ -394,7 +382,7 @@
     container: $("he-filter-host"), value: heFilter, all: true,
     onChange: (value) => {
       heFilter = value;
-      localStorage.setItem("mip-headend-filter", String(value));
+      window.MipConfig.setHeadendFilter(value);
       renderOverview();
     },
   });

@@ -2179,20 +2179,9 @@
         if (!tc || tc.inputSignal === "off") continue;
         if (!window.isLocked(MipConfig.loadScan(h, ti)?.signal?.status)) hasErr = true;
       }
-      try {
-        const camObj = JSON.parse(localStorage.getItem(MipConfig.camKey(h)));
-        if (camObj && camObj.slots) {
-          for (const ci in camObj.slots) {
-            if (camObj.slots[ci].status === "error") hasErr = true;
-          }
-        }
-        for (const tk in cfg.services) {
-          const tEnabled = cfg.tuners[tk] ? cfg.tuners[tk].inputSignal !== "off" : false;
-          (cfg.services[tk] || []).forEach((s) => {
-            if (s.decrypt && (!s.select || !tEnabled)) hasWarn = true;
-          });
-        }
-      } catch (e) {}
+      const slots = MipConfig.loadCam(h).slots;
+      if (Object.values(slots).some((s) => s && s.status === "error")) hasErr = true;
+      if (Object.keys(MipConfig.orphanDecrypts(cfg)).length) hasWarn = true;
     });
     const status = hasErr ? "err" : hasWarn ? "warn" : "ok";
     const pip = document.querySelector("[data-sys-header-pip]");

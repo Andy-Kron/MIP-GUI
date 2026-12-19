@@ -93,7 +93,7 @@
   let camSlots = {};
   function camSlotsOf(h) {
     if (!camSlots[h]) {
-      try { camSlots[h] = JSON.parse(localStorage.getItem(MipConfig.camKey(h))).slots || {}; } catch (e) { camSlots[h] = {}; }
+      camSlots[h] = MipConfig.loadCam(h).slots;
     }
     return camSlots[h];
   }

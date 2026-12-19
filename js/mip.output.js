@@ -37,8 +37,7 @@
   const MPTS = HEADENDS.filter((h) => modeOfHeadend(h) === "mpts").flatMap((h) =>
     CFGS[h].mpts.map((m) => Object.defineProperty(m, "uid", { value: runId(h, m.id), configurable: true })));
   // Headend filter: "all" or an id (shared with the Input page).
-  let heFilter = +localStorage.getItem("mip-headend-filter") || "all";
-  if (heFilter !== "all" && HEADENDS.indexOf(heFilter) === -1) heFilter = "all";
+  let heFilter = MipConfig.headendFilter();
   const inView = (h) => heFilter === "all" || heFilter === h;
   const hasSpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "spts");
   const hasMpts = () => HEADENDS.some((h) => inView(h) && modeOfHeadend(h) === "mpts");
@@ -1452,7 +1451,7 @@
   async function setHeadendFilter(value) {
     if (detail && value !== "all" && hidOf(mptsSelected) !== value && !(await confirmLeaveMpts())) return false;
     heFilter = value;
-    localStorage.setItem("mip-headend-filter", String(value));
+    MipConfig.setHeadendFilter(value);
     sptsSelection.clear();
     paintTypeBadge();
     render();

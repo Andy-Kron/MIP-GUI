@@ -31,8 +31,7 @@
   const tunerName = (id) => (MULTI ? window.headendTag(hidOf(id)) + " · " : "") + t("Tuner") + " " + numOf(id);
   const tunerTag = window.tunerTag;   // log entries
   // Rail filter: "all" or a headend id.
-  let filter = +localStorage.getItem("mip-headend-filter") || "all";
-  if (filter !== "all" && HEADENDS.indexOf(filter) === -1) filter = "all";
+  let filter = window.MipConfig.headendFilter();
   const allIds = () => HEADENDS.flatMap((h) => Array.from({ length: window.MipConfig.tunerCount(h) }, (_, i) => runId(h, i + 1)));
   // Column filters (not persisted); "" = off. status is a railStatus rank.
   const NO_FILTERS = { tuner: "", freq: "", pol: "", status: "" };
@@ -451,7 +450,7 @@
       container: $("he-filter-host"), value: filter, all: true,
       onChange: (value) => {
         filter = value;
-        localStorage.setItem("mip-headend-filter", String(filter));
+        window.MipConfig.setHeadendFilter(filter);
         applyFilters();
       },
     });

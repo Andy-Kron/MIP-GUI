@@ -826,7 +826,6 @@
     const esc = window.escapeHtml;
 
     const SLOT_COUNT = MipConfig.ciSlots(HID);
-    const CAM_KEY = MipConfig.camKey(HID);
 
     let CI_MENUS = null;
     function ciMenusOnce() {
@@ -923,17 +922,8 @@
     let ciMenuPage = null;       // null = main menu, otherwise sub-key
     const expandedSvc = {};      // key "slot_tuner_sid" → expanded?
 
-    function loadCamData() {
-      const raw = localStorage.getItem(CAM_KEY);
-      if (raw) {
-        try { camData = JSON.parse(raw); return; } catch (_) { /* fall through to defaults */ }
-      }
-      camData = JSON.parse(JSON.stringify(MipConfig.CAM_DEFAULTS));
-      saveCamData();
-    }
-    function saveCamData() {
-      return window.safeLocalStorageSet(CAM_KEY, JSON.stringify(camData), "CAM data");
-    }
+    function loadCamData() { camData = MipConfig.loadCam(HID); }
+    function saveCamData() { return MipConfig.saveCam(HID, camData); }
 
     function getSlotServices(slot) {
       let cfg = MipConfig.load(HID);

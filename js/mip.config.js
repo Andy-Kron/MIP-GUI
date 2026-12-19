@@ -26,6 +26,12 @@ var MipConfig = (function() {
   }
   /* Last scan of a tuner, or null (never locked, unreadable). */
   function loadScan(h, n) { return readJson(scanKey(h, n)); }
+  /* CI hardware of a headend, always { slots: {…} }; seeds the demo modules on first use. */
+  function loadCam(h) {
+    ensureCamSeed(h);
+    var c = readJson(camKey(h));
+    return c && c.slots ? c : { slots: {} };
+  }
 
   /* Pages over several headends address tuners and modulators by a running id. */
   function runId(h, n) { return (h - 1) * TUNER_COUNT + n; }
@@ -232,6 +238,16 @@ var MipConfig = (function() {
     }
     var stored = +localStorage.getItem('mip-headend');
     return list.indexOf(stored) !== -1 ? stored : HOST;
+  }
+
+  /* Device filter of Overview, Input and Output: "all" or a headend id, shared. */
+  var FILTER_KEY = 'mip-headend-filter';
+  function headendFilter() {
+    var v = +localStorage.getItem(FILTER_KEY);
+    return headends().indexOf(v) !== -1 ? v : 'all';
+  }
+  function setHeadendFilter(v) {
+    try { localStorage.setItem(FILTER_KEY, String(v)); } catch (e) {}
   }
 
   /* Identity for labels and lists. */
@@ -450,51 +466,27 @@ var MipConfig = (function() {
     return m ? {tsId: m.tsidVal || 0, onId: m.onidVal || 0} : ids;
   }
 
-  /* Resolve the effective {tsId, onId} for an MPTS modulator.
-     Walks all tuners to find the first one with a selected service assigned
-     to this modulator, reads that tuner's scan IDs, then applies the manual
-     ids (applyNitIds). */
+  /* Effective {tsId, onId} of an MPTS modulator: the scan ids of the tuner that
+     feeds its first selected service, replaced by the manual ids (applyNitIds). */
   function resolveMptsIds(cfg, mptsId) {
-    var base = {tsId: 0, onId: 0};
-    for (var t = 1; t <= tunerCount(cfg.hid); t++) {
-      var svcs = cfg.services[String(t)] || cfg.services[t] || [];
-      if (svcs.some(function(s) { return s.select && s.mpts === mptsId; })) {
-        base = getTunerScanIds(t, cfg);
-        break;
+    for (var tk in cfg.services) {
+      if ((cfg.services[tk] || []).some(function(s) { return s.select && s.mpts === mptsId; })) {
+        return applyNitIds(cfg, mptsId, getTunerScanIds(+tk, cfg));
       }
     }
-    return applyNitIds(cfg, mptsId, base);
-  }
-
-  /* Compute effective tsId/onId for each MPTS modulator */
-  function enrichMptsIds(cfg) {
-    (cfg.mpts || []).forEach(function(m) {
-      // Base: find first assigned service's tsId/onId
-      var baseTs = 0, baseOn = 0;
-      for (var tk in cfg.services) {
-        var found = false;
-        (cfg.services[tk] || []).forEach(function(s) {
-          if (!found && s.select && s.mpts === m.id) {
-            baseTs = s.tsId || 0;
-            baseOn = s.onId || 0;
-            found = true;
-          }
-        });
-        if (found) break;
-      }
-      var ids = applyNitIds(cfg, m.id, {tsId: baseTs, onId: baseOn});
-      m.tsId = ids.tsId;
-      m.onId = ids.onId;
-    });
-    return cfg;
+    return applyNitIds(cfg, mptsId, {tsId: 0, onId: 0});
   }
 
   /* On-disk shape of one config: spts split out, mpts enriched, no hid. */
   function toStored(cfg) {
     var out = JSON.parse(JSON.stringify(cfg));
+    (out.mpts || []).forEach(function(m) {
+      var ids = resolveMptsIds(out, m.id);
+      m.tsId = ids.tsId;
+      m.onId = ids.onId;
+    });
     delete out.hid;
-    out = splitSpts(out);
-    return enrichMptsIds(out);
+    return splitSpts(out);
   }
 
   /* Save one headend's config (cfg.hid).
@@ -744,7 +736,7 @@ var MipConfig = (function() {
     var cam = readJson(camKey(h));
     if (cam) {
       delete cam.pidSettings;
-      write(camKey(h), cam, 'CAM data');
+      saveCam(h, cam);
     }
     var site = loadSite();
     if (site.headends.length === 1) saveSite({ headends: site.headends, externalServices: [], lcnOrder: null });
@@ -776,6 +768,22 @@ var MipConfig = (function() {
       "6": { status:'empty', module:'', provider:'', caSystem:'', caId:'', maxThroughput:0, descrambled:0, errors:0, lastError:'', insertedAt:'' }
     }
   };
+
+  function saveCam(h, cam) { return write(camKey(h), cam, 'CAM data'); }
+
+  /* Decrypting services that do not reach the output (not selected, or the
+     tuner is off), counted per CI slot: { slot: count }. */
+  function orphanDecrypts(cfg) {
+    var out = {};
+    for (var tk in cfg.services) {
+      var tc = cfg.tuners[tk];
+      var on = !!tc && tc.inputSignal !== 'off';
+      (cfg.services[tk] || []).forEach(function(s) {
+        if (s.decrypt && (!s.select || !on)) out[s.decrypt] = (out[s.decrypt] || 0) + 1;
+      });
+    }
+    return out;
+  }
 
   /* Seed mip-cam-<h> on first load: the host gets the demo modules, added
      headends start with empty slots. Invoked from load(), so shell.js has
@@ -811,6 +819,8 @@ var MipConfig = (function() {
     detachKept: detachKept,
     headends: headends,
     current: current,
+    headendFilter: headendFilter,
+    setHeadendFilter: setHeadendFilter,
     info: info,
     addHeadend: addHeadend,
     removeHeadend: removeHeadend,
@@ -818,6 +828,9 @@ var MipConfig = (function() {
     noLockKey: noLockKey,
     camKey: camKey,
     loadScan: loadScan,
+    loadCam: loadCam,
+    saveCam: saveCam,
+    orphanDecrypts: orphanDecrypts,
     runId: runId,
     hidOf: hidOf,
     numOf: numOf,

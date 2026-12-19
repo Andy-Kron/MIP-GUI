@@ -5,17 +5,6 @@ Stand: 2026-12-19, am Code geprüft (Commit `342df07`). Die Schritte 1–6 des R
 
 Leitlinie: immer die einfachste Lösung, keine neuen Frameworks.
 
-## Schritt 6b – Kleine Erweiterung von `MipConfig`
-
-Ziel: Seiten lesen Gerätedaten nur noch über `MipConfig`, keine eigenen Kopien derselben Regel.
-
-| Wo | Problem | Lösung |
-|---|---|---|
-| `mip.overview.js` (`camButtons`), `mip.processing.js` (`camSlotsOf`), `mip.shell.js` (`updateSystemStatus`) | Drei Stellen parsen `mip-cam-<h>` selbst. | `MipConfig.loadCam(h)` wie `loadScan`. |
-| `mip.input.js`, `mip.output.js`, `mip.overview.js` (`mip-headend-filter`) | Gerätefilter dreimal gleich gelesen, geprüft und geschrieben. | `MipConfig.headendFilter()` / `setHeadendFilter(v)`. |
-| `mip.overview.js` (`camButtons`), `mip.shell.js` (`updateSystemStatus`) | Regel „Entschlüsselung ohne Ausgang“ zweimal. | `MipConfig.orphanDecrypts(cfg)`. |
-| `mip.config.js` (`resolveMptsIds`, `enrichMptsIds`) | TSID/ONID je Modulator auf zwei Wegen (Suchlauf vs. `services[].tsId`), können nach neuem Suchlauf abweichen. | Eine Funktion `mptsIds(cfg, h, id)`, `h` übergeben statt `cfg.hid`. |
-
 ## Schritt 7 – Hardware vorbereiten
 
 Ziel: Für das echte Gerät müssen später nur wenige Stellen ausgetauscht werden. An der Bedienung ändert sich nichts.
