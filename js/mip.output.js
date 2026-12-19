@@ -597,7 +597,7 @@
     thead.innerHTML = `
       <tr>
         ${MULTI ? `<th class="hidden lg:table-cell">${t("Device")}</th>` : ""}
-        ${lcnCol ? `<th class="th-sort" onclick="sortSpts('lcn')"><span class="inline-flex items-center gap-1">${t("LCN")}${window.sortIndicator(sptsSort, "lcn")}</span></th>` : ""}
+        ${lcnCol ? `<th class="th-sort hidden lg:table-cell" onclick="sortSpts('lcn')"><span class="inline-flex items-center gap-1">${t("LCN")}${window.sortIndicator(sptsSort, "lcn")}</span></th>` : ""}
         <th class="th-sort" onclick="sortSpts('name')">
           <span class="inline-flex items-center gap-1">${t("Program name")}${window.sortIndicator(sptsSort, "name")}</span>
         </th>
@@ -657,7 +657,7 @@
       <tr data-spts="${s.tN}_${s.sid}" data-pick data-tn="${s.tN}" data-sid="${s.sid}"
           aria-current="${s.tN + "_" + s.sid === sptsOpen}"${rowCls}>
         ${MULTI ? `<td class="hidden lg:table-cell">${window.deviceChip(hidOf(s.tN))}</td>` : ""}
-        ${lcnCol ? `<td class="tabular-nums${dimmed}">${s.lcn || "—"}</td>` : ""}
+        ${lcnCol ? `<td class="hidden lg:table-cell tabular-nums${dimmed}">${s.lcn || "—"}</td>` : ""}
         <td class="max-w-72 cursor-pointer${dimmed}" data-ov-namecell
             title="${t("Click to select — Shift-click to select a range")}">
           <div class="flex items-center gap-1">
@@ -707,7 +707,7 @@
     return `
       <tr class="bg-base-200/40">
         ${MULTI ? `<td class="hidden lg:table-cell">${window.deviceChip(h)}</td>` : ""}
-        ${lcnCol ? "<td>—</td>" : ""}
+        ${lcnCol ? '<td class="hidden lg:table-cell">—</td>' : ""}
         <td class="max-w-72">
           <div class="flex items-center gap-2">
             <span class="badge badge-sm badge-ghost">EIT</span>
