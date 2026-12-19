@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-19** Verarbeitung: Tuner-Modus als `tuners[n].mode` mit drei Werten „Default | Include all | Transmodulator“ (ersetzt `transparent`; `mip.config.js`, `mip.processing.js`, `de.json`, Hilfe). Include all legt alle Programme des Tuners auf Mn, baut die Tabellen neu auf, sperrt Zuweisung und PID-Mapping; Transmodulator wie bisher „Transparent“. LCN aus dem Signal: offen.
+- **12-19** Abstände (CLAUDE.md §9.26 „Nähe“): Zeilen der Tabellenkarten `px-4 py-3` auf Programs, LCN und Output SPTS, Aktiv-Filter-Streifen `px-4`; MPTS-Panel 16 px seitlich, 8 px zwischen den Chips. Warum: einheitlicher Rhythmus, Gruppen enger als ihr Rand.
 - **12-19** Verarbeitung: Verarbeitungsmodus je Tuner (Collapse über den Tuner-Chips, „Standard | Transparent“; `tuners[n].transparent`, `mip.processing.js`, `mip.config.js`). Transparent reicht SDT, EIT, PIDs und SSU unverändert an Mn; Programme sind dort nicht zuweisbar oder bearbeitbar, CAM, LCN, TSID/ONID/NIT bleiben bearbeitbar. Warum: Spezialfall (ca. 5 %), ohne die Auswahlleiste zu belasten.
 - **12-19** Verarbeitung: Tuner-Wechsel löscht die Auswahl im Remux-Modus; in Cross Multiplex bleibt sie, und das Modulator-Panel weist die ganze Auswahl zu, auch wenn der Filter sie ausblendet (`selectedRows`). Warum: Modulatoren waren nach dem Wechsel auf Tuner 2 alle abgedunkelt.
 - **12-19** Werkzeugleiste der Programme ab `md` per Filter-Button einblendbar; MPTS-Select heißt „M“ statt „MPTS“.

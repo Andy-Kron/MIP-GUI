@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.665">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.667">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -230,9 +230,10 @@ code {
 
 <h3>Verarbeitungsmodus</h3>
 <ul class="list-disc">
-  <li>Öffne <em>Verarbeitungsmodus</em> über den Tuner-Buttons und stelle jeden Tuner auf <em>Standard</em> oder <em>Transparent</em>.</li>
+  <li>Öffne <em>Verarbeitungsmodus</em> über den Tuner-Buttons und stelle jeden Tuner auf <em>Standard</em>, <em>Alle übernehmen</em> oder <em>Transmodulator</em>.</li>
   <li><strong>Standard:</strong> du weist Programme einzeln zu. Das Gerät baut die Tabellen (SDT, EIT, PIDs) neu auf.</li>
-  <li><strong>Transparent:</strong> der ganze Tuner geht unverändert an seinen eigenen Modulator, samt SDT, EIT, PIDs und Software-Updates. Seine Programme lassen sich nicht zuweisen oder bearbeiten. LCN, TSID, ONID und NIT bleiben bearbeitbar.</li>
+  <li><strong>Alle übernehmen:</strong> alle Programme des Tuners gehen an seinen eigenen Modulator, du weist sie nicht zu. Das Gerät baut die Tabellen neu auf. Name und SID bleiben bearbeitbar, PID-Mapping und PID-Filterung sind nicht verfügbar.</li>
+  <li><strong>Transmodulator:</strong> der ganze Tuner geht unverändert an seinen eigenen Modulator, samt SDT, EIT, PIDs und Software-Updates. Seine Programme lassen sich nicht zuweisen oder bearbeiten. LCN, TSID, ONID und NIT bleiben bearbeitbar.</li>
 </ul>
 
 <h3>Suchen und filtern</h3>

@@ -670,13 +670,16 @@
   "Disabled while a filter or search is active": "Gesperrt, solange ein Filter oder eine Suche aktiv ist",
   "Invalid value discarded": "Ungültiger Wert verworfen",
   "Processing mode": "Verarbeitungsmodus",
-  "Transparent": "Transparent",
-  "transparent": "transparent",
-  "Standard: programs are assigned one by one, the tables (SDT, EIT, PIDs) are rebuilt. Transparent: the whole tuner goes unchanged to its own modulator, including SDT, EIT, PIDs and software updates (SSU).": "Standard: Programme werden einzeln zugewiesen, die Tabellen (SDT, EIT, PIDs) werden neu aufgebaut. Transparent: der ganze Tuner geht unverändert an seinen eigenen Modulator, samt SDT, EIT, PIDs und Software-Updates (SSU).",
+  "Include all": "Alle übernehmen",
+  "Transmodulator": "Transmodulator",
+  "Tuner mode": "Tuner-Modus",
+  "not default": "nicht Standard",
+  "Default: programs are assigned one by one, the tables (SDT, EIT, PIDs) are rebuilt. Include all: all programs of the tuner go to its own modulator, the tables are rebuilt. Transmodulator: the whole tuner goes unchanged to its own modulator, including SDT, EIT, PIDs and software updates (SSU).": "Standard: Programme werden einzeln zugewiesen, die Tabellen (SDT, EIT, PIDs) werden neu aufgebaut. Alle übernehmen: alle Programme des Tuners gehen an seinen eigenen Modulator, die Tabellen werden neu aufgebaut. Transmodulator: der ganze Tuner geht unverändert an seinen eigenen Modulator, samt SDT, EIT, PIDs und Software-Updates (SSU).",
   "assignments removed": "Zuweisungen entfernt",
   "The tables of this tuner are rebuilt from now on": "Die Tabellen dieses Tuners werden ab jetzt neu aufgebaut",
-  "Modulator is taken by a transparent tuner": "Modulator ist von einem transparenten Tuner belegt",
-  "Transparent tuner: the whole stream goes unchanged to its own modulator": "Transparenter Tuner: der ganze Stream geht unverändert an seinen eigenen Modulator",
-  "Transparent tuner: this program passes unchanged, nothing can be edited here.": "Transparenter Tuner: dieses Programm läuft unverändert durch, hier lässt sich nichts bearbeiten.",
-  "Transparent tuners pass SDT, EIT and PIDs through unchanged, these settings do not apply to them.": "Transparente Tuner reichen SDT, EIT und PIDs unverändert durch, diese Einstellungen gelten für sie nicht."
+  "Modulator is taken by its tuner (Include all / Transmodulator)": "Modulator ist von seinem Tuner belegt (Alle übernehmen / Transmodulator)",
+  "This tuner sends all its programs to its own modulator": "Dieser Tuner schickt alle seine Programme an seinen eigenen Modulator",
+  "Transmodulator tuner: this program passes unchanged, nothing can be edited here.": "Transmodulator-Tuner: dieses Programm läuft unverändert durch, hier lässt sich nichts bearbeiten.",
+  "Include all tuner: PID mapping and filtering are not available for this program.": "Tuner mit „Alle übernehmen“: PID-Mapping und PID-Filterung sind für dieses Programm nicht verfügbar.",
+  "Tuners in Transmodulator mode pass SDT, EIT and PIDs through unchanged, these settings do not apply to them.": "Tuner im Modus Transmodulator reichen SDT, EIT und PIDs unverändert durch, diese Einstellungen gelten für sie nicht."
 }

@@ -84,8 +84,8 @@ var MipConfig = (function() {
     lnbMode: 'legacy', diseqcSat: '1',
     jessUb: 1, jessFreq: 975, lnbVoltage: 'On',
     freq: 0, pol: 'H', plsMode: 'None', plsCode: 0, isi: 0, plp: 0,
-    // Processing mode: true = the whole transport stream goes unchanged (SDT, EIT, PIDs, SSU) to modulator M<n>
-    transparent: false
+    // Tuner mode (MPTS): "default" | "all" (Include all: every program to modulator M<n>, tables rebuilt) | "transmod" (Transmodulator: whole stream unchanged to M<n>)
+    mode: "default"
   };
 
   /* Convert resolution string + type to DVB service type decimal */
@@ -403,10 +403,10 @@ var MipConfig = (function() {
       for (var mk in cfg.services) {
         (cfg.services[mk] || []).forEach(function(s) { if (s.mpts > 0) s.select = 1; });
       }
-      // Transparent tuner: all its services sit on its own modulator, nothing else does (also covers
-      // services that only appeared with a new scan).
+      // Tuner in Include all / Transmodulator mode: all its services sit on its own modulator, nothing
+      // else does (also covers services that only appeared with a new scan).
       for (var tt = 1; tt <= tc; tt++) {
-        if (!(cfg.tuners[String(tt)] && cfg.tuners[String(tt)].transparent)) continue;
+        if (!(cfg.tuners[String(tt)] && cfg.tuners[String(tt)].mode && cfg.tuners[String(tt)].mode !== 'default')) continue;
         for (var fk in cfg.services) {
           (cfg.services[fk] || []).forEach(function(s) {
             if (+fk === tt) { s.mpts = tt; s.select = 1; }

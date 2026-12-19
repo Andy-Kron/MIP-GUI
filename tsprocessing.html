@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.665">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.667">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -149,12 +149,12 @@
             </div>
 
             <!-- Tuner filter chips (All + one per tuner), painted by renderTspFilterBar(). -->
-            <div id="tsp-tunerbar" class="p-4 border-b border-divider"></div>
+            <div id="tsp-tunerbar" class="px-4 py-3 border-b border-divider"></div>
 
             <!-- Toolbar = first row of the table card: borderless search + the Filter
                  button, which renderTspFilterBar() inserts directly after the search
                  label. Static markup so typing focus survives table re-renders. -->
-            <div id="tsp-toolbar" class="flex md:hidden flex-wrap items-center gap-2 py-2 ps-1 pe-4 border-b border-divider">
+            <div id="tsp-toolbar" class="flex md:hidden flex-wrap items-center gap-2 py-3 ps-1 pe-4 border-b border-divider">
               <!-- Program-name search; twin of #ov-lcn-search, keep in sync by hand. -->
               <label class="input input-ghost input-sm flex-1 min-w-[7rem]">
                 <span class="ico ico-search ico-16 text-base-content/60"></span>
@@ -174,7 +174,7 @@
                  active — twin of #ov-lcn-chiprow (S21: display utility on the INNER
                  div, never on the element carrying [hidden]). -->
             <div id="tsp-chiprow" hidden>
-              <div class="flex flex-wrap items-center gap-2 px-3 py-1 border-b border-divider bg-warning/10">
+              <div class="flex flex-wrap items-center gap-2 px-4 py-1 border-b border-divider bg-warning/10">
                 <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
                 <span id="tsp-chiplist" class="flex flex-wrap items-center gap-2"></span>
                 <button type="button" class="btn btn-ghost btn-sm" onclick="resetTsFilters()"
@@ -184,7 +184,7 @@
             </div>
 
             <!-- (De)select all visible rows. MPTS: "Assign tuner - MPTS" + the panel button. -->
-            <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 p-4 border-b border-divider sticky top-0 z-10 bg-base-100">
+            <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
               <label class="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-primary"
                        onchange="tspSelectAllVisible(this.checked)">
@@ -593,7 +593,7 @@
         <div class="flex flex-col">
           <!-- Toolbar = first row of the table panel: search · Filter button
                (inserted by renderLcnFilterBar()) · Options · total counter. -->
-          <div class="flex flex-wrap items-center gap-2 py-2 ps-1 pe-4 border-b border-divider">
+          <div class="flex flex-wrap items-center gap-2 py-3 ps-1 pe-4 border-b border-divider">
             <!-- Twin of #tsp-ab-search, keep in sync by hand. -->
             <label class="input input-ghost input-sm flex-1 min-w-[12rem]">
               <span class="ico ico-search ico-16 text-base-content/60"></span>
@@ -637,7 +637,7 @@
                S21: the display utility lives on the INNER div, never on the
                element carrying [hidden]). -->
           <div id="ov-lcn-chiprow" hidden>
-            <div class="flex flex-wrap items-center gap-2 px-3 py-1 border-b border-divider bg-warning/10">
+            <div class="flex flex-wrap items-center gap-2 px-4 py-1 border-b border-divider bg-warning/10">
               <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
               <span id="ov-lcn-chiplist" class="flex flex-wrap items-center gap-2"></span>
               <button type="button" class="btn btn-ghost btn-sm" onclick="lcnResetFilters()"
@@ -647,7 +647,7 @@
           </div>
 
           <!-- (De)select all visible rows · selection count or hint · Number selected… -->
-          <div id="ov-lcn-selbar" class="flex flex-wrap items-center gap-2 px-4 py-1 min-h-12 border-b border-divider sticky top-0 z-10 bg-base-100">
+          <div id="ov-lcn-selbar" class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
             <label class="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" id="ov-lcn-head-sel" class="checkbox checkbox-primary"
                      onchange="lcnHeadSelectToggle(this.checked)">
@@ -700,12 +700,12 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.config.js?v=3.0.110" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.350" defer></script>
+  <script src="./js/mip.config.js?v=3.0.111" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.351" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.106" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.510" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.512" defer></script>
 </body>
 </html>

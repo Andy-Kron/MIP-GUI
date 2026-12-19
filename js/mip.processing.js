@@ -266,9 +266,9 @@
   // popovertarget does the actual open/close (see that function for why this is
   // safe with N triggers sharing one popover).
   function mgridMptsCell(tN, svc) {
-    if (isTransparentTuner(tN)) {
+    if (isRoutedTuner(tN)) {
       return '<button type="button" class="btn w-full border-none tsp-mpts-swatch tsp-mpts-pressed" data-mpts="' + svc.mpts +
-        '" disabled title="' + t("Transparent tuner: the whole stream goes unchanged to its own modulator") + '">M' + svc.mpts + "</button>";
+        '" disabled title="' + t("This tuner sends all its programs to its own modulator") + '">M' + svc.mpts + "</button>";
     }
     const label = svc.mpts ? "M" + svc.mpts : "—";
     const cls = svc.mpts ? "btn w-full border-none tsp-mpts-swatch tsp-mpts-pressed"
@@ -620,8 +620,8 @@
     bar.classList.add("flex");
     const mpts = TSTYPE === "mpts";
     document.getElementById("tsp-mpts-actions").classList.toggle("hidden", !mpts);
-    // Rows of a transparent tuner cannot be selected, so they do not count for the checkbox state.
-    const rows = progRows().filter((x) => !(mpts && isTransparentTuner(x.t)));
+    // Rows of a tuner in Include all or Transmodulator mode cannot be selected, so they do not count for the checkbox state.
+    const rows = progRows().filter((x) => !(mpts && isRoutedTuner(x.t)));
     const picked = rows.filter((x) => mpts ? isSelected(x.t, x.svc.id) : x.svc.select).length;
     const all = document.getElementById("tsp-sel-all");
     all.checked = rows.length > 0 && picked === rows.length;
@@ -637,7 +637,7 @@
 
   window.tspSelectAllVisible = function (on) {
     progRows().forEach((x) => {
-      if (TSTYPE === "mpts") { if (!isTransparentTuner(x.t)) selection[on ? "add" : "delete"](selKey(x.t, x.svc.id)); }
+      if (TSTYPE === "mpts") { if (!isRoutedTuner(x.t)) selection[on ? "add" : "delete"](selKey(x.t, x.svc.id)); }
       else x.svc.select = on ? 1 : 0;
     });
     renderTable();
@@ -793,10 +793,10 @@
   function tspTunerChips() {
     const tuners = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
     const chip = (v, label) => gridBtn("filterTuner", v, label, currentFilter === v, "flex-1 min-w-0");
-    // A transparent tuner carries a small marker on its chip.
-    const anyTransparent = (i) => TSTYPE === "mpts" && (heFilter ? [heFilter] : LIST_HES).some((h) => CFGS[h]?.tuners[String(i)]?.transparent);
-    const tChip = (i) => chip(i, "T" + i + (anyTransparent(i)
-      ? ' <span class="pip pip-info ms-1" title="' + t("Transparent") + '"></span>' : ""));
+    // A tuner outside Default mode carries a small marker on its chip.
+    const anyRouted = (i) => TSTYPE === "mpts" && (heFilter ? [heFilter] : LIST_HES).some((h) => tunerModeOf(h, i) !== "default");
+    const tChip = (i) => chip(i, "T" + i + (anyRouted(i)
+      ? ' <span class="pip pip-info ms-1" title="' + t("Tuner mode") + '"></span>' : ""));
     let groups = "";
     for (let from = 1; from <= tuners; from += 8) {
       let g = "";
@@ -821,8 +821,9 @@
       `<span class="ms-auto">${filterBtn}</span></div>` +
       `<div class="hidden sm:flex flex-wrap gap-1 mt-2" role="group" aria-label="${t("Tuner")}">${groups}</div>`;
   }
-  // Processing mode per tuner, in the collapse above the tuner chips (MPTS only): "T1 | Standard | Transparent".
-  // Transparent = the whole transport stream (SDT, EIT, PIDs, SSU) goes unchanged to the tuner's own modulator.
+  // Processing mode per tuner, in the collapse above the tuner chips (MPTS only): "T1 | Default | Include all | Transmodulator".
+  // Include all = every program goes to the tuner's own modulator, tables are rebuilt.
+  // Transmodulator = the whole transport stream (SDT, EIT, PIDs, SSU) goes unchanged to the tuner's own modulator.
   function paintModeBar() {
     const wrap = document.getElementById("tsp-modebar");
     if (!wrap) return;
@@ -834,28 +835,30 @@
         window.headendTag(he) + " · " + escapeHtml(MipConfig.model(he)) + "</h4>";
       h += '<div class="grid grid-cols-1 @min-[30rem]:grid-cols-2 @min-[44rem]:grid-cols-3 @min-[58rem]:grid-cols-4 gap-2">';
       for (let k = 1; k <= MipConfig.tunerCount(he); k++) {
-        const on = !!CFGS[he].tuners[String(k)].transparent;
-        if (on) n++;
+        const mode = tunerModeOf(he, k);
+        if (mode !== "default") n++;
         h += '<div class="join w-full"><span class="btn btn-sm join-item pointer-events-none bg-transparent shadow-none w-10 shrink-0">T' + k + "</span>" +
-          '<select class="select select-sm join-item flex-1 min-w-0" data-v="' + he + "_" + k + '" aria-label="T' + k + '" onchange="setTunerMode(' + he + "," + k + ',this.value === \'1\')">' +
-          '<option value="0"' + (on ? "" : " selected") + ">" + t("Standard") + "</option>" +
-          '<option value="1"' + (on ? " selected" : "") + ">" + t("Transparent") + "</option></select></div>";
+          '<select class="select select-sm join-item flex-1 min-w-0" data-v="' + he + "_" + k + '" aria-label="T' + k + '" onchange="setTunerMode(' + he + "," + k + ',this.value)">' +
+          '<option value="default"' + (mode === "default" ? " selected" : "") + ">" + t("Default") + "</option>" +
+          '<option value="all"' + (mode === "all" ? " selected" : "") + ">" + t("Include all") + "</option>" +
+          '<option value="transmod"' + (mode === "transmod" ? " selected" : "") + ">" + t("Transmodulator") + "</option></select></div>";
       }
       h += "</div>";
     });
     paintModalGrid("tsp-modebar-body", '<p class="text-sm text-base-content/70 mb-4">' +
-      t("Standard: programs are assigned one by one, the tables (SDT, EIT, PIDs) are rebuilt. Transparent: the whole tuner goes unchanged to its own modulator, including SDT, EIT, PIDs and software updates (SSU).") +
+      t("Default: programs are assigned one by one, the tables (SDT, EIT, PIDs) are rebuilt. Include all: all programs of the tuner go to its own modulator, the tables are rebuilt. Transmodulator: the whole tuner goes unchanged to its own modulator, including SDT, EIT, PIDs and software updates (SSU).") +
       "</p>" + h);
     const badge = document.getElementById("tsp-modebar-badge");
-    if (badge) { badge.hidden = !n; badge.textContent = n + " " + t("transparent"); }
+    if (badge) { badge.hidden = !n; badge.textContent = n + " " + t("not default"); }
     syncTransparentLocks();
   }
 
   window.syncTransparentLocks = syncTransparentLocks;
-  window.setTunerMode = function (he, n, on) {
+  window.setTunerMode = function (he, n, mode) {
     const tu = CFGS[he]?.tuners[String(n)];
-    if (!tu || !!tu.transparent === !!on) return;
-    tu.transparent = !!on;
+    if (!tu || (tu.mode || "default") === mode) return;
+    tu.mode = mode;
+    const on = mode !== "default";
     let dropped = 0;
     if (on) {
       for (const tk in CFGS[he].services) (CFGS[he].services[tk] || []).forEach((s) => {
@@ -866,7 +869,7 @@
         }
       });
       // The tuner's rows can no longer be selected.
-      [...selection].forEach((k) => { if (isTransparentTuner(+k.slice(1, k.indexOf("_")))) selection.delete(k); });
+      [...selection].forEach((k) => { if (isRoutedTuner(+k.slice(1, k.indexOf("_")))) selection.delete(k); });
     }
     if (typeof window.showToast === "function") {
       if (dropped) window.showToast(dropped + " " + t("assignments removed"), { variant: "info" });
@@ -876,12 +879,12 @@
     renderTable();
   };
 
-  // Greys out what a transparent tuner passes through unchanged in the Advanced-settings modal (SDT / EIT PID per tuner,
+  // Greys out what a Transmodulator tuner passes through unchanged in the Advanced-settings modal (SDT / EIT PID per tuner,
   // unreferenced PIDs of its rows) and shows a note on top.
   function syncTransparentLocks() {
     const body = document.querySelector("[data-sipsi-body]");
     if (!body) return;
-    const tr = (n) => !!CFG.tuners[String(n)]?.transparent && TSTYPE === "mpts";
+    const tr = (n) => CFG.tuners[String(n)]?.mode === "transmod" && TSTYPE === "mpts";
     const lock = (el, on) => {
       if (on) { if (!el.disabled) { el.disabled = true; el.dataset.transpLock = ""; } }
       else if ("transpLock" in el.dataset) { el.disabled = false; delete el.dataset.transpLock; }
@@ -904,7 +907,7 @@
     }
     if (note) {
       note.hidden = !names.length;
-      note.textContent = names.join(", ") + ": " + t("Transparent tuners pass SDT, EIT and PIDs through unchanged, these settings do not apply to them.");
+      note.textContent = names.join(", ") + ": " + t("Tuners in Transmodulator mode pass SDT, EIT and PIDs through unchanged, these settings do not apply to them.");
     }
   }
 
@@ -1085,9 +1088,12 @@
   }
   let lastPick = null;   // {tN, sid} anchor for shift-range
 
-  // Transparent tuner (MPTS): its whole transport stream goes unchanged to its own modulator, nothing is assigned per program.
-  const isTransparentTuner = (tN) => TSTYPE === "mpts" && !!CFGS[hidOf(tN)]?.tuners[String(numOf(tN))]?.transparent;
-  const isTransparentMux = (he, m) => TSTYPE === "mpts" && !!CFGS[he]?.tuners[String(m)]?.transparent;
+  // Tuner mode (MPTS): "default" = programs are assigned one by one; "all" (Include all) = every program goes to the
+  // tuner's own modulator, tables are rebuilt; "transmod" (Transmodulator) = the whole stream goes there unchanged.
+  const tunerModeOf = (he, n) => (TSTYPE === "mpts" && CFGS[he]?.tuners[String(n)]?.mode) || "default";
+  const isRoutedTuner = (tN) => tunerModeOf(hidOf(tN), numOf(tN)) !== "default";
+  const isRoutedMux = (he, m) => tunerModeOf(he, m) !== "default";
+  const isFrozenTuner = (tN) => tunerModeOf(hidOf(tN), numOf(tN)) === "transmod";
 
   // Flat {tN,sid} list of the filtered rows in table order — shift-range,
   // select-all and selection actions.
@@ -1099,12 +1105,12 @@
     const b = order.findIndex((r) => r.tN === tN && r.sid === sid);
     if (a < 0 || b < 0) { toggleSel(tN, sid); return; }
     const lo = Math.min(a, b), hi = Math.max(a, b);
-    for (let i = lo; i <= hi; i++) if (!isTransparentTuner(order[i].tN)) selection.add(selKey(order[i].tN, order[i].sid));
+    for (let i = lo; i <= hi; i++) if (!isRoutedTuner(order[i].tN)) selection.add(selKey(order[i].tN, order[i].sid));
   }
 
   // Row pick. Shift-click extends a range over the visible order.
   window.pickRow = function (tN, sid, ev) {
-    if (isTransparentTuner(tN)) return;
+    if (isRoutedTuner(tN)) return;
     if (ev && ev.shiftKey && lastPick) selectRange(tN, sid);
     else { toggleSel(tN, sid); lastPick = { tN, sid }; }
     renderTable();
@@ -1141,25 +1147,25 @@
   // drives the action-bar dirty state + Apply/Discard gating. Transient selection
   // is NOT part of this.
   let _snap = null;         // { "T{n}_{sid}": svcSnap string }
-  // Processing mode (transparent tuners) is part of the services scope: baseline + live state as JSON { headend: { tuner: 1 } }.
+  // Processing mode (tuner mode) is part of the services scope: baseline + live state as JSON { headend: { tuner: mode } }.
   let _snapModes = null;
   function modeSnapshot() {
     const o = {};
     HEADENDS.forEach((h) => {
       o[h] = {};
-      for (const k in CFGS[h].tuners) if (CFGS[h].tuners[k].transparent) o[h][k] = 1;
+      for (const k in CFGS[h].tuners) if (CFGS[h].tuners[k].mode && CFGS[h].tuners[k].mode !== "default") o[h][k] = CFGS[h].tuners[k].mode;
     });
     return JSON.stringify(o);
   }
   function putModes(raw) {
     const o = JSON.parse(raw);
-    HEADENDS.forEach((h) => { for (const k in CFGS[h].tuners) CFGS[h].tuners[k].transparent = !!(o[h] && o[h][k]); });
+    HEADENDS.forEach((h) => { for (const k in CFGS[h].tuners) CFGS[h].tuners[k].mode = (o[h] && o[h][k]) || "default"; });
   }
   function modeChanges() {
     if (_snapModes === null) return 0;
     const a = JSON.parse(_snapModes), b = JSON.parse(modeSnapshot());
     let n = 0;
-    HEADENDS.forEach((h) => { for (const k in CFGS[h].tuners) if (!!(a[h] && a[h][k]) !== !!(b[h] && b[h][k])) n++; });
+    HEADENDS.forEach((h) => { for (const k in CFGS[h].tuners) if (((a[h] && a[h][k]) || "default") !== ((b[h] && b[h][k]) || "default")) n++; });
     return n;
   }
 
@@ -1368,7 +1374,7 @@
   window.setMpts = function (t, sid, v) {
     const s = getService(t, +sid);
     if (!s) return;
-    if (isTransparentTuner(t)) return;
+    if (isRoutedTuner(t)) return;
     const next = +v || 0;
     // Nothing to change. Without this, "No assignment" on an unassigned program would clear a
     // `select` left over from SPTS mode and show as a pending change.
@@ -1554,12 +1560,17 @@
         '<button type="button" class="btn btn-primary px-8" onclick="applyServiceDetail()">' +
           t("Apply") + "</button>" +
       "</div>";
-    if (isTransparentTuner(tN)) {
-      // Name, SID and PID mapping change SDT / PIDs, which a transparent tuner passes unchanged: view only.
+    if (isFrozenTuner(tN)) {
+      // Name, SID and PID mapping change SDT / PIDs, which a Transmodulator tuner passes unchanged: view only.
       box.querySelectorAll("input,select").forEach((el) => { el.disabled = true; });
       box.querySelector('[onclick="applyServiceDetail()"]')?.remove();
       box.querySelector("h3").insertAdjacentHTML("afterend", '<p class="text-sm text-base-content/70 mb-4">' +
-        t("Transparent tuner: this program passes unchanged, nothing can be edited here.") + "</p>");
+        t("Transmodulator tuner: this program passes unchanged, nothing can be edited here.") + "</p>");
+    } else if (isRoutedTuner(tN)) {
+      // Include all: name and SID stay editable, the PID table (mapping, filtering) does not apply.
+      box.querySelectorAll("tbody input").forEach((el) => { el.disabled = true; });
+      box.querySelector("h3").insertAdjacentHTML("afterend", '<p class="text-sm text-base-content/70 mb-4">' +
+        t("Include all tuner: PID mapping and filtering are not available for this program.") + "</p>");
     }
     if (typeof window.translatePage === "function") window.translatePage(box);
     window.refreshPidConflicts();
@@ -1636,7 +1647,7 @@
     const hasSel = selection.size > 0;
     const cap = 100;   // Mbit/s fill reference (renderCapacityBar's max on Output/Overview)
 
-    let h = '<div class="flex flex-col gap-2 px-3 py-3 border-b border-divider">';
+    let h = '<div class="flex flex-col gap-2 px-4 py-3 border-b border-divider">';
     if (titled) h += '<h3 class="font-semibold">' + t("MPTS") + "</h3>";
     h += '<p class="text-sm text-base-content/80">' + (hasSel
       ? t("Click a modulator to route the selection")
@@ -1652,7 +1663,7 @@
     LIST_HES.forEach((he) => {
       const { cnt, br } = mptsLoad(he);
       if (LIST_HES.length > 1) {
-        h += '<h4 class="px-3 pt-3" title="' + escapeHtml(window.headendLabel(he)) + '">' +
+        h += '<h4 class="px-4 pt-3" title="' + escapeHtml(window.headendLabel(he)) + '">' +
           window.headendTag(he) + " · " + escapeHtml(MipConfig.model(he)) + "</h4>";
       }
       h += '<div class="tsp-chip-list">';
@@ -1666,7 +1677,7 @@
         // (pressed). With a selection → muxes locked by Remux mode dim; no pressed state.
         const filtering = isMuxFilter(he, m.id);
         const aria = (!hasSel && filtering) ? "true" : "false";
-        const transp = isTransparentMux(he, m.id);
+        const transp = isRoutedMux(he, m.id);
         const dim = (hasSel && !muxAssignable(he, m.id)) ? " opacity-40" : "";
         const clickTitle = hasSel
           ? t("Assign selection to") + " M" + m.id
@@ -1677,7 +1688,7 @@
           '" data-mpts="' + m.id + '" title="' + clickTitle + '" onclick="onMuxClick(' + m.id + ", " + he + ')">' +
           '<span class="tsp-chip-id">M' + m.id + "</span>" +
           "<span>" + (cnt[m.id] || 0) + "</span>" +
-          (transp ? '<span title="' + t("Transparent") + '"><span class="pip pip-info"></span></span>' : '<span class="opacity-55">·</span>') +
+          (transp ? '<span title="' + t("Tuner mode") + '"><span class="pip pip-info"></span></span>' : '<span class="opacity-55">·</span>') +
           '<span class="tsp-chip-br" title="' + brTitle + '">' + mbit.toFixed(1) + " " + t("Mbps") + "</span>" +
           "</button>";
       });
@@ -1693,7 +1704,7 @@
   // under the 1:1 lock only the mux of the single selected tuner (the click still
   // assigns each service to its own tuner's mux — tolerant, not blocking).
   function muxAssignable(he, muxId) {
-    if (isTransparentMux(he, muxId)) return false;
+    if (isRoutedMux(he, muxId)) return false;
     const selTuners = new Set(selectedRows().filter((r) => hidOf(r.tN) === he).map((r) => numOf(r.tN)));
     if (!selTuners.size) return false;
     return crossMultiplexFor(he) || (selTuners.size === 1 && [...selTuners][0] === muxId);
@@ -1714,8 +1725,8 @@
       renderTable();
       return;
     }
-    if (isTransparentMux(he, muxId)) {
-      window.showToast(t("Modulator is taken by a transparent tuner") + " (M" + muxId + ")", { variant: "warning" });
+    if (isRoutedMux(he, muxId)) {
+      window.showToast(t("Modulator is taken by its tuner (Include all / Transmodulator)") + " (M" + muxId + ")", { variant: "warning" });
       return;
     }
     const picked = selectedRows();
