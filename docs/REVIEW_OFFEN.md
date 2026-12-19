@@ -1,6 +1,6 @@
 # Offene Punkte aus dem Code-Review
 
-Stand: 2026-12-19, am Code geprüft (Commit `342df07`). Die Schritte 1–6 des Reviews sind erledigt, siehe
+Stand: 2026-12-19, am Code geprüft (Commit `faa5fab`). Die Schritte 1–8 des Reviews sind erledigt, siehe
 [CHANGELOG.md](../CHANGELOG.md). Hier steht nur, was noch offen ist. Erledigtes löschen; ist alles erledigt, die Datei löschen.
 
 Leitlinie: immer die einfachste Lösung, keine neuen Frameworks.
@@ -17,7 +17,7 @@ Kleinere Punkte, einzeln machbar.
 
 | Wo | Problem | Lösung |
 |---|---|---|
-| `mip.processing.js` (`SAMPLE_PIDS`), `mip.maintenance.js` (`samplePids`, `cam.pidSettings`) | Zwei Listen mit Beispiel-PIDs und zwei Speicherorte. Dasselbe Programm zeigt je Seite andere PIDs. | Eine Quelle je Programm. Passt zu Schritt 7. |
+| `mip.mock.js` (`pids`, `camPids`), `mip.maintenance.js` (`cam.pidSettings`) | Zwei Listen mit Beispiel-PIDs und zwei Speicherorte. Dasselbe Programm zeigt je Seite andere PIDs. | Eine Quelle je Programm. |
 | `mip.output.js` (`pickSptsRow`) | Jeder Auswahlklick zeichnet die ganze Seite neu. | Nur Zeilentönung und Auswahlzeile anpassen. |
 | `mip.input.js` (Formular laden, Wechsel des Eingangssignals) | Die Sichtbarkeit der Tunerfelder ist zweimal beschrieben. | Eine gemeinsame Funktion `syncFields(typ, aus)`. |
 | `mip.config.js` (`buildServicesFromScan`, `splitSpts`) | Kommentar sagt Port 0, Code setzt 1234; dadurch landet jedes Programm in `spts[]`. | Klären, welcher Wert gilt, dann angleichen. |
