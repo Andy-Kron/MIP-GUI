@@ -821,77 +821,6 @@
     return null;
   }
 
-  // Simulate signal metrics from SAT-DB transponder data
-  function simulateSignal(tp) {
-    const brMbit = tp.BR || 38;
-    const sr = tp.SR || 27500;
-    const freqOffset = Math.random() < 0.33 ? (Math.random() < 0.5 ? -1 : 1) : 0;
-    const freqFraction = Math.floor(Math.random() * 100) * 0.25;
-    const lockedFreq = tp.Frequency + freqOffset + freqFraction * 0.01;
-    const levelBase = 50 + Math.random() * 25;
-    const merBase = 11 + Math.random() * 5;
-    const berMant = 1 + Math.random() * 9;
-    const berExp = 6 + Math.floor(Math.random() * 3);
-
-    const levelPct = Math.min(100, Math.max(0, ((levelBase - 30) / 50) * 100));
-    const merPct = Math.min(100, Math.max(0, (merBase / 20) * 100));
-    const berPct = Math.max(5, 100 - berExp * 12);
-
-    let status, statusCls;
-    if (merBase >= 9) { status = "Locked";     statusCls = "text-success"; }
-    else              { status = "Not locked"; statusCls = "text-error";   }
-
-    return {
-      level: Math.round(levelBase).toString(), levelPct: levelPct.toFixed(0),
-      mer: Math.round(merBase).toString(), merPct: merPct.toFixed(0),
-      berMant: berMant.toFixed(1), berExp, berPct: berPct.toFixed(0),
-      tsRate: brMbit.toFixed(1),
-      sr, modulation: tp.PSK || tp.Stream || "", lockedFreq,
-      tsId: tp.TSID || 0, onId: tp.ONID || 0,
-      status, statusCls,
-      weak: merBase < 12,   // log hint only, not a status
-    };
-  }
-
-  // Simulate signal metrics for DVB-C/DVB-T/T2 — no transponder database
-  // backs these types (SAT-DB only carries satellite transponders), so
-  // values are generated standalone from the entered frequency instead of
-  // being derived from a looked-up entry like simulateSignal() does.
-  // Both MER ranges reflect real-world operating values (well above
-  // failure thresholds, not marginal-reception edge cases):
-  // DVB-C mostly 30–45 dB (256-QAM failure ~28–30 dB, good minimums run
-  // ~27 dB for 64-QAM up to ~31–36 dB for 256-QAM). DVB-T2 mostly 27–40 dB
-  // (256-QAM good minimum ~28.5–31.5 dB, 64-QAM ~27 dB — T2's LDPC/BCH FEC
-  // keeps thresholds close together across modulations, unlike DVB-C).
-  function simulateCableTerrestrialSignal(freq, inputSignal) {
-    const isCable = inputSignal === "DVB-C";
-    const levelBase = isCable ? 55 + Math.random() * 20 : 45 + Math.random() * 20;
-    const merBase = isCable ? 30 + Math.random() * 15 : 27 + Math.random() * 13;
-    const berMant = 1 + Math.random() * 9;
-    const berExp = 6 + Math.floor(Math.random() * 3);
-
-    const levelPct = Math.min(100, Math.max(0, ((levelBase - 30) / 50) * 100));
-    const merPct = Math.min(100, Math.max(0, ((merBase - 20) / 25) * 100));
-    const berPct = Math.max(5, 100 - berExp * 12);
-
-    const status = "Locked";
-    const statusCls = "text-success";
-
-    const modOptions = ["QAM-256", "QAM-128", "QAM-64", "QAM-16", "QPSK"];
-    const modulation = modOptions[Math.floor(Math.random() * modOptions.length)];
-    const sr = isCable ? 6900 : 0;
-
-    return {
-      level: Math.round(levelBase).toString(), levelPct: levelPct.toFixed(0),
-      mer: Math.round(merBase).toString(), merPct: merPct.toFixed(0),
-      berMant: berMant.toFixed(1), berExp, berPct: berPct.toFixed(0),
-      tsRate: (isCable ? 38 : 31).toFixed(1),
-      sr, modulation, lockedFreq: freq,
-      tsId: 1 + Math.floor(Math.random() * 999), onId: 1 + Math.floor(Math.random() * 99),
-      status, statusCls,
-    };
-  }
-
   // === Drawer-right: signal monitor + services ===================================
   // Map severity (ok | warn | err) to the status text utilities.
   const TXT = { ok: "text-success", warn: "text-warning", err: "text-error" };
@@ -965,11 +894,19 @@
     `);
   }
 
-  function renderSignalMonitorPanel(sig) {
+  // Bar widths come from the measured values; MER spans 0–20 dB on satellite,
+  // 20–45 dB on cable/terrestrial (their operating range is much higher).
+  const pct = (v) => Math.min(100, Math.max(0, v)).toFixed(0);
+  function renderSignalMonitorPanel(scan) {
+    const sig = scan.signal || {};
     const inputSignal = $("input-signal") ? signalType() : "DVB-S/S2/S2X";
-    const lSev = window.levelColor(parseFloat(sig.level), inputSignal);
-    const cSev = window.merColor(parseFloat(sig.mer));
+    const sat = /^DVB-S/.test(scan.std || "");
+    const lSev = window.levelColor(sig.level, inputSignal);
+    const cSev = window.merColor(sig.mer);
     const bSev = berSeverity(sig.berExp, sig.berMant);
+    const levelPct = pct((sig.level - 30) / 50 * 100);
+    const merPct = pct(sat ? sig.mer / 20 * 100 : (sig.mer - 20) / 25 * 100);
+    const berPct = sig.berExp ? Math.max(5, 100 - sig.berExp * 12) : 0;
 
     const lCls = TXT[lSev], cCls = TXT[cSev], bCls = TXT[bSev];
 
@@ -989,25 +926,25 @@
     `;
 
     return signalTables(`
-      ${barRow(t("Level"), sig.levelPct, lSev, lCls, sig.level + " dBµV")}
-      ${barRow(t("MER"),   sig.merPct,   cSev, cCls, sig.mer + " dB")}
-      ${barRow(t("BER"),   sig.berPct,   bSev, bCls, sig.berMant + "e-" + sig.berExp)}
+      ${barRow(t("Level"), levelPct, lSev, lCls, Math.round(sig.level) + " dBµV")}
+      ${barRow(t("MER"),   merPct,   cSev, cCls, Math.round(sig.mer) + " dB")}
+      ${barRow(t("BER"),   berPct,   bSev, bCls, sig.berExp ? sig.berMant + "e-" + sig.berExp : "—")}
     `, `
-      ${row(t("Freq"),     "", (sig.lockedFreq ? Math.round(parseFloat(sig.lockedFreq)) : "") + " MHz")}
-      ${row(t("SR"),       "", sig.sr + " kS/s")}
-      ${row(t("Modulation"), "", sig.modulation || "—")}
-      ${row(t("TSID"),    "", sig.tsId)}
-      ${row(t("ONID"),    "", sig.onId)}
-      ${row(t("TS rate"),  "", sig.tsRate + " Mbps")}
+      ${row(t("Freq"),     "", Math.round(sig.lockedFreq || scan.freq || 0) + " MHz")}
+      ${row(t("SR"),       "", (scan.sr || 0) + " kS/s")}
+      ${row(t("Modulation"), "", scan.modulation || "—")}
+      ${row(t("TSID"),    "", scan.tsId || 0)}
+      ${row(t("ONID"),    "", scan.onId || 0)}
+      ${row(t("TS rate"),  "", (scan.br || 0).toFixed(1) + " Mbps")}
     `);
   }
 
-  // Signal parameters panel (max 20rem). sig present → live values, else the
+  // Signal parameters panel (max 20rem). A scan → its values, else the
   // dashed empty/disabled template.
-  function renderSignalPanel(sig, variant) {
+  function renderSignalPanel(scan, variant) {
     const host = $("signal-panel");
     if (!host) return;
-    host.innerHTML = sig ? renderSignalMonitorPanel(sig) : renderSignalMonitorEmpty(variant);
+    host.innerHTML = scan ? renderSignalMonitorPanel(scan) : renderSignalMonitorEmpty(variant);
   }
 
   // Programs panel — 3-column table: Program name | Type | Encryption.
@@ -1075,8 +1012,8 @@
   }
 
   // Central paint: updates the signal + programs panels for the given tuner.
-  // Variant resolution: scanning > explicit sig > disabled > stored scan > empty.
-  function paintTuner(tunerNum, opts = {}) {
+  // Variant resolution: scanning > disabled > stored scan > empty.
+  function paintTuner(tunerNum) {
     // Only the open tuner has panels — a scan may finish after close/switch.
     if (!detail || tunerNum !== activeTuner) return;
     const cfg = tunerConfigs[tunerNum] || {};
@@ -1103,77 +1040,55 @@
       return;
     }
 
-    // Resolve the tuner's stored data (explicit sig wins, then localStorage).
-    let variant, sig, services;
-    if (opts.sig) {
-      variant = "ok"; sig = opts.sig; services = opts.services || [];
-    } else {
-      const scan = opts.variant === "empty" ? null : scanOf(tunerNum);
-      variant = scan ? "ok" : "empty";
-      sig = scan ? restoreSigFromScan(scan) : null;
-      services = scan?.services || [];
-    }
-
-    renderSignalPanel(sig, variant);
+    const scan = scanOf(tunerNum);
+    const variant = scan ? "ok" : "empty";
+    const services = scan?.services || [];
+    renderSignalPanel(scan, variant);
     renderProgramsPanel(services, variant);
-    updateProgramsCount(services ? services.length : 0);
-  }
-
-  function restoreSigFromScan(scan) {
-    const sig = scan.signal || {};
-    const lv = sig.level || 0, mer = sig.mer || 0;
-    return {
-      level: Math.round(lv).toString(),
-      levelPct: Math.min(100, Math.max(0, ((lv - 30) / 50) * 100)).toFixed(0),
-      mer: Math.round(mer).toString(),
-      merPct: Math.min(100, Math.max(0, (mer / 20) * 100)).toFixed(0),
-      berMant: sig.berMant || "2.3",
-      berExp: sig.berExp || 7,
-      berPct: "16",
-      tsRate: (scan.br || 0).toFixed(1),
-      sr: scan.sr || 0,
-      modulation: scan.modulation || "",
-      lockedFreq: sig.lockedFreq || scan.freq || 0,
-      tsId: scan.tsId || 0,
-      onId: scan.onId || 0,
-      status: sig.status,
-    };
+    updateProgramsCount(services.length);
   }
 
   // === Scan workflow =============================================================
-  function storeScanResult(tunerNum, tp, services, sig) {
-    const data = {
-      tuner: numOf(tunerNum),
-      freq: tp.Frequency,
-      pol: tp.Pol.toUpperCase(),
-      std: tp.DVB,
-      sr: tp.SR,
-      tsId: tp.TSID,
-      onId: tp.ONID,
-      br: tp.BR,
-      modulation: sig.modulation || "",
-      signal: {
-        level: parseFloat(sig.level),
-        mer: parseFloat(sig.mer),
-        berMant: sig.berMant,
-        berExp: sig.berExp,
-        lockedFreq: sig.lockedFreq,
-        status: sig.status,
-      },
-      services: services.map((svc) => ({
-        name: svc.Name,
-        sid: svc.SID,
-        type: svc.ServiceType === "radio" ? "Radio" : "TV",
-        crypt: svc.Encrypted === "encrypted" ? "CA" : "FTA",
-        lang: svc.Lang || "",
-        serviceType: window.MipConfig.toServiceType(svc.ServiceType === "radio" ? "Radio" : "TV", svc.Resolution || ""),
-      })),
-      scannedAt: new Date().toISOString(),
-    };
-    window.safeLocalStorageSet(scanKeyOf(tunerNum), JSON.stringify(data), tunerTag(tunerNum) + " scan data");
+  // The scan of one tuner, without any UI: resolves to { scan, dupSkipped } in the
+  // stored shape of mip-tuner-<h>-<n>, or null if nothing locks; rejects if the
+  // SAT-DB cannot be loaded. Demo: SAT-DB lookup + simulated signal (mip.mock.js).
+  // The device API replaces this function only.
+  async function scanTuner(tunerNum, { freq, pol, inputSignal }) {
+    const base = { tuner: numOf(tunerNum), scannedAt: new Date().toISOString() };
+    if (inputSignal !== "DVB-S/S2/S2X") {
+      // SAT-DB only carries satellite transponders: no program list here.
+      const lock = window.MIP_MOCK.cableTerrestrialLock(freq, inputSignal);
+      return { dupSkipped: [], scan: { ...base, freq, pol: pol || "", std: lock.std, sr: lock.sr, tsId: lock.tsId,
+        onId: lock.onId, br: lock.br, modulation: lock.modulation, signal: lock.signal, services: [] } };
+    }
+    await loadSatDb();
+    const result = findTransponder(freq, pol);
+    if (!result) return null;
+    const tp = result.tp;
+    // The SAT-DB occasionally lists a SID twice within one transponder: keep the first.
+    const seen = new Set(), dupSkipped = [];
+    const services = (tp.Services || []).filter((svc) => {
+      if (seen.has(svc.SID)) { dupSkipped.push({ name: svc.Name, sid: svc.SID }); return false; }
+      seen.add(svc.SID);
+      return true;
+    });
+    return { dupSkipped, scan: { ...base, freq: tp.Frequency, pol: tp.Pol.toUpperCase(), std: tp.DVB, sr: tp.SR,
+      tsId: tp.TSID, onId: tp.ONID, br: tp.BR, modulation: tp.PSK || tp.Stream || "",
+      signal: window.MIP_MOCK.satSignal(tp),
+      services: services.map((svc) => {
+        const type = svc.ServiceType === "radio" ? "Radio" : "TV";
+        return { name: svc.Name, sid: svc.SID, type, crypt: svc.Encrypted === "encrypted" ? "CA" : "FTA",
+          lang: svc.Lang || "", serviceType: window.MipConfig.toServiceType(type, svc.Resolution || "") };
+      }) } };
+  }
+
+  // Stores a scan and copies its stream ids onto the tuner config.
+  function storeScan(tunerNum, scan) {
+    window.safeLocalStorageSet(scanKeyOf(tunerNum), JSON.stringify(scan), tunerTag(tunerNum) + " scan data");
     localStorage.removeItem(noLockKeyOf(tunerNum));
-    cfgOf(tunerNum).tuners[String(numOf(tunerNum))].tsId = tp.TSID || 0;
-    cfgOf(tunerNum).tuners[String(numOf(tunerNum))].onId = tp.ONID || 0;
+    const tc = cfgOf(tunerNum).tuners[String(numOf(tunerNum))];
+    tc.tsId = scan.tsId || 0;
+    tc.onId = scan.onId || 0;
     window.MipConfig.save(cfgOf(tunerNum));
   }
 
@@ -1231,135 +1146,61 @@
           setTimeout(() => runStep(i + 1), steps[i].delay);
           return;
         }
-        // Only satellite needs the database. Without it the scan ends and the last result stays.
-        (inputSignal === "DVB-S/S2/S2X" ? loadSatDb() : Promise.resolve()).then(() => {
-          setScanStep(tunerNum, t("Matching transponder…"));
-          setTimeout(() => { finishScan(tunerNum, freq, pol, inputSignal); resolve(); }, 400);
-        }, () => {
-          delete scanSteps[tunerNum];
-          paintTuner(tunerNum);
-          satdbFailed();
-          resolve();
-        });
+        // Without the SAT-DB the scan ends and the last result stays.
+        setScanStep(tunerNum, t("Matching transponder…"));
+        setTimeout(() => {
+          scanTuner(tunerNum, { freq, pol, inputSignal }).then((res) => {
+            finishScan(tunerNum, res, freq, pol);
+            resolve();
+          }, () => {
+            delete scanSteps[tunerNum];
+            paintTuner(tunerNum);
+            satdbFailed();
+            resolve();
+          });
+        }, 400);
       }
       setTimeout(() => runStep(0), 300);
     });
   }
 
-  function finishScan(tunerNum, freq, pol, inputSignal) {
+  function finishScan(tunerNum, res, freq, pol) {
     delete scanSteps[tunerNum];
-    // SAT-DB only carries DVB-S/S2/S2X transponders — DVB-C/DVB-T/T2 simulate
-    // a lock standalone instead of looking one up (simulateCableTerrestrialSignal).
-    if (inputSignal !== "DVB-S/S2/S2X") {
-      finishCableTerrestrialScan(tunerNum, freq, pol, inputSignal);
-      return;
-    }
-    const result = findTransponder(freq, pol);
-    if (!result) {
+    if (!res) {
       renderNoSignal(tunerNum, freq, pol);
       return;
     }
-    const tp = result.tp;
-    const rawServices = tp.Services || [];
-    // Dedup by SID — the SAT-DB occasionally contains duplicate service entries
-    // within the same transponder's Services array (e.g. M+LCAMPEON2 SID 29854
-    // appears twice on 10758v). Drop subsequent occurrences and report the
-    // skipped names so the user sees that the data was sanitized.
-    const seenSids = new Set();
-    const dupSkipped = [];
-    const services = rawServices.filter((svc) => {
-      if (seenSids.has(svc.SID)) {
-        dupSkipped.push({ name: svc.Name, sid: svc.SID });
-        return false;
-      }
-      seenSids.add(svc.SID);
-      return true;
-    });
-    const sig = simulateSignal(tp);
-    const normalizedServices = services.map((svc) => ({
-      name: svc.Name,
-      sid: svc.SID,
-      type: svc.ServiceType === "radio" ? "Radio" : "TV",
-      crypt: svc.Encrypted === "encrypted" ? "CA" : "FTA",
-    }));
-
-    paintTuner(tunerNum, { sig, services: normalizedServices });
-    storeScanResult(tunerNum, tp, services, sig);
+    const { scan, dupSkipped } = res;
+    const sat = /^DVB-S/.test(scan.std || "");
+    storeScan(tunerNum, scan);
+    paintTuner(tunerNum);
     refreshRail(tunerNum);
-    if (window.updateSystemStatus) window.updateSystemStatus();
+    window.updateSystemStatus();
 
-    if (window.showToast) {
-      window.showToast(
-        tunerName(tunerNum) + " — " + t("Locked"),
-        { variant: "success" }
-      );
-    }
-    if (window.addLog) {
-      const std = tp.DVB || "DVB-S2";
-      window.addLog("info",
-        t("Tuner") + " " + tunerTag(tunerNum) + " " + t("locked") + " – " + std + " " + tp.Frequency + " MHz"
-        + (tp.Pol ? " " + tp.Pol : "") + (tp.SR ? " SR " + tp.SR : ""));
-      window.addLog("info", t("Tuner") + " " + tunerTag(tunerNum) + " – " + services.length + " " + t("programs found"));
-      if (sig.weak) {
-        window.addLog("warn", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("signal weak") + " – " + t("MER") + " " + sig.mer + " dB");
-      }
-    }
+    window.showToast(tunerName(tunerNum) + " — " + t("Locked"), { variant: "success" });
+    const tag = t("Tuner") + " " + tunerTag(tunerNum);
+    window.addLog("info", tag + " " + t("locked") + " – " + scan.std + " " + scan.freq + " MHz"
+      + (sat && scan.pol ? " " + scan.pol : "") + (scan.sr ? " SR " + scan.sr : ""));
+    if (sat) window.addLog("info", tag + " – " + scan.services.length + " " + t("programs found"));
+    if (scan.signal.mer < 12) window.addLog("warn", tag + " " + t("signal weak") + " – " + t("MER") + " " + scan.signal.mer + " dB");
 
     if (dupSkipped.length) {
       const names = dupSkipped.map((d) => d.name + " (SID " + d.sid + ")").join(", ");
-      if (window.showToast) {
-        window.showToast(
-          tunerName(tunerNum) + " — " + dupSkipped.length + " " + t("duplicate program(s) in SAT-DB skipped"),
-          { variant: "warning", duration: 5000 }
-        );
-      }
-      if (window.addLog) {
-        window.addLog("warn",
-          t("Tuner") + " " + tunerTag(tunerNum) + " — " +
-          t("duplicate program(s) in SAT-DB skipped") + ": " + names);
-      }
-    }
-  }
-
-  // DVB-C/DVB-T/T2 counterpart to the SAT-DB branch above — builds a
-  // synthetic transponder-shaped object so storeScanResult() can stay
-  // uniform, but has no program list since there's no database to draw one from.
-  function finishCableTerrestrialScan(tunerNum, freq, pol, inputSignal) {
-    const sig = simulateCableTerrestrialSignal(freq, inputSignal);
-    const std = inputSignal === "DVB-C" ? "DVB-C" : "DVB-T2";
-    const tp = {
-      Frequency: freq, Pol: pol || "", DVB: std,
-      SR: sig.sr, TSID: sig.tsId, ONID: sig.onId, BR: parseFloat(sig.tsRate),
-    };
-
-    paintTuner(tunerNum, { sig, services: [] });
-    storeScanResult(tunerNum, tp, [], sig);
-    refreshRail(tunerNum);
-    if (window.updateSystemStatus) window.updateSystemStatus();
-
-    if (window.showToast) {
-      window.showToast(tunerName(tunerNum) + " — " + t("Locked"), { variant: "success" });
-    }
-    if (window.addLog) {
-      window.addLog("info",
-        t("Tuner") + " " + tunerTag(tunerNum) + " " + t("locked") + " – " + std + " " + freq + " MHz"
-        + (sig.sr ? " SR " + sig.sr : ""));
+      window.showToast(tunerName(tunerNum) + " — " + dupSkipped.length + " " + t("duplicate program(s) in SAT-DB skipped"),
+        { variant: "warning", duration: 5000 });
+      window.addLog("warn", tag + " — " + t("duplicate program(s) in SAT-DB skipped") + ": " + names);
     }
   }
 
   function renderNoSignal(tunerNum, freq, pol) {
-    paintTuner(tunerNum, { variant: "empty" });
     localStorage.removeItem(scanKeyOf(tunerNum));
     // Mark as scanned-without-lock so the header reads "Not locked" (not "Not scanned").
     window.safeLocalStorageSet(noLockKeyOf(tunerNum), "1", tunerTag(tunerNum) + " no-lock flag");
+    paintTuner(tunerNum);
     refreshRail(tunerNum);
-    if (window.updateSystemStatus) window.updateSystemStatus();
-    if (window.showToast) {
-      window.showToast(tunerName(tunerNum) + " — " + t("No signal at") + " " + freq + " MHz", { variant: "error" });
-    }
-    if (window.addLog) {
-      window.addLog("err", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("not locked") + " – " + freq + " MHz " + pol + " – " + t("no signal"));
-    }
+    window.updateSystemStatus();
+    window.showToast(tunerName(tunerNum) + " — " + t("No signal at") + " " + freq + " MHz", { variant: "error" });
+    window.addLog("err", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("not locked") + " – " + freq + " MHz " + pol + " – " + t("no signal"));
   }
 
   // === Event wiring ==============================================================

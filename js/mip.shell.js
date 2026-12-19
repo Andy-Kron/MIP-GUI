@@ -545,7 +545,7 @@
     // isn't loaded for some reason.
     footer.innerHTML = `
       <div class="w-full max-w-screen-xl mx-auto flex items-center justify-between gap-3 px-4">
-        <span data-device-info>MIP 16-06 <span class="opacity-60">·</span> <span data-firmware>v5.02</span></span>
+        <span data-device-info>MIP 16-06 <span class="opacity-60">·</span> <span data-firmware></span></span>
         <a href="https://axing.com/" target="_blank" rel="noopener"
            class="hover:text-primary inline-flex items-center gap-1">
           <span aria-hidden="true">©</span>
@@ -1224,10 +1224,6 @@
   });
 
   // === Headends ===================================================================
-  // Devices found on the subnet (demo data until the real API exists). Read by
-  // the Neighbor devices card and the Manage-headends dialog.
-  window.MIP_NEIGHBORS = window.MipConfig.NEIGHBORS;
-
   window.hasMultipleHeadends = () => window.MipConfig.headends().length > 1;
 
   // "D-2 · MIP 16-06 · 192.168.0.41" for selects and titles.
@@ -1344,7 +1340,7 @@
     const ids = M.headends();
     const full = ids.length >= M.MAX_HEADENDS;
     const used = ids.map((h) => M.info(h).ip);
-    const found = window.MIP_NEIGHBORS.filter((n) => window.MipConfig.MODELS[n.device] && !used.includes(n.ip));
+    const found = window.MIP_MOCK.neighbors.filter((n) => window.MipConfig.MODELS[n.device] && !used.includes(n.ip));
     $("he-list").innerHTML = ids.map((h) => {
       const i = M.info(h);
       const last = h === M.HOST
@@ -2208,7 +2204,7 @@
     const cfg = window.MipConfig.load(window.MipConfig.HOST);   // the device serving the UI
     const DEVICE_TYPE = "MIP 16-06";
     const customName = cfg.device?.name || DEVICE_TYPE;
-    const FW = "v5.02";  // static until Phase 6 wires the real firmware string
+    const FW = "v" + window.MIP_MOCK.device.firmware;
 
     // Device-info block: footer + any opt-in consumer (e.g. Overview's
     // sub-title under <h1>). Show device-type alongside the custom name only

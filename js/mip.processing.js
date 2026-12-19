@@ -105,26 +105,6 @@
     return slot && slot.status === "active";
   }
 
-  // Demo PID samples per service type.
-  const SAMPLE_PIDS = {
-    "TV": [
-      { pid: 0, type: "PMT", out: 0, mode: "Pass" },
-      { pid: 256, type: "H.264 Video", out: 256, mode: "Pass" },
-      { pid: 257, type: "MPEG1 Audio", out: 257, mode: "Pass" },
-      { pid: 258, type: "MPEG1 Audio", out: 258, mode: "Block" },
-      { pid: 259, type: "Teletext", out: 259, mode: "Pass" },
-      { pid: 260, type: "Private data", out: 260, mode: "Pass" },
-    ],
-    "Radio": [
-      { pid: 0, type: "PMT", out: 0, mode: "Pass" },
-      { pid: 300, type: "MPEG1 Audio", out: 300, mode: "Pass" },
-      { pid: 301, type: "Private data", out: 301, mode: "Pass" },
-    ],
-    "Data": [
-      { pid: 0, type: "PMT", out: 0, mode: "Pass" },
-      { pid: 400, type: "Private data", out: 400, mode: "Pass" },
-    ],
-  };
 
   // === State =========================================================================
   let currentFilter = 0;   // tuner number, 0 = all
@@ -1401,7 +1381,8 @@
   // Seed a PID table for a service that has none yet (svc.pids == null). Uses the
   // sample PID list; out starts at 0 (unchanged), fixed/block from the sample mode.
   function seedPids(svc) {
-    return (SAMPLE_PIDS[svc.type] || SAMPLE_PIDS["TV"]).map((p) => ({
+    const lib = window.MIP_MOCK.pids;
+    return (lib[svc.type] || lib.TV).map((p) => ({
       pid: p.pid, type: p.type, out: 0,
       fixed: p.mode === "Fixed", block: p.mode === "Block",
     }));

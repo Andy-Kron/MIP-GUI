@@ -100,22 +100,22 @@
                 <colgroup><col class="sm:w-51"><col></colgroup>
                 <tbody>
                   <tr><td class="text-base-content/80" data-i18n="Device name">Device name</td><td id="dev-info-name">MIP 16-06</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="Hardware name">Hardware name</td><td>MIP</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="Hardware version">Hardware version</td><td>V465-20240515-U (IPO)</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="Serial number">Serial number</td><td>8689350</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="Firmware version">Firmware version</td><td>5.02 (MIP)</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="Build date">Build date</td><td>2026-03-02 14:34:47</td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="Hardware name">Hardware name</td><td data-dev="hardwareName"></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="Hardware version">Hardware version</td><td data-dev="hardwareVersion"></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="Serial number">Serial number</td><td data-dev="serial"></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="Firmware version">Firmware version</td><td data-dev="firmwareLong"></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="Build date">Build date</td><td data-dev="buildDate"></td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Remote access">Remote access</td><td data-i18n="Yes">Yes</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Tuner count">Tuner count</td><td id="dev-tuner-count">16</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Modulator count">Modulator count</td><td id="dev-mpts-count">16</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="CI count">CI count</td><td id="dev-ci-count">6</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="Uptime">Uptime</td><td>12d 07h 41m</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="CPU temperature">CPU temperature</td><td class="text-warning" title="Elevated temperature" data-i18n-title="Elevated temperature">72 °C</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="Board temperature">Board temperature</td><td>27 °C</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="PSU 1 voltage">PSU 1 voltage</td><td>11.9 V</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="PSU 1 temperature">PSU 1 temperature</td><td>47 °C</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="PSU 2 voltage">PSU 2 voltage</td><td>12.0 V</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="PSU 2 temperature">PSU 2 temperature</td><td>48 °C</td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="Uptime">Uptime</td><td data-dev="uptime"></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="CPU temperature">CPU temperature</td><td class="text-warning" title="Elevated temperature" data-i18n-title="Elevated temperature" data-dev="cpuTemp"></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="Board temperature">Board temperature</td><td data-dev="boardTemp"></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="PSU 1 voltage">PSU 1 voltage</td><td data-dev="psu1Volt"></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="PSU 1 temperature">PSU 1 temperature</td><td data-dev="psu1Temp"></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="PSU 2 voltage">PSU 2 voltage</td><td data-dev="psu2Volt"></td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="PSU 2 temperature">PSU 2 temperature</td><td data-dev="psu2Temp"></td></tr>
                   <tr><td class="text-base-content/80" data-i18n="IP output bitrate">IP output bitrate</td><td id="dev-ip-output-bitrate">0.0 Mbps</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="IP output utilization">IP output utilization</td><td id="dev-ip-output-util">0 %</td></tr>
                 </tbody>
@@ -135,9 +135,9 @@
             <div class="flex flex-col gap-4">
               <dl class="kv-fixed">
                 <dt class="text-base-content/80" data-i18n="Current version">Current version</dt>
-                <dd class="font-mono">5.02</dd>
+                <dd class="font-mono" data-dev="firmware"></dd>
                 <dt class="text-base-content/80" data-i18n="Build date">Build date</dt>
-                <dd class="font-mono">2026-03-02</dd>
+                <dd class="font-mono" data-dev="buildDay"></dd>
               </dl>
               <input type="file" id="fw-file" class="file-input w-full max-w-md" accept=".bin,.img,.fw"
                      aria-label="Firmware file" data-i18n-aria-label="Firmware file">
@@ -944,75 +944,7 @@
               </div>
             </div>
             <textarea id="log-area" class="textarea textarea-sm w-full font-mono h-[28rem]" readonly
-                      aria-label="System logs" data-i18n-aria-label="System logs">2026-04-05 06:00:03  [INFO ]  System started. Firmware 5.02 (2026-03-02)
-2026-04-05 06:00:04  [INFO ]  ETH1 link up – 1000BASE-T full duplex
-2026-04-05 06:00:04  [INFO ]  ETH2 link up – 1000BASE-T full duplex
-2026-04-05 06:00:05  [INFO ]  Tuner T1 locked – DVB-S2 11362 MHz H SR 22000
-2026-04-05 06:00:05  [INFO ]  Tuner T2 locked – DVB-S2 11494 MHz V SR 22000
-2026-04-05 06:00:05  [INFO ]  Tuner T3 locked – DVB-S2 11054 MHz H SR 22000
-2026-04-05 06:00:06  [INFO ]  Tuner T4 locked – DVB-S2 12188 MHz H SR 27500
-2026-04-05 06:00:06  [INFO ]  Tuner T5 locked – DVB-T2 546 MHz
-2026-04-05 06:00:06  [INFO ]  Tuner T6 locked – DVB-C 130 MHz SR 6900
-2026-04-05 06:00:06  [INFO ]  Tuner T7 locked – DVB-S2 11054 MHz H SR 22000
-2026-04-05 06:00:07  [INFO ]  CAM slot 1 module detected – CI+ 1.4
-2026-04-05 06:00:07  [INFO ]  CAM slot 2 module detected – CI+ 1.3
-2026-04-05 06:00:08  [INFO ]  IPTV output started – 187.4 Mbit/s
-2026-04-05 06:00:12  [INFO ]  SMARTPortal check-in OK (HTTP 200)
-2026-04-05 06:05:01  [INFO ]  NTP sync OK – offset +14 ms
-2026-04-05 07:00:01  [INFO ]  NTP sync OK – offset +11 ms
-2026-04-05 08:00:01  [INFO ]  NTP sync OK – offset +9 ms
-2026-04-05 09:00:01  [INFO ]  NTP sync OK – offset +12 ms
-2026-04-05 11:22:08  [WARN ]  Tuner T3 signal weak – MER 10.4 dB
-2026-04-05 11:22:09  [WARN ]  Tuner T3 BER rising – 3.2e-5
-2026-04-05 11:35:17  [INFO ]  Tuner T3 signal recovered – MER 14.1 dB
-2026-04-05 12:00:01  [INFO ]  NTP sync OK – offset +8 ms
-2026-04-05 14:18:33  [INFO ]  Config saved by admin
-2026-04-05 14:18:34  [INFO ]  Output type changed to SPTS
-2026-04-05 16:41:02  [WARN ]  ETH2 link down
-2026-04-05 16:41:18  [INFO ]  ETH2 link up – 1000BASE-T full duplex
-2026-04-05 18:00:01  [INFO ]  NTP sync OK – offset +7 ms
-2026-04-05 23:15:44  [INFO ]  SMARTPortal check-in OK (HTTP 200)
-2026-04-06 00:00:01  [INFO ]  NTP sync OK – offset +10 ms
-2026-04-06 03:00:01  [INFO ]  NTP sync OK – offset +6 ms
-2026-04-06 06:00:01  [INFO ]  NTP sync OK – offset +13 ms
-2026-04-06 06:12:30  [INFO ]  SMARTPortal check-in OK (HTTP 200)
-2026-04-06 08:44:11  [ERR  ]  CAM slot 1 communication error – module not responding
-2026-04-06 08:44:12  [ERR  ]  CAM slot 1 descrambling stopped – 4 services affected
-2026-04-06 08:44:15  [WARN ]  Service 'Sky Cinema HD' output interrupted (CA without CAM)
-2026-04-06 08:44:15  [WARN ]  Service 'Sky Sport 1' output interrupted (CA without CAM)
-2026-04-06 08:45:01  [INFO ]  CAM slot 1 module reset initiated
-2026-04-06 08:45:08  [INFO ]  CAM slot 1 module detected – CI+ 1.4
-2026-04-06 08:45:10  [INFO ]  CAM slot 1 descrambling resumed – 4 services restored
-2026-04-06 09:00:01  [INFO ]  NTP sync OK – offset +9 ms
-2026-04-06 10:33:27  [ERR  ]  Tuner T5 not locked – DVB-T2 546 MHz – no signal
-2026-04-06 10:33:28  [ERR  ]  Tuner T5 all services lost – 0 of 3 available
-2026-04-06 10:35:02  [WARN ]  IPTV output bitrate dropped – 162.1 Mbit/s (was 187.4)
-2026-04-06 10:48:55  [INFO ]  Tuner T5 locked – DVB-T2 546 MHz – signal restored
-2026-04-06 10:48:56  [INFO ]  Tuner T5 services recovered – 3 of 3 available
-2026-04-06 10:49:01  [INFO ]  IPTV output bitrate nominal – 187.4 Mbit/s
-2026-04-06 12:00:01  [INFO ]  NTP sync OK – offset +11 ms
-2026-04-06 14:07:19  [INFO ]  Config saved by admin
-2026-04-06 15:00:01  [INFO ]  NTP sync OK – offset +8 ms
-2026-04-06 17:22:41  [WARN ]  Tuner T7 signal weak – MER 9.8 dB
-2026-04-06 17:22:42  [WARN ]  Tuner T7 TS errors – 23 uncorrectable
-2026-04-06 17:30:15  [INFO ]  Tuner T7 signal recovered – MER 13.6 dB
-2026-04-06 18:00:01  [INFO ]  NTP sync OK – offset +7 ms
-2026-04-06 21:00:01  [INFO ]  NTP sync OK – offset +9 ms
-2026-04-06 23:59:59  [INFO ]  SMARTPortal check-in OK (HTTP 200)
-2026-04-07 00:00:01  [INFO ]  NTP sync OK – offset +12 ms
-2026-04-07 03:00:01  [INFO ]  NTP sync OK – offset +5 ms
-2026-04-07 05:14:33  [ERR  ]  Tuner T6 not locked – DVB-C 130 MHz – signal lost
-2026-04-07 05:14:34  [ERR  ]  Tuner T6 all services lost – 0 of 5 available
-2026-04-07 05:15:01  [WARN ]  IPTV output bitrate dropped – 168.9 Mbit/s (was 187.4)
-2026-04-07 06:00:01  [INFO ]  NTP sync OK – offset +10 ms
-2026-04-07 06:12:45  [INFO ]  SMARTPortal check-in OK (HTTP 200)
-2026-04-07 07:31:08  [INFO ]  Tuner T6 locked – DVB-C 130 MHz – signal restored
-2026-04-07 07:31:09  [INFO ]  Tuner T6 services recovered – 5 of 5 available
-2026-04-07 07:31:15  [INFO ]  IPTV output bitrate nominal – 187.4 Mbit/s
-2026-04-07 08:00:01  [INFO ]  NTP sync OK – offset +8 ms
-2026-04-07 08:42:17  [WARN ]  CAM slot 2 throughput degraded – 12.3 Mbit/s (expected 28.0)
-2026-04-07 08:42:18  [WARN ]  Service 'HISTORY Channel' bitrate reduced
-2026-04-07 09:00:01  [INFO ]  NTP sync OK – offset +11 ms</textarea>
+                      aria-label="System logs" data-i18n-aria-label="System logs"></textarea>
             </div>
         </div>
       </article>
@@ -1033,10 +965,11 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.config.js?v=3.0.114" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.366" defer></script>
+  <script src="./js/mip.mock.js?v=1.0.0" defer></script>
+  <script src="./js/mip.config.js?v=3.0.116" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.367" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.106" defer></script>
-  <script src="./js/mip.maintenance.js?v=1.0.73" defer></script>
+  <script src="./js/mip.maintenance.js?v=1.0.74" defer></script>
 </body>
 </html>

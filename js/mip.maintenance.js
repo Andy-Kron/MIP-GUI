@@ -36,6 +36,19 @@
   // Shared by the Device area's live status row and Backup's snapshot export.
   const IP_OUTPUT_CAPACITY_MBPS = 1000;
 
+  // Device identity and telemetry as display strings (demo values, mip.mock.js).
+  function deviceInfo() {
+    const d = window.MIP_MOCK.device;
+    return {
+      hardwareName: d.hardwareName, hardwareVersion: d.hardwareVersion, serial: d.serial,
+      firmware: d.firmware, firmwareLong: d.firmware + " (" + d.hardwareName + ")",
+      buildDate: d.buildDate, buildDay: d.buildDate.slice(0, 10), uptime: d.uptime,
+      cpuTemp: d.cpuTemp + " °C", boardTemp: d.boardTemp + " °C",
+      psu1Volt: d.psu[0].volt.toFixed(1) + " V", psu1Temp: d.psu[0].temp + " °C",
+      psu2Volt: d.psu[1].volt.toFixed(1) + " V", psu2Temp: d.psu[1].temp + " °C",
+    };
+  }
+
   function computeIpOutputBitrate() {
     const cfg = MipConfig.buildServicesFromScan(MipConfig.load(HID));
     return window.outputStreams(cfg).reduce((sum, s) => sum + s.br, 0);
@@ -208,6 +221,8 @@
       [["dev-info-name", MipConfig.info(HID).name], ["dev-tuner-count", MipConfig.tunerCount(HID)],
        ["dev-mpts-count", MipConfig.mptsCount(HID)], ["dev-ci-count", MipConfig.ciSlots(HID)]]
         .forEach(([id, v]) => { const el = $(id); if (el) el.textContent = String(v); });
+      const info = deviceInfo();
+      document.querySelectorAll("[data-dev]").forEach((el) => { el.textContent = info[el.dataset.dev]; });
     }
 
     function refreshIpOutputBitrate() {
@@ -257,7 +272,7 @@
   // Ethernet, SMARTPortal, SNMP and SAP (Output group) share this code. Each card
   // carries its own inline Apply button, which checks and saves that card only.
   function initNetwork() {
-    $("neighbor-list").innerHTML = window.MIP_NEIGHBORS.map((n) =>
+    $("neighbor-list").innerHTML = window.MIP_MOCK.neighbors.map((n) =>
       `<tr><td class="font-mono">${n.ip}</td><td class="font-medium">${n.device}</td><td class="font-mono text-base-content/70">${n.inputs}</td></tr>`).join("");
 
     function setChk(id, v)  { const el = $(id); if (el) el.checked = !!v; }
@@ -443,12 +458,11 @@
         + String(now.getMinutes()).padStart(2, "0");
       const TSTYPE = cfg.output.tstype || "spts";
 
-      const firmware = "5.02 (MIP)";
-      const serial = "8689350";
+      const dev = deviceInfo();
+      const firmware = dev.firmwareLong;
+      const serial = dev.serial;
       const ip = (cfg.network && cfg.network.eth1 && cfg.network.eth1.ip) || "192.168.0.31";
-      // Same demo placeholder as the live Device info card (no real sensor
-      // API until Phase 6).
-      const boardTemp = "27 °C";
+      const boardTemp = dev.boardTemp;
       const FAN_MODES = { standard: "Standard", high: "High", maximum: "Maximum" };
       const fanModeLabel = t(FAN_MODES[cfg.device && cfg.device.cooling] || "Standard");
       const remoteAccess = !!(cfg.network && cfg.network.smartportal && cfg.network.smartportal.support);
@@ -828,92 +842,14 @@
     const SLOT_COUNT = MipConfig.ciSlots(HID);
 
     let CI_MENUS = null;
-    function ciMenusOnce() {
-      if (CI_MENUS) return CI_MENUS;
-      CI_MENUS = {
-        "1": {
-          title: "Sky Deutschland CI+ Module",
-          items: [
-            { label: t("Module Information"),   key: "info"     },
-            { label: t("CA System Information"), key: "ca"       },
-            { label: t("Subscription Status"),  key: "sub"      },
-            { label: t("Settings"),             key: "settings" },
-          ],
-          sub: {
-            info: { title: t("Module Information"), rows: [
-              [t("Module type"), "CI+ 1.4"], [t("Manufacturer"), "SmarDTV"], [t("Firmware"), "v3.2.1"],
-              [t("Serial"), "SKY-DE-0041823"], [t("CICAM ID"), "00A4-0018-34FF"],
-            ]},
-            ca: { title: t("CA System Information"), rows: [
-              [t("CA System"), "Nagravision"], [t("CA System ID"), "0x1834"], [t("EMM PID"), "0x0641"],
-              [t("Smart Card"), t("Inserted")], [t("Card Serial"), "0029-8174-5502"],
-            ]},
-            sub: { title: t("Subscription Status"), rows: [
-              [t("Package"), "Sky Entertainment + Sport"], [t("Valid until"), "2027-03-31"],
-              [t("Entitlements"), t("48 channels")], [t("Last update"), "2026-04-07 03:00"],
-            ]},
-            settings: { title: t("Settings"), rows: [
-              [t("PIN protection"), t("Enabled")], [t("Parental rating"), "16+"],
-              [t("Auto-update"), t("On")], [t("Language"), t("German")],
-            ]},
-          },
-        },
-        "2": {
-          title: "A1 TV CI+ Module",
-          items: [
-            { label: t("Module Information"),   key: "info" },
-            { label: t("CA System Information"), key: "ca"   },
-            { label: t("Subscription Status"),  key: "sub"  },
-          ],
-          sub: {
-            info: { title: t("Module Information"), rows: [
-              [t("Module type"), "CI+ 1.3"], [t("Manufacturer"), "Neotion"], [t("Firmware"), "v2.8.4"],
-              [t("Serial"), "A1-AT-0028547"], [t("CICAM ID"), "00B2-0624-11AA"],
-            ]},
-            ca: { title: t("CA System Information"), rows: [
-              [t("CA System"), "Irdeto"], [t("CA System ID"), "0x0624"], [t("EMM PID"), "0x0712"],
-              [t("Smart Card"), t("Inserted")], [t("Card Serial"), "0044-2901-8833"],
-            ]},
-            sub: { title: t("Subscription Status"), rows: [
-              [t("Package"), "A1 TV Plus"], [t("Valid until"), "2026-12-31"],
-              [t("Entitlements"), t("32 channels")], [t("Last update"), "2026-04-06 03:00"],
-            ]},
-          },
-        },
-      };
-      return CI_MENUS;
-    }
+    const ciMenusOnce = () => CI_MENUS || (CI_MENUS = window.MIP_MOCK.ciMenus(t));
+    const CAM_LOG_FULL = window.MIP_MOCK.camLog;
 
-    const CAM_LOG_FULL =
-      "2026-04-05 06:00:07  [INFO ]  CI 1  Module detected — CI+ 1.4 (Sky Deutschland)\n" +
-      "2026-04-05 06:00:07  [INFO ]  CI 2  Module detected — CI+ 1.3 (A1 TV)\n" +
-      "2026-04-05 06:00:08  [INFO ]  CI 1  CA system initialized — Nagravision (0x1834)\n" +
-      "2026-04-05 06:00:08  [INFO ]  CI 2  CA system initialized — Irdeto (0x0624)\n" +
-      "2026-04-05 06:00:09  [INFO ]  CI 1  Smart card detected — serial 0029-8174-5502\n" +
-      "2026-04-05 06:00:09  [INFO ]  CI 2  Smart card detected — serial 0044-2901-8833\n" +
-      "2026-04-05 06:00:10  [INFO ]  CI 1  Descrambling started — 4 services\n" +
-      "2026-04-05 06:00:10  [INFO ]  CI 2  Descrambling started — 3 services\n" +
-      "2026-04-05 14:18:35  [INFO ]  CI 1  Service list updated — 4 services assigned\n" +
-      "2026-04-06 08:44:11  [ERR  ]  CI 1  Communication error — module not responding\n" +
-      "2026-04-06 08:44:12  [ERR  ]  CI 1  Descrambling stopped — 4 services affected\n" +
-      "2026-04-06 08:45:01  [INFO ]  CI 1  Module reset initiated\n" +
-      "2026-04-06 08:45:08  [INFO ]  CI 1  Module detected — CI+ 1.4 (Sky Deutschland)\n" +
-      "2026-04-06 08:45:09  [INFO ]  CI 1  CA system initialized — Nagravision (0x1834)\n" +
-      "2026-04-06 08:45:10  [INFO ]  CI 1  Descrambling resumed — 4 services restored\n" +
-      "2026-04-07 08:42:17  [WARN ]  CI 2  Throughput degraded — 12.3 Mbit/s (expected 28.0)\n" +
-      "2026-04-07 08:42:18  [WARN ]  CI 2  Service 'HISTORY Channel' bitrate reduced\n" +
-      "2026-04-07 09:00:01  [INFO ]  CI 1  Descrambled packets: 41823 (2 errors)\n" +
-      "2026-04-07 09:00:01  [INFO ]  CI 2  Descrambled packets: 28547 (0 errors)";
-
+    // Demo PIDs per service type, labels translated.
     function samplePids() {
-      return {
-        TV:    [{ pid: 256, type: t("Video") }, { pid: 257, type: t("Audio DE") },
-                { pid: 258, type: t("Audio EN") }, { pid: 255, type: t("PCR") },
-                { pid: 32,  type: t("ECM") }],
-        Radio: [{ pid: 300, type: t("Audio") }, { pid: 301, type: t("PCR") },
-                { pid: 33,  type: t("ECM") }],
-        Data:  [{ pid: 400, type: t("Data") },  { pid: 34, type: t("ECM") }],
-      };
+      const out = {};
+      for (const k in window.MIP_MOCK.camPids) out[k] = window.MIP_MOCK.camPids[k].map((p) => ({ pid: p.pid, type: t(p.type) }));
+      return out;
     }
 
     let camData = null;
@@ -1281,7 +1217,7 @@
   }
 
   // === Logs area ======================================================================
-  // Single article — static demo log embedded in the textarea, merged with
+  // Single article — demo system log (mip.mock.js), merged with
   // live entries from mip-log (localStorage) via window.getLiveLogs, filtered
   // by level; clear is local only, download grabs the merged buffer.
   function initLogs() {
@@ -1356,8 +1292,7 @@
       });
     }
 
-    const logArea = $("log-area");
-    if (logArea) staticLog = logArea.value;
+    staticLog = window.MIP_MOCK.systemLog;
     refreshLog();
     wireEvents();
   }

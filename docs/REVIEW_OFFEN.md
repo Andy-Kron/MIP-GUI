@@ -5,18 +5,11 @@ Stand: 2026-12-19, am Code geprüft (Commit `342df07`). Die Schritte 1–6 des R
 
 Leitlinie: immer die einfachste Lösung, keine neuen Frameworks.
 
-## Schritt 7 – Hardware vorbereiten
+## Hinweis für die Geräteanbindung (Phase 6)
 
-Ziel: Für das echte Gerät müssen später nur wenige Stellen ausgetauscht werden. An der Bedienung ändert sich nichts.
-
-| Wo | Problem | Lösung |
-|---|---|---|
-| `mip.config.js` (`NEIGHBORS`, `BITRATES`, `CAM_DEFAULTS`), `mip.input.js` (`simulateSignal`, `simulateCableTerrestrialSignal`), `mip.maintenance.js` (`doExportSnapshot`, `ciMenusOnce`, CAM-Log), `mip.shell.js` (`FW`), `index.html`, `maintenance.html` (Geräteinfo, Log) | Testdaten sind in Logik und HTML verteilt. Firmware und Seriennummer stehen mehrfach im Code. | Eine Datei `js/mip.mock.js` mit Geräteinfo, Nachbargeräten, CAM, Logs und Suchlauf. Neue Datei ins Deploy-Manifest eintragen. |
-| `mip.input.js` (`simulateSignal`, `restoreSigFromScan`) | Das Signalobjekt mischt Messwerte mit Balkenbreiten. Nach dem Neuladen gilt bei DVB-C/T eine andere MER-Skala, und der BER-Balken steht fest auf 16 %. | Nur Messwerte halten, Balken und Farben erst beim Zeichnen berechnen. |
-| `mip.input.js` (`doScan`, `finishScan`, `finishCableTerrestrialScan`, `storeScanResult`) | Suchlauf, Simulation, Speichern und Meldungen sind verflochten. | Eine Funktion `scanTuner(h, n)`, die nur das Ergebnis liefert. Später wird nur sie ersetzt. |
-
-Für die spätere Anbindung: Daten beim Start einmal laden und im Speicher halten. Nur Speichern, Suchlauf und Neustart
-werden asynchron.
+Testdaten stehen in `js/mip.mock.js`, der Suchlauf eines Tuners in `scanTuner` (`mip.input.js`); nur diese Stellen
+werden ersetzt. `BITRATES` in `mip.config.js` bleibt als Ersatzwert, solange die SAT-DB keine Transponderrate liefert.
+Daten beim Start einmal laden und im Speicher halten. Nur Speichern, Suchlauf und Neustart werden asynchron.
 
 ## Schritt 8 – Verarbeitung vereinfachen
 

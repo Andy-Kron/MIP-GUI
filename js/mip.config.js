@@ -63,17 +63,6 @@ var MipConfig = (function() {
   var DEFAULT_MODEL = 'MIP 16-06';
   var TUNER_COUNT = 16;
 
-  /* Devices found on the subnet (demo data until the real API exists). The
-     discovered type decides the model of a headend added under that IP. */
-  var NEIGHBORS = [
-    { ip: '192.168.0.30', device: 'MK 16-06I', inputs: 16 },
-    { ip: '192.168.0.34', device: 'MIE 16-00', inputs: 16 },
-    { ip: '192.168.0.35', device: 'MIE 3-02N', inputs: 3 },
-    { ip: '192.168.0.41', device: 'MIP 8-00', inputs: 8 },
-    { ip: '192.168.0.42', device: 'MIP 16-06', inputs: 16 },
-    { ip: '192.168.0.43', device: 'MIP 16-06', inputs: 16 }
-  ];
-
   /* Two-tab race detection: track the mtime this tab last loaded/saved, per
      headend. If another tab writes in between, save() warns but proceeds —
      user's current edit is preserved, they can reload to reconcile. */
@@ -274,7 +263,7 @@ var MipConfig = (function() {
     var id = 1;
     while (site.headends.indexOf(id) !== -1) id++;
     purge(id);
-    var found = NEIGHBORS.filter(function(n) { return n.ip === ip && MODELS[n.device]; })[0];
+    var found = window.MIP_MOCK.neighbors.filter(function(n) { return n.ip === ip && MODELS[n.device]; })[0];
     var fresh = { device: { model: found ? found.device : DEFAULT_MODEL }, network: { eth1: { ip: ip } } };
     if (!write(cfgKey(id), fresh, 'device configuration')) return null;
     site.headends.push(id);
@@ -747,28 +736,6 @@ var MipConfig = (function() {
     }
   }
 
-  /* ── mip-cam hardware defaults (CI 1+2 active, seeded on first load via ensureCamSeed) ── */
-  var CAM_DEFAULTS = {
-    slots: {
-      "1": {
-        status: 'active', module: 'CI+ 1.4', provider: 'Sky Deutschland',
-        caSystem: 'Nagravision', caId: '0x1834',
-        maxThroughput: 40.0, descrambled: 41823, errors: 2,
-        lastError: '2026-04-06 08:44:11', insertedAt: '2026-04-05 06:00:07'
-      },
-      "2": {
-        status: 'active', module: 'CI+ 1.3', provider: 'A1 TV',
-        caSystem: 'Irdeto', caId: '0x0624',
-        maxThroughput: 40.0, descrambled: 28547, errors: 0,
-        lastError: '', insertedAt: '2026-04-05 06:00:07'
-      },
-      "3": { status:'empty', module:'', provider:'', caSystem:'', caId:'', maxThroughput:0, descrambled:0, errors:0, lastError:'', insertedAt:'' },
-      "4": { status:'empty', module:'', provider:'', caSystem:'', caId:'', maxThroughput:0, descrambled:0, errors:0, lastError:'', insertedAt:'' },
-      "5": { status:'empty', module:'', provider:'', caSystem:'', caId:'', maxThroughput:0, descrambled:0, errors:0, lastError:'', insertedAt:'' },
-      "6": { status:'empty', module:'', provider:'', caSystem:'', caId:'', maxThroughput:0, descrambled:0, errors:0, lastError:'', insertedAt:'' }
-    }
-  };
-
   function saveCam(h, cam) { return write(camKey(h), cam, 'CAM data'); }
 
   /* Decrypting services that do not reach the output (not selected, or the
@@ -800,10 +767,10 @@ var MipConfig = (function() {
       if (trimmed) write(camKey(h), stored, 'CAM defaults');
       return;
     }
-    var seed = JSON.parse(JSON.stringify(CAM_DEFAULTS));
+    var seed = JSON.parse(JSON.stringify(window.MIP_MOCK.cam));
     for (var slot in seed.slots) {
       if (+slot > ciSlots(h)) delete seed.slots[slot];
-      else if (h !== HOST) seed.slots[slot] = JSON.parse(JSON.stringify(CAM_DEFAULTS.slots['3']));
+      else if (h !== HOST) seed.slots[slot] = JSON.parse(JSON.stringify(window.MIP_MOCK.cam.slots['3']));
     }
     write(camKey(h), seed, 'CAM defaults');
   }
@@ -844,9 +811,7 @@ var MipConfig = (function() {
     getTunerScanIds: getTunerScanIds,
     resolveMptsIds: resolveMptsIds,
     TUNER_EMPTY: TUNER_EMPTY,
-    CAM_DEFAULTS: CAM_DEFAULTS,
     MODELS: MODELS,
-    NEIGHBORS: NEIGHBORS,
     model: model,
     tunerCount: tunerCount,
     mptsCount: mptsCount,
