@@ -922,7 +922,7 @@ window.initLcnTab = function (ctx) {
   // on every renderLcn().
   function renderLcnFilterBar() {
     if (!window.mountFilterButton({
-      searchId: "ov-lcn-search", modalId: "ov-lcn-filter-modal", activeCount: lcnActiveFilterCount(), textFrom: "sm",
+      searchId: "ov-lcn-search", modalId: "ov-lcn-filter-modal", activeCount: lcnFilters.count(), textFrom: "sm",
     })) return;
     const searchLabel = document.getElementById("ov-lcn-search").closest("label");
     // Same thresholds as Programs (LCN needs a little less, but the two bars switch together); see renderTspFilterBar.
@@ -930,7 +930,7 @@ window.initLcnTab = function (ctx) {
     searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
     renderLcnToolbarFilters(searchLabel, bp);
     lcnSyncFilterModal(lcnStatusCounts());
-    renderLcnChipRow();
+    lcnFilters.renderChips();
   }
 
   // LCN toolbar filters from 64rem (see renderBarFilters): Device (several devices), one LCN-status select
@@ -943,28 +943,37 @@ window.initLcnTab = function (ctx) {
         label: lcnHeFilter ? window.headendTag(lcnHeFilter) : t("Device"),
         grid: '<div class="flex flex-col gap-2 w-72">' + lcnDeviceGrid() + "</div>" });
     }
-    const states = [["all", "All"], ["with", "With LCN"], ["without", "Without LCN"], ["duplicates", "Duplicates"],
-      ["external", "External"], ["unassigned", "Not in output"], ["gone", "Not available"]];
-    const items = states.map(([v, label]) => gridBtn("lcnFilterLcnStatus", v, t(label), lcnLcnFilter === v)).join("");
+    const items = LCN_STATES.map(([v, label]) => gridBtn("lcnFilterLcnStatus", v, t(label), lcnLcnFilter === v)).join("");
     defs.push({ col: "lf", name: t("LCN status"), cls: "w-40", active: lcnLcnFilter !== "all",
-      label: lcnLcnFilter === "all" ? t("LCN") : t(states.find(([v]) => v === lcnLcnFilter)[1]),
+      label: lcnLcnFilter === "all" ? t("LCN") : t(lcnStateLabel(lcnLcnFilter)),
       grid: `<div class="grid gap-2 w-44">${items}</div>` });
     defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "lcnFilterType", value: lcnTypeFilter });
     defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "lcnFilterCrypt", value: lcnCryptFilter });
     renderBarFilters(searchLabel, defs, bp);
   }
 
-  // Number of active LCN-tab filters (the search input counts as one too)
-  // — drives the Filter button's count badge and the empty-state check.
-  function lcnActiveFilterCount() {
-    let n = 0;
-    if (lcnNameSearch) n++;
-    if (lcnHeFilter) n++;
-    if (lcnTypeFilter !== "all") n++;
-    if (lcnCryptFilter !== "all") n++;
-    if (lcnLcnFilter !== "all") n++;
-    return n;
-  }
+  const LCN_STATES = [["all", "All"], ["with", "With LCN"], ["without", "Without LCN"], ["duplicates", "Duplicates"],
+    ["external", "External"], ["unassigned", "Not in output"], ["gone", "Not available"]];
+  const lcnStateLabel = (v) => LCN_STATES.find(([k]) => k === v)[1];
+
+  // LCN-tab filters: count (Filter button badge, empty state), chip row, clear one, "Reset all".
+  const lcnFilters = window.filterSet({
+    clearFn: "lcnClearFilter",
+    after: () => { saveLcnView(); renderLcn(); },
+    ids: { row: "ov-lcn-chiprow", list: "ov-lcn-chiplist", count: "ov-lcn-chip-count", modalTotal: "ov-lcn-fm-total", total: "ov-lcn-total" },
+    filters: [
+      { kind: "search", chip: () => lcnNameSearch && '"' + lcnNameSearch + '"', clear: () => {
+        lcnNameSearch = "";
+        const el = document.getElementById("ov-lcn-search");
+        if (el) el.value = "";
+      } },
+      { kind: "he", chip: () => lcnHeFilter && window.headendTag(lcnHeFilter), clear: () => { lcnHeFilter = 0; } },
+      { kind: "type", chip: () => lcnTypeFilter !== "all" && t(lcnTypeFilter), clear: () => { lcnTypeFilter = "all"; } },
+      { kind: "crypt", chip: () => lcnCryptFilter !== "all" && t(lcnCryptFilter), clear: () => { lcnCryptFilter = "all"; } },
+      { kind: "lf", chip: () => lcnLcnFilter !== "all" && t(lcnStateLabel(lcnLcnFilter)), clear: () => { lcnLcnFilter = "all"; } },
+    ],
+  });
+  window.lcnResetFilters = lcnFilters.reset;
 
   // Whole-bestand counts for the LCN-status checkboxes and the toolbar hint
   // badges — always computed over the full unfiltered entry set, independent
@@ -985,21 +994,6 @@ window.initLcnTab = function (ctx) {
     return { dup, missing, external, unassigned, gone };
   }
 
-  // Refreshes the "{visible} of {total}" text in both the chip row and the
-  // filter modal's footer. Called from renderLcn() once the row-filter chain
-  // (incl. search) has produced the final `flat` set.
-  function updateLcnFilterCounts(visible, total) {
-    const txt = visible + " " + t("of") + " " + total;
-    const chipCount = document.getElementById("ov-lcn-chip-count");
-    if (chipCount) chipCount.textContent = txt;
-    const fmTotal = document.getElementById("ov-lcn-fm-total");
-    if (fmTotal) fmTotal.textContent = txt;
-    // Toolbar's persistent total counter — always the plain total, not
-    // filter-dependent (the chip row above already covers "{visible} of
-    // {total}" once a filter is active).
-    const totalEl = document.getElementById("ov-lcn-total");
-    if (totalEl) totalEl.textContent = total + " " + t("Programs");
-  }
 
   // Syncs the filter modal's controls (Type/Encryption join buttons,
   // LCN-status/Channel-list checkboxes, live counts) to the current
@@ -1032,46 +1026,6 @@ window.initLcnTab = function (ctx) {
     setCount("ov-lcn-fm-gone-count", counts.gone);
   }
 
-  // Chip row: one badge per active filter (click = clear just that filter),
-  // "Reset all" + the "{visible} of {total}" counter. Hidden entirely while
-  // no filter is active.
-  function renderLcnChipRow() {
-    const row = document.getElementById("ov-lcn-chiprow");
-    const list = document.getElementById("ov-lcn-chiplist");
-    if (!row || !list) return;
-
-    const chip = (label, kind) => window.filterChip(label, kind, "lcnClearFilter");
-
-    let chips = "";
-    if (lcnNameSearch) chips += chip('"' + lcnNameSearch + '"', "search");
-    if (lcnHeFilter) chips += chip(window.headendTag(lcnHeFilter), "he");
-    if (lcnTypeFilter !== "all") chips += chip(t(lcnTypeFilter), "type");
-    if (lcnCryptFilter !== "all") chips += chip(t(lcnCryptFilter), "crypt");
-    if (lcnLcnFilter === "with") chips += chip(t("With LCN"), "lf");
-    else if (lcnLcnFilter === "duplicates") chips += chip(t("Duplicates"), "lf");
-    else if (lcnLcnFilter === "without") chips += chip(t("Without LCN"), "lf");
-    else if (lcnLcnFilter === "external") chips += chip(t("External"), "lf");
-    else if (lcnLcnFilter === "unassigned") chips += chip(t("Not in output"), "lf");
-    else if (lcnLcnFilter === "gone") chips += chip(t("Not available"), "lf");
-
-    if (!chips) { row.hidden = true; return; }
-    row.hidden = false;
-    list.innerHTML = chips;
-  }
-
-  // Clears a single filter (chip click) — kind matches the chip's data below.
-  window.lcnClearFilter = function (kind) {
-    if (kind === "search") {
-      lcnNameSearch = "";
-      const el = document.getElementById("ov-lcn-search");
-      if (el) el.value = "";
-    } else if (kind === "he") lcnHeFilter = 0;
-    else if (kind === "type") lcnTypeFilter = "all";
-    else if (kind === "crypt") lcnCryptFilter = "all";
-    else if (kind === "lf") lcnLcnFilter = "all";
-    saveLcnView();
-    renderLcn();
-  };
 
   // "Reset all" (chip row) — clears search + every LCN-tab filter.
   window.lcnResetFilters = function () {
@@ -1263,7 +1217,7 @@ window.initLcnTab = function (ctx) {
     if (lcnNameSearch) {
       flat = flat.filter((x) => window.svcName(x.svc).toLowerCase().indexOf(lcnNameSearch) !== -1);
     }
-    updateLcnFilterCounts(flat.length, lcnTotalCount);
+    lcnFilters.counts(flat.length, lcnTotalCount);
 
     // Manual order from drag-and-drop. Only kicks in when no column sort is
     // active — column sort takes precedence (user explicitly asked for an

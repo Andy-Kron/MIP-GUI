@@ -422,13 +422,6 @@
 
   // Clear the program search + every filter (tuner, type, crypt, selection, MPTS
   // output/filter) and re-render.
-  window.resetTsFilters = function () {
-    nameSearch = ""; rowFilter = "all"; typeFilter = "all"; cryptFilter = "all"; camFilter = "all";
-    outputFilter = "all"; currentFilter = 0; heFilter = 0;
-    const box = document.getElementById("tsp-ab-search");
-    if (box) { box.value = ""; box.closest(".input")?.classList.remove("tsp-search-warn"); }
-    renderTable();
-  };
 
   // Total program count across every enabled tuner, independent of any
   // Programs-tab filter (Tuner/Type/Crypt/Output/Selection/search) — the
@@ -569,7 +562,7 @@
         cell.colSpan = [...wrap.querySelector("thead tr").cells].filter((c) => getComputedStyle(c).display !== "none").length;
       }
     }
-    updateTspFilterCounts(rows.length, total);
+    tspFilters.counts(rows.length, total);
   }
 
   // Row above the table: (de)select all visible rows; MPTS adds its two buttons.
@@ -668,7 +661,7 @@
     document.getElementById("tsp-toolbar").classList.toggle("md:hidden", !tspBarOpen);
     renderTspToolbarSelects(search.closest("label"), { hideBar: tspBarOpen ? "max-md:hidden" : "hidden" });
     syncTspFilterModal();
-    renderTspChipRow();
+    tspFilters.renderChips();
   }
   window.tspFilterClick = function () {
     if (window.matchMedia("(min-width: 48rem)").matches) { tspBarOpen = !tspBarOpen; renderTspFilterBar(); }
@@ -707,19 +700,30 @@
     renderBarFilters(searchLabel, defs, bp);
   }
 
-  // Number of active Programs-tab filters (search counts too, matching the
-  // LCN convention) — drives the Filter button's count badge.
-  function tspActiveFilterCount() {
-    let n = 0;
-    if (nameSearch) n++;
-    if (currentFilter !== 0) n++;
-    if (heFilter !== 0) n++;
-    if (typeFilter !== "all") n++;
-    if (cryptFilter !== "all") n++;
-    if (camFilter !== "all") n++;
-    if (TSTYPE === "mpts" ? outputFilter !== "all" : rowFilter !== "all") n++;
-    return n;
-  }
+  // Programs-tab filters: count (Filter button badge), chip row, clear one, "Reset all".
+  const tspFilters = window.filterSet({
+    clearFn: "tspClearFilter",
+    after: () => renderTable(),
+    ids: { row: "tsp-chiprow", list: "tsp-chiplist", count: "tsp-chip-count", modalTotal: "tsp-fm-total" },
+    filters: [
+      { kind: "search", chip: () => nameSearch && '"' + nameSearch + '"', clear: () => {
+        nameSearch = "";
+        const el = document.getElementById("tsp-ab-search");
+        if (el) { el.value = ""; el.closest(".input")?.classList.remove("tsp-search-warn"); }
+      } },
+      { kind: "he", chip: () => heFilter && window.headendTag(heFilter), clear: () => { heFilter = 0; } },
+      { kind: "tuner", chip: () => currentFilter && t("Tuner") + " " + currentFilter, clear: () => { currentFilter = 0; } },
+      { kind: "type", chip: () => typeFilter !== "all" && t(typeFilter), clear: () => { typeFilter = "all"; } },
+      { kind: "crypt", chip: () => cryptFilter !== "all" && t(cryptFilter), clear: () => { cryptFilter = "all"; } },
+      { kind: "cam", clear: () => { camFilter = "all"; }, chip: () => camFilter !== "all" &&
+        (camFilter === "any" ? t("With CI") : camFilter === "none" ? t("Without CI") : "CI " + camFilter) },
+      // MPTS: modulator assignment, SPTS: output selection.
+      { kind: "fourth", clear: () => { outputFilter = "all"; rowFilter = "all"; }, chip: () => TSTYPE === "mpts"
+        ? outputFilter !== "all" && (outputFilter === "unassigned" ? t("Unassigned") : outputFilter === "assigned" ? t("Assigned") : "M" + outputFilter)
+        : rowFilter !== "all" && (rowFilter === "active" ? t("Selected") : t("Not selected")) },
+    ],
+  });
+  window.resetTsFilters = tspFilters.reset;
 
   // Syncs the filter modal's controls (Tuner select, Type/Encryption join
   // buttons, mode-dependent 4th block) to the current filter state. The
@@ -765,7 +769,7 @@
     let pop = gridBtn("filterTuner", 0, t("All tuners"), currentFilter === 0, "col-span-full");
     for (let i = 1; i <= tuners; i++) pop += gridBtn("filterTuner", i, i, currentFilter === i);
     const label = currentFilter ? t("Tuner") + " " + currentFilter : t("Tuner");
-    const n = tspActiveFilterCount(), fl = window.escapeHtml(t("Filter"));
+    const n = tspFilters.count(), fl = window.escapeHtml(t("Filter"));
     const filterBtn = `<button type="button" data-v="filter" class="btn btn-sm btn-outline btn-primary shrink-0${n ? " btn-active" : ""}"` +
       ` title="${fl}" aria-label="${fl}" aria-expanded="${tspBarOpen}" onclick="tspFilterClick()">` +
       `<span class="ico ${n ? "ico-filter-solid" : "ico-filter"} ico-16"></span><span>${fl}</span></button>`;
@@ -943,63 +947,6 @@
     }
   }
 
-  // Chip row: one badge per active filter (click = clear just that filter),
-  // "Reset all" + the "{visible} of {total}" counter. Hidden entirely while
-  // no filter is active.
-  function renderTspChipRow() {
-    const row = document.getElementById("tsp-chiprow");
-    const list = document.getElementById("tsp-chiplist");
-    if (!row || !list) return;
-
-    const chip = (label, kind) => window.filterChip(label, kind, "tspClearFilter");
-
-    let chips = "";
-    if (nameSearch) chips += chip('"' + nameSearch + '"', "search");
-    if (heFilter !== 0) chips += chip(window.headendTag(heFilter), "he");
-    if (currentFilter !== 0) chips += chip(t("Tuner") + " " + currentFilter, "tuner");
-    if (typeFilter !== "all") chips += chip(t(typeFilter), "type");
-    if (cryptFilter !== "all") chips += chip(t(cryptFilter), "crypt");
-    if (camFilter !== "all") {
-      chips += chip(camFilter === "any" ? t("With CI") : camFilter === "none" ? t("Without CI") : "CI " + camFilter, "cam");
-    }
-    if (TSTYPE === "mpts") {
-      if (outputFilter === "unassigned") chips += chip(t("Unassigned"), "fourth");
-      else if (outputFilter === "assigned") chips += chip(t("Assigned"), "fourth");
-      else if (outputFilter !== "all") chips += chip("M" + outputFilter, "fourth");
-    } else if (rowFilter !== "all") {
-      chips += chip(rowFilter === "active" ? t("Selected") : t("Not selected"), "fourth");
-    }
-
-    if (!chips) { row.hidden = true; return; }
-    row.hidden = false;
-    list.innerHTML = chips;
-  }
-
-  // Refreshes the "{visible} of {total}" text in both the chip row and the
-  // filter modal's footer. Called from renderMgrid() once the
-  // row-filter chain (incl. search) has produced the final visible count.
-  function updateTspFilterCounts(visible, total) {
-    const txt = visible + " " + t("of") + " " + total;
-    const chipCount = document.getElementById("tsp-chip-count");
-    if (chipCount) chipCount.textContent = txt;
-    const fmTotal = document.getElementById("tsp-fm-total");
-    if (fmTotal) fmTotal.textContent = txt;
-  }
-
-  // Clears a single filter (chip click) — kind matches the chip's data above.
-  window.tspClearFilter = function (kind) {
-    if (kind === "search") {
-      nameSearch = "";
-      const el = document.getElementById("tsp-ab-search");
-      if (el) { el.value = ""; el.closest(".input")?.classList.remove("tsp-search-warn"); }
-    } else if (kind === "tuner") currentFilter = 0;
-    else if (kind === "he") heFilter = 0;
-    else if (kind === "type") typeFilter = "all";
-    else if (kind === "crypt") cryptFilter = "all";
-    else if (kind === "cam") camFilter = "all";
-    else if (kind === "fourth") { if (TSTYPE === "mpts") outputFilter = "all"; else rowFilter = "all"; }
-    renderTable();
-  };
 
   // === Table interactions ============================================================
   // A headend of the other output type needs the other table: switch the page to

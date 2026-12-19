@@ -431,7 +431,7 @@
   // === SPTS filter bar ================================================
   // Type/Output-mode/Destination-status, mirrors TS-Processing's
   // Programs-tab filter (mip.processing.js renderTspFilterBar/
-  // syncTspFilterModal/renderTspChipRow) — same button+modal+chip-row shape,
+  // syncTspFilterModal, tspFilters) — same button+modal+chip-row shape,
   // Encryption swapped for Output mode (not relevant on this page) and the
   // 4th block repurposed as a destination-status filter.
   window.ovFilterType = function (v) { ovTypeFilter = v || "all"; render(); };
@@ -451,17 +451,27 @@
   window.ovToggleDest = function (v) { window.ovFilterDest(ovDestFilter === v ? "all" : v); };
   window.ovToggleMode = function (v) { window.ovFilterMode(ovModeFilter === v ? "all" : v); };
 
-  // Search counts too, matching the LCN/Processing convention — drives the
-  // Filter button's badge.
-  function ovActiveFilterCount() {
-    let n = 0;
-    if (ovNameSearch) n++;
-    if (ovTypeFilter !== "all") n++;
-    if (ovModeFilter !== "all") n++;
-    if (ovDestFilter !== "all") n++;
-    if (ovNameFilter !== "all") n++;
-    return n;
-  }
+  // Streams filters: count (Filter button badge, empty state), chip row, clear one, "Reset all".
+  // Destination has two chips ("No address", "Duplicate address") on one state.
+  const ovFilters = window.filterSet({
+    clearFn: "ovClearFilter",
+    after: () => render(),
+    ids: { row: "ov-chiprow", list: "ov-chiplist", count: "ov-chip-count", modalTotal: "ov-fm-total", total: "ov-spts-total" },
+    filters: [
+      { kind: "search", chip: () => ovNameSearch && '"' + ovNameSearch + '"', clear: () => {
+        ovNameSearch = "";
+        const el = document.getElementById("ov-ab-search");
+        if (el) el.value = "";
+      } },
+      { kind: "dest", chip: () => ovDestFilter === "missing" && t("Output:") + " " + t("No address"), clear: () => { ovDestFilter = "all"; } },
+      { kind: "mode", chip: () => ovModeFilter !== "all" && t("Output:") + " " + (ovModeFilter === "off" ? t("Off") : ovModeFilter),
+        clear: () => { ovModeFilter = "all"; } },
+      { kind: "name", chip: () => ovNameFilter !== "all" && t("Duplicate:") + " " + t("Name"), clear: () => { ovNameFilter = "all"; } },
+      { kind: "dest", chip: () => ovDestFilter === "duplicate" && t("Duplicate:") + " " + t("Address"), clear: () => { ovDestFilter = "all"; } },
+      { kind: "type", chip: () => ovTypeFilter !== "all" && t(ovTypeFilter), clear: () => { ovTypeFilter = "all"; } },
+    ],
+  });
+  window.resetOvFilters = ovFilters.reset;
 
   // Inserts/refreshes the toolbar filters and the Filter button right
   // after the search label, same data-qfilter insertion trick as
@@ -470,11 +480,11 @@
   // sync — all three share one active-filter state, refreshed together.
   function renderOvFilterBar() {
     if (!window.mountFilterButton({
-      searchId: "ov-ab-search", modalId: "ov-filter-modal", activeCount: ovActiveFilterCount(), textFrom: "sm",
+      searchId: "ov-ab-search", modalId: "ov-filter-modal", activeCount: ovFilters.count(), textFrom: "sm",
     })) return;
     renderOvToolbarFilters();
     syncOvFilterModal();
-    renderOvChipRow();
+    ovFilters.renderChips();
   }
 
   // Filters directly in the toolbar while the table card is wide enough, the Filter button and its modal below
@@ -514,58 +524,6 @@
     });
   }
 
-  // Chip row: one badge per active filter (click = clear just that filter),
-  // "Reset all" + the "{visible} of {total}" counter. Hidden entirely while
-  // no filter is active.
-  function renderOvChipRow() {
-    const row = document.getElementById("ov-chiprow");
-    const list = document.getElementById("ov-chiplist");
-    if (!row || !list) return;
-
-    const chip = (label, kind) => window.filterChip(label, kind, "ovClearFilter");
-
-    let chips = "";
-    if (ovNameSearch) chips += chip('"' + ovNameSearch + '"', "search");
-    if (ovDestFilter === "missing") chips += chip(t("Output:") + " " + t("No address"), "dest");
-    if (ovModeFilter !== "all") chips += chip(t("Output:") + " " + (ovModeFilter === "off" ? t("Off") : ovModeFilter), "mode");
-    if (ovNameFilter !== "all") chips += chip(t("Duplicate:") + " " + t("Name"), "name");
-    if (ovDestFilter === "duplicate") chips += chip(t("Duplicate:") + " " + t("Address"), "dest");
-    if (ovTypeFilter !== "all") chips += chip(t(ovTypeFilter), "type");
-
-    if (!chips) { row.hidden = true; return; }
-    row.hidden = false;
-    list.innerHTML = chips;
-  }
-
-  window.ovClearFilter = function (kind) {
-    if (kind === "search") window.ovClearNameSearch();
-    else if (kind === "type") { ovTypeFilter = "all"; render(); }
-    else if (kind === "mode") { ovModeFilter = "all"; render(); }
-    else if (kind === "dest") { ovDestFilter = "all"; render(); }
-    else if (kind === "name") { ovNameFilter = "all"; render(); }
-  };
-  window.resetOvFilters = function () {
-    ovNameSearch = ""; ovTypeFilter = "all"; ovModeFilter = "all"; ovDestFilter = "all"; ovNameFilter = "all";
-    const el = document.getElementById("ov-ab-search");
-    if (el) el.value = "";
-    render();
-  };
-
-  // Refreshes the "{visible} of {total}" text in both the chip row and the
-  // filter modal's footer. Called at the end of every renderSpts() once the
-  // filter chain (incl. search) has produced the final visible count.
-  function updateOvFilterCounts(visible, total) {
-    const txt = visible + " " + t("of") + " " + total;
-    const chipCount = document.getElementById("ov-chip-count");
-    if (chipCount) chipCount.textContent = txt;
-    const fmTotal = document.getElementById("ov-fm-total");
-    if (fmTotal) fmTotal.textContent = txt;
-    // Toolbar's persistent total counter — always the plain total, not
-    // filter-dependent (the chip row above already covers "{visible} of
-    // {total}" once a filter is active). Twin of the LCN tab's ov-lcn-total.
-    const totalEl = document.getElementById("ov-spts-total");
-    if (totalEl) totalEl.textContent = total + " " + t("Programs");
-  }
 
   // An invalid value lives only in its field. If a redraw (filter, sort, search) drops it, say so.
   function renderSpts() {
@@ -617,7 +575,7 @@
       .map((h) => renderCombinedEitRow(h, lcnCol)).join("");
     let html = "";
     if (list.length === 0 && !combinedRow) {
-      const msg = (ovNameSearch || ovActiveFilterCount() > 0)
+      const msg = (ovNameSearch || ovFilters.count() > 0)
         ? t("No programs match")
         : t("No streams") + " — " + t("select programs in Processing first");
       html = window.emptyRow((MULTI ? 7 : 6) + (lcnCol ? 1 : 0), msg);
@@ -634,7 +592,7 @@
     checkDestDuplicates();
     refreshSptsSelectionBar();
     renderOvFilterBar();
-    updateOvFilterCounts(list.length, sptsRawCount());
+    ovFilters.counts(list.length, sptsRawCount());
   }
 
   function renderSptsRow(s, dupSvcs, lcnCol) {
@@ -743,7 +701,7 @@
     const eit = HEADENDS.filter((h) => inView(h) && modeOfHeadend(h) === "spts")
       .map(renderCombinedEitCompactRow).join("");
     // The open detail row stays where it is, so it keeps its focus.
-    window.patchRows(tbody, html.join("") + eit || window.emptyRow(3, ovActiveFilterCount() > 0
+    window.patchRows(tbody, html.join("") + eit || window.emptyRow(3, ovFilters.count() > 0
       ? t("No programs match") : t("No streams") + " — " + t("select programs in Processing first")),
       sptsDetail?.closest("tr"));
     placeSptsDetail(list);

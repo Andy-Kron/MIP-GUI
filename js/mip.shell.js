@@ -1632,6 +1632,35 @@
     return `<button type="button" class="badge badge-warning" onclick="${clearFn}('${kind}')">` +
       window.escapeHtml(label) + ' <span aria-hidden="true">✕</span></button>';
   };
+  // One filter list per table. Each filter: { kind, chip() → chip label or a falsy value
+  // while off, clear() }. Derived from it: the active count (= number of chips), the
+  // chip row, clearing one kind (global window[clearFn], used by the chips), resetting
+  // all and the "{visible} of {total}" counters. after() re-renders the table.
+  // ids: chip row, chip list, chip-row count, modal total, optional plain total.
+  window.filterSet = function ({ filters, ids, clearFn, after }) {
+    const active = () => filters.map((f) => [f.kind, f.chip()]).filter(([, label]) => label);
+    const api = {
+      count: () => active().length,
+      renderChips() {
+        const row = document.getElementById(ids.row);
+        const list = document.getElementById(ids.list);
+        if (!row || !list) return;
+        const html = active().map(([kind, label]) => window.filterChip(label, kind, clearFn)).join("");
+        row.hidden = !html;
+        if (html) list.innerHTML = html;
+      },
+      clear(kind) { filters.filter((f) => f.kind === kind).forEach((f) => f.clear()); after(); },
+      reset() { filters.forEach((f) => f.clear()); after(); },
+      counts(visible, total) {
+        const txt = visible + " " + window.t("of") + " " + total;
+        [ids.count, ids.modalTotal].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = txt; });
+        const el = ids.total && document.getElementById(ids.total);
+        if (el) el.textContent = total + " " + window.t("Programs");
+      },
+    };
+    window[clearFn] = api.clear;
+    return api;
+  };
   // Reflect `current` onto a join of [attr]-tagged toggle buttons under hostId.
   window.syncFilterJoin = function (hostId, attr, current) {
     const host = document.getElementById(hostId);
