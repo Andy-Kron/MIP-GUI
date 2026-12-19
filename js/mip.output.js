@@ -45,7 +45,7 @@
   const mptsView = () => MPTS.filter((m) => inView(hidOf(m.uid)));
   const mptsName = (id) => (MULTI ? window.headendTag(hidOf(id)) + " " : "") + "M" + numOf(id);
   const headendBadge = (h) => MULTI ? `<span class="badge badge-ghost badge-sm">${window.headendTag(h)}</span>` : "";
-  let sptsSort = { col: null, dir: null };  // 'name'|'ip'|null — Port/Output mode aren't sortable
+  let sptsSort = { col: null, dir: null };  // 'name'|'ip'|'lcn'|null — Port/Output mode aren't sortable
   let ovNameSearch = ""; // SPTS service-name search filter, lowercased
   // SPTS filter bar (mirrors TS-Processing's Programs-tab filter — Type/
   // Encryption/4th-block — with Encryption swapped for Output mode and the
@@ -323,6 +323,11 @@
     return n;
   }
 
+  // The LCN column and sort only exist once any routed program has an LCN (set in Processing).
+  function sptsHasLcn() {
+    return TUNERS.some((tu) => inView(tu.hid) && svcsOf(tu.n).some((s) => s.select && +s.lcn > 0));
+  }
+
   // Selected programs (as rendered on the Output tab), filtered by the filter
   // bar (Type/Output/Duplicate) + search and sorted — the
   // single source of truth for both the table body and the Quick settings,
@@ -338,7 +343,7 @@
           tN: tu.n, sid: s.id, ip: s.ip || "", port: s.port || 0, proto: s.proto || "UDP",
           name: window.svcName(s), sidShown: window.svcSid(s), type: s.type,
           br: s.br || 0, streamOn: s.streamOn !== false,
-          tsId: ids.tsId, onId: ids.onId, svc: s,
+          tsId: ids.tsId, onId: ids.onId, svc: s, lcn: +s.lcn || 0,
         });
       });
     });
@@ -367,6 +372,13 @@
     if (ovNameSearch) {
       list = list.filter((x) => (x.name || "").toLowerCase().indexOf(ovNameSearch) !== -1);
     }
+    // Programs without an LCN come last (by name); descending reverses only the numbered ones.
+    if (sptsSort.col === "lcn" && !sptsHasLcn()) sptsSort = { col: null, dir: null };
+    if (sptsSort.col === "lcn") {
+      const byName = window.compareBy((x) => (x.name || "").toLowerCase(), "asc");
+      const mul = sptsSort.dir === "desc" ? -1 : 1;
+      list.sort((a, b) => (!a.lcn - !b.lcn) || (a.lcn && b.lcn && mul * (a.lcn - b.lcn)) || byName(a, b));
+    } else
     // Only Name/IP are sortable — Port and Output mode dropped their sort
     // triggers (th-sort removed from both headers).
     if (sptsSort.col === "name") list.sort(window.compareBy((x) => (x.name || "").toLowerCase(), sptsSort.dir));
@@ -581,9 +593,11 @@
     // (#ov-ab-search in outputip.html), not embedded in the column head, so
     // the thead has no focusable element left and can use plain innerHTML.
     const thead = document.getElementById("ov-streams-thead");
+    const lcnCol = sptsHasLcn();
     thead.innerHTML = `
       <tr>
         ${MULTI ? `<th class="hidden lg:table-cell">${t("Device")}</th>` : ""}
+        ${lcnCol ? `<th class="th-sort" onclick="sortSpts('lcn')"><span class="inline-flex items-center gap-1">${t("LCN")}${window.sortIndicator(sptsSort, "lcn")}</span></th>` : ""}
         <th class="th-sort" onclick="sortSpts('name')">
           <span class="inline-flex items-center gap-1">${t("Program name")}${window.sortIndicator(sptsSort, "name")}</span>
         </th>
@@ -601,15 +615,15 @@
     // data-spts/data-pick, excluded from checkDestDuplicates(), filters and
     // the "{visible} of {total}" Programs counter below.
     const combinedRow = HEADENDS.filter((h) => inView(h) && modeOfHeadend(h) === "spts")
-      .map(renderCombinedEitRow).join("");
+      .map((h) => renderCombinedEitRow(h, lcnCol)).join("");
     let html = "";
     if (list.length === 0 && !combinedRow) {
       const msg = (ovNameSearch || ovActiveFilterCount() > 0)
         ? t("No programs match")
         : t("No streams") + " — " + t("select programs in Processing first");
-      html = window.emptyRow(MULTI ? 7 : 6, msg);
+      html = window.emptyRow((MULTI ? 7 : 6) + (lcnCol ? 1 : 0), msg);
     } else {
-      list.forEach((s) => { html += renderSptsRow(s, dupSvcs); });
+      list.forEach((s) => { html += renderSptsRow(s, dupSvcs, lcnCol); });
       html += combinedRow;
     }
     window.patchRows(document.getElementById("ov-streams-tbody"), html, sptsDetail?.closest("tr"));
@@ -624,7 +638,7 @@
     updateOvFilterCounts(list.length, sptsRawCount());
   }
 
-  function renderSptsRow(s, dupSvcs) {
+  function renderSptsRow(s, dupSvcs, lcnCol) {
     const svcDup = dupSvcs[s.name + "|" + s.sidShown];
     // A stream without a destination can't actually emit, but the mode select
     // stays fully usable (UDP/RTP included) — applyF auto-disables + toasts on
@@ -643,6 +657,7 @@
       <tr data-spts="${s.tN}_${s.sid}" data-pick data-tn="${s.tN}" data-sid="${s.sid}"
           aria-current="${s.tN + "_" + s.sid === sptsOpen}"${rowCls}>
         ${MULTI ? `<td class="hidden lg:table-cell">${window.deviceChip(hidOf(s.tN))}</td>` : ""}
+        ${lcnCol ? `<td class="tabular-nums${dimmed}">${s.lcn || "—"}</td>` : ""}
         <td class="max-w-72 cursor-pointer${dimmed}" data-ov-namecell
             title="${t("Click to select — Shift-click to select a range")}">
           <div class="flex items-center gap-1">
@@ -686,12 +701,13 @@
   // and the enable toggle are configured on Processing's EIT card
   // (js/mip.processing.js), not here; this is display-only, no inputs.
   // Output mode is always UDP (no protocol choice for this stream).
-  function renderCombinedEitRow(h) {
+  function renderCombinedEitRow(h, lcnCol) {
     const cm = CFGS[h].sipsi && CFGS[h].sipsi.eit && CFGS[h].sipsi.eit.combinedMulticast;
     if (!cm || !cm.enabled) return "";
     return `
       <tr class="bg-base-200/40">
         ${MULTI ? `<td class="hidden lg:table-cell">${window.deviceChip(h)}</td>` : ""}
+        ${lcnCol ? "<td>—</td>" : ""}
         <td class="max-w-72">
           <div class="flex items-center gap-2">
             <span class="badge badge-sm badge-ghost">EIT</span>
@@ -720,7 +736,7 @@
     const thead = document.getElementById("ov-streams-thead");
     const sort = (col, label) =>
       `<span class="th-sort inline-flex items-center gap-1" onclick="sortSpts('${col}')">${t(label)}${window.sortIndicator(sptsSort, col)}</span>`;
-    thead.innerHTML = `<tr><th><span class="flex flex-wrap gap-x-4">${sort("name", "Program name")}${sort("ip", "Destination IP")}</span></th><th class="w-24 text-center hidden sm:table-cell">${t("Mode")}</th><th class="w-16"></th></tr>`;
+    thead.innerHTML = `<tr><th><span class="flex flex-wrap gap-x-4">${sptsHasLcn() ? sort("lcn", "LCN") : ""}${sort("name", "Program name")}${sort("ip", "Destination IP")}</span></th><th class="w-24 text-center hidden sm:table-cell">${t("Mode")}</th><th class="w-16"></th></tr>`;
 
     const counts = destCounts();
     const html = list.map((s) => renderSptsCompactRow(s, dupSvcs, counts));

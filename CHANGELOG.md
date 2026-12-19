@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-19** Output (SPTS): Spalte „LCN“ mit Sortierung (`mip.output.js`), nur sichtbar, wenn mindestens ein Programm eine LCN hat; Programme ohne LCN stehen unten nach Name. Reine Ansicht, nichts gespeichert; Processing unverändert.
 - **12-19** Sitzungs-Timer (`mip.shell.js`, `mip.config.js`, `de.json`): Ziel in `localStorage`, Warn-Dialog bei 60 s („Eingeloggt bleiben“), bei 0 nicht schließbarer „Ausgeloggt“-Dialog mit „Anmelden“ und „Ausgeloggt“ im Header; Speichern verlängert, Tippen nicht; Test-Haken `?logout=<s>`. Warum: Nutzer arbeiteten ausgeloggt weiter und merkten es erst beim Speichern.
 - **12-19** Verarbeitung: Tuner-Modus als `tuners[n].mode` mit drei Werten „Default | Include all | Transmodulator“ (ersetzt `transparent`; `mip.config.js`, `mip.processing.js`, `de.json`, Hilfe). Include all legt alle Programme des Tuners auf Mn, baut die Tabellen neu auf, sperrt Zuweisung und PID-Mapping; Transmodulator wie bisher „Transparent“. LCN aus dem Signal: offen.
 - **12-19** Abstände (CLAUDE.md §9.26 „Nähe“): Zeilen der Tabellenkarten `px-4 py-3` auf Programs, LCN und Output SPTS, Aktiv-Filter-Streifen `px-4`; MPTS-Panel 16 px seitlich, 8 px zwischen den Chips. Warum: einheitlicher Rhythmus, Gruppen enger als ihr Rand.
