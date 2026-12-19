@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.667">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.671">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -37,6 +37,10 @@
     <!-- Maintenance area: capped at 80rem and centered within the
          remaining main column (after sidebar push). -->
     <div class="maint-shell w-full max-w-screen-xl mx-auto">
+
+    <!-- Device tabs: the headend all areas below work on (renderHeadendTabs);
+         filled only with more than one headend. -->
+    <div id="he-host" class="mb-8 empty:hidden"></div>
 
     <!-- Below 1024px: one button naming the current area; it opens the area menu
          (filled by renderMaintenanceAreaTabs in mip.shell.js). A control, not a
@@ -72,9 +76,6 @@
       <!-- Detail column: every <article> below is its own .card with an <h3>
            title + description, uniformly whether the area has one article or several. -->
       <div class="maint-detail" data-maint-detail>
-
-    <!-- Headend whose settings the areas show, filled only with more than one. -->
-    <div id="he-host" class="mb-4 empty:hidden"></div>
 
     <!-- DEVICE ============================================================ -->
     <!-- Collection area: cards stacked in task order. -->
@@ -1038,9 +1039,9 @@
   </footer>
 
   <script src="./js/mip.config.js?v=3.0.112" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.353" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.360" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.106" defer></script>
-  <script src="./js/mip.maintenance.js?v=1.0.70" defer></script>
+  <script src="./js/mip.maintenance.js?v=1.0.71" defer></script>
 </body>
 </html>

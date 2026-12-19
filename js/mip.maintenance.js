@@ -1387,7 +1387,7 @@
 
   // === Boot =====================================================================
   function init() {
-    window.renderHeadendSelect({ container: $("he-host") });
+    window.renderHeadendTabs({ container: $("he-host") });
     initDevice();
     initNetwork();
     initConfig();

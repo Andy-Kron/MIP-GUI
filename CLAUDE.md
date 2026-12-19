@@ -350,7 +350,7 @@ lizenz-/hardwaregebundene Aufgaben sind ein eigener Menüpunkt; der Rest sind Ka
 Software-Lizenz wie Hardware, *Permanent* / *Not activated*). Area-IDs kurz englisch (`device`,
 `network`, `output`, `data`, `cam`, `cas`, `portal`, `config`, `licenses`, `logs`); keine Umleitungen alter
 IDs, unbekannte `?area=` fällt auf die erste Area.
-Bei mehreren Kopfstellen steht oben in der Inhaltsspalte die Kopfstellen-Auswahl; alle Areas gelten für sie, ausgenommen M3U, LCN-/Streams-CSV und Export/Import der Konfigurationsdatei (ganze Anlage).
+Bei mehreren Kopfstellen steht über Area-Spalte und Inhalt die Geräteleiste (`renderHeadendTabs`, daisyUI `tabs-box`, volle Inhaltsbreite, ein Tab je Gerät mit IP in der zweiten Zeile, aktiv Primary; Tabs so breit wie ihr Inhalt, zu schmal für alle: die Leiste scrollt; Wechsel lädt mit `?he=` neu; die Area-Liste folgt dem gewählten Gerät); alle Areas gelten für sie, ausgenommen M3U, LCN-/Streams-CSV und Export/Import der Konfigurationsdatei (ganze Anlage).
 `?area=` wählt die Area über daisyUI-`menu`s (`renderMaintenanceAreaTabs`/`MAINT_AREAS`, aktiver Eintrag per `aria-current="page"` im nativen Stil):
 unter `lg` ein beim Scrollen klebender Button über den Karten („Wartung: …“, Popover `#maint-area-menu` mit dem Grid `#maint-area-grid`: 1 Spalte, ab `sm` 2, links Gerät bis CAM, rechts der Rest; eine Auswahl schließt es — bewusst keine Karte, damit es als Navigation erkennbar ist), ab `lg` eine Seitenspalte links ohne Karte (`#maint-rail-list` sticky in `.maint-aside`), in Maßen und Einrückung wie die Navigations-Seitenleiste (§7).
 Kein Select, kein Breadcrumb. Die Detail-Spalte nutzt `.maint-detail` statt `.rail-detail-panel`, weil jedes `<article>` dort selbst eine `.card` ist. In-Page-Switching über

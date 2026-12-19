@@ -1283,6 +1283,37 @@
     return select;
   };
 
+  // Headend tabs (daisyUI tabs-box, full width): one tab per device, switching
+  // the page's headend like the select (?he=, full reload). Renders nothing
+  // while there is only one headend.
+  window.renderHeadendTabs = function ({ container } = {}) {
+    if (!container || !window.hasMultipleHeadends()) return null;
+    const M = window.MipConfig, esc = window.escapeHtml;
+    const current = M.current();
+    const list = document.createElement("div");
+    list.className = "tabs tabs-box he-tabs w-full bg-base-300";
+    list.setAttribute("role", "tablist");
+    list.setAttribute("aria-label", window.t("Device"));
+    list.innerHTML = M.headends().map((h) =>
+      `<button type="button" role="tab" class="tab flex-col gap-0 h-auto py-1${h === current ? " tab-active bg-primary text-primary-content" : ""}" data-he="${h}" aria-selected="${h === current}" title="${esc(window.headendLabel(h))}">` +
+      `<span><span class="font-semibold">${window.headendTag(h)}</span> · ${esc(M.info(h).name)}</span>` +
+      `<span class="text-sm font-normal">${esc(M.info(h).ip)}</span></button>`).join("");
+    list.addEventListener("click", async (e) => {
+      const tab = e.target.closest("[data-he]");
+      if (!tab || +tab.dataset.he === current) return;
+      if (window.MIP_DIRTY && !(await window.confirmDiscard("Discard unsaved changes and switch the device?"))) return;
+      window.MIP_DIRTY = false;
+      const url = new URL(window.location.href);
+      url.searchParams.set("he", tab.dataset.he);
+      ["tuner", "svc", "slot"].forEach((k) => url.searchParams.delete(k));
+      window.location.href = url.href;
+    });
+    container.appendChild(list);
+    // Narrow container: the bar scrolls, so bring the active tab into view.
+    list.querySelector(".tab-active")?.scrollIntoView({ inline: "center", block: "nearest" });
+    return list;
+  };
+
   // --- Manage-headends dialog ------------------------------------------------
   let headendsChanged = false;
 

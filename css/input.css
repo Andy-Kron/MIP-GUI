@@ -844,6 +844,15 @@ body {
     max-height: 100vh;
   }
 }
+/* Device tabs of Maintenance (renderHeadendTabs): each tab is as wide as its
+   content (type + IP) and the bar scrolls sideways when the container is too
+   narrow for all of them. */
+.he-tabs { flex-wrap: nowrap; overflow-x: auto; }
+.he-tabs > .tab { flex: 1 0 auto; white-space: nowrap; }
+/* With device tabs above, the area line starts below them instead of at the header. */
+@media (min-width: 63.5rem) {
+  .maint-shell:has(> #he-host > *) .maint-aside { margin-top: 0; }
+}
 /* From 110rem the push nav-aside (when open) already lists every maintenance
    area, so the in-page area rail is redundant — hide it and let .maint-detail
    reclaim the full width. Reacts live to the aside toggle via :has() on the
