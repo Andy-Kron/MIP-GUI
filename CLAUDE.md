@@ -58,7 +58,8 @@ MIP_v5/
 ├── css/  input.css (Source-of-Truth) · axing-ui-kit.css (Kit-Kopie) · axing.min.css (Build-Output, gitignored)
 │         axing-icons.css (Kit-Kopie)
 ├── js/   mip.init · theme-init + theme-switcher (Kit) · axing · mip.shell · mip.config
-│         mip.overview · mip.input · mip.processing · mip.output · mip.maintenance
+│         mip.mock (Testdaten bis Phase 6: Geräteinfo, Nachbarn, CAM, Logs, PIDs, Signal-Simulation)
+│         mip.overview · mip.input · mip.processing · mip.lcn (LCN-Reiter, initLcnTab) · mip.output · mip.maintenance
 │         sortable.min.js (SortableJS, LCN-Drag&Drop)
 ├── lang/de.json          DE-Translations (EN = Key-Fallback)
 ├── tools/                make-deploy.mjs + deploy-manifest.txt — Deploy-Paket nach dist/ (§3)
@@ -204,14 +205,14 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 ### 6.1 `MipConfig` (`js/mip.config.js`)
 
 Single-Source-of-Truth für bis zu 4 Kopfstellen (`MAX_HEADENDS`; D-1 = `HOST`, das ausliefernde Gerät, nicht entfernbar).
-**Gerätetypen** (`MODELS`: MIP 16-06 = 16 Tuner/16 Modulatoren/6 CI, MIP 8-00 = 8/8/0): D-1 ist stets 16-06, eine weitere Kopfstelle bekommt beim Hinzufügen den Typ, den `NEIGHBORS` zu ihrer Control-IP meldet (derzeit 192.168.0.41 = 8-00), und behält ihn in `device.model`, auch wenn sich die IP ändert. Jedes Apply der Wartung lädt die Konfiguration frisch und setzt nur die Felder seines Formulars. Schleifen über eine Kopfstelle nutzen `tunerCount(h)` / `mptsCount(h)` / `ciSlots(h)`; `TUNER_COUNT` (16, nur intern) ist die Blockbreite der laufenden ID und die Standardform. Ohne CI-Slots gibt es kein CAM (Feature `cam` folgt der gewählten Kopfstelle, Overview-Karte und CAM-Select entfallen).
+**Gerätetypen** (`MODELS`: MIP 16-06 = 16 Tuner/16 Modulatoren/6 CI, MIP 8-00 = 8/8/0): D-1 ist stets 16-06, eine weitere Kopfstelle bekommt beim Hinzufügen den Typ, den `MIP_MOCK.neighbors` (`mip.mock.js`) zu ihrer Control-IP meldet (derzeit 192.168.0.41 = 8-00), und behält ihn in `device.model`, auch wenn sich die IP ändert. Jedes Apply der Wartung lädt die Konfiguration frisch und setzt nur die Felder seines Formulars. Schleifen über eine Kopfstelle nutzen `tunerCount(h)` / `mptsCount(h)` / `ciSlots(h)`; `TUNER_COUNT` (16, nur intern) ist die Blockbreite der laufenden ID und die Standardform. Ohne CI-Slots gibt es kein CAM (Feature `cam` folgt der gewählten Kopfstelle, Overview-Karte und CAM-Select entfallen).
 Gespeicherter Stand je Kopfstelle = `deepMerge(DEFAULTS, gespeichert)`, ohne Versionsnummer und ohne Migration. Einzige Angleichung beim Laden (`complete`): Bei einer MPTS-Kopfstelle gilt eine Zuweisung (`mpts > 0`) als Auswahl (`select = 1`), weil `select` mit SPTS geteilt ist und nach einem Moduswechsel veraltet sein kann.
 `load(h)` hängt `cfg.hid` an; `save(cfg)` und alle Helfer mit `cfg` nutzen es (wird nicht gespeichert).
 Typ, Name und IP je Kopfstelle hält `info(h)` im Speicher; `write`/`purge` und das `storage`-Event verwerfen sie – `mip-config-<h>` daher nie an `MipConfig` vorbei schreiben.
 Nie 16 oder 6 hardcoden — Zahlen kommen aus `tunerCount(h)` / `mptsCount(h)` / `ciSlots(h)`.
 
 API: `load` · `save` (mtime-Race-Check je Kopfstelle) · `headends` · `current` (`?he=` / zuletzt gewählt) · `info` ·
-`addHeadend` · `removeHeadend` · `loadSite`/`saveSite` · `scanKey`/`noLockKey`/`camKey` · `loadScan(h, n)` (Suchlauf oder `null`) · `runId`/`hidOf`/`numOf` · `exportJson` / `importJson` /
+`addHeadend` · `removeHeadend` · `loadSite`/`saveSite` · `scanKey`/`noLockKey`/`camKey` · `loadCam`/`saveCam` · `orphanDecrypts` · `headendFilter`/`setHeadendFilter` · `loadScan(h, n)` (Suchlauf oder `null`) · `runId`/`hidOf`/`numOf` · `exportJson` / `importJson` /
 `applyImport` (ganze Anlage) · `buildServicesFromScan` · `loadTuners` · `isTunerEnabled` · `serviceTypeLabel` ·
 `lnbModeLabel` · `getTunerScanIds` · `resolveMptsIds` · `clearAll(h)` (behält Output-Type + Network).
 
@@ -252,6 +253,8 @@ Markup: `data-i18n`, `-placeholder`, `-title`, `-aria-label`.
 | `mountSubSections({…})` | kanonischer Sub-Section-Switcher |
 | `renderTabs(…)` · `renderConfigTabs(…)` · `syncNav()` | Tab-Bars inkl. `?sec=`-Routing (siehe §8) |
 | `emptyRow(colspan,msg,opts)` | kanonisches Empty-Row-Markup |
+| `filterSet({filters, ids, clearFn, after})` | Filterliste einer Tabelle (`{kind, chip, clear}`): Zähler, Chips, Einzel-Löschen, Zurücksetzen, „x von y“ (Programme, LCN, Output SPTS) |
+| `tunerTag(id)` | Tuner-Kürzel aus laufender ID („T3“, bei mehreren Geräten „D-2 · T3“) |
 | `outputStreams(cfg)` · `destCounts(cfgs, skip?)` / `destKey(o)` | Einzige Regel für „an“ (eingeschaltet mit IP **und** Port), Ausgangsrate und doppelte Ziele (Anzahl > 1 = doppelt, SPTS und MPTS zusammen); genutzt von Overview, Output, Geräteinfo und Snapshot |
 | `mptsOutputBitrate(m,payload)` · `renderCapacityBar(used,{cap})` | Ausgangsrate eines Modulators (VBR / CBR auto / CBR) · Auslastungsbalken (Nutzlast der Programme) |
 | `downloadBlob(content,filename,mime)` | inkl. `revokeObjectURL` (Pflicht) |
@@ -263,7 +266,7 @@ Markup: `data-i18n`, `-placeholder`, `-title`, `-aria-label`.
 
 **Kopfstellen-UI** (`mip.shell.js`): `renderHeadendSelect` (Auswahlfeld, ohne `onChange` = Seite mit `?he=` neu laden),
 `deviceChip(h)`, `headendLabel(h)`, `openHeadendDialog()` (Settings-Menü „Manage devices“ und Neighbors-Karte; aus
-`MIP_NEIGHBORS` oder per IP). Bei nur einer Kopfstelle erscheinen weder Auswahlfelder noch „D-1“-Kennzeichen.
+`MIP_MOCK.neighbors` oder per IP). Bei nur einer Kopfstelle erscheinen weder Auswahlfelder noch „D-1“-Kennzeichen.
 Geräteleiste (`renderHeadendTabs`, `all: true`: Tab je Gerät plus „All devices“, Wechsel ohne Neuladen) auf Overview, Input und Output über dem Inhalt; die Auswahl ist gemeinsam gespeichert (`mip-headend-filter`). Auf Input ist sie nicht mehr im Filter-Dialog.
 
 ### 6.4 Routing
@@ -441,7 +444,7 @@ Identität.
 - [ ] ARIA-Audit (Drawer, Modals, Tabs) + Focus-Trap-Verifikation
 - [ ] Performance-Profil bei 200+ Programmen
 - [ ] (niedrige Prio) Tuner-Modus „Include all“: LCN aus dem eingehenden Signal übernehmen, in der LCN-Liste schreibgeschützt (kein Nummerieren, kein Drag&Drop); vorher klären, ob die Scan-Daten die Signal-LCN enthalten
-- [ ] **Phase 6 — echte API:** REST/WebSocket-Endpoints, Live-Signalwerte,
+- [ ] **Phase 6 — echte API** (ersetzt werden `mip.mock.js` und `scanTuner` in `mip.input.js`): REST/WebSocket-Endpoints, Live-Signalwerte,
       CSRF/Auth/Session, Zugriff auf weitere Kopfstellen (Anmeldung, CORS), CAS-Konfiguration, Firmware-/Lizenz-Upload, Passwort-Persistenz
 
 ---

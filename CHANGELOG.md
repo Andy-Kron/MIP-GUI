@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-19** Code-Review umgesetzt (Schritte 1–8, Rest in `docs/REVIEW_OFFEN.md`): Geräteinfo, CI-Slots und Tuner-Kürzel folgen dem Gerätetyp; CAM, Geräte-Filter und Modulator-IDs über `MipConfig`. Warum: weniger doppelter Code, MIP 8-00 korrekt.
+- **12-19** Testdaten in `js/mip.mock.js`, Suchlauf in `scanTuner` (`mip.input.js`); Signalbalken aus Messwerten berechnet (MER-Skala DVB-C/T korrekt). Warum: Phase 6 ersetzt nur diese Stellen.
+- **12-19** Verarbeitung: ein Merkstand je Bereich (`BASE`), LCN-Reiter in `js/mip.lcn.js`, Filter von Programme/LCN/Output über `filterSet` (`mip.shell.js`), SI/PSI-Formular als `<template>` (`tsprocessing.html`). Warum: `mip.processing.js` von 4100 auf 2400 Zeilen, Verhalten unverändert.
 - **12-19** Gerätekürzel: überall „D-1“ in allen Sprachen (`headendTag` ohne `t()`, Schlüssel „D“ aus `de.json`, `help-de.html`). Warum: Log-Texte speichern das Kürzel, ein Sprachwechsel mischte „G-2“ und „D-2“.
 - **12-19** Overview, Input, Output, Processing: Geräte-Filter als Geräteleiste (`renderHeadendTabs`, dieselben Tabs wie Maintenance plus Tab „All devices“, Wechsel ohne Neuladen) statt Select bzw. Dialog-Filter (`mip.shell.js`, `mip.overview.js`, `mip.input.js`, `mip.output.js`). Warum: einheitliche Geräte-Navigation.
 - **12-19** Maintenance: Geräteauswahl als `tabs-box`-Leiste (`renderHeadendTabs`, volle Inhaltsbreite, Typ + IP je Tab, aktiv Primary, bei Platzmangel horizontal scrollend) über Area-Spalte und Inhalt statt Select im Detailbereich (`mip.shell.js`, `mip.maintenance.js`, `maintenance.html`, `input.css`). Warum: zentral, übersichtlicher; die Area-Liste folgt dem Gerät.
