@@ -304,7 +304,7 @@
     const spts = hasSpts(), mpts = hasMpts();
     document.getElementById("ov-spts-card")?.classList.toggle("hidden", !spts);
     document.getElementById("ov-mgrid-wrap")?.classList.toggle("hidden", !mpts);
-    document.getElementById("ov-mgrid-wrap")?.classList.toggle("mt-6", spts && mpts);
+    document.getElementById("ov-type-divider")?.classList.toggle("hidden", !(spts && mpts));
     if (spts) renderSpts();
     else document.getElementById("ov-streams-tbody").innerHTML = "";
     if (mpts) renderMpts();
