@@ -18,11 +18,8 @@ Kommt zuletzt, weil es das höchste Risiko hat. Vorher und nachher Speichern, Ve
 
 | Wo | Problem | Lösung |
 |---|---|---|
-| `mip.processing.js` (`_snap`, `_snapExt`, `_snapLcnOrder`, `_snapLcnRemote`, `_snapLcn`, `_snapSipsi`; `applyServices`, `applyLcn`) | Sechs Merkstände. Beim Speichern wird der andere Bereich zurückgesetzt und danach wieder eingespielt. | Gespeicherten Stand frisch laden und nur den eigenen Bereich übertragen. Je Bereich ein Merkstand. |
-| `mip.processing.js` (`rowFieldDirty`, `changeCountServices`, `changeCountLcn`) | Der Änderungsstatus liest für jedes Programm JSON, mehrfach je Klick. | Merkstand als Objekte halten, Status einmal je Durchlauf berechnen. Ergibt sich aus der Zeile darüber. |
 | `mip.processing.js` (`tsp…` und `lcn…`: `ActiveFilterCount`, `ChipRow`, `SyncFilterModal`), `mip.output.js` (`ov…`) | Zähler, Chips, Zurücksetzen und Dialogabgleich der Filter gibt es dreimal. | Je Tabelle eine Filterliste, dazu eine gemeinsame Funktion. |
 | `mip.processing.js` (`renderSipsiPanel`) | Festes SI/PSI-Formular als Text in JavaScript. | Als `<template>` ins HTML, wie beim Tuner-Detail. |
-| `mip.processing.js` (Kommentare über `rowFieldDirty` und den Tab-Pips) | Sagen noch „Apply/Discard commit all three sections together“, gilt nicht mehr. | Beim Umbau korrigieren. |
 | `mip.processing.js` (LCN-Tab, ~1480 Zeilen) | LCN und Programmliste im selben IIFE (4100 Zeilen). | Nach den Zeilen oben als `js/mip.lcn.js` auslagern (eigener Fuß, eigener Merkstand); ins Deploy-Manifest. |
 
 ## Ohne Schritt

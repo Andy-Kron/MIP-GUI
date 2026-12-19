@@ -64,27 +64,10 @@
     const tc = CFGS[hidOf(id)].tuners[String(numOf(id))];
     return !!tc && tc.inputSignal !== "off";
   };
-  const svcChanged = (h) => Object.keys(SVC).some((id) =>
-    hidOf(+id) === h && (SVC[id] || []).some((s) => rowFieldDirty(+id, s.id, false)));
-  // "H<h>_T<n>_<sid>" → lcn, for every headend but the current one.
-  function remoteLcns() {
-    const out = {};
-    HEADENDS.filter((h) => h !== HID).forEach((h) => {
-      for (const tk in CFGS[h].services) {
-        (CFGS[h].services[tk] || []).forEach((s) => { out["H" + h + "_T" + tk + "_" + s.id] = s.lcn || 0; });
-      }
-    });
-    return out;
-  }
-  function remoteLcnChanges(h) {
-    if (!_snapLcnRemote) return 0;
-    const now = remoteLcns();
-    return Object.keys(now).filter((k) => (!h || k.indexOf("H" + h + "_") === 0) && now[k] !== _snapLcnRemote[k]).length;
-  }
 
   // Apply: the current headend, other headends with changes, site data.
   function saveConfig() {
-    const others = HEADENDS.filter((h) => h !== HID && (remoteLcnChanges(h) > 0 || svcChanged(h)));
+    const others = HEADENDS.filter((h) => h !== HID && headendChanged(h));
     return MipConfig.save(CFG) && others.every((h) => MipConfig.save(CFGS[h])) &&
       MipConfig.saveSite({ ...SITE, lcnRemoved: prunedRemoved(SITE.lcnRemoved), lcnKept: keptForSave() });
   }
@@ -142,8 +125,8 @@
     return { cnt, br };
   }
 
-  // Dirty state is derived from the change snapshot (see changeCountServices /
-  // changeCountLcn). mark() just re-evaluates the two table-card feet —
+  // Dirty state is derived from the baseline (see servicesChanged /
+  // lcnChanged). mark() just re-evaluates the two table-card feet —
   // refreshActionBar() drives their dirty cue. Kept as mark() so the many
   // existing mutation call sites keep working.
   function mark() { refreshActionBar(); }
@@ -1121,171 +1104,109 @@
   }
 
   // === Change tracking ==============================================================
-  // Snapshot of the editable service fields taken at load and after each Apply.
-  // A row is dirty when any editable field differs from the snapshot; changeCount
-  // drives the action-bar dirty state + Apply/Discard gating. Transient selection
-  // is NOT part of this.
-  let _snap = null;         // { "T{n}_{sid}": svcSnap string }
-  // Processing mode (tuner mode) is part of the services scope: baseline + live state as JSON { headend: { tuner: mode } }.
-  let _snapModes = null;
-  function modeSnapshot() {
+  // Two scopes, applied and discarded apart: services (program fields + tuner modes)
+  // and LCN (numbers of all headends + the site's LCN lists). BASE holds the saved
+  // state of both, taken at load and updated per scope on Apply; dirty = live ≠ BASE.
+  // Transient selection is not part of it.
+  const SVC_FIELDS = ["mpts", "decrypt", "select", "ip", "port", "proto", "nameOv", "sidOv", "pids"];
+  const lcnNumKey = (h, tk, sid) => "H" + h + "_T" + tk + "_" + sid;
+  let BASE = null;   // { svc: captureSvcFields(), lcn: captureLcn() }
+
+  function captureModes() {
     const o = {};
-    HEADENDS.forEach((h) => {
-      o[h] = {};
-      for (const k in CFGS[h].tuners) if (CFGS[h].tuners[k].mode && CFGS[h].tuners[k].mode !== "default") o[h][k] = CFGS[h].tuners[k].mode;
+    HEADENDS.forEach((h) => { for (const k in CFGS[h].tuners) o[h + "_" + k] = CFGS[h].tuners[k].mode || "default"; });
+    return o;
+  }
+  // Services scope of every listed service, raw (absent fields stay absent) so it can be put back.
+  function captureSvcFields() {
+    const rows = {};
+    for (const tk in SVC) (SVC[tk] || []).forEach((s) => {
+      rows[selKey(+tk, s.id)] = Object.fromEntries(SVC_FIELDS.filter((f) => s[f] !== undefined).map((f) => [f, s[f]]));
     });
-    return JSON.stringify(o);
+    return JSON.parse(JSON.stringify({ rows, modes: captureModes() }));
   }
-  function putModes(raw) {
-    const o = JSON.parse(raw);
-    HEADENDS.forEach((h) => { for (const k in CFGS[h].tuners) CFGS[h].tuners[k].mode = (o[h] && o[h][k]) || "default"; });
+  function putSvcFields(st) {
+    HEADENDS.forEach((h) => { for (const k in CFGS[h].tuners) CFGS[h].tuners[k].mode = st.modes[h + "_" + k] || "default"; });
+    for (const tk in SVC) (SVC[tk] || []).forEach((s) => {
+      const o = st.rows[selKey(+tk, s.id)]; if (!o) return;
+      SVC_FIELDS.forEach((f) => { if (f in o) s[f] = JSON.parse(JSON.stringify(o[f])); else delete s[f]; });
+    });
   }
-  function modeChanges() {
-    if (_snapModes === null) return 0;
-    const a = JSON.parse(_snapModes), b = JSON.parse(modeSnapshot());
-    let n = 0;
-    HEADENDS.forEach((h) => { for (const k in CFGS[h].tuners) if (((a[h] && a[h][k]) || "default") !== ((b[h] && b[h][k]) || "default")) n++; });
-    return n;
+  // A cleared override equals an absent one.
+  const svcValue = (o) => JSON.stringify([o.mpts, o.decrypt, o.select, o.ip, o.port, o.proto,
+    o.nameOv || "", o.sidOv || 0, o.pids || null]);
+  function svcRowDirty(tN, sid) {
+    const base = BASE && BASE.svc.rows[selKey(tN, sid)];
+    const s = base && getService(tN, sid);
+    return !!s && svcValue(base) !== svcValue(s);
   }
 
-  function svcSnap(s) {
-    return JSON.stringify({
-      m: s.mpts, d: s.decrypt, sel: s.select, ip: s.ip, po: s.port, pr: s.proto,
-      no: s.nameOv || "", so: s.sidOv || 0, pids: s.pids || null,
-      lcn: s.lcn || 0,
-    });
-  }
-  // External services + drag-and-drop order live outside CFG.services, so the
-  // LCN tab needs its own pair of baselines alongside _snap.
-  let _snapExt = null;
-  let _snapLcnOrder = null;
-  let _snapLcnRemote = null;
-  function takeSnapshot() {
-    _snapLcnRemote = remoteLcns();
-    _snap = {};
-    _snapModes = modeSnapshot();
-    for (const tk in SVC) (SVC[tk] || []).forEach((s) => { _snap[selKey(+tk, s.id)] = svcSnap(s); });
-    _snapExt = JSON.stringify(SITE.externalServices || []);
-    _snapLcnOrder = JSON.stringify(SITE.lcnOrder || []);
-    _snapLcn = captureLcn();
-  }
-  function rowDirty(tN, sid) {
-    if (!_snap) return false;
-    const base = _snap[selKey(tN, sid)];
-    if (base === undefined) return false;
-    const s = getService(tN, sid);
-    return !!s && base !== svcSnap(s);
-  }
-  // Live LCN-scope state: the LCN number of every service of every headend, the
-  // external entries and the drag order. Everything else (Programs tab + SI/PSI)
-  // is the services scope; Apply / Discard work on one scope at a time.
-  let _snapLcn = null;
+  // LCN scope: the number of every service of every headend, external entries, drag order, pool and kept rows.
   function captureLcn() {
     const nums = {};
     HEADENDS.forEach((h) => {
       for (const tk in CFGS[h].services) {
-        (CFGS[h].services[tk] || []).forEach((s) => { nums["H" + h + "_T" + tk + "_" + s.id] = s.lcn || 0; });
+        (CFGS[h].services[tk] || []).forEach((s) => { nums[lcnNumKey(h, tk, s.id)] = s.lcn || 0; });
       }
     });
-    return { nums, ext: JSON.stringify(SITE.externalServices || []), order: JSON.stringify(SITE.lcnOrder || []),
-      removed: JSON.stringify(SITE.lcnRemoved), kept: JSON.stringify(SITE.lcnKept) };
+    return JSON.parse(JSON.stringify({ nums, ext: SITE.externalServices || [], order: SITE.lcnOrder || [],
+      removed: SITE.lcnRemoved, kept: SITE.lcnKept }));
   }
   function putLcn(st) {
     HEADENDS.forEach((h) => {
       for (const tk in CFGS[h].services) {
         (CFGS[h].services[tk] || []).forEach((s) => {
-          const key = "H" + h + "_T" + tk + "_" + s.id;
+          const key = lcnNumKey(h, tk, s.id);
           if (key in st.nums) s.lcn = st.nums[key];
         });
       }
     });
-    SITE.externalServices = JSON.parse(st.ext);
-    SITE.lcnOrder = JSON.parse(st.order);
-    SITE.lcnRemoved = JSON.parse(st.removed);
-    SITE.lcnKept = JSON.parse(st.kept);
+    const c = JSON.parse(JSON.stringify(st));
+    SITE.externalServices = c.ext;
+    SITE.lcnOrder = c.order;
+    SITE.lcnRemoved = c.removed;
+    SITE.lcnKept = c.kept;
   }
-  // [live field, key in svcSnap()]
-  const SVC_FIELDS = [["mpts", "m"], ["decrypt", "d"], ["select", "sel"], ["ip", "ip"], ["port", "po"], ["proto", "pr"], ["nameOv", "no"], ["sidOv", "so"], ["pids", "pids"]];
-  // Live services-scope fields of every listed service, as JSON (undefined stays absent, as in svcSnap).
-  function captureSvcFields() {
-    const out = { __modes: modeSnapshot() };
-    for (const tk in SVC) (SVC[tk] || []).forEach((s) => {
-      out[selKey(+tk, s.id)] = JSON.stringify(Object.fromEntries(SVC_FIELDS.map(([f]) => [f, s[f]])));
-    });
-    return out;
-  }
-  function putSvcFields(st) {
-    if (st.__modes) putModes(st.__modes);
-    for (const tk in SVC) (SVC[tk] || []).forEach((s) => {
-      const raw = st[selKey(+tk, s.id)]; if (!raw) return;
-      const o = JSON.parse(raw);
-      SVC_FIELDS.forEach(([f]) => { if (f in o) s[f] = o[f]; else delete s[f]; });
-    });
-  }
-  // The services-scope baseline in the same shape as captureSvcFields().
-  function baselineSvcFields() {
-    const out = { __modes: _snapModes };
-    for (const k in _snap) {
-      const o = JSON.parse(_snap[k]);
-      out[k] = JSON.stringify(Object.fromEntries(SVC_FIELDS.filter(([, key]) => o[key] !== undefined).map(([f, key]) => [f, o[key]])));
-    }
-    return out;
-  }
-  function restoreServices() {
-    if (!_snap) return;
-    putSvcFields(baselineSvcFields());
-  }
-  function restoreLcn() {
-    if (_snapLcn) putLcn(_snapLcn);
+  function lcnRowDirty(tN, sid) {
+    const key = lcnNumKey(hidOf(tN), numOf(tN), sid);
+    const s = BASE && key in BASE.lcn.nums && getService(tN, sid);
+    return !!s && BASE.lcn.nums[key] !== (s.lcn || 0);
   }
 
-  // Section-scoped dirty check for a single service row — splits svcSnap's
-  // combined field set so a LCN-tab edit (the `lcn` field) doesn't read as a
-  // Programs-tab change and vice versa. Apply/Discard themselves stay shared
-  // across the whole page (applyF/resetF, changeCount above) — this only
-  // feeds the per-tab dirty pips below.
-  function rowFieldDirty(tN, sid, onlyLcn) {
-    if (!_snap) return false;
-    const raw = _snap[selKey(tN, sid)];
-    if (raw === undefined) return false;
-    const s = getService(tN, sid);
-    if (!s) return false;
-    const base = JSON.parse(raw);
-    if (onlyLcn) return (base.lcn || 0) !== (s.lcn || 0);
-    return base.m !== s.mpts || base.d !== s.decrypt || base.sel !== s.select ||
-      base.ip !== s.ip || base.po !== s.port || base.pr !== s.proto ||
-      base.no !== (s.nameOv || "") || base.so !== (s.sidOv || 0) ||
-      JSON.stringify(base.pids) !== JSON.stringify(s.pids || null);
+  function takeSnapshot() { BASE = { svc: captureSvcFields(), lcn: captureLcn() }; }
+  const restoreServices = () => putSvcFields(BASE.svc);
+  const restoreLcn = () => putLcn(BASE.lcn);
+  const rowDirty = (tN, sid) => svcRowDirty(tN, sid) || lcnRowDirty(tN, sid);
+
+  function servicesChanged() {
+    if (!BASE) return false;
+    const now = captureModes();
+    return Object.keys(now).some((k) => now[k] !== (BASE.svc.modes[k] || "default")) ||
+      Object.keys(SVC).some((tk) => (SVC[tk] || []).some((s) => svcRowDirty(+tk, s.id)));
   }
-  function changeCountServices() {
-    if (!_snap) return 0;
-    let n = modeChanges();
-    for (const tk in SVC) (SVC[tk] || []).forEach((s) => { if (rowFieldDirty(+tk, s.id, false)) n++; });
-    return n;
+  function lcnChanged() {
+    if (!BASE) return false;
+    const now = captureLcn(), b = BASE.lcn;
+    return Object.keys(now.nums).some((k) => k in b.nums && now.nums[k] !== b.nums[k]) ||
+      ["ext", "order", "removed", "kept"].some((k) => JSON.stringify(now[k]) !== JSON.stringify(b[k]));
   }
-  function changeCountLcn() {
-    if (!_snap) return 0;
-    let n = remoteLcnChanges();
-    for (const tk in CFG.services) (CFG.services[tk] || []).forEach((s) => { if (rowFieldDirty(ownId(+tk), s.id, true)) n++; });
-    if (_snapExt !== null && _snapExt !== JSON.stringify(SITE.externalServices || [])) n++;
-    if (_snapLcnOrder !== null && _snapLcnOrder !== JSON.stringify(SITE.lcnOrder || [])) n++;
-    if (_snapLcn && _snapLcn.removed !== JSON.stringify(SITE.lcnRemoved)) n++;
-    if (_snapLcn && _snapLcn.kept !== JSON.stringify(SITE.lcnKept)) n++;
-    return n;
+  // A headend other than HID needs saving when one of its services or tuner modes left the baseline.
+  function headendChanged(h) {
+    const modes = captureModes(), nums = captureLcn().nums, pre = "H" + h + "_";
+    return Object.keys(modes).some((k) => k.startsWith(h + "_") && modes[k] !== (BASE.svc.modes[k] || "default")) ||
+      Object.keys(nums).some((k) => k.startsWith(pre) && k in BASE.lcn.nums && nums[k] !== BASE.lcn.nums[k]) ||
+      Object.keys(SVC).some((tk) => hidOf(+tk) === h && (SVC[tk] || []).some((s) => svcRowDirty(+tk, s.id)));
   }
 
-  // Small dirty pip on each sub-tab label (Programs/SI-PSI/LCN). The shared
-  // action bar's own dirty tint stays global — Apply/Discard commit all three
-  // sections together (§8) — so without this, editing e.g. LCN and switching
-  // to Programs shows the bar dirty with nothing to explain why. renderTabs()
-  // fully replaces the tab strip's innerHTML on every click/popstate, so this
-  // re-applies the pips rather than assuming they survive — call it after any
-  // refreshActionBar() run (mutations + section switches already do).
+  // Dirty pip on each sub-tab label (Programs / LCN): the two tabs are applied
+  // apart, so the pip shows which one holds the pending edit. renderTabs()
+  // rebuilds the tab strip on every switch, so this re-applies the pips — call it
+  // after any refreshActionBar() run (mutations + section switches already do).
   function syncSubtabDirtyPips() {
     const host = document.querySelector("[data-subtabs-host]");
     if (!host) return;
     // In SPTS, SI/PSI edits belong to the Programs tab's pip; in MPTS the network card has its own cue.
-    const dirtyFor = { services: servicesDirty(), lcn: changeCountLcn() > 0 };
+    const dirtyFor = { services: servicesDirty(), lcn: lcnChanged() };
     host.querySelectorAll("a[data-sec]").forEach((a) => {
       const want = !!dirtyFor[a.dataset.sec];
       let pip = a.querySelector(".tsp-subtab-dirty-pip");
@@ -1302,13 +1223,13 @@
 
   // Dirty cue on the two table-card feet (Programs incl. SI/PSI · LCN), the sub-tab pips and the leave guard.
   // Discard/Apply stay clickable regardless — no disabled-gating, same as Input/Output.
-  const servicesDirty = () => changeCountServices() > 0 || (!ownSipsiApply() && sipsiDirty());
+  const servicesDirty = () => servicesChanged() || (!ownSipsiApply() && sipsiDirty());
 
   function refreshActionBar() {
     const dirtyServices = servicesDirty();
     const dirtySipsi = sipsiDirty();
     document.getElementById("tsp-sipsi-dirty")?.toggleAttribute("hidden", !dirtySipsi);
-    const dirtyLcn = changeCountLcn() > 0;
+    const dirtyLcn = lcnChanged();
     document.getElementById("tsp-foot-services")?.classList.toggle("is-dirty", dirtyServices);
     document.getElementById("tsp-foot-lcn")?.classList.toggle("is-dirty", dirtyLcn);
     window.MIP_DIRTY = dirtyServices || dirtyLcn || dirtySipsi;
@@ -1346,8 +1267,8 @@
   // `select` of an unassigned program: 0, but a program that was saved unassigned keeps its saved value
   // (left over from SPTS mode), so assign + undo is not a change.
   function unassignedSelect(t, sid) {
-    const base = JSON.parse(_snap?.[selKey(t, sid)] || "{}");
-    return base.m ? 0 : base.sel || 0;
+    const base = BASE?.svc.rows[selKey(t, sid)] || {};
+    return base.mpts ? 0 : base.select || 0;
   }
 
   window.setMpts = function (t, sid, v) {
@@ -2184,8 +2105,8 @@
   }
 
   // Dirty-tracking baseline for the SI/PSI form — parallels the service-row
-  // snapshot (_snap) above so SI/PSI edits also drive changeCount() and thus
-  // the action-bar Apply/Discard gating. null until the form exists in the DOM.
+  // baseline (BASE) above so SI/PSI edits also drive the dirty cue of the
+  // table-card feet. null until the form exists in the DOM.
   let _snapSipsi = null;
   function takeSipsiSnapshot() { _snapSipsi = collectSipsiValues(); }
   function sipsiDirty() {
@@ -3826,16 +3747,9 @@
     const ok = saveConfig();
     putLcn(pendingLcn);
     if (ok) {
-      _snapModes = modeSnapshot();
-      // Services baseline = current fields; the LCN part of each snapshot stays untouched.
-      for (const k in _snap) {
-        const o = JSON.parse(_snap[k]);
-        const [tk, sid] = k.split("_");
-        const s = getService(+tk.slice(1), +sid);
-        if (s) { const n = JSON.parse(svcSnap(s)); n.lcn = o.lcn; _snap[k] = JSON.stringify(n); }
-      }
+      BASE.svc = captureSvcFields();
       SITE.lcnRemoved = prunedRemoved(SITE.lcnRemoved);
-      _snapLcn.removed = JSON.stringify(prunedRemoved(JSON.parse(_snapLcn.removed)));
+      BASE.lcn.removed = prunedRemoved(BASE.lcn.removed);
       if (withSipsi) takeSipsiSnapshot();
       clearSelection();
     }
@@ -3848,16 +3762,7 @@
     const ok = saveConfig();
     putSvcFields(pendingSvc);
     if (ok) {
-      for (const k in _snap) {
-        const o = JSON.parse(_snap[k]);
-        const [tk, sid] = k.split("_");
-        const s = getService(+tk.slice(1), +sid);
-        if (s) { o.lcn = s.lcn || 0; _snap[k] = JSON.stringify(o); }
-      }
-      _snapLcn = captureLcn();
-      _snapLcnRemote = remoteLcns();
-      _snapExt = JSON.stringify(SITE.externalServices || []);
-      _snapLcnOrder = JSON.stringify(SITE.lcnOrder || []);
+      BASE.lcn = captureLcn();
       clearLcnSelection();
     }
     afterScopeChange(ok, "LCN configuration applied", "LCN config saved by admin");
@@ -3990,7 +3895,7 @@
     const confirmSwitchSec = async (newSec) => {
       if (newSec === currentSec) return true;
       const lcn = currentSec === "lcn";
-      if (!(lcn ? changeCountLcn() > 0 : servicesDirty())) return true;
+      if (!(lcn ? lcnChanged() : servicesDirty())) return true;
       if (!(await window.confirmDiscard(lcn ? "LCN has unsaved changes. Switching to Programs discards them."
                                             : "Programs have unsaved changes. Switching to LCN discards them.",
         "Discard and switch", "Stay"))) return false;
