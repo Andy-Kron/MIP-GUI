@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-19** Verarbeitung: Verarbeitungsmodus je Tuner (Collapse über den Tuner-Chips, „Standard | Transparent“; `tuners[n].transparent`, `mip.processing.js`, `mip.config.js`). Transparent reicht SDT, EIT, PIDs und SSU unverändert an Mn; Programme sind dort nicht zuweisbar oder bearbeitbar, CAM, LCN, TSID/ONID/NIT bleiben bearbeitbar. Warum: Spezialfall (ca. 5 %), ohne die Auswahlleiste zu belasten.
 - **12-19** Verarbeitung: Tuner-Wechsel löscht die Auswahl im Remux-Modus; in Cross Multiplex bleibt sie, und das Modulator-Panel weist die ganze Auswahl zu, auch wenn der Filter sie ausblendet (`selectedRows`). Warum: Modulatoren waren nach dem Wechsel auf Tuner 2 alle abgedunkelt.
 - **12-19** Werkzeugleiste der Programme ab `md` per Filter-Button einblendbar; MPTS-Select heißt „M“ statt „MPTS“.
 - **12-19** Verarbeitung (`mip.processing.js`, `tsprocessing.html`): Tuner-Filter als eigene Chip-Zeile (Alle, T1–T8, T9–T16, gleich breit; unter `sm` Popover-Button); der Button „Filter“ sitzt rechts daneben und blendet ab `lg` die Werkzeugzeile (Suche + Filter) ein, darunter öffnet er das Modal. MPTS-Panel ab `lg`, Typ/Verschlüsselung ab `xl`.

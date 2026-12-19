@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.661">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.665">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -226,6 +226,13 @@ code {
   <li><strong>Mehrere Geräte (MPTS):</strong> Rechts stehen die Modulatoren je Gerät. Ein Programm passt nur zu einem Modulator seines eigenen Geräts.</li>
   <li><strong>CAM:</strong> Steckplatz zum Entschlüsseln wählen. Der Punkt daneben zeigt: gelb = kein CAM, grün = wird entschlüsselt, rot = Fehler.</li>
   <li><strong>Stift-Symbol:</strong> Name, Programmnummer (SID) und PIDs ändern.</li>
+</ul>
+
+<h3>Verarbeitungsmodus</h3>
+<ul class="list-disc">
+  <li>Öffne <em>Verarbeitungsmodus</em> über den Tuner-Buttons und stelle jeden Tuner auf <em>Standard</em> oder <em>Transparent</em>.</li>
+  <li><strong>Standard:</strong> du weist Programme einzeln zu. Das Gerät baut die Tabellen (SDT, EIT, PIDs) neu auf.</li>
+  <li><strong>Transparent:</strong> der ganze Tuner geht unverändert an seinen eigenen Modulator, samt SDT, EIT, PIDs und Software-Updates. Seine Programme lassen sich nicht zuweisen oder bearbeiten. LCN, TSID, ONID und NIT bleiben bearbeitbar.</li>
 </ul>
 
 <h3>Suchen und filtern</h3>

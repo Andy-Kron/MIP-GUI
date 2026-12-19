@@ -668,5 +668,15 @@
   "LCNs end at": "LCNs gehen nur bis",
   "Not possible: no free LCN above": "Nicht möglich: keine freie LCN über",
   "Disabled while a filter or search is active": "Gesperrt, solange ein Filter oder eine Suche aktiv ist",
-  "Invalid value discarded": "Ungültiger Wert verworfen"
+  "Invalid value discarded": "Ungültiger Wert verworfen",
+  "Processing mode": "Verarbeitungsmodus",
+  "Transparent": "Transparent",
+  "transparent": "transparent",
+  "Standard: programs are assigned one by one, the tables (SDT, EIT, PIDs) are rebuilt. Transparent: the whole tuner goes unchanged to its own modulator, including SDT, EIT, PIDs and software updates (SSU).": "Standard: Programme werden einzeln zugewiesen, die Tabellen (SDT, EIT, PIDs) werden neu aufgebaut. Transparent: der ganze Tuner geht unverändert an seinen eigenen Modulator, samt SDT, EIT, PIDs und Software-Updates (SSU).",
+  "assignments removed": "Zuweisungen entfernt",
+  "The tables of this tuner are rebuilt from now on": "Die Tabellen dieses Tuners werden ab jetzt neu aufgebaut",
+  "Modulator is taken by a transparent tuner": "Modulator ist von einem transparenten Tuner belegt",
+  "Transparent tuner: the whole stream goes unchanged to its own modulator": "Transparenter Tuner: der ganze Stream geht unverändert an seinen eigenen Modulator",
+  "Transparent tuner: this program passes unchanged, nothing can be edited here.": "Transparenter Tuner: dieses Programm läuft unverändert durch, hier lässt sich nichts bearbeiten.",
+  "Transparent tuners pass SDT, EIT and PIDs through unchanged, these settings do not apply to them.": "Transparente Tuner reichen SDT, EIT und PIDs unverändert durch, diese Einstellungen gelten für sie nicht."
 }

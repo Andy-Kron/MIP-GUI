@@ -9,7 +9,7 @@
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
 <script src="js/theme-init.js?v=3.0.87"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.661">
+<link rel="stylesheet" href="css/axing.min.css?v=3.0.665">
 <link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
@@ -226,6 +226,13 @@ code {
   <li><strong>Several devices (MPTS):</strong> the panel on the right lists the modulators of each device. A program only fits a modulator of its own device.</li>
   <li><strong>CAM:</strong> pick a slot for decrypting. The dot next to it shows: yellow = no CAM, green = decrypting, red = error.</li>
   <li><strong>Pencil icon:</strong> change name, program number (SID) and PIDs.</li>
+</ul>
+
+<h3>Processing mode</h3>
+<ul class="list-disc">
+  <li>Open <em>Processing mode</em> above the tuner buttons to set each tuner to <em>Standard</em> or <em>Transparent</em>.</li>
+  <li><strong>Standard:</strong> you assign programs one by one. The device rebuilds the tables (SDT, EIT, PIDs).</li>
+  <li><strong>Transparent:</strong> the whole tuner goes unchanged to its own modulator, including SDT, EIT, PIDs and software updates. You cannot assign or edit its programs. LCN, TSID, ONID and NIT stay editable.</li>
 </ul>
 
 <h3>Search and filter</h3>

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.661">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.665">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -136,8 +136,20 @@
         <section class="@container min-w-0 lg:flex-1">
           <div class="flex flex-col">
 
+            <!-- Processing mode per tuner (MPTS only): collapse above the tuner chips, body + badge painted by paintModeBar(). -->
+            <div id="tsp-modebar" class="hidden border-b border-divider">
+              <div class="collapse collapse-arrow rounded-none">
+                <input type="checkbox" class="peer" aria-label="Processing mode" data-i18n-aria-label="Processing mode">
+                <div class="collapse-title flex items-center gap-2 font-semibold">
+                  <span data-i18n="Processing mode">Processing mode</span>
+                  <span id="tsp-modebar-badge" class="badge badge-soft badge-info" hidden></span>
+                </div>
+                <div class="collapse-content px-4 peer-checked:pb-4"><div id="tsp-modebar-body"></div></div>
+              </div>
+            </div>
+
             <!-- Tuner filter chips (All + one per tuner), painted by renderTspFilterBar(). -->
-            <div id="tsp-tunerbar" class="px-4 py-2 border-b border-divider"></div>
+            <div id="tsp-tunerbar" class="p-4 border-b border-divider"></div>
 
             <!-- Toolbar = first row of the table card: borderless search + the Filter
                  button, which renderTspFilterBar() inserts directly after the search
@@ -172,7 +184,7 @@
             </div>
 
             <!-- (De)select all visible rows. MPTS: "Assign tuner - MPTS" + the panel button. -->
-            <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-4 py-1 min-h-12 border-b border-divider sticky top-0 z-10 bg-base-100">
+            <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 p-4 border-b border-divider sticky top-0 z-10 bg-base-100">
               <label class="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-primary"
                        onchange="tspSelectAllVisible(this.checked)">
@@ -688,12 +700,12 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.config.js?v=3.0.109" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.349" defer></script>
+  <script src="./js/mip.config.js?v=3.0.110" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.350" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.106" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.502" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.510" defer></script>
 </body>
 </html>

@@ -217,6 +217,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .pip-success { background-color: var(--color-success); }
 .pip-warning { background-color: var(--color-warning); }
 .pip-error   { background-color: var(--color-error);   }
+.pip-info    { background-color: var(--color-info);    }
 /* .pip-lg — 1rem size variant for pips that need to read as their own table
  * cell content rather than a small inline marker next to text (e.g. the
  * CAM/descrambling-status pip in the Programs and LCN tables). */
