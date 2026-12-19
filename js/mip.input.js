@@ -29,7 +29,7 @@
   const scanOf = (id) => window.MipConfig.loadScan(hidOf(id), numOf(id));
   const noLockKeyOf = (id) => window.MipConfig.noLockKey(hidOf(id), numOf(id));
   const tunerName = (id) => (MULTI ? window.headendTag(hidOf(id)) + " · " : "") + t("Tuner") + " " + numOf(id);
-  const tunerTag = (id) => (MULTI ? window.headendTag(hidOf(id)) + " " : "") + "T" + numOf(id);   // log entries
+  const tunerTag = window.tunerTag;   // log entries
   // Rail filter: "all" or a headend id.
   let filter = +localStorage.getItem("mip-headend-filter") || "all";
   if (filter !== "all" && HEADENDS.indexOf(filter) === -1) filter = "all";

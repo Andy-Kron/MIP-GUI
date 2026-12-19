@@ -6,8 +6,8 @@
  * mip.network.js, mip.config-page.js, mip.m3u.js, mip.cam.js, mip.reboot.js,
  * mip.logs.js) now that their pages are areas on one page instead of 8
  * separate files. Each area's logic keeps its own init*() function (own
- * closure — no name collisions between areas' setVal/getVal/wireEvents/etc),
- * mirroring exactly what its old module did. The only structural addition is
+ * closure for loadForm/wireEvents/etc; setVal/getVal and the reboot countdown
+ * are shared at module level). The only structural addition is
  * the article-tabs mount for CAM's three articles,
  * reusing the same renderTabs + mountSubSections pair TS Processing's
  * Programs/SI-PSI/LCN sub-nav already uses — see CLAUDE.md §8/§9.
@@ -52,6 +52,20 @@
     window.MIP_DIRTY = dirtyCards.size > 0;
   }
 
+  // Form helpers shared by all areas.
+  function setVal(id, v) { const el = $(id); if (el) el.value = (v == null ? "" : v); }
+  function getVal(id)    { const el = $(id); return el ? el.value : ""; }
+
+  // Device card "Apply and reboot" and the Reboot area: countdown, then back to the overview.
+  function runRebootCountdown() {
+    window.showCountdown({
+      title: t("Rebooting") + "…",
+      message: t("Reconnecting") + " " + t("after reboot") + "…",
+      duration: 10,
+      onComplete: () => { window.MIP_DIRTY = false; window.location.href = "index.html"; },
+    });
+  }
+
   // === Device area =================================================================
   // Device info, Device name, Cooling, Password, Licenses, Update and
   // Output type cards share one init. Each editable article carries its own inline submit; no
@@ -62,8 +76,6 @@
     let _savedTsType = stored.output.tstype;
     let _savedTsip   = stored.output.tsip;
 
-    function setVal(id, v)   { const el = $(id); if (el) el.value = (v == null ? "" : v); }
-    function getVal(id)      { const el = $(id); return el ? el.value : ""; }
 
     function loadForm() {
       setVal("dev-name-setting", stored.device.name);
@@ -135,19 +147,6 @@
       runRebootCountdown();
     }
 
-    function runRebootCountdown() {
-      if (!window.showCountdown) {
-        setTimeout(() => { window.MIP_DIRTY = false; window.location.href = "index.html"; }, 1000);
-        return;
-      }
-      window.showCountdown({
-        title: t("Rebooting") + "…",
-        message: t("Reconnecting") + " " + t("after reboot") + "…",
-        duration: 10,
-        onComplete: () => { window.MIP_DIRTY = false; window.location.href = "index.html"; },
-      });
-    }
-
     // The eye-toggle on each password field is handled by a single delegated
     // listener in mip.shell.js (data-pw-toggle), so no per-area wiring here.
     function onPwSubmit(ev) {
@@ -204,9 +203,11 @@
       }).join("");
     }
 
-    function refreshTunerCount() {
-      const el = $("dev-tuner-count");
-      if (el) el.textContent = String(MipConfig.tunerCount(HID));
+    // Identity and size of the selected headend (the markup holds the 16-06 values).
+    function refreshDeviceInfo() {
+      [["dev-info-name", MipConfig.info(HID).name], ["dev-tuner-count", MipConfig.tunerCount(HID)],
+       ["dev-mpts-count", MipConfig.mptsCount(HID)], ["dev-ci-count", MipConfig.ciSlots(HID)]]
+        .forEach(([id, v]) => { const el = $(id); if (el) el.textContent = String(v); });
     }
 
     function refreshIpOutputBitrate() {
@@ -248,7 +249,7 @@
     loadForm();
     wireEvents();
     renderLicenses();
-    refreshTunerCount();
+    refreshDeviceInfo();
     refreshIpOutputBitrate();
   }
 
@@ -259,9 +260,7 @@
     $("neighbor-list").innerHTML = window.MIP_NEIGHBORS.map((n) =>
       `<tr><td class="font-mono">${n.ip}</td><td class="font-medium">${n.device}</td><td class="font-mono text-base-content/70">${n.inputs}</td></tr>`).join("");
 
-    function setVal(id, v)  { const el = $(id); if (el) el.value = (v == null ? "" : v); }
     function setChk(id, v)  { const el = $(id); if (el) el.checked = !!v; }
-    function getVal(id)     { const el = $(id); return el ? el.value : ""; }
     function getChk(id)     { const el = $(id); return el ? el.checked : false; }
 
     function loadForm() {
@@ -417,7 +416,6 @@
   // database (Data) — all visible at once, no article-tabs. No generic Apply bar —
   // every action here is per-button (export, import, upload, download).
   function initConfig() {
-    function getVal(id) { const el = $(id); return el ? el.value : ""; }
 
     function doExportConfigJson() {
       const cfg = MipConfig.load(HID);
@@ -827,7 +825,7 @@
   function initCam() {
     const esc = window.escapeHtml;
 
-    const SLOT_COUNT = 6;
+    const SLOT_COUNT = MipConfig.ciSlots(HID);
     const CAM_KEY = MipConfig.camKey(HID);
 
     let CI_MENUS = null;
@@ -920,7 +918,7 @@
     }
 
     let camData = null;
-    let camSlotTab = 0;          // 0 = "All", 1..6 = single CI slot
+    let camSlotTab = 0;          // 0 = "All", 1..SLOT_COUNT = single CI slot
     let ciMenuSlot = 1;
     let ciMenuPage = null;       // null = main menu, otherwise sub-key
     const expandedSvc = {};      // key "slot_tuner_sid" → expanded?
@@ -1221,6 +1219,8 @@
     function wireEvents() {
       const slotSel  = $("cam-log-slot");
       const levelSel = $("cam-log-level");
+      if (slotSel) slotSel.insertAdjacentHTML("beforeend",
+        Array.from({ length: SLOT_COUNT }, (_, i) => `<option value="${i + 1}">CI ${i + 1}</option>`).join(""));
       if (slotSel)  slotSel.addEventListener("change", filterCamLog);
       if (levelSel) levelSel.addEventListener("change", filterCamLog);
 
@@ -1284,19 +1284,6 @@
       if (!ok) return;
       if (window.addLog) window.addLog("warn", "System reboot initiated by admin");
       runRebootCountdown();
-    }
-
-    function runRebootCountdown() {
-      if (!window.showCountdown) {
-        setTimeout(() => { window.MIP_DIRTY = false; window.location.href = "index.html"; }, 1000);
-        return;
-      }
-      window.showCountdown({
-        title: t("Rebooting") + "…",
-        message: t("Reconnecting") + " " + t("after reboot") + "…",
-        duration: 10,
-        onComplete: () => { window.MIP_DIRTY = false; window.location.href = "index.html"; },
-      });
     }
 
     const btn = $("btn-reboot-now");

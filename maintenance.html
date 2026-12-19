@@ -99,7 +99,7 @@
               <table class="table table-narrow table-flat table-kv">
                 <colgroup><col class="sm:w-51"><col></colgroup>
                 <tbody>
-                  <tr><td class="text-base-content/80" data-i18n="Device name">Device name</td><td>MIP 16-06</td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="Device name">Device name</td><td id="dev-info-name">MIP 16-06</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Hardware name">Hardware name</td><td>MIP</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Hardware version">Hardware version</td><td>V465-20240515-U (IPO)</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Serial number">Serial number</td><td>8689350</td></tr>
@@ -107,8 +107,8 @@
                   <tr><td class="text-base-content/80" data-i18n="Build date">Build date</td><td>2026-03-02 14:34:47</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Remote access">Remote access</td><td data-i18n="Yes">Yes</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Tuner count">Tuner count</td><td id="dev-tuner-count">16</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="Modulator count">Modulator count</td><td>0</td></tr>
-                  <tr><td class="text-base-content/80" data-i18n="CI count">CI count</td><td>6</td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="Modulator count">Modulator count</td><td id="dev-mpts-count">16</td></tr>
+                  <tr><td class="text-base-content/80" data-i18n="CI count">CI count</td><td id="dev-ci-count">6</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Uptime">Uptime</td><td>12d 07h 41m</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="CPU temperature">CPU temperature</td><td class="text-warning" title="Elevated temperature" data-i18n-title="Elevated temperature">72 °C</td></tr>
                   <tr><td class="text-base-content/80" data-i18n="Board temperature">Board temperature</td><td>27 °C</td></tr>
@@ -707,12 +707,7 @@
               <select id="cam-log-slot" class="select w-auto flex-1 @xl:flex-none"
                       aria-label="Slot filter" data-i18n-aria-label="Slot filter">
                 <option value="all" data-i18n="All slots">All slots</option>
-                <option value="1">CI 1</option>
-                <option value="2">CI 2</option>
-                <option value="3">CI 3</option>
-                <option value="4">CI 4</option>
-                <option value="5">CI 5</option>
-                <option value="6">CI 6</option>
+                <!-- CI 1..n from MipConfig.ciSlots (mip.maintenance.js) -->
               </select>
               <select id="cam-log-level" class="select w-auto flex-1 @xl:flex-none"
                       aria-label="Log level filter" data-i18n-aria-label="Log level filter">
@@ -1038,10 +1033,10 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.config.js?v=3.0.112" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.364" defer></script>
+  <script src="./js/mip.config.js?v=3.0.113" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.365" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.106" defer></script>
-  <script src="./js/mip.maintenance.js?v=1.0.71" defer></script>
+  <script src="./js/mip.maintenance.js?v=1.0.72" defer></script>
 </body>
 </html>

@@ -1233,6 +1233,9 @@
   // "D-2 · MIP 16-06 · 192.168.0.41" for selects and titles.
   // The one short form for a device, in tables, selects and titles.
   window.headendTag = (h) => "D-" + h;   // same in every language (also stored in log texts)
+  // Short form of a tuner by running id: "T3", with several devices "D-2 · T3".
+  window.tunerTag = (id) => (window.hasMultipleHeadends() ? window.headendTag(window.MipConfig.hidOf(id)) + " · " : "") +
+    "T" + window.MipConfig.numOf(id);
 
   window.headendLabel = function (h) {
     const i = window.MipConfig.info(h);

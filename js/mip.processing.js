@@ -51,7 +51,7 @@
   const lcnSvcs = (id) => lcnCfg(id).services[numOf(id)] || [];
   const lcnService = (id, sid) => lcnSvcs(id).find((s) => s.id === +sid);
   const modeOf = (id) => lcnCfg(id).output.tstype;
-  const tunerTag = (id) => (MULTI ? window.headendTag(hidOf(id)) + " · " : "") + "T" + numOf(id);
+  const tunerTag = window.tunerTag;
   // The program table lists every headend of the current output type.
   const LIST_HES = HEADENDS.filter((h) => CFGS[h].output.tstype === TSTYPE);
   // Program rows by tuner id; the arrays are the headends' own service lists.

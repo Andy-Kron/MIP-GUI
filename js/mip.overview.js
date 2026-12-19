@@ -144,7 +144,8 @@
     // deselected or sit on a disabled tuner. Surfaced as a warning tint.
     const orphans = {};
     for (let ct = 1; ct <= MipConfig.tunerCount(h_); ct++) {
-      const tEnabled = window.MipConfig.isTunerEnabled(ct, h_);
+      const tc = mipCfg.tuners[String(ct)];
+      const tEnabled = !!tc && tc.inputSignal !== "off";
       (mipCfg.services[String(ct)] || []).forEach((s) => {
         if (!s.decrypt) return;
         if (!s.select || !tEnabled) orphans[s.decrypt] = (orphans[s.decrypt] || 0) + 1;
@@ -399,9 +400,9 @@
   });
   renderOverview();
 
-  // Re-render on cross-tab storage writes affecting our data sources.
+  // Re-render on cross-tab storage writes affecting our data sources (not the log).
   window.addEventListener("storage", (e) => {
-    if (e.key && e.key.indexOf("mip-") === 0) renderOverview();
+    if (e.key && /^mip-(tuner|cam|config|site)/.test(e.key)) renderOverview();
   });
   // Re-render on tab focus — caller may have changed config in another tab
   // (the storage event covers that) but also catches first-look-after-scan.

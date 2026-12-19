@@ -744,7 +744,7 @@ var MipConfig = (function() {
     var cam = readJson(camKey(h));
     if (cam) {
       delete cam.pidSettings;
-      localStorage.setItem(camKey(h), JSON.stringify(cam));
+      write(camKey(h), cam, 'CAM data');
     }
     var site = loadSite();
     if (site.headends.length === 1) saveSite({ headends: site.headends, externalServices: [], lcnOrder: null });
