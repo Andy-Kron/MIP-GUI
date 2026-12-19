@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.672">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.673">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -80,7 +80,7 @@
     <!-- DEVICE ============================================================ -->
     <!-- Collection area: cards stacked in task order. -->
     <section data-area="device" hidden>
-      <div class="flex flex-col gap-4 lg:gap-5">
+      <div class="flex flex-col gap-8">
 
         <!-- INFO + STATUS ==================================================== -->
         <!-- One table — identity fields (read-only, except via Device name
@@ -299,7 +299,7 @@
     <!-- NETWORK =========================================================== -->
     <!-- Collection area: cards stacked. -->
     <section data-area="network" hidden>
-      <div class="flex flex-col gap-4 lg:gap-5">
+      <div class="flex flex-col gap-8">
 
         <!-- Ethernet interfaces ============================================= -->
         <article data-sec="ethernet" class="card bg-base-100 border border-divider rounded-box">
@@ -468,7 +468,7 @@
     <!-- OUTPUT SIGNAL ===================================================== -->
     <!-- Collection area: cards stacked. -->
     <section data-area="output" hidden>
-      <div class="flex flex-col gap-4 lg:gap-5">
+      <div class="flex flex-col gap-8">
 
         <!-- OUTPUT TYPE ======================================================= -->
         <!-- TSTYPE + TS-per-IP. TSTYPE change triggers an inline "Apply & reboot"
@@ -481,10 +481,11 @@
               <div class="flex flex-col gap-4 max-w-md">
                 <fieldset class="fieldset">
                   <legend class="fieldset-legend" data-i18n="TS type">TS type</legend>
-                  <select id="tstype-sel" class="select w-full">
-                    <option value="spts" data-i18n="SPTS">SPTS</option>
-                    <option value="mpts" data-i18n="MPTS">MPTS</option>
-                  </select>
+                  <div id="tstype-join" class="join w-full" role="group" aria-label="TS type" data-i18n-aria-label="TS type">
+                    <button type="button" class="btn join-item flex-1" data-tstype="spts" data-i18n="SPTS">SPTS</button>
+                    <button type="button" class="btn join-item flex-1" data-tstype="mpts" data-i18n="MPTS">MPTS</button>
+                  </div>
+                  <input type="hidden" id="tstype-sel">
                   <p class="text-sm text-base-content/70"
                      data-i18n="SPTS: each program gets its own destination IP, typically used for IPTV. MPTS: one destination IP carries multiple programs.">
                     SPTS: each program gets its own destination IP, typically used for IPTV. MPTS: one destination IP carries multiple programs.
@@ -550,7 +551,7 @@
     <!-- DATA ============================================================== -->
     <!-- Collection area: cards stacked. -->
     <section data-area="data" hidden>
-      <div class="flex flex-col gap-4 lg:gap-5">
+      <div class="flex flex-col gap-8">
 
         <!-- DOCUMENTATION ===================================================== -->
         <!-- Exports derived from the current configuration, one row each:
@@ -634,7 +635,7 @@
     <!-- CAM ============================================================= -->
     <section data-area="cam" hidden>
       <div data-subtabs-host class="mb-4"></div>
-      <div class="flex flex-col gap-4 lg:gap-5">
+      <div class="flex flex-col gap-8">
 
         <!-- Services — per-slot descrambling table ========================== -->
         <article data-sec="services" class="card bg-base-100 border border-divider rounded-box">
@@ -817,7 +818,7 @@
 
     <!-- CONFIGURATION FILE ============================================= -->
     <section data-area="config" hidden>
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
 
         <!-- Full configuration file (re-importable). Not the same as Data ›
              Documentation's "Config as JSON" (evaluation export); the demo uses
@@ -967,9 +968,9 @@
 
   <script src="./js/mip.mock.js?v=1.0.0" defer></script>
   <script src="./js/mip.config.js?v=3.0.116" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.368" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.372" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.106" defer></script>
-  <script src="./js/mip.maintenance.js?v=1.0.74" defer></script>
+  <script src="./js/mip.maintenance.js?v=1.0.76" defer></script>
 </body>
 </html>

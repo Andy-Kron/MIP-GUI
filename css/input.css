@@ -447,7 +447,6 @@ input[type="number"]::-webkit-outer-spin-button {
   width: 0;
 }
 .countdown-timer {
-  font-family: var(--font-mono);
   color: var(--color-base-content);
 }
 

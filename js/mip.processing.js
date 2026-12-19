@@ -582,10 +582,28 @@
     all.disabled = !rows.length;
     // MPTS: transient selection for the assignment. SPTS: the checkbox is the output flag (pending until Apply).
     document.getElementById("tsp-sel-all-label").textContent = t(mpts ? "Select all visible" : "Include all visible in output");
+    // MPTS: the badge counts the whole selection (hidden rows included) and clears it on click; SPTS: plain count of the output flags.
     const count = document.getElementById("tsp-sel-count");
-    count.textContent = picked ? picked + " " + t(mpts ? "selected" : "in output") : "";
-    count.classList.toggle("hidden", !picked);
+    const shown = mpts ? selection.size : picked;
+    if (mpts && shown) {
+      const lbl = t("Clear selection");
+      count.innerHTML = shown + " " + t("selected") + ' <span class="ico ico-close ico-16" aria-hidden="true"></span>';
+      count.setAttribute("role", "button");
+      count.tabIndex = 0;
+      count.title = lbl;
+      count.setAttribute("aria-label", shown + " " + t("selected") + " — " + lbl);
+      count.onclick = window.clearSelectionUI;
+      count.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.clearSelectionUI(); } };
+      count.classList.add("cursor-pointer", "gap-1");
+    } else {
+      count.textContent = shown ? shown + " " + t(mpts ? "selected" : "in output") : "";
+      ["role", "title", "aria-label", "tabindex"].forEach((a) => count.removeAttribute(a));
+      count.onclick = count.onkeydown = null;
+      count.classList.remove("cursor-pointer", "gap-1");
+    }
+    count.classList.toggle("hidden", !shown);
     document.getElementById("tsp-own-mux").disabled = !picked;
+    document.getElementById("tsp-unassign").disabled = !selection.size;
   }
 
   window.tspSelectAllVisible = function (on) {
@@ -770,9 +788,10 @@
     for (let i = 1; i <= tuners; i++) pop += gridBtn("filterTuner", i, i, currentFilter === i);
     const label = currentFilter ? t("Tuner") + " " + currentFilter : t("Tuner");
     const n = tspFilters.count(), fl = window.escapeHtml(t("Filter"));
-    const filterBtn = `<button type="button" data-v="filter" class="btn btn-sm btn-outline btn-primary shrink-0${n ? " btn-active" : ""}"` +
+    const filterBtn = `<button type="button" data-v="filter" class="btn btn-sm shrink-0${tspBarOpen ? " md:btn-active" : ""}${n ? " max-md:btn-active" : ""}"` +
       ` title="${fl}" aria-label="${fl}" aria-expanded="${tspBarOpen}" onclick="tspFilterClick()">` +
       `<span class="ico ${n ? "ico-filter-solid" : "ico-filter"} ico-16"></span><span>${fl}</span></button>`;
+    // From md the button toggles the toolbar, so btn-active = open (the icon alone shows active filters); below md it opens the modal, btn-active = filters on.
     // Row 1: tuner label + "All" (from sm; below, the popover button) and the Filter button on the right; row 2: the chips.
     return `<div class="flex items-center gap-1">` +
       `<button type="button" class="select select-sm w-26 sm:hidden${currentFilter ? " select-warning" : ""}" popovertarget="tsp-pop-tunerbar"` +
@@ -1181,7 +1200,15 @@
   }
 
   window.clearSelectionUI = function () { clearSelection(); renderTable(); };
-  window.unassignSelection = function () {   // MPTS only
+  window.unassignSelection = async function () {   // MPTS only
+    // More than one assigned program: ask first, the assignments are lost until set again.
+    const assigned = selectedRows().filter((r) => getService(r.tN, r.sid)?.mpts).length;
+    if (assigned > 1 && !(await window.confirmDialog({
+      title: t("Remove assignments?"),
+      message: t("{n} programs will be removed from their modulators.").replace("{n}", assigned),
+      confirmText: t("Unassign"),
+      variant: "error",
+    }))) return;
     let touched = false;
     selectedRows().forEach((r) => {
       const s = getService(r.tN, r.sid);
@@ -1495,15 +1522,8 @@
     let h = '<div class="flex flex-col gap-2 px-4 py-3 border-b border-divider">';
     if (titled) h += '<h3 class="font-semibold">' + t("MPTS") + "</h3>";
     h += '<p class="text-sm text-base-content/80">' + (hasSel
-      ? t("Click a modulator to route the selection")
-      : t("Click a modulator to filter the list or to assign selected programs.")) + "</p>";
-    if (hasSel) {
-      h += '<div class="flex flex-wrap items-center gap-2">' +
-        '<span class="w-full"><span class="badge badge-soft badge-info">' + selection.size + " " + t("selected") + "</span></span>" +
-        '<button type="button" class="btn btn-ghost w-full text-sm" onclick="clearSelectionUI()">' + t("Clear selection") + "</button>" +
-        '<button type="button" class="btn btn-outline btn-error grow text-sm" onclick="unassignSelection()">' + t("Unassign") + "</button>" +
-        "</div>";
-    }
+      ? t("Click a modulator to assign the selection.")
+      : t("Click a modulator to see its programs or to assign the selected ones.")) + "</p>";
     h += "</div>";
     LIST_HES.forEach((he) => {
       const { cnt, br } = mptsLoad(he);
@@ -1656,7 +1676,7 @@
       html +=
         '<div class="join" aria-label="' + t("Tuner") + ' ' + tn.n + '">' +
         '<span class="join-item w-20 flex-none px-1 flex items-center justify-center border border-base-300 bg-base-200 text-base-content text-sm font-semibold whitespace-nowrap">' + t("Tuner") + ' ' + tn.n + "</span>" +
-        '<input type="number" id="' + idPrefix + '-pid-' + tn.n + '" class="join-item input flex-1 min-w-16" value="' + val +
+        '<input type="number" id="' + idPrefix + '-pid-' + tn.n + '" class="join-item input input-sm flex-1 min-w-16" value="' + val +
         '" min="0" max="8190" onchange="mark()">' +
         "</div>";
     });
@@ -1990,15 +2010,15 @@
       const n = x.n || x.id;
       return '<option value="' + n + '"' + (n === sel ? " selected" : "") + ">" + prefix + n + "</option>";
     }).join("");
-    const pidInput = (v) => '<input class="input font-mono w-24" type="number" placeholder="0" min="0" max="8190" value="' +
+    const pidInput = (v) => '<input class="input input-sm font-mono w-24" type="number" placeholder="0" min="0" max="8190" value="' +
       escapeHtml(v ?? "") + '" onchange="mark()">';
     const tr = document.createElement("tr");
     tr.dataset.unref = "";
     // All tuners, not just the enabled ones: a saved row keeps its tuner while that is off.
     tr.innerHTML =
-      '<td><select class="select" onchange="mark();syncTransparentLocks()">' + options(ALL_TUNERS, "T", tuner) + "</select></td>" +
+      '<td><select class="select select-sm" onchange="mark();syncTransparentLocks()">' + options(ALL_TUNERS, "T", tuner) + "</select></td>" +
       "<td>" + pidInput(pid) + "</td>" +
-      '<td><select class="select" onchange="mark()">' + options(MPTS, "M", mpts) + "</select></td>" +
+      '<td><select class="select select-sm" onchange="mark()">' + options(MPTS, "M", mpts) + "</select></td>" +
       "<td>" + pidInput(outPid) + "</td>" +
       '<td class="text-right"><button class="btn btn-ghost btn-xs btn-square text-error" aria-label="' + t("Remove") + '" title="' + t("Remove") +
       '" onclick="removeUnrefPid(this)"><span class="ico ico-trash ico-14"></span></button></td>';

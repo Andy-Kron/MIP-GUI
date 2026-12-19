@@ -182,7 +182,7 @@
     group.dataset.on = isOff ? "0" : "1";
     group.querySelectorAll("button").forEach((btn) => {
       const active = btn.dataset.on === group.dataset.on;
-      btn.classList.toggle(btn.dataset.on === "1" ? "btn-primary" : "btn-active", active);
+      btn.classList.toggle(btn.dataset.on === "1" ? "btn-secondary" : "btn-active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
   }
@@ -455,10 +455,10 @@
       },
     });
     const count = Math.max(...HEADENDS.map((h) => window.MipConfig.tunerCount(h)));
-    const btn = (n) => `<button type="button" class="btn btn-sm join-item flex-1 px-0" data-tuner="${n}" aria-pressed="false">${n}</button>`;
+    const btn = (n) => `<button type="button" class="btn btn-sm flex-1 px-0" data-tuner="${n}" aria-pressed="false">${n}</button>`;
     const nums = Array.from({ length: count }, (_, i) => i + 1);
     $("f-tuner").innerHTML = [0, 8].filter((from) => from < count)
-      .map((from) => `<div class="join w-full">${nums.slice(from, from + 8).map(btn).join("")}</div>`).join("");
+      .map((from) => `<div class="flex gap-1">${nums.slice(from, from + 8).map(btn).join("")}</div>`).join("");
 
     $("f-freq").addEventListener("input", (e) => {
       colFilter.freq = e.target.value = e.target.value.replace(/\D/g, "");

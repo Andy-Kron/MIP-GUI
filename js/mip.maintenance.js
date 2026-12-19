@@ -64,6 +64,15 @@
     dirtyCards.delete(card);
     window.MIP_DIRTY = dirtyCards.size > 0;
   }
+  // Leaving an area drops its unapplied edits: every card form is reloaded from the stored config.
+  const formResetters = [];
+  function resetUnsavedForms() {
+    if (!dirtyCards.size) return;
+    formResetters.forEach((reload) => reload());
+    document.querySelectorAll("main .input-error").forEach((el) => el.classList.remove("input-error"));
+    dirtyCards.clear();
+    window.MIP_DIRTY = false;
+  }
 
   // Form helpers shared by all areas.
   function setVal(id, v) { const el = $(id); if (el) el.value = (v == null ? "" : v); }
@@ -90,11 +99,23 @@
     let _savedTsip   = stored.output.tsip;
 
 
+    // TS type: two buttons write the hidden #tstype-sel (read by getVal); the chosen one is Secondary.
+    function paintTsType() {
+      const cur = getVal("tstype-sel");
+      document.querySelectorAll("#tstype-join [data-tstype]").forEach((btn) => {
+        const on = btn.dataset.tstype === cur;
+        btn.classList.toggle("btn-secondary", on);
+        btn.setAttribute("aria-pressed", on);
+      });
+    }
+
     function loadForm() {
-      setVal("dev-name-setting", stored.device.name);
-      setVal("tstype-sel",       stored.output.tstype);
-      setVal("tsip-sel",         stored.output.tsip);
-      setVal("cooling-sel",      stored.device.cooling);
+      const cur = MipConfig.load(HID);   // fresh: an earlier Apply has changed the stored config
+      setVal("dev-name-setting", cur.device.name);
+      setVal("tstype-sel",       cur.output.tstype);
+      paintTsType();
+      setVal("tsip-sel",         cur.output.tsip);
+      setVal("cooling-sel",      cur.device.cooling);
     }
 
     function applyF(e) {
@@ -237,6 +258,13 @@
     function wireEvents() {
       $("dev-name-setting").addEventListener("input", markCard);
       ["cooling-sel", "tstype-sel", "tsip-sel"].forEach((id) => $(id).addEventListener("change", markCard));
+      $("tstype-join").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tstype]");
+        if (!btn || btn.dataset.tstype === getVal("tstype-sel")) return;
+        setVal("tstype-sel", btn.dataset.tstype);
+        paintTsType();
+        $("tstype-sel").dispatchEvent(new Event("change"));
+      });
 
       const applyRebootBtn = $("btn-apply-reboot");
       if (applyRebootBtn) applyRebootBtn.addEventListener("click", applyAndReboot);
@@ -262,6 +290,7 @@
     }
 
     loadForm();
+    formResetters.push(loadForm);
     wireEvents();
     renderLicenses();
     refreshDeviceInfo();
@@ -423,6 +452,7 @@
     }
 
     loadForm();
+    formResetters.push(loadForm);
     wireEvents();
   }
 
@@ -1310,7 +1340,7 @@
 
     // Area rail (?area=) — mounted last so its initial showSections() runs
     // after every area's own DOM is ready.
-    if (window.renderMaintenanceAreaTabs) window.renderMaintenanceAreaTabs({});
+    if (window.renderMaintenanceAreaTabs) window.renderMaintenanceAreaTabs({ onChange: resetUnsavedForms });
 
     if (window.translatePage) window.translatePage(document.querySelector("main"));
   }

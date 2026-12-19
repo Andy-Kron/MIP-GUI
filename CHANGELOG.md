@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-19** UI-Feinschliff: Kartenabstand `gap-8` (Overview, Maintenance), Filter-Buttons und Zahnrad/Plus neutral, Umschalter nach Wirkung (Gerätezustand = Secondary, Rest `btn-active`), TS-Typ als Join, Advanced settings in `-sm` (CLAUDE.md §9.27).
+- **12-19** Processing: Auswahlzeile mit klickbarem Badge (leert die Auswahl) und „Unassign“ (Bestätigung ab zwei Programmen, rot), „Assign T >> M“; Rail ohne Zähler und Buttons; Filter-Button zeigt die offene Werkzeugzeile (`mip.processing.js`, `tsprocessing.html`).
+- **12-19** Maintenance: ein Areawechsel verwirft ungespeicherte Kartenänderungen (`resetUnsavedForms`, `mip.maintenance.js`); Gerät-Formular lädt frisch statt aus dem Stand beim Seitenstart. Warum: der gewählte TS-Typ blieb stehen, obwohl nichts gespeichert war.
 - **12-19** Code-Review umgesetzt (Schritte 1–8, Rest in `docs/REVIEW_OFFEN.md`): Geräteinfo, CI-Slots und Tuner-Kürzel folgen dem Gerätetyp; CAM, Geräte-Filter und Modulator-IDs über `MipConfig`. Warum: weniger doppelter Code, MIP 8-00 korrekt.
 - **12-19** Testdaten in `js/mip.mock.js`, Suchlauf in `scanTuner` (`mip.input.js`); Signalbalken aus Messwerten berechnet (MER-Skala DVB-C/T korrekt). Warum: Phase 6 ersetzt nur diese Stellen.
 - **12-19** Verarbeitung: ein Merkstand je Bereich (`BASE`), LCN-Reiter in `js/mip.lcn.js`, Filter von Programme/LCN/Output über `filterSet` (`mip.shell.js`), SI/PSI-Formular als `<template>` (`tsprocessing.html`). Warum: `mip.processing.js` von 4100 auf 2400 Zeilen, Verhalten unverändert.

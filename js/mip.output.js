@@ -519,7 +519,9 @@
     document.querySelectorAll("#ov-filter-modal [data-ov-name], #ov-filter-modal [data-ov-dest], #ov-filter-modal [data-ov-mode]").forEach((btn) => {
       const d = btn.dataset;
       const on = d.ovName ? ovNameFilter === d.ovName : d.ovDest ? ovDestFilter === d.ovDest : ovModeFilter === d.ovMode;
-      btn.classList.toggle("btn-primary", on);
+      // Same active look as window.syncFilterJoin.
+      btn.classList.toggle("btn-active", on);
+      btn.classList.toggle("border-warning", on);
       btn.setAttribute("aria-pressed", on);
     });
   }
@@ -1129,7 +1131,9 @@
     const mode = m.active === false ? "off" : m.proto;
     f("mode").querySelectorAll("[data-mode]").forEach((btn) => {
       const on = btn.dataset.mode === mode;
-      btn.classList.toggle("btn-primary", on);
+      // Off stays neutral, a sending mode (UDP / RTP) is Secondary.
+      btn.classList.toggle("btn-active", on && mode === "off");
+      btn.classList.toggle("btn-secondary", on && mode !== "off");
       btn.setAttribute("aria-pressed", on);
     });
     paintField(f("ip"), m.ip || "");

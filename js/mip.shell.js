@@ -1683,7 +1683,7 @@
     const sm = textFrom === "sm";
     const label = window.escapeHtml(window.t("Filter"));
     searchLabel.insertAdjacentHTML("afterend",
-      `<button type="button" data-qfilter class="btn btn-outline btn-primary ${sm ? "max-sm:btn-square" : "max-md:btn-square"}${activeCount ? " btn-active" : ""}"
+      `<button type="button" data-qfilter class="btn ${sm ? "max-sm:btn-square" : "max-md:btn-square"}${activeCount ? " btn-active" : ""}"
           title="${label}" aria-label="${label}"
           onclick="document.getElementById('${modalId}').showModal(); document.activeElement?.blur()">
         <span class="ico ${activeCount ? "ico-filter-solid" : "ico-filter"} ico-16"></span>

@@ -1349,7 +1349,7 @@ window.initLcnTab = function (ctx) {
     if (!host) return;
     host.querySelectorAll("[data-lcn-dragmode]").forEach((btn) => {
       const active = btn.getAttribute("data-lcn-dragmode") === lcnDragMode;
-      btn.className = "btn btn-sm flex-1 join-item" + (active ? " btn-primary" : " btn-ghost");
+      btn.className = "btn btn-sm flex-1 join-item" + (active ? " btn-active" : "");
     });
   }
 
