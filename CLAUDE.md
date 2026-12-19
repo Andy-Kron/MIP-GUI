@@ -439,6 +439,7 @@ Identität.
 - [ ] Light-/Dark-Visual-Audit über alle Pages
 - [ ] ARIA-Audit (Drawer, Modals, Tabs) + Focus-Trap-Verifikation
 - [ ] Performance-Profil bei 200+ Programmen
+- [ ] (niedrige Prio) Tuner-Modus „Include all“: LCN aus dem eingehenden Signal übernehmen, in der LCN-Liste schreibgeschützt (kein Nummerieren, kein Drag&Drop); vorher klären, ob die Scan-Daten die Signal-LCN enthalten
 - [ ] **Phase 6 — echte API:** REST/WebSocket-Endpoints, Live-Signalwerte,
       CSRF/Auth/Session, Zugriff auf weitere Kopfstellen (Anmeldung, CORS), CAS-Konfiguration, Firmware-/Lizenz-Upload, Passwort-Persistenz
 
