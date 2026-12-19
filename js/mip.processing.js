@@ -4020,13 +4020,8 @@
   }
   if (subtabsCtl) currentSec = subtabsCtl.getActive();
 
-  // Page-level device tabs. A device of the other output type switches the whole view
-  // (MPTS ↔ SPTS), so the type is part of the label when the types are mixed.
-  const mixedTypes = HEADENDS.some((h) => CFGS[h].output.tstype !== TSTYPE);
-  window.renderHeadendTabs({
-    container: document.getElementById("he-host"),
-    suffix: mixedTypes ? (h) => CFGS[h].output.tstype.toUpperCase() : undefined,
-  });
+  // Page-level device tabs; a device of the other output type switches the whole view (MPTS ↔ SPTS).
+  window.renderHeadendTabs({ container: document.getElementById("he-host") });
 
   // SPTS: Advanced settings belong to one headend, chosen with the tabs at the top of the modal.
   // The SI/PSI form works on the page's current device, so a tab switch reloads the page with
