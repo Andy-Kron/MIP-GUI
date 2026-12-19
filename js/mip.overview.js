@@ -130,8 +130,8 @@
     el.closest("section").hidden = withCi.length === 0;
     el.innerHTML = withCi.map((cfg) => {
       const title = multi()
-        ? `<div class="fieldset-legend">${window.escapeHtml(window.headendLabel(cfg.hid))}</div>` : "";
-      return `<div>${title}<div class="grid grid-cols-1 sm:grid-cols-3 sm:grid-rows-2 sm:grid-flow-col gap-3">${camButtons(cfg)}</div></div>`;
+        ? `<div class="fieldset-legend mb-0">${window.escapeHtml(window.headendLabel(cfg.hid))}</div>` : "";
+      return `<div class="flex flex-col gap-2">${title}<div class="grid grid-cols-1 sm:grid-cols-3 sm:grid-rows-2 sm:grid-flow-col gap-3">${camButtons(cfg)}</div></div>`;
     }).join("");
   }
 
