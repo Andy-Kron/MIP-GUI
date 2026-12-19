@@ -296,7 +296,7 @@
     <section data-sec="lcn" class="max-w-screen-xl mx-auto" hidden>
 
       <!-- Options (gear) modal: drag-mode preference (Insert/Swap). Static
-             markup, kept in sync by syncLcnGearMenu() (mip.processing.js). -->
+             markup, kept in sync by syncLcnGearMenu() (mip.lcn.js). -->
       <dialog id="ov-lcn-gear-modal" class="modal">
         <div class="modal-box max-w-sm">
           <h3 class="card-title mb-4" data-i18n="Options">Options</h3>
@@ -328,7 +328,7 @@
       <!-- Filter modal (LCN tab): replaces the Tuner/Type/Scrambled/LCN-status
            selects with one grouped picker. No Apply/Cancel — every control
            fires immediately via onchange, "Close" just closes. Controls are
-           kept in sync by lcnSyncFilterModal() (see mip.processing.js). -->
+           kept in sync by lcnSyncFilterModal() (see mip.lcn.js). -->
       <dialog id="ov-lcn-filter-modal" class="modal">
         <div class="modal-box max-w-lg">
           <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
@@ -420,7 +420,7 @@
       </dialog>
 
       <!-- Number selected…: bulk-assigns sequential LCNs to the current row
-           selection (lcnSelection in mip.processing.js), in the table's
+           selection (lcnSelection in mip.lcn.js), in the table's
            visible order. "Select all" in the action bar (respects the
            active search/funnel filter) plus this dialog covers full-list
            renumbering too — no separate range-based tool needed. -->
@@ -550,7 +550,7 @@
       </dialog>
 
       <!-- Read-only per-row info, opened from the Details column (ico-dots).
-           Populated by lcnShowDetails() in mip.processing.js. The Remove
+           Populated by lcnShowDetails() in mip.lcn.js. The Remove
            button only shows for external entries — internal rows are
            removed with the trash button of the selection row. -->
       <dialog id="ov-lcn-details-modal" class="modal">
@@ -707,6 +707,7 @@
   <script src="./js/axing.js?v=3.0.106" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.520" defer></script>
+  <script src="./js/mip.lcn.js?v=1.0.0" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.521" defer></script>
 </body>
 </html>

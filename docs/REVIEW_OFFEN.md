@@ -20,7 +20,6 @@ Kommt zuletzt, weil es das höchste Risiko hat. Vorher und nachher Speichern, Ve
 |---|---|---|
 | `mip.processing.js` (`tsp…` und `lcn…`: `ActiveFilterCount`, `ChipRow`, `SyncFilterModal`), `mip.output.js` (`ov…`) | Zähler, Chips, Zurücksetzen und Dialogabgleich der Filter gibt es dreimal. | Je Tabelle eine Filterliste, dazu eine gemeinsame Funktion. |
 | `mip.processing.js` (`renderSipsiPanel`) | Festes SI/PSI-Formular als Text in JavaScript. | Als `<template>` ins HTML, wie beim Tuner-Detail. |
-| `mip.processing.js` (LCN-Tab, ~1480 Zeilen) | LCN und Programmliste im selben IIFE (4100 Zeilen). | Nach den Zeilen oben als `js/mip.lcn.js` auslagern (eigener Fuß, eigener Merkstand); ins Deploy-Manifest. |
 
 ## Ohne Schritt
 
