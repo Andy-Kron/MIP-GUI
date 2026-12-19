@@ -1232,7 +1232,7 @@
 
   // "D-2 · MIP 16-06 · 192.168.0.41" for selects and titles.
   // The one short form for a device, in tables, selects and titles.
-  window.headendTag = (h) => window.t("D") + "-" + h;
+  window.headendTag = (h) => "D-" + h;   // same in every language (also stored in log texts)
 
   window.headendLabel = function (h) {
     const i = window.MipConfig.info(h);
