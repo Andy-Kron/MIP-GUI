@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-19** Verarbeitung: Tuner-Wechsel löscht die Auswahl im Remux-Modus; in Cross Multiplex bleibt sie, und das Modulator-Panel weist die ganze Auswahl zu, auch wenn der Filter sie ausblendet (`selectedRows`). Warum: Modulatoren waren nach dem Wechsel auf Tuner 2 alle abgedunkelt.
+- **12-19** Werkzeugleiste der Programme ab `md` per Filter-Button einblendbar; MPTS-Select heißt „M“ statt „MPTS“.
 - **12-19** Verarbeitung (`mip.processing.js`, `tsprocessing.html`): Tuner-Filter als eigene Chip-Zeile (Alle, T1–T8, T9–T16, gleich breit; unter `sm` Popover-Button); der Button „Filter“ sitzt rechts daneben und blendet ab `lg` die Werkzeugzeile (Suche + Filter) ein, darunter öffnet er das Modal. MPTS-Panel ab `lg`, Typ/Verschlüsselung ab `xl`.
 - **12-19** Breakpoints (`input.css`, `matchMedia` in den JS-Modulen): alle ab 1000 px 8 px tiefer (`lg` 63,5 rem, `xl` 79,5 rem, `2xl` 95,5 rem, Push-Sidebar 109,5 rem). Warum: maximierter Edge zieht 8 px Fensterrahmen ab, ein 1280er-Notebook bekam sonst nie `xl`.
 - **12-18** Netzwerk-Modus (`mip.processing.js`): Zuweisungen folgen nur dem gespeicherten Modus; die Netzwerk-Karte zeigt Änderungen mit einem Punkt an „Speichern“. Warum: Cross-Multiplex wirkte schon vor dem Speichern.

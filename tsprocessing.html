@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.660">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.661">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -142,7 +142,7 @@
             <!-- Toolbar = first row of the table card: borderless search + the Filter
                  button, which renderTspFilterBar() inserts directly after the search
                  label. Static markup so typing focus survives table re-renders. -->
-            <div id="tsp-toolbar" class="flex lg:hidden flex-wrap items-center gap-2 py-2 ps-1 pe-4 border-b border-divider">
+            <div id="tsp-toolbar" class="flex md:hidden flex-wrap items-center gap-2 py-2 ps-1 pe-4 border-b border-divider">
               <!-- Program-name search; twin of #ov-lcn-search, keep in sync by hand. -->
               <label class="input input-ghost input-sm flex-1 min-w-[7rem]">
                 <span class="ico ico-search ico-16 text-base-content/60"></span>
@@ -694,6 +694,6 @@
   <script src="./js/axing.js?v=3.0.106" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.497" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.502" defer></script>
 </body>
 </html>

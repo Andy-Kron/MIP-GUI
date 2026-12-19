@@ -697,15 +697,15 @@
     paintModalGrid("tsp-tunerbar", tspTunerChips());
     const search = document.getElementById("tsp-ab-search");
     if (!search) return;
-    // From lg the whole toolbar (search + controls) stays hidden until the Filter button (in the tuner row) opens it;
-    // below lg only the search shows and the button opens the modal.
-    document.getElementById("tsp-toolbar").classList.toggle("lg:hidden", !tspBarOpen);
-    renderTspToolbarSelects(search.closest("label"), { hideBar: tspBarOpen ? "max-lg:hidden" : "hidden" });
+    // From md the whole toolbar (search + controls) stays hidden until the Filter button (in the tuner row) opens it;
+    // below md only the search shows and the button opens the modal.
+    document.getElementById("tsp-toolbar").classList.toggle("md:hidden", !tspBarOpen);
+    renderTspToolbarSelects(search.closest("label"), { hideBar: tspBarOpen ? "max-md:hidden" : "hidden" });
     syncTspFilterModal();
     renderTspChipRow();
   }
   window.tspFilterClick = function () {
-    if (window.matchMedia("(min-width: 63.5rem)").matches) { tspBarOpen = !tspBarOpen; renderTspFilterBar(); }
+    if (window.matchMedia("(min-width: 48rem)").matches) { tspBarOpen = !tspBarOpen; renderTspFilterBar(); }
     else { document.getElementById("tsp-filter-modal").showModal(); document.activeElement?.blur(); }
   };
 
@@ -722,9 +722,9 @@
         grid: '<div class="flex flex-col gap-2 w-72">' + tspDeviceGrid() + "</div>" });
     }
     if (mpts) {
-      const out = outputFilter === "all" ? t("MPTS") : outputFilter === "unassigned" ? t("Unassigned")
-        : outputFilter === "assigned" ? t("Assigned") : t("MPTS") + " M" + outputFilter;
-      defs.push({ col: "out", name: t("MPTS"), cls: "w-24", active: outputFilter !== "all", label: out,
+      const out = outputFilter === "all" ? "M" : outputFilter === "unassigned" ? t("Unassigned")
+        : outputFilter === "assigned" ? t("Assigned") : "M" + outputFilter;
+      defs.push({ col: "out", name: t("MPTS"), cls: "w-32", active: outputFilter !== "all", label: out,
         grid: tspOutputGrid("grid-cols-4 w-44") });
     } else {
       defs.push({ col: "sel", name: t("Selection"), cls: "w-40", handler: "filterSelection", value: rowFilter, active: rowFilter !== "all",
@@ -962,7 +962,10 @@
   };
 
   window.filterTuner = function (n) {
-    currentFilter = +n || 0;
+    const next = +n || 0;
+    // Remux: a program only fits its own tuner's modulator, so a selection from another tuner is dropped.
+    if (next !== currentFilter && !crossMultiplexFor(heFilter || HID)) { clearSelection(); lastPick = null; }
+    currentFilter = next;
     renderTable();
   };
 
@@ -979,6 +982,10 @@
     if (selection.has(k)) selection.delete(k); else selection.add(k);
   }
   function clearSelection() { selection.clear(); }
+  // The whole selection as {tN, sid}, also rows a filter hides (e.g. picked on tuner 1, filter now on tuner 2).
+  function selectedRows() {
+    return [...selection].map((k) => { const i = k.indexOf("_"); return { tN: +k.slice(1, i), sid: +k.slice(i + 1) }; });
+  }
   let lastPick = null;   // {tN, sid} anchor for shift-range
 
   // Flat {tN,sid} list of the filtered rows in table order — shift-range,
@@ -1201,8 +1208,7 @@
   window.clearSelectionUI = function () { clearSelection(); renderTable(); };
   window.unassignSelection = function () {   // MPTS only
     let touched = false;
-    filteredRowOrder().forEach((r) => {
-      if (!isSelected(r.tN, r.sid)) return;
+    selectedRows().forEach((r) => {
       const s = getService(r.tN, r.sid);
       if (s && s.mpts) { s.mpts = 0; s.select = unassignedSelect(r.tN, r.sid); touched = true; }
     });
@@ -1553,8 +1559,7 @@
   // under the 1:1 lock only the mux of the single selected tuner (the click still
   // assigns each service to its own tuner's mux — tolerant, not blocking).
   function muxAssignable(he, muxId) {
-    const selTuners = new Set(filteredRowOrder()
-      .filter((r) => isSelected(r.tN, r.sid) && hidOf(r.tN) === he).map((r) => numOf(r.tN)));
+    const selTuners = new Set(selectedRows().filter((r) => hidOf(r.tN) === he).map((r) => numOf(r.tN)));
     if (!selTuners.size) return false;
     return crossMultiplexFor(he) || (selTuners.size === 1 && [...selTuners][0] === muxId);
   }
@@ -1574,7 +1579,7 @@
       renderTable();
       return;
     }
-    const picked = filteredRowOrder().filter((r) => isSelected(r.tN, r.sid));
+    const picked = selectedRows();
     const selected = picked.filter((r) => hidOf(r.tN) === he);
     const skipped = picked.length - selected.length;
     if (!crossMultiplexFor(he) && selected.some((r) => numOf(r.tN) !== muxId)) {
