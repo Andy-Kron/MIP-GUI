@@ -778,7 +778,6 @@
       ? "" : gridBtn("filterHeadend", 0, t("All devices"), shown === 0, "w-full");
     return all + window.deviceButtons(HEADENDS, {
       pressed: shown,
-      suffix: (h) => (tspMixed() ? " · " + CFGS[h].output.tstype.toUpperCase() : ""),
       // A second click on the pressed device shows all again.
       attrs: (h) => `onclick="filterHeadend(${h === shown ? 0 : h})"`,
     });
