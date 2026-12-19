@@ -1615,37 +1615,33 @@
   }
 
   // === SI/PSI panel ==================================================================
-  // Rendered into the [data-sipsi-body] container (Advanced settings modal) and
-  // the NIT card. One-shot render at init — form state lives in the DOM until
+  // Cloned from the sipsi-* templates into the [data-sipsi-body] container (Advanced
+  // settings modal) and the NIT card. One-shot render at init — form state lives in the DOM until
   // Apply is pressed, at which point saveSipsiToConfig writes it back to
   // CFG.sipsi.
 
-  // Small helper: a card wrapping a DaisyUI collapse-arrow section,
-  // checkbox-driven (not the tabindex/focus variant — that would collapse the
-  // section the moment focus moves from the header into a nested input).
-  // `.card` and `.collapse` must NOT sit on the same element — collapse needs
-  // to own that element's display (grid, for the checkbox/title/content
-  // layout + open/close animation); `.card`'s flex display broke it (oversized
-  // checkbox, misplaced title, header only togglable by hitting the invisible
-  // checkbox, stray border on open). Nesting collapse inside a plain card div
-  // keeps the card's themed border (input.css) without touching collapse's
-  // own layout. `.collapse-content`'s left/right padding matches the NIT
-  // card's `.card-body` --card-p breakpoint (input.css) unconditionally —
-  // same as DaisyUI's own default (always 1rem sides). Bottom padding only
-  // adds while open (peer-checked), same idiom DaisyUI itself uses for
-  // padding-bottom: unconditional top/bottom padding fights the
-  // grid-template-rows collapse animation (padding still occupies box height
-  // at 0fr), leaving a visible sliver when collapsed. No top padding ever —
-  // the title's own padding already separates it from the content below.
-  function collapseSection(title, contentHtml, id) {
-    const idAttr = id ? ' id="sipsi-collapse-' + id + '"' : "";
-    return '<div class="card bg-base-100"' + idAttr + '>' +
-      '<div class="collapse collapse-arrow">' +
-      '<input type="checkbox" class="peer">' +
-      '<div class="collapse-title font-semibold pl-4 lg:pl-6">' + title + "</div>" +
-      '<div class="collapse-content px-4 lg:px-6 peer-checked:pb-4 peer-checked:lg:pb-6">' + contentHtml + "</div>" +
-      "</div>" +
-      "</div>";
+  // Clone one of the SI/PSI templates (tsprocessing.html): markup of the other
+  // output type (data-only) is removed, the marker dropped on what stays.
+  function sipsiClone(id) {
+    const frag = document.getElementById(id).content.cloneNode(true);
+    frag.querySelectorAll("[data-only]").forEach((el) => {
+      if (el.dataset.only === TSTYPE) el.removeAttribute("data-only"); else el.remove();
+    });
+    return frag;
+  }
+
+  // A card wrapping a checkbox-driven DaisyUI collapse (not the focus variant: that
+  // closes the section when focus moves into a field). `.card` and `.collapse` sit on
+  // separate elements, collapse needs to own its element's display.
+  function collapseSection(title, content, id) {
+    const card = sipsiClone("sipsi-section-template").firstElementChild;
+    if (id) card.id = "sipsi-collapse-" + id;
+    [["title", title], ["content", content]].forEach(([slot, node]) => {
+      const el = card.querySelector('[data-slot="' + slot + '"]');
+      el.append(node);
+      el.removeAttribute("data-slot");
+    });
+    return card;
   }
 
   // 16 Tuner+PID joins ("Tuner 1"…"Tuner 16") — shared by the EIT "Custom EIT" grid and the
@@ -1667,158 +1663,49 @@
     return html;
   }
 
-  // nitEl = the Programs-tab host (above the search bar); bodyEl = the SI/PSI
-  // tab body (EIT/SDT/Unref). The NIT card renders into the Programs tab so
-  // per-modulator TSID/ONID sits next to the service→modulator assignments it
-  // derives from; every field stays getElementById-addressed, so dirty-tracking
-  // (collect/loadSipsiValues) is host-agnostic. Collapsible like the EIT card.
+  // nitEl = the Programs-tab host (above the search bar), MPTS only; bodyEl = the
+  // modal body (EIT / SDT, + Unreferenced PIDs in MPTS). Every field stays
+  // getElementById-addressed, so collect/loadSipsiValues don't care about the host.
   function renderSipsiPanel(nitEl, bodyEl) {
-    let nitHtml = "";
-    let h = "";
-
-    if (TSTYPE === "mpts") {
-      const nitInner =
-        '<p class="text-sm text-base-content/70 mb-4">' +
-        t("Set a manual Network ID to enable Cross Multiplex mode — routing programs from the same tuner to different modulators. Leave Auto for Remux mode, where each tuner maps 1:1 to its own modulator.") +
-        "</p>" +
-        '<div class="text-sm font-medium mb-2">' + t("Per-modulator TSID / ONID") + "</div>" +
-        '<div class="grid grid-cols-1 min-[576px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 w-full" id="nit-mod-grid"></div>' +
-        // Network ID + Network name — each takes 2 of the 4 columns (fills the
-        // row). Network ID uses the Auto/Fixed segmented-join idiom (hidden
-        // checkbox as state store, two buttons drive it) — see setNetIdMode().
-        // col-span gated to min-[576px] (where the grid actually has ≥2
-        // columns) so it doesn't force a phantom column at the 1-col mobile
-        // stage.
-        '<div class="grid grid-cols-1 min-[576px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 mt-4 w-full">' +
-        '<fieldset class="fieldset min-[576px]:col-span-2">' +
-        '<legend class="fieldset-legend">' + t("Network ID") + "</legend>" +
-        '<input type="checkbox" id="netid-manual" class="hidden">' +
-        '<div class="join w-full">' +
-        '<button type="button" id="netid-mode-auto" class="btn join-item flex-1" onclick="setNetIdMode(false)" data-i18n="Auto">' + t("Auto") + "</button>" +
-        '<button type="button" id="netid-mode-manual" class="btn join-item flex-1" onclick="setNetIdMode(true)" data-i18n="Manual">' + t("Manual") + "</button>" +
-        '<input type="text" inputmode="numeric" id="netid-val" class="join-item input flex-1 basis-0 min-w-18" value="Auto" min="1" max="65535" disabled oninput="validateNetId(this)" onchange="netIdChanged()">' +
-        "</div></fieldset>" +
-        '<fieldset class="fieldset min-[576px]:col-span-2">' +
-        '<legend class="fieldset-legend">' + t("Network name") + "</legend>" +
-        '<input type="text" id="net-name" class="input w-full" maxlength="30" placeholder="' + t("(from signal)") + '" oninput="sanitizeNetName(this)" onchange="mark()"></fieldset>' +
-        "</div>" +
-        // Mode badge sits where the Advanced settings trigger used to sit;
-        // the trigger moves to its own row below, right-aligned. The static
-        // below-table twin (#tsp-advanced-btn) is hidden in MPTS and only
-        // serves SPTS, where this card doesn't render.
-        '<span id="netid-mode-badge" class="badge badge-lg badge-soft badge-info mt-4">' + t("Remux mode") + "</span>" +
-        // Foot of the card: Advanced settings left, the card's own Apply right (both MPTS only).
-        '<div class="flex flex-wrap items-center justify-between gap-2 mt-4">' +
-        '<button type="button" class="btn" onclick="openSipsiModal()">' +
-        '<span class="ico ico-sliders ico-16"></span>' +
-        '<span data-i18n="Advanced settings">' + t("Advanced settings") + "</span></button>" +
-        '<div class="flex gap-2 ms-auto">' +
-        '<button type="button" class="btn btn-ghost" data-i18n="Discard" onclick="discardSipsi()">' + t("Discard") + "</button>" +
-        '<span class="indicator"><span id="tsp-sipsi-dirty" class="indicator-item pip pip-warning" hidden></span>' +
-        '<button type="button" class="btn btn-primary" data-i18n="Apply" onclick="applySipsi()">' + t("Apply") + "</button></span>" +
-        "</div>" +
-        "</div>";
-      nitHtml = collapseSection("<h3>" + t("Transport Streams and Network") + "</h3>",
-        '<div data-nit-he class="lg:hidden mb-4 empty:hidden"></div>' + nitInner);
+    const sipsi = CFG.sipsi || {};
+    if (nitEl) {
+      nitEl.replaceChildren();
+      if (TSTYPE === "mpts") {
+        const title = document.createElement("h3");
+        title.textContent = t("Transport Streams and Network");
+        nitEl.append(collapseSection(title, sipsiClone("sipsi-nit-template")));
+      }
     }
 
-    // EIT / SDT (+ Unreferenced PIDs in MPTS) — collapsible cards inside the
-    // "Advanced settings" modal on the Programs tab. EIT and SDT apply in both
-    // modes; the EIT source→modulator routing and the Unreferenced-PIDs table
-    // are MPTS-only concepts (no modulators in SPTS). Edits live in the DOM and
-    // persist via the page-wide Apply/Discard action bar.
-    const eitPids = (CFG.sipsi && CFG.sipsi.eit && CFG.sipsi.eit.tunerPids) || {};
-    const sdtPids = (CFG.sipsi && CFG.sipsi.sdt && CFG.sipsi.sdt.tunerPids) || {};
-
-    // EIT: the per-tuner "Custom EIT PID" grid and the "Tuner" source select
-    // both apply in either mode. In MPTS, the source select additionally routes
-    // one tuner's EIT schedule to a chosen modulator ("Default" = every
-    // modulator carrying that tuner's services). SPTS has no modulators, so the
-    // override target is implicit — every program currently selected for
-    // output — and there is no modulator select; instead SPTS gets its own
-    // "Combined EIT stream" block below.
-    let eitSourceOpts = '<option value="default">' + t("Default") + "</option>";
-    ALL_TUNERS.forEach((tn) => { eitSourceOpts += '<option value="t' + tn.n + '">' + t("Tuner") + ' ' + tn.n + "</option>"; });
-    let eitContent =
-      '<fieldset class="fieldset mb-4 max-w-64">' +
-      '<legend class="fieldset-legend">' + t("Tuner") + "</legend>" +
-      '<select id="eit-source" class="select w-full" onchange="onEitSourceChange()">' +
-      eitSourceOpts + "</select></fieldset>" +
-      '<p class="text-sm text-base-content/70 -mt-2 mb-4">' +
-      t("Pick a tuner here only if its transponder carries EIT for the entire program lineup, not just its own services. Default relays each tuner's own EIT.") +
-      "</p>";
-    eitContent +=
-      '<div id="eit-default-wrap">' +
-      '<div class="text-sm font-medium mb-2">' + t("Custom EIT") + "</div>" +
-      '<div class="grid grid-cols-1 min-[576px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 xl:gap-6" id="eit-pid-grid">' + tunerPidJoinsHtml("eit", eitPids, 18) + "</div>" +
-      "</div>";
+    // EIT: tuner source and per-tuner PIDs in both modes; MPTS routes the source to a
+    // modulator, SPTS sends the combined EIT of all output programs as one multicast.
+    const eit = sipsiClone("sipsi-eit-template");
+    eit.querySelector("#eit-source").innerHTML = '<option value="default">' + t("Default") + "</option>" +
+      ALL_TUNERS.map((tn) => '<option value="t' + tn.n + '">' + t("Tuner") + " " + tn.n + "</option>").join("");
+    eit.querySelector("#eit-pid-grid").innerHTML = tunerPidJoinsHtml("eit", sipsi.eit && sipsi.eit.tunerPids, 18);
     if (TSTYPE === "mpts") {
-      let eitModOpts = '<option value="default">' + t("Default") + "</option>";
-      MPTS.forEach((m) => { eitModOpts += '<option value="m' + m.id + '">M' + m.id + "</option>"; });
-      eitContent +=
-        '<div id="eit-mod-wrap" class="hidden">' +
-        '<fieldset class="fieldset max-w-64">' +
-        '<legend class="fieldset-legend">' + t("Modulator") + "</legend>" +
-        '<select id="eit-mod-override" class="select w-full" onchange="mark()">' +
-        eitModOpts + "</select></fieldset>" +
-        "</div>";
+      eit.querySelector("#eit-mod-override").innerHTML = '<option value="default">' + t("Default") + "</option>" +
+        MPTS.map((m) => '<option value="m' + m.id + '">M' + m.id + "</option>").join("");
     } else {
-      // Combined EIT stream (SPTS-only): merges the EIT of every program
-      // currently selected for output into one dedicated UDP stream, for STBs
-      // that expect a single combined EPG source instead of per-program tables.
-      // Deferred-apply setting (page-wide action bar) → checkbox, not a switch.
-      const cm = (CFG.sipsi && CFG.sipsi.eit && CFG.sipsi.eit.combinedMulticast) || {};
-      eitContent +=
-        '<div class="divider my-4"></div>' +
-        '<label class="label cursor-pointer justify-start gap-3 mb-2 whitespace-normal">' +
-        '<input type="checkbox" id="eit-combined-enabled" class="checkbox checkbox-primary" onchange="onEitCombinedToggle()">' +
-        '<span>' + t("Send combined EIT as separate multicast") + "</span></label>" +
-        '<p class="text-sm text-base-content/70 mb-4">' +
-        t("Merges the EIT of every program currently selected for output into one dedicated UDP stream.") +
-        "</p>" +
-        '<div id="eit-combined-wrap" class="hidden grid grid-cols-1 min-[576px]:grid-cols-2 gap-4 md:gap-5 max-w-md">' +
-        '<fieldset class="fieldset">' +
-        '<legend class="fieldset-legend">' + t("Destination IP") + "</legend>" +
-        '<input type="text" id="eit-combined-ip" class="input w-full font-mono" maxlength="15" ' +
-        'value="' + (cm.destIp || "") + '" placeholder="' + t("Destination IP") + '" data-i18n-placeholder="Destination IP" ' +
-        'oninput="validateEitCombinedIp(this)" onchange="mark()"></fieldset>' +
-        '<fieldset class="fieldset">' +
-        '<legend class="fieldset-legend">' + t("Dest. Port") + "</legend>" +
-        '<input type="text" id="eit-combined-port" class="input w-full font-mono" inputmode="numeric" ' +
-        'maxlength="5" minlength="4" value="' + (cm.destPort || "") + '" placeholder="1234" ' +
-        'oninput="validateEitCombinedPort(this)" onchange="mark()"></fieldset>' +
-        "</div>";
+      const cm = (sipsi.eit && sipsi.eit.combinedMulticast) || {};
+      eit.querySelector("#eit-combined-ip").value = cm.destIp || "";
+      eit.querySelector("#eit-combined-port").value = cm.destPort || "";
     }
-
-    const sdtContent =
-      '<div class="text-sm font-medium mb-2">' + t("Custom SDT PID") + "</div>" +
-      '<div class="grid grid-cols-1 min-[576px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 xl:gap-6" id="sdt-pid-grid">' + tunerPidJoinsHtml("sdt", sdtPids, 17) + "</div>";
-
-    h += collapseSection(t("EIT (Event Information Table)"), eitContent, "eit") +
-      collapseSection(t("SDT (Service Description Table)"), sdtContent);
-
+    const sdt = sipsiClone("sipsi-sdt-template");
+    sdt.querySelector("#sdt-pid-grid").innerHTML = tunerPidJoinsHtml("sdt", sipsi.sdt && sipsi.sdt.tunerPids, 17);
+    bodyEl.replaceChildren(collapseSection(t("EIT (Event Information Table)"), eit, "eit"),
+      collapseSection(t("SDT (Service Description Table)"), sdt));
     if (TSTYPE === "mpts") {
-      const unrefContent =
-        '<div class="flex items-center justify-end mb-2">' +
-        '<button class="btn btn-outline btn-primary" onclick="addUnrefPid()">' + t("+ Add") + "</button>" +
-        "</div>" +
-        '<p class="text-sm text-base-content/70 mb-2">' +
-        t("PIDs not referenced in any PMT — forwarded directly to the specified MPTS output.") +
-        "</p>" +
-        '<div class="max-h-72 overflow-auto"><table class="table table-tight" id="unref-tbl"><thead><tr>' +
-        "<th>" + t("Tuner") + "</th><th>" + t("Input PID") + "</th><th>" + t("Modulator") +
-        "</th><th>" + t("Output PID") + "</th><th></th>" +
-        '</tr></thead><tbody id="unref-tbody">' +
-        window.emptyRow(5, t("No unreferenced PIDs configured."), { compact: true, id: "unref-empty-row" }) +
-        "</tbody></table></div>";
-      h += collapseSection(t("Unreferenced PIDs"), unrefContent);
+      const unref = sipsiClone("sipsi-unref-template");
+      unref.querySelector("#unref-tbody").innerHTML =
+        window.emptyRow(5, t("No unreferenced PIDs configured."), { compact: true, id: "unref-empty-row" });
+      bodyEl.append(collapseSection(t("Unreferenced PIDs"), unref));
     }
+    if (nitEl) window.translatePage(nitEl);
+    window.translatePage(bodyEl);
 
-    if (nitEl) nitEl.innerHTML = nitHtml;
-    // In MPTS the trigger lives inside the NIT card (above); hide the static
-    // below-table twin so it doesn't appear twice. SPTS keeps the static one.
+    // In MPTS the trigger lives inside the NIT card; hide the static below-table twin.
     document.getElementById("tsp-advanced-btn")?.parentElement.classList.toggle("hidden", TSTYPE === "mpts");
-    bodyEl.innerHTML = h;
     loadSipsiValues();
     renderNitModTable();
   }

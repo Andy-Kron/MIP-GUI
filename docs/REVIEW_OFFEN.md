@@ -11,15 +11,6 @@ Testdaten stehen in `js/mip.mock.js`, der Suchlauf eines Tuners in `scanTuner` (
 werden ersetzt. `BITRATES` in `mip.config.js` bleibt als Ersatzwert, solange die SAT-DB keine Transponderrate liefert.
 Daten beim Start einmal laden und im Speicher halten. Nur Speichern, Suchlauf und Neustart werden asynchron.
 
-## Schritt 8 – Verarbeitung vereinfachen
-
-Kommt zuletzt, weil es das höchste Risiko hat. Vorher und nachher Speichern, Verwerfen und Reiterwechsel auf „Programme“,
-„LCN“ und der Netzwerk-Karte durchspielen (SPTS und MPTS, mehrere Geräte).
-
-| Wo | Problem | Lösung |
-|---|---|---|
-| `mip.processing.js` (`renderSipsiPanel`) | Festes SI/PSI-Formular als Text in JavaScript. | Als `<template>` ins HTML, wie beim Tuner-Detail. |
-
 ## Ohne Schritt
 
 Kleinere Punkte, einzeln machbar.

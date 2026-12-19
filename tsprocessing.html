@@ -45,7 +45,7 @@
     <div id="he-host" class="mb-8 max-w-screen-xl mx-auto empty:hidden"></div>
 
     <!-- Transport Streams and Network card (MPTS only) — rendered by
-         mip.processing.js (renderSipsiPanel → [data-nit-host]). Sits above the
+         mip.processing.js (renderSipsiPanel clones #sipsi-nit-template → [data-nit-host]). Sits above the
          tabs, so it is visible on Programs and LCN alike: the per-modulator
          TSID/ONID grid derives from the service→modulator assignments. Static
          host so it survives every table re-render. Empty in SPTS mode. -->
@@ -271,8 +271,103 @@
       </div>
     </section>
 
+    <!-- SI/PSI forms, cloned by renderSipsiPanel() (mip.processing.js): a collapsible
+         card per section; the NIT card goes onto the Programs tab, EIT / SDT /
+         Unreferenced PIDs into the modal below. data-only="mpts|spts" marks markup of
+         one output type; the other is removed on clone. Tuner PID fields, the
+         modulator fields and the select options are data-driven and stay in JS. -->
+    <template id="sipsi-section-template">
+      <div class="card bg-base-100">
+        <div class="collapse collapse-arrow">
+          <input type="checkbox" class="peer">
+          <div class="collapse-title font-semibold pl-4 lg:pl-6" data-slot="title"></div>
+          <div class="collapse-content px-4 lg:px-6 peer-checked:pb-4 peer-checked:lg:pb-6" data-slot="content"></div>
+        </div>
+      </div>
+    </template>
+    <template id="sipsi-nit-template">
+      <div data-nit-he class="lg:hidden mb-4 empty:hidden"></div>
+      <p class="text-sm text-base-content/70 mb-4" data-i18n="Set a manual Network ID to enable Cross Multiplex mode — routing programs from the same tuner to different modulators. Leave Auto for Remux mode, where each tuner maps 1:1 to its own modulator.">Set a manual Network ID to enable Cross Multiplex mode — routing programs from the same tuner to different modulators. Leave Auto for Remux mode, where each tuner maps 1:1 to its own modulator.</p>
+      <div class="text-sm font-medium mb-2" data-i18n="Per-modulator TSID / ONID">Per-modulator TSID / ONID</div>
+      <div class="grid grid-cols-1 min-[576px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 w-full" id="nit-mod-grid"></div>
+      <!-- Network ID + Network name, 2 of the 4 columns each. Network ID: Auto/Manual join with a
+           hidden checkbox as state store (setNetIdMode). col-span from 576px, where the grid has 2 columns. -->
+      <div class="grid grid-cols-1 min-[576px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 mt-4 w-full">
+        <fieldset class="fieldset min-[576px]:col-span-2">
+          <legend class="fieldset-legend" data-i18n="Network ID">Network ID</legend>
+          <input type="checkbox" id="netid-manual" class="hidden">
+          <div class="join w-full">
+            <button type="button" id="netid-mode-auto" class="btn join-item flex-1" onclick="setNetIdMode(false)" data-i18n="Auto">Auto</button>
+            <button type="button" id="netid-mode-manual" class="btn join-item flex-1" onclick="setNetIdMode(true)" data-i18n="Manual">Manual</button>
+            <input type="text" inputmode="numeric" id="netid-val" class="join-item input flex-1 basis-0 min-w-18" value="Auto" min="1" max="65535" disabled oninput="validateNetId(this)" onchange="netIdChanged()">
+          </div>
+        </fieldset>
+        <fieldset class="fieldset min-[576px]:col-span-2">
+          <legend class="fieldset-legend" data-i18n="Network name">Network name</legend>
+          <input type="text" id="net-name" class="input w-full" maxlength="30" placeholder="(from signal)" data-i18n-placeholder="(from signal)" oninput="sanitizeNetName(this)" onchange="mark()">
+        </fieldset>
+      </div>
+      <span id="netid-mode-badge" class="badge badge-lg badge-soft badge-info mt-4" data-i18n="Remux mode">Remux mode</span>
+      <!-- Foot of the card: Advanced settings left, the card's own Apply right. -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
+        <button type="button" class="btn" onclick="openSipsiModal()"><span class="ico ico-sliders ico-16"></span><span data-i18n="Advanced settings">Advanced settings</span></button>
+        <div class="flex gap-2 ms-auto">
+          <button type="button" class="btn btn-ghost" data-i18n="Discard" onclick="discardSipsi()">Discard</button>
+          <span class="indicator"><span id="tsp-sipsi-dirty" class="indicator-item pip pip-warning" hidden></span><button type="button" class="btn btn-primary" data-i18n="Apply" onclick="applySipsi()">Apply</button></span>
+        </div>
+      </div>
+    </template>
+    <!-- EIT: tuner source in both modes; MPTS routes a source to a modulator, SPTS has the combined EIT stream. -->
+    <template id="sipsi-eit-template">
+      <fieldset class="fieldset mb-4 max-w-64">
+        <legend class="fieldset-legend" data-i18n="Tuner">Tuner</legend>
+        <select id="eit-source" class="select w-full" onchange="onEitSourceChange()"></select>
+      </fieldset>
+      <p class="text-sm text-base-content/70 -mt-2 mb-4" data-i18n="Pick a tuner here only if its transponder carries EIT for the entire program lineup, not just its own services. Default relays each tuner's own EIT.">Pick a tuner here only if its transponder carries EIT for the entire program lineup, not just its own services. Default relays each tuner's own EIT.</p>
+      <div id="eit-default-wrap">
+        <div class="text-sm font-medium mb-2" data-i18n="Custom EIT">Custom EIT</div>
+        <div class="grid grid-cols-1 min-[576px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 xl:gap-6" id="eit-pid-grid"></div>
+      </div>
+      <div id="eit-mod-wrap" class="hidden" data-only="mpts">
+        <fieldset class="fieldset max-w-64">
+          <legend class="fieldset-legend" data-i18n="Modulator">Modulator</legend>
+          <select id="eit-mod-override" class="select w-full" onchange="mark()"></select>
+        </fieldset>
+      </div>
+      <div class="divider my-4" data-only="spts"></div>
+      <label class="label cursor-pointer justify-start gap-3 mb-2 whitespace-normal" data-only="spts"><input type="checkbox" id="eit-combined-enabled" class="checkbox checkbox-primary" onchange="onEitCombinedToggle()"><span data-i18n="Send combined EIT as separate multicast">Send combined EIT as separate multicast</span></label>
+      <p class="text-sm text-base-content/70 mb-4" data-only="spts" data-i18n="Merges the EIT of every program currently selected for output into one dedicated UDP stream.">Merges the EIT of every program currently selected for output into one dedicated UDP stream.</p>
+      <div id="eit-combined-wrap" class="hidden grid grid-cols-1 min-[576px]:grid-cols-2 gap-4 md:gap-5 max-w-md" data-only="spts">
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend" data-i18n="Destination IP">Destination IP</legend>
+          <input type="text" id="eit-combined-ip" class="input w-full font-mono" maxlength="15" placeholder="Destination IP" data-i18n-placeholder="Destination IP" oninput="validateEitCombinedIp(this)" onchange="mark()">
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend" data-i18n="Dest. Port">Dest. Port</legend>
+          <input type="text" id="eit-combined-port" class="input w-full font-mono" inputmode="numeric" maxlength="5" minlength="4" placeholder="1234" oninput="validateEitCombinedPort(this)" onchange="mark()">
+        </fieldset>
+      </div>
+    </template>
+    <template id="sipsi-sdt-template">
+      <div class="text-sm font-medium mb-2" data-i18n="Custom SDT PID">Custom SDT PID</div>
+      <div class="grid grid-cols-1 min-[576px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 xl:gap-6" id="sdt-pid-grid"></div>
+    </template>
+    <!-- MPTS only. -->
+    <template id="sipsi-unref-template">
+      <div class="flex items-center justify-end mb-2">
+        <button class="btn btn-outline btn-primary" onclick="addUnrefPid()" data-i18n="+ Add">+ Add</button>
+      </div>
+      <p class="text-sm text-base-content/70 mb-2" data-i18n="PIDs not referenced in any PMT — forwarded directly to the specified MPTS output.">PIDs not referenced in any PMT — forwarded directly to the specified MPTS output.</p>
+      <div class="max-h-72 overflow-auto">
+        <table class="table table-tight" id="unref-tbl">
+          <thead><tr><th data-i18n="Tuner">Tuner</th><th data-i18n="Input PID">Input PID</th><th data-i18n="Modulator">Modulator</th><th data-i18n="Output PID">Output PID</th><th></th></tr></thead>
+          <tbody id="unref-tbody"></tbody>
+        </table>
+      </div>
+    </template>
+
     <!-- Advanced settings modal (SI/PSI) — EIT / SDT / Unreferenced-PIDs cards
-         inline-rendered by mip.processing.js into [data-sipsi-body]. The NIT card
+         cloned from the templates above into [data-sipsi-body]. The NIT card
          renders onto the Programs tab ([data-nit-host]), not here. -->
     <dialog id="tsp-advanced-modal" class="modal">
       <div class="modal-box max-w-2xl">
@@ -708,6 +803,6 @@
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
   <script src="./js/mip.lcn.js?v=1.0.1" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.522" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.523" defer></script>
 </body>
 </html>
