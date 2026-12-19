@@ -1450,20 +1450,15 @@
 
   // Headend filter above the tables; edits of hidden headends stay in the model.
   async function setHeadendFilter(value) {
-    const select = document.querySelector("#he-filter-host select");
-    if (detail && value !== "all" && hidOf(mptsSelected) !== value && !(await confirmLeaveMpts())) {
-      if (select) select.value = String(heFilter);
-      return;
-    }
+    if (detail && value !== "all" && hidOf(mptsSelected) !== value && !(await confirmLeaveMpts())) return false;
     heFilter = value;
     localStorage.setItem("mip-headend-filter", String(value));
-    if (select) select.value = String(value);
     sptsSelection.clear();
     paintTypeBadge();
     render();
   }
   paintTypeBadge();
-  window.renderHeadendSelect({
+  window.renderHeadendTabs({
     container: document.getElementById("he-filter-host"), value: heFilter, all: true, onChange: setHeadendFilter,
   });
 

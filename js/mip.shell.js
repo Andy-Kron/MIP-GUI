@@ -1301,20 +1301,23 @@
     list.innerHTML = M.headends().map((h) =>
       tab(h, window.headendLabel(h), `<span class="font-semibold">${window.headendTag(h)}</span> · ${esc(M.info(h).name)}`, M.info(h).ip)).join("")
       + (all ? tab("all", window.t("All devices"), `<span class="font-semibold">${esc(window.t("All devices"))}</span>`, "") : "");
+    // Marks the active tab; also lets a page set it from code (list.paint).
+    list.paint = (v) => {
+      current = v;
+      list.querySelectorAll("[data-he]").forEach((b) => {
+        const on = b.dataset.he === String(v);
+        ACTIVE.forEach((c) => b.classList.toggle(c, on));
+        b.setAttribute("aria-selected", String(on));
+      });
+    };
     list.addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-he]");
       if (!btn) return;
       const next = btn.dataset.he === "all" ? "all" : +btn.dataset.he;
       if (next === current) return;
       if (onChange) {
-        // In-page switch: no reload, the caller redraws.
-        current = next;
-        list.querySelectorAll("[data-he]").forEach((b) => {
-          const on = b === btn;
-          ACTIVE.forEach((c) => b.classList.toggle(c, on));
-          b.setAttribute("aria-selected", String(on));
-        });
-        onChange(next);
+        // In-page switch: no reload, the caller redraws; returning false vetoes it.
+        if (await onChange(next) !== false) list.paint(next);
         return;
       }
       if (window.MIP_DIRTY && !(await window.confirmDiscard("Discard unsaved changes and switch the device?"))) return;

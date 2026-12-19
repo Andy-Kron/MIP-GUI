@@ -37,7 +37,8 @@
   // Column filters (not persisted); "" = off. status is a railStatus rank.
   const NO_FILTERS = { tuner: "", freq: "", pol: "", status: "" };
   let colFilter = { ...NO_FILTERS };
-  const filtersOn = () => filter !== "all" || Object.values(colFilter).some((v) => v !== "");
+  let heTabs = null;   // device tabs above the rail (set in initFilters)
+  const filtersOn = () => Object.values(colFilter).some((v) => v !== "");
   function matchesFilters(id) {
     const cfg = tunerConfigs[id];
     const { tuner, freq, pol, status } = colFilter;
@@ -446,25 +447,20 @@
 
   // === Filter row ===============================================================
   function initFilters() {
-    if (MULTI) {
-      $("f-device-wrap").hidden = false;
-      $("f-device").innerHTML = `<button type="button" class="btn btn-sm w-full" data-he="all" aria-pressed="false">${window.escapeHtml(t("All devices"))}</button>` +
-        window.deviceButtons(HEADENDS);
-    }
+    heTabs = window.renderHeadendTabs({
+      container: $("he-filter-host"), value: filter, all: true,
+      onChange: (value) => {
+        filter = value;
+        localStorage.setItem("mip-headend-filter", String(filter));
+        applyFilters();
+      },
+    });
     const count = Math.max(...HEADENDS.map((h) => window.MipConfig.tunerCount(h)));
     const btn = (n) => `<button type="button" class="btn btn-sm join-item flex-1 px-0" data-tuner="${n}" aria-pressed="false">${n}</button>`;
     const nums = Array.from({ length: count }, (_, i) => i + 1);
     $("f-tuner").innerHTML = [0, 8].filter((from) => from < count)
       .map((from) => `<div class="join w-full">${nums.slice(from, from + 8).map(btn).join("")}</div>`).join("");
 
-    $("f-device").addEventListener("click", (e) => {
-      const value = e.target.closest("button")?.dataset.he;
-      if (value === undefined) return;
-      // A second click on the pressed device shows all again.
-      filter = value === "all" || filter === +value ? "all" : +value;
-      localStorage.setItem("mip-headend-filter", String(filter));
-      applyFilters();
-    });
     $("f-freq").addEventListener("input", (e) => {
       colFilter.freq = e.target.value = e.target.value.replace(/\D/g, "");
       applyFilters();
@@ -484,8 +480,6 @@
     });
     const reset = () => {
       colFilter = { ...NO_FILTERS };
-      filter = "all";
-      localStorage.setItem("mip-headend-filter", "all");
       applyFilters();
     };
     $("f-reset").addEventListener("click", reset);
@@ -495,12 +489,6 @@
   // Mirrors the filter state into the controls and the "x of y" line.
   function paintFilters() {
     const mark = (el, on, cls) => el.classList.toggle(cls, on);
-    $("f-device").querySelectorAll("button").forEach((btn) => {
-      const on = String(filter) === btn.dataset.he;
-      btn.setAttribute("aria-pressed", String(on));
-      mark(btn, on, "btn-active");
-      mark(btn, on, "border-warning");
-    });
     $("f-freq").value = colFilter.freq;
     mark($("f-freq"), colFilter.freq !== "", "input-warning");
     for (const key of ["tuner", "pol", "status"]) {
@@ -1476,7 +1464,7 @@
     const urlTuner = parseInt(new URLSearchParams(window.location.search).get("tuner"), 10);
     if (urlTuner >= 1 && urlTuner <= window.MipConfig.tunerCount(window.MipConfig.current())) {
       const id = runId(window.MipConfig.current(), urlTuner);
-      if (!visibleIds().includes(id)) filter = "all", renderTunerList();
+      if (!visibleIds().includes(id)) filter = "all", heTabs?.paint("all"), renderTunerList();
       openDetail(id);
     }
 
@@ -1489,6 +1477,7 @@
     if (new URLSearchParams(window.location.search).get("autoscan") === "1") {
       // Every headend: an import replaces the whole installation.
       filter = "all";
+      heTabs?.paint("all");
       renderTunerList();
       const enabled = allIds().filter((id) => window.MipConfig.isTunerEnabled(numOf(id), hidOf(id)));
       const url = new URL(window.location.href);
