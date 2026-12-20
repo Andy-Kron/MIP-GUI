@@ -101,7 +101,7 @@
   const PAGE_DESCRIPTIONS = {
     "inputrf.html": "Select a tuner to configure its settings and scan its programs.",
     "tsprocessing.html": {
-      desc: "Select programs and assign them to an MPTS to include them in its output. Reorder channel numbers in LCN.",
+      desc: "Select programs by clicking them and assign them to an MPTS to include them in its output. Reorder channel numbers in LCN.",
       descSpts: "Select the programs you want to output; their destination IP and port are set on the Output page. Reorder channel numbers in LCN by dragging rows or typing them directly.",
     },
     "outputip.html": {
@@ -372,7 +372,7 @@
            — see CLAUDE.md §8 S19. -->
       <div popover id="user-menu-popover"
            style="position-anchor:--user-menu-anchor"
-           class="dropdown dropdown-end menu shadow bg-base-100 rounded-box w-48 space-y-2">
+           class="dropdown dropdown-end menu menu-sm shadow bg-base-100 rounded-box w-48 space-y-2">
         <div class="flex items-center gap-2 px-2 pt-1 text-base-content/70">
           <span class="flex-1" data-i18n="Active users">Active users</span>
           <span class="font-mono">2</span>
@@ -392,43 +392,43 @@
       </button>
       <ul popover id="settings-menu-popover"
           style="position-anchor:--settings-menu-anchor"
-          class="dropdown dropdown-end menu p-2 shadow bg-base-100 rounded-box w-56">
-        <li><button type="button" data-action-headends><span class="ico ico-muted ico-server ico-20"></span><span data-i18n="Manage devices">Manage devices</span></button></li>
-        <li><a href="${helpHref()}" target="_blank" rel="noopener"><span class="ico ico-muted ico-help ico-20"></span><span data-i18n="Help">Help</span></a></li>
+          class="dropdown dropdown-end menu menu-sm p-2 shadow bg-base-100 rounded-box w-56">
+        <li><button type="button" data-action-headends><span class="ico ico-muted ico-server ico-16"></span><span data-i18n="Manage devices">Manage devices</span></button></li>
+        <li><a href="${helpHref()}" target="_blank" rel="noopener"><span class="ico ico-muted ico-help ico-16"></span><span data-i18n="Help">Help</span></a></li>
         <li>
-          <h2 class="menu-title flex items-center gap-2">
-            <span class="ico ico-muted ico-globe ico-20"></span><span data-i18n="Language">Language</span>
+          <h2 class="menu-title text-sm flex items-center gap-2">
+            <span class="ico ico-muted ico-globe ico-16"></span><span data-i18n="Language">Language</span>
           </h2>
           <ul>
             <li><a data-set-lang="en">
               <span class="flex-1">English</span>
-              <span class="ico ico-muted ico-check ico-20 ${lang === "en" ? "" : "invisible"}"></span>
+              <span class="ico ico-muted ico-check ico-16 ${lang === "en" ? "" : "invisible"}"></span>
             </a></li>
             <li><a data-set-lang="de">
               <span class="flex-1">Deutsch</span>
-              <span class="ico ico-muted ico-check ico-20 ${lang === "de" ? "" : "invisible"}"></span>
+              <span class="ico ico-muted ico-check ico-16 ${lang === "de" ? "" : "invisible"}"></span>
             </a></li>
           </ul>
         </li>
         <li>
-          <h2 class="menu-title flex items-center gap-2">
-            <span class="ico ico-muted ico-contrast-filled ico-20" data-theme-icon aria-hidden="true"></span><span data-i18n="Theme">Theme</span>
+          <h2 class="menu-title text-sm flex items-center gap-2">
+            <span class="ico ico-muted ico-contrast-filled ico-16" data-theme-icon aria-hidden="true"></span><span data-i18n="Theme">Theme</span>
           </h2>
           <ul>
             <li><button type="button" class="group" data-set-theme="light" aria-pressed="false">
-              <span class="ico ico-muted ico-sun-filled ico-20" aria-hidden="true"></span>
+              <span class="ico ico-muted ico-sun-filled ico-16" aria-hidden="true"></span>
               <span class="flex-1" data-i18n="Light">Light</span>
-              <span class="ico ico-muted ico-check ico-20 invisible group-aria-pressed:visible" aria-hidden="true"></span>
+              <span class="ico ico-muted ico-check ico-16 invisible group-aria-pressed:visible" aria-hidden="true"></span>
             </button></li>
             <li><button type="button" class="group" data-set-theme="system" aria-pressed="false">
-              <span class="ico ico-muted ico-contrast-filled ico-20" aria-hidden="true"></span>
+              <span class="ico ico-muted ico-contrast-filled ico-16" aria-hidden="true"></span>
               <span class="flex-1" data-i18n="System">System</span>
-              <span class="ico ico-muted ico-check ico-20 invisible group-aria-pressed:visible" aria-hidden="true"></span>
+              <span class="ico ico-muted ico-check ico-16 invisible group-aria-pressed:visible" aria-hidden="true"></span>
             </button></li>
             <li><button type="button" class="group" data-set-theme="dark" aria-pressed="false">
-              <span class="ico ico-muted ico-moon-filled ico-20" aria-hidden="true"></span>
+              <span class="ico ico-muted ico-moon-filled ico-16" aria-hidden="true"></span>
               <span class="flex-1" data-i18n="Dark">Dark</span>
-              <span class="ico ico-muted ico-check ico-20 invisible group-aria-pressed:visible" aria-hidden="true"></span>
+              <span class="ico ico-muted ico-check ico-16 invisible group-aria-pressed:visible" aria-hidden="true"></span>
             </button></li>
           </ul>
         </li>

@@ -1058,11 +1058,14 @@ body {
 
 /* DaisyUI's .menu-title defaults to a small caption size at 40% dim — bump
  * to page-base (1rem) and 50% for the sidebar's top-level group headers
- * (Configuration) and the header settings popover's Language/Theme headers.
+ * (Configuration). The header settings popover's Language/Theme headers
+ * get the 50% only; their size is the text-sm utility in mip.shell.js.
  * Maintenance's sub-group titles stay native. */
+#sidebar .menu > .menu-title {
+  font-size: 1rem;
+}
 #sidebar .menu > .menu-title,
 #settings-menu-popover .menu-title {
-  font-size: 1rem;
   color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
 }
 
