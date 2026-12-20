@@ -489,16 +489,15 @@
   function paintFilters() {
     const mark = (el, on, cls) => el.classList.toggle(cls, on);
     $("f-freq").value = colFilter.freq;
-    mark($("f-freq"), colFilter.freq !== "", "input-warning");
+    mark($("f-freq"), colFilter.freq !== "", "input-info");
     for (const key of ["tuner", "pol", "status"]) {
       $("f-" + key).querySelectorAll("button").forEach((btn) => {
         const on = colFilter[key] === btn.dataset[key];
         btn.setAttribute("aria-pressed", String(on));
-        mark(btn, on, "btn-active");
-        mark(btn, on, "border-warning");
+        mark(btn, on, "btn-info");
       });
     }
-    mark($("f-open"), filtersOn(), "btn-active");
+    mark($("f-open"), filtersOn(), "btn-info");
     mark($("f-open").querySelector(".ico"), filtersOn(), "ico-filter-solid");
     mark($("f-open").querySelector(".ico"), !filtersOn(), "ico-filter");
     $("tuner-filters").hidden = !filtersOn();

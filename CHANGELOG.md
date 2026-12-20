@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-20** Aktive Filter (Select, Toggle-Buttons gefüllt `btn-info`, Chips, Suchfeld, Geräteleiste, Aktiv-Filter-Streifen) von Warning auf Info; Amber bleibt für Duplikate, Ungespeichertes, Toasts (`input.css`, `mip.shell/processing/input/output.js`, HTMLs).
+
 - **12-19** UI-Feinschliff: Kartenabstand `gap-8` (Overview, Maintenance), Filter-Buttons und Zahnrad/Plus neutral, Umschalter nach Wirkung (Gerätezustand = Secondary, Rest `btn-active`), TS-Typ als Join, Advanced settings in `-sm` (CLAUDE.md §9.27).
 - **12-19** Processing: Auswahlzeile mit klickbarem Badge (leert die Auswahl) und „Unassign“ (Bestätigung ab zwei Programmen, rot), „Assign T >> M“; Rail ohne Zähler und Buttons; Filter-Button zeigt die offene Werkzeugzeile (`mip.processing.js`, `tsprocessing.html`).
 - **12-19** Maintenance: ein Areawechsel verwirft ungespeicherte Kartenänderungen (`resetUnsavedForms`, `mip.maintenance.js`); Gerät-Formular lädt frisch statt aus dem Stand beim Seitenstart. Warum: der gewählte TS-Typ blieb stehen, obwohl nichts gespeichert war.

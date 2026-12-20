@@ -1247,7 +1247,7 @@
   // Device filter as toggle buttons (model + IP), two per row. The caller marks
   // the pressed one and handles the click on [data-he].
   window.deviceButtons = function (heads, { suffix = () => "", attrs = () => "", pressed = 0 } = {}) {
-    const btn = (h) => `<button type="button" class="btn join-item flex-1 flex-col gap-0 h-auto py-1${h === pressed ? " btn-active border-warning" : ""}" data-he="${h}" aria-pressed="${h === pressed}" title="${window.escapeHtml(window.headendTag(h))}" ${attrs(h)}>` +
+    const btn = (h) => `<button type="button" class="btn join-item flex-1 flex-col gap-0 h-auto py-1${h === pressed ? " btn-info" : ""}" data-he="${h}" aria-pressed="${h === pressed}" title="${window.escapeHtml(window.headendTag(h))}" ${attrs(h)}>` +
       `<span class="text-sm">${window.escapeHtml(window.MipConfig.model(h) + suffix(h))}</span>` +
       `<span class="text-xs font-mono font-normal">${window.escapeHtml(window.MipConfig.info(h).ip)}</span></button>`;
     return heads.map((_, i) => i % 2 ? "" : `<div class="join w-full">${heads.slice(i, i + 2).map(btn).join("")}</div>`).join("");
@@ -1629,7 +1629,7 @@
   // Dismiss chip for an active filter; clearFn is the page's global clear
   // handler name (e.g. "ovClearFilter"), kind the filter it removes.
   window.filterChip = function (label, kind, clearFn) {
-    return `<button type="button" class="badge badge-warning" onclick="${clearFn}('${kind}')">` +
+    return `<button type="button" class="badge badge-info" onclick="${clearFn}('${kind}')">` +
       window.escapeHtml(label) + ' <span aria-hidden="true">✕</span></button>';
   };
   // One filter list per table. Each filter: { kind, chip() → chip label or a falsy value
@@ -1667,7 +1667,7 @@
     if (!host) return;
     host.querySelectorAll("[" + attr + "]").forEach((btn) => {
       const active = btn.getAttribute(attr) === current;
-      btn.className = "btn btn-sm flex-1 join-item" + (active ? " btn-active border-warning" : "");
+      btn.className = "btn btn-sm flex-1 join-item" + (active ? " btn-info" : "");
     });
   };
   // Mount the standardized Filter button right after a
@@ -1679,11 +1679,11 @@
     const searchLabel = search && search.closest("label");
     if (!searchLabel) return false;
     searchLabel.parentElement.querySelectorAll("[data-qfilter]").forEach((el) => el.remove());
-    // Icon-only square button below md (textFrom "sm": below sm), icon + label above; active filters show as btn-active + solid icon.
+    // Icon-only square button below md (textFrom "sm": below sm), icon + label above; active filters show as btn-info + solid icon.
     const sm = textFrom === "sm";
     const label = window.escapeHtml(window.t("Filter"));
     searchLabel.insertAdjacentHTML("afterend",
-      `<button type="button" data-qfilter class="btn ${sm ? "max-sm:btn-square" : "max-md:btn-square"}${activeCount ? " btn-active" : ""}"
+      `<button type="button" data-qfilter class="btn ${sm ? "max-sm:btn-square" : "max-md:btn-square"}${activeCount ? " btn-info" : ""}"
           title="${label}" aria-label="${label}"
           onclick="document.getElementById('${modalId}').showModal(); document.activeElement?.blur()">
         <span class="ico ${activeCount ? "ico-filter-solid" : "ico-filter"} ico-16"></span>
@@ -1723,7 +1723,7 @@
     bar.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
     const buttons = (x) => x.join.map((e) => {
       const [v, text] = Array.isArray(e) ? e : [e, window.t(e)];
-      return `<button type="button" class="btn btn-sm join-item${x.value === v ? " btn-active border-warning" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
+      return `<button type="button" class="btn btn-sm join-item${x.value === v ? " btn-info" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
         ` aria-pressed="${x.value === v}"${x.tip ? ` title="${esc(x.tip)}"` : ""} onclick="${x.handler}('${x.value === v ? "all" : v}')">${esc(text)}</button>`;
     }).join("");
     const joinHtml = (x) => {
@@ -1731,11 +1731,11 @@
       const label = x.label ? `<span class="btn btn-sm join-item pointer-events-none bg-transparent shadow-none font-normal text-base-content/70" aria-hidden="true">${esc(x.label)}</span>` : "";
       return `<div class="join ${bp.hideBar}" data-tsp-bar role="group" aria-label="${esc(x.name)}" title="${esc(x.name)}">${label}${(x.group || [x]).map(buttons).join("")}</div>`;
     };
-    const gridHtml = (x) => `<button type="button" class="select select-sm ${bp.hideBar} ${x.cls}${x.active ? " select-warning" : ""}" data-tsp-bar data-tsp-grid data-fcol="${x.col}"` +
+    const gridHtml = (x) => `<button type="button" class="select select-sm ${bp.hideBar} ${x.cls}${x.active ? " select-info" : ""}" data-tsp-bar data-tsp-grid data-fcol="${x.col}"` +
       ` popovertarget="tsp-pop-${x.col}" style="anchor-name:--tsp-pop-${x.col}" aria-haspopup="menu" title="${esc(x.tip || x.name)}">${esc(x.label)}</button>` +
       `<div popover id="tsp-pop-${x.col}" class="dropdown menu shadow-xl bg-base-100 rounded-box p-4" style="position-anchor:--tsp-pop-${x.col}" data-tsp-bar data-fcol="${x.col}">${x.grid}</div>`;
     searchLabel.insertAdjacentHTML("afterend", defs.map((x) => x.grid ? gridHtml(x) : x.join || x.group ? joinHtml(x) :
-      `<select class="select select-sm ${bp.hideBar} ${x.cls}${x.active ? " select-warning" : ""}" data-tsp-bar data-fcol="${x.col}"` +
+      `<select class="select select-sm ${bp.hideBar} ${x.cls}${x.active ? " select-info" : ""}" data-tsp-bar data-fcol="${x.col}"` +
       ` aria-label="${esc(x.name)}" title="${esc(x.tip || x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
     defs.filter((x) => !x.join && !x.group && !x.grid).forEach((x) => { bar.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
     if (focused) bar.querySelector(`select[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });

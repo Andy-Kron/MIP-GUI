@@ -520,8 +520,7 @@
       const d = btn.dataset;
       const on = d.ovName ? ovNameFilter === d.ovName : d.ovDest ? ovDestFilter === d.ovDest : ovModeFilter === d.ovMode;
       // Same active look as window.syncFilterJoin.
-      btn.classList.toggle("btn-active", on);
-      btn.classList.toggle("border-warning", on);
+      btn.classList.toggle("btn-info", on);
       btn.setAttribute("aria-pressed", on);
     });
   }

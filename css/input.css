@@ -465,6 +465,7 @@ input[type="number"]::-webkit-outer-spin-button {
  */
 .input.input-error   { --input-color: var(--color-error);   }
 .input.input-warning { --input-color: var(--color-warning); }
+.input.input-info    { --input-color: var(--color-info);    }
 
 /* iOS Safari zooms the page when a field below 16px gets focus. daisyUI already lifts .input and
  * .textarea to 1rem on focus (touch devices on iOS only); .select and .file-input lack that rule, so
@@ -476,12 +477,12 @@ input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
-/* Active-filter cue (TS-Processing filter bar): DaisyUI tints .select-warning only
+/* Active-filter cue (TS-Processing filter bar): DaisyUI tints .select-info only
  * on focus-within, so redeclare --input-color at the element for a permanent
- * warning border while a filter is active. Program-search field gets a soft
- * warning fill while it holds a query (kept on focus too). */
-.select.select-warning { --input-color: var(--color-warning); }
-/* Program-search field: soft warning fill (10% warning over base-100 — the
+ * info border while a filter is active. Program-search field gets a soft
+ * info fill while it holds a query (kept on focus too). */
+.select.select-info { --input-color: var(--color-info); }
+/* Program-search field: soft info fill (10% info over base-100 — the
  * normal soft tint) while it holds a query; kept on focus too. */
 /* The kit's coloured-text rule for outline/soft/dash buttons does not exempt
  * :disabled, so they would keep the primary text and look enabled. */
@@ -489,11 +490,11 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* Borderless search in a table card's toolbar (Processing Programs / LCN): the
  * dark-theme field fill above must not apply to it. */
-[data-theme="axing-dark"] .input.input-ghost:not(:focus-within, .tsp-search-warn) { background-color: transparent; }
+[data-theme="axing-dark"] .input.input-ghost:not(:focus-within, .tsp-search-active) { background-color: transparent; }
 
-.input.tsp-search-warn,
-.input.tsp-search-warn:focus-within {
-  background-color: color-mix(in oklab, var(--color-warning) 10%, var(--color-base-100));
+.input.tsp-search-active,
+.input.tsp-search-active:focus-within {
+  background-color: color-mix(in oklab, var(--color-info) 10%, var(--color-base-100));
 }
 
 /* ============================================================

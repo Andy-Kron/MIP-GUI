@@ -151,7 +151,7 @@
     // Soft warning fill on the search box while it holds a query.
     const box = document.getElementById("tsp-ab-search");
     const label = box && box.closest(".input");
-    if (label) label.classList.toggle("tsp-search-warn", !!nameSearch);
+    if (label) label.classList.toggle("tsp-search-active", !!nameSearch);
     renderTable();
   };
 
@@ -727,7 +727,7 @@
       { kind: "search", chip: () => nameSearch && '"' + nameSearch + '"', clear: () => {
         nameSearch = "";
         const el = document.getElementById("tsp-ab-search");
-        if (el) { el.value = ""; el.closest(".input")?.classList.remove("tsp-search-warn"); }
+        if (el) { el.value = ""; el.closest(".input")?.classList.remove("tsp-search-active"); }
       } },
       { kind: "he", chip: () => heFilter && window.headendTag(heFilter), clear: () => { heFilter = 0; } },
       { kind: "tuner", chip: () => currentFilter && t("Tuner") + " " + currentFilter, clear: () => { currentFilter = 0; } },
@@ -768,7 +768,7 @@
   const tspMaxCi = () => Math.max(...HEADENDS.map(MipConfig.ciSlots));
   // Number filters as button grids: in the toolbar's popover and in the filter modal.
   const gridBtn = (handler, value, label, on, span = "") =>
-    `<button type="button" class="btn btn-sm px-0 ${on ? "btn-active border-warning" : ""} ${span}" data-v="${value}" aria-pressed="${on}" onclick="${handler}('${value}')">${label}</button>`;
+    `<button type="button" class="btn btn-sm px-0 ${on ? "btn-info" : ""} ${span}" data-v="${value}" aria-pressed="${on}" onclick="${handler}('${value}')">${label}</button>`;
   // Tuner filter as its own row above the toolbar: a select-look popover button below sm, from sm on chips — first line
   // "Tuner" + "All", below it groups of 8 (equal chip width in each, ~3rem min): side by side if both fit, else one group per row.
   function tspTunerChips() {
@@ -788,13 +788,17 @@
     for (let i = 1; i <= tuners; i++) pop += gridBtn("filterTuner", i, i, currentFilter === i);
     const label = currentFilter ? t("Tuner") + " " + currentFilter : t("Tuner");
     const n = tspFilters.count(), fl = window.escapeHtml(t("Filter"));
-    const filterBtn = `<button type="button" data-v="filter" class="btn btn-sm shrink-0${tspBarOpen ? " md:btn-active" : ""}${n ? " max-md:btn-active" : ""}"` +
+    // From md the toolbar holds the filters; tuner chips and search stay visible, so only the rest counts as hidden.
+    const hidden = n - (currentFilter ? 1 : 0) - (nameSearch ? 1 : 0) > 0;
+    const filterBtn = `<button type="button" data-v="filter" class="btn btn-sm shrink-0${tspBarOpen ? " md:btn-active" : hidden ? " md:btn-info" : ""}${n ? " max-md:btn-info" : ""}"` +
       ` title="${fl}" aria-label="${fl}" aria-expanded="${tspBarOpen}" onclick="tspFilterClick()">` +
-      `<span class="ico ${n ? "ico-filter-solid" : "ico-filter"} ico-16"></span><span>${fl}</span></button>`;
-    // From md the button toggles the toolbar, so btn-active = open (the icon alone shows active filters); below md it opens the modal, btn-active = filters on.
+      // Solid icon = filters on: from md only hidden ones (like the blue button), below md any.
+      `<span class="ico ico-filter-solid ico-16 ${hidden ? "" : n ? "md:hidden!" : "hidden!"}"></span>` +
+      `<span class="ico ico-filter ico-16 ${hidden ? "hidden!" : n ? "max-md:hidden!" : ""}"></span><span>${fl}</span></button>`;
+    // From md: btn-active = toolbar open, btn-info = filters active inside the closed toolbar; below md the button opens the modal, btn-info = any filter on.
     // Row 1: tuner label + "All" (from sm; below, the popover button) and the Filter button on the right; row 2: the chips.
     return `<div class="flex items-center gap-1">` +
-      `<button type="button" class="select select-sm w-26 sm:hidden${currentFilter ? " select-warning" : ""}" popovertarget="tsp-pop-tunerbar"` +
+      `<button type="button" class="select select-sm w-26 sm:hidden${currentFilter ? " select-info" : ""}" popovertarget="tsp-pop-tunerbar"` +
       ` style="anchor-name:--tsp-pop-tunerbar" aria-haspopup="menu" title="${t("Tuner")}">${label}</button>` +
       `<div popover id="tsp-pop-tunerbar" class="dropdown menu shadow-xl bg-base-100 rounded-box p-4" style="position-anchor:--tsp-pop-tunerbar">` +
       `<div class="grid gap-2 grid-cols-4 w-44">${pop}</div></div>` +
