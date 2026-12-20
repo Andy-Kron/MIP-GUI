@@ -877,14 +877,14 @@
       <tr>
         <td class="w-24">${label}</td>
         <td></td>
-        <td class="${cls} font-mono text-right w-28">${v}</td>
+        <td class="${cls} font-mono text-right w-24">${v}</td>
       </tr>
     `;
     const barRow = (label, v) => `
       <tr>
         <td class="w-24">${label}</td>
         <td class="w-full">${tbar(0, null)}</td>
-        <td class="${cls} font-mono text-right w-28">${v}</td>
+        <td class="${cls} font-mono text-right w-24">${v}</td>
       </tr>
     `;
     return signalTables(`
@@ -920,14 +920,14 @@
       <tr>
         <td class="w-24">${label}</td>
         <td class="w-full">${tbar(pct, severity)}</td>
-        <td class="${valCls} font-mono text-right w-28">${valText}</td>
+        <td class="${valCls} font-mono text-right w-24">${valText}</td>
       </tr>
     `;
     const row = (label, valCls, valText) => `
       <tr>
         <td class="w-24">${label}</td>
         <td></td>
-        <td class="${valCls || ""} font-mono text-right w-28">${valText}</td>
+        <td class="${valCls || ""} font-mono text-right w-24">${valText}</td>
       </tr>
     `;
 

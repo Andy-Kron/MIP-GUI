@@ -701,10 +701,10 @@ body {
   [data-page="output"] .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Signal parameters: the two tables sit side by side (3fr/2fr) only when the
-   card itself has 36rem of content width; otherwise stacked. Programs is
+   card itself has 30rem of content width; otherwise stacked. Programs is
    always a single stacked section (no breakpoint). */
 :is([data-page="input"], [data-page="output"]) .signal-params-grid { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-@container (min-width: 36rem) {
+@container (min-width: 30rem) {
   :is([data-page="input"], [data-page="output"]) .signal-params-grid { grid-template-columns: 3fr 2fr; gap: 1.5rem; }
 }
 /* Rail padding matches the detail card (1rem, 1.5rem from 64rem) so both
