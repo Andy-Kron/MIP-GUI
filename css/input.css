@@ -680,13 +680,14 @@ body {
    viewport. */
 :is([data-page="input"], [data-page="output"]) .rail-detail-panel { container-type: inline-size; }
 :is([data-page="input"], [data-page="output"]) .rail-detail-field-grid { grid-template-columns: minmax(0, 1fr); }
-/* 32rem / 51rem: below that a column is too narrow for "DVB-Standard | S/S2/S2X". */
+/* 32rem / 38rem: below that a column is too narrow for "DVB-Standard | S/S2/S2X". */
 @container (min-width: 32rem) {
   [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Tuner detail: three columns only where the card is really wide (under the
-   list row below 64rem); beside the list it never gets this far. */
-@container (min-width: 51rem) {
+/* Tuner detail: three columns from 38rem card content width — that is the
+   detail card beside the 36rem list at xl (80rem shell cap); with the -sm
+   controls a column (~12rem) still fits "DVB standard | S/S2/S2X". */
+@container (min-width: 38rem) {
   [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Two columns at most: the place Frequency + Polarization take in manual mode. */
   #satdb-lookup { grid-column: span 2; }
