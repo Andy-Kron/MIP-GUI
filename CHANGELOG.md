@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-20** Output Quick settings: Platzhalter `*` in „Destination IP“ lässt ein Oktett je Ausgang unverändert (z. B. `*.40.*.*`: 239.1.1.x → 239.40.1.x) (`mip.output.js`, `outputip.html`, `de.json`).
+
 - **12-20** Input: Filter „Gleicher Transponder“ im Tuner-Filter-Dialog (Frequenz + Polarisation von einem anderen Tuner genutzt, über alle Geräte) (`mip.input.js`, `inputrf.html`, `de.json`).
 
 - **12-20** Maintenance → CAM: Tab-Leiste bündig an der Karte (kein Abstand, aktiver Tab verschmilzt mit dem Rahmen) wie auf Processing (`maintenance.html`).

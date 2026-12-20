@@ -1213,6 +1213,15 @@
   }
   // Address `i` places after the start address.
   const batchIp = (i) => numToIp(window.ipToNum(batchFields().ip.value.trim()) + i);
+  // Pattern with "*" = keep that octet, e.g. "*.40.*.*" (each octet 0–255 or "*", at least one "*").
+  const isIpPattern = (v) => {
+    const p = v.trim().split(".");
+    return p.length === 4 && p.includes("*") && p.every((x) => x === "*" || (/^\d{1,3}$/.test(x) && +x <= 255));
+  };
+  const applyIpPattern = (ip, pat) => {
+    const cur = ip.split("."), p = pat.trim().split(".");
+    return cur.map((c, i) => (p[i] === "*" ? c : String(+p[i]))).join(".");
+  };
 
   // What each target is now and will be, and whether its new destination is shared.
   // "Off" keeps the protocol, like the mode field of a single output.
@@ -1225,7 +1234,10 @@
       const next = { ...now };
       if (f.mode.value) next.on = f.mode.value !== "off";
       if (next.on && f.mode.value) next.proto = f.mode.value;
-      if (window.isValidDestIp(f.ip.value)) next.ip = batchIp(f.ipMode.value === "seq" ? i : 0);
+      if (isIpPattern(f.ip.value)) {
+        // Outputs without a valid address have no octets to keep and stay as they are.
+        if (window.isValidDestIp(now.ip)) next.ip = applyIpPattern(now.ip, f.ip.value);
+      } else if (window.isValidDestIp(f.ip.value)) next.ip = batchIp(f.ipMode.value === "seq" ? i : 0);
       if (window.isValidPort(f.port.value)) next.port = +f.port.value + (f.portMode.value === "seq" ? i : 0);
       if (next.on && next.ip && next.port) counts[window.destKey(next)] = (counts[window.destKey(next)] || 0) + 1;
       return { o, now, next };
@@ -1237,6 +1249,8 @@
   // Live preview + collision warning; the fields stay untouched so typing keeps focus.
   window.refreshBatchPreview = function () {
     const plan = batchPlan(), max = 8;
+    // With a pattern every output keeps its own octets, so "Sequential" does not apply.
+    batchFields().ipMode.disabled = isIpPattern(batchFields().ip.value);
     $("ov-batch-preview").innerHTML = plan.slice(0, max).map(({ o, next, collides }) =>
       `<div class="flex items-center justify-between gap-2 tabular-nums${collides ? " text-error" : ""}">
         <span class="truncate">${window.escapeHtml(batch.name(o))}</span>
@@ -1268,7 +1282,9 @@
     const f = batchFields(), plan = batchPlan(), last = plan.length - 1;
     // A sequence has to stay valid up to its last output.
     const valid = (el) => !el.value.trim() || (el === f.ip
-      ? window.isValidDestIp(el.value) && (f.ipMode.value !== "seq" || window.isValidDestIp(batchIp(last)))
+      ? (isIpPattern(el.value)
+        ? plan.every(({ next }) => !next.ip || window.isValidDestIp(next.ip))
+        : window.isValidDestIp(el.value) && (f.ipMode.value !== "seq" || window.isValidDestIp(batchIp(last))))
       : window.isValidPort(el.value) && (f.portMode.value !== "seq" || window.isValidPort(+el.value + last)));
     if (!window.checkFields([f.ip, f.port], valid)) return;
     let touched = false;

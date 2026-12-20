@@ -258,6 +258,7 @@
   "UDP": "UDP",
   "RTP": "RTP",
   "Same for all": "Für alle gleich",
+  "Use * to keep an octet, e.g. *.40.*.*": "Mit * bleibt ein Oktett unverändert, z. B. *.40.*.*",
   "Fill rate": "Auslastung",
   "Close": "Schließen",
   "Stream details": "Stream-Details",
