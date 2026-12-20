@@ -1354,8 +1354,8 @@
         <!-- Average bitrate (read-only) -->
         <div class="text-sm text-base-content/70">${t("Average bitrate")}
           <span class="font-mono text-base-content">${(+svc.br || 0).toFixed(2)}</span> ${t("Mbps")}</div>
-        <!-- Overrides column -->
-        <div class="flex flex-col gap-3">
+        <!-- Overrides: name | SID side by side from sm -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <fieldset class="fieldset">
             <legend class="fieldset-legend">${t("Name override")}</legend>
             <input type="text" class="input input-sm w-full" maxlength="30" placeholder="${escapeHtml(svc.name)}"
