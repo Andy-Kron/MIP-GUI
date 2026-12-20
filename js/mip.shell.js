@@ -377,7 +377,7 @@
           <span class="flex-1" data-i18n="Active users">Active users</span>
           <span class="font-mono">2</span>
         </div>
-        <button type="button" class="btn btn-primary w-full" data-action-logout>
+        <button type="button" class="btn btn-sm btn-primary w-full" data-action-logout>
           <span class="ico ico-output ico-16"></span>
           <span data-i18n="Logout">Logout</span>
         </button>
@@ -506,8 +506,8 @@
           <h3 id="confirm-title"></h3>
           <p id="confirm-message" class="py-4 whitespace-pre-line"></p>
           <div class="modal-action">
-            <button id="confirm-cancel" class="btn btn-ghost"></button>
-            <button id="confirm-ok" class="btn"></button>
+            <button id="confirm-cancel" class="btn btn-sm btn-ghost"></button>
+            <button id="confirm-ok" class="btn btn-sm"></button>
           </div>
         </div>
       </dialog>
@@ -1247,7 +1247,7 @@
   // Device filter as toggle buttons (model + IP), two per row. The caller marks
   // the pressed one and handles the click on [data-he].
   window.deviceButtons = function (heads, { suffix = () => "", attrs = () => "", pressed = 0 } = {}) {
-    const btn = (h) => `<button type="button" class="btn join-item flex-1 flex-col gap-0 h-auto py-1${h === pressed ? " btn-info" : ""}" data-he="${h}" aria-pressed="${h === pressed}" title="${window.escapeHtml(window.headendTag(h))}" ${attrs(h)}>` +
+    const btn = (h) => `<button type="button" class="btn btn-sm join-item flex-1 flex-col gap-0 h-auto py-1${h === pressed ? " btn-info" : ""}" data-he="${h}" aria-pressed="${h === pressed}" title="${window.escapeHtml(window.headendTag(h))}" ${attrs(h)}>` +
       `<span class="text-sm">${window.escapeHtml(window.MipConfig.model(h) + suffix(h))}</span>` +
       `<span class="text-xs font-mono font-normal">${window.escapeHtml(window.MipConfig.info(h).ip)}</span></button>`;
     return heads.map((_, i) => i % 2 ? "" : `<div class="join w-full">${heads.slice(i, i + 2).map(btn).join("")}</div>`).join("");
@@ -1405,15 +1405,15 @@
             <fieldset class="fieldset max-w-md">
               <legend class="fieldset-legend" data-i18n="Add by IP address">Add by IP address</legend>
               <div class="join w-full">
-                <input id="he-ip" type="text" inputmode="decimal" class="input join-item flex-1 font-mono" placeholder="192.168.0.41">
-                <button id="he-ip-add" type="button" class="btn btn-primary join-item" data-i18n="Add">Add</button>
+                <input id="he-ip" type="text" inputmode="decimal" class="input input-sm join-item flex-1 font-mono" placeholder="192.168.0.41">
+                <button id="he-ip-add" type="button" class="btn btn-sm btn-primary join-item" data-i18n="Add">Add</button>
               </div>
               <p id="he-error" class="text-error" role="alert"></p>
               <p id="he-full" class="text-base-content/70" data-i18n="The list is full (4 devices)." hidden>The list is full (4 devices).</p>
             </fieldset>
           </div>
           <div class="modal-action">
-            <form method="dialog"><button class="btn" data-i18n="Close">Close</button></form>
+            <form method="dialog"><button class="btn btn-sm" data-i18n="Close">Close</button></form>
           </div>
         </div>`;
       document.body.appendChild(dlg);
@@ -1683,7 +1683,7 @@
     const sm = textFrom === "sm";
     const label = window.escapeHtml(window.t("Filter"));
     searchLabel.insertAdjacentHTML("afterend",
-      `<button type="button" data-qfilter class="btn ${sm ? "max-sm:btn-square" : "max-md:btn-square"}${activeCount ? " btn-info" : ""}"
+      `<button type="button" data-qfilter class="btn btn-sm ${sm ? "max-sm:btn-square" : "max-md:btn-square"}${activeCount ? " btn-info" : ""}"
           title="${label}" aria-label="${label}"
           onclick="document.getElementById('${modalId}').showModal(); document.activeElement?.blur()">
         <span class="ico ${activeCount ? "ico-filter-solid" : "ico-filter"} ico-16"></span>
@@ -2066,14 +2066,14 @@
       '<h3 class="text-lg font-semibold mb-4">' + tr("Session expires soon") + "</h3>" +
       '<p data-session-msg></p>' +
       '<div class="modal-action">' +
-        '<button type="button" class="btn btn-ghost" data-session-logout>' + tr("Log out now") + "</button>" +
-        '<button type="button" class="btn btn-primary" data-session-stay autofocus>' + tr("Stay logged in") + "</button>" +
+        '<button type="button" class="btn btn-sm btn-ghost" data-session-logout>' + tr("Log out now") + "</button>" +
+        '<button type="button" class="btn btn-sm btn-primary" data-session-stay autofocus>' + tr("Stay logged in") + "</button>" +
       "</div>");
     const out = () => sessionDialog("session-expired-dialog",
       '<h3 class="text-lg font-semibold mb-4">' + tr("You have been logged out") + "</h3>" +
       "<p>" + tr("Your session expired. Changes you have not applied are lost. Sign in again to continue.") + "</p>" +
       '<div class="modal-action">' +
-        '<button type="button" class="btn btn-primary" data-session-signin autofocus>' + tr("Sign in") + "</button>" +
+        '<button type="button" class="btn btn-sm btn-primary" data-session-signin autofocus>' + tr("Sign in") + "</button>" +
       "</div>");
 
     document.addEventListener("click", (e) => {

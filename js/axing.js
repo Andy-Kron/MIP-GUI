@@ -149,7 +149,7 @@ function confirmDialog({
     const okBtn = document.getElementById("confirm-ok");
     const cancelBtn = document.getElementById("confirm-cancel");
     okBtn.textContent = confirmText;
-    okBtn.className = `btn btn-${variant}`;
+    okBtn.className = `btn btn-sm btn-${variant}`;
     cancelBtn.textContent = cancelText;
     // infoOnly: purely informational dialogs (nothing to confirm/decline) hide
     // Cancel — only OK dismisses. Reset on every call so the shared dialog
