@@ -8,6 +8,11 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-21** Alle Controls auf `-sm` (außer Navigation und Discard/Apply), Header-Menüs `menu-sm` mit 16-px-Icons, Modal-/Kartentexte `text-sm`, Seitenbeschreibung `max-w-prose` (`input.css`, `mip.shell.js`, HTMLs).
+- **12-21** Processing: Filterleiste immer sichtbar, Filter-Button wie LCN, „Auswahl“/„LCN“ länger sichtbar; Output: Ausgang/Duplikate als Popover-Selects, Zähler als Badge (`mip.processing/lcn/output/shell.js`).
+- **12-21** Input-Detail-Raster 2/3/4 Spalten, Signal-Parameter ab 30 rem; Verarbeitungsmodus und SI/PSI-Raster per Container Query (`input.css`, `inputrf.html`, `tsprocessing.html`, `mip.processing.js`).
+- **12-21** Maintenance: Konfigurationsdatei einspaltig, Log-Level als unabhängige Toggles, CI-Menü so breit wie das Select, Download-Buttons `btn-soft`; Step-Nav als Outline (`maintenance.html`, `mip.maintenance.js`, `mip.shell.js`).
+
 - **12-20** Output Quick settings: Platzhalter `*` in „Destination IP“ lässt ein Oktett je Ausgang unverändert (z. B. `*.40.*.*`: 239.1.1.x → 239.40.1.x) (`mip.output.js`, `outputip.html`, `de.json`).
 
 - **12-20** Input: Filter „Gleicher Transponder“ im Tuner-Filter-Dialog (Frequenz + Polarisation von einem anderen Tuner genutzt, über alle Geräte) (`mip.input.js`, `inputrf.html`, `de.json`).
