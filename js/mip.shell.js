@@ -1083,13 +1083,13 @@
     if (!container) return null;
     if (!back && !(forward && forward.length)) return null;
     const backHtml = back
-      ? `<a href="${back.href}" class="btn btn-soft btn-primary gap-2">
+      ? `<a href="${back.href}" class="btn btn-outline btn-primary gap-2">
            <span class="ico ico-chevron-left ico-16"></span>
            <span data-i18n="${back.label}">${back.label}</span>
          </a>`
       : "";
     const forwardHtml = (forward || []).map((f) => `
-         <a href="${f.href}" class="btn btn-soft btn-primary gap-2">
+         <a href="${f.href}" class="btn btn-outline btn-primary gap-2">
            <span data-i18n="${f.label}">${f.label}</span>
            <span class="ico ico-chevron-right ico-16"></span>
          </a>`).join("");

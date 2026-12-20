@@ -1098,7 +1098,7 @@
                 '<td><span class="font-mono">' + esc(r[1]) + "</span></td></tr>";
         });
         el.innerHTML =
-          '<table class="table table-sm w-full max-w-xl mb-4"><tbody>' + kv + "</tbody></table>" +
+          '<table class="table table-sm w-full max-w-md mb-4"><tbody>' + kv + "</tbody></table>" +
           '<button type="button" class="btn btn-sm" onclick="camCiMenuBack()">' +
             '<span class="ico ico-chevron-left ico-16"></span>' +
             "<span>" + esc(t("Back")) + "</span>" +
@@ -1118,7 +1118,7 @@
           "</button>";
       });
       el.innerHTML =
-        '<div class="flex flex-col gap-2 max-w-xl">' + items + "</div>";
+        '<div class="flex flex-col gap-2 max-w-md">' + items + "</div>";
     }
 
     function renderCamLog() {
@@ -1271,15 +1271,14 @@
     }
 
     function filterLog() {
-      const level = $("log-level")?.querySelector("[aria-pressed='true']")?.dataset.v || "all";
+      // Level buttons are independent toggles; none pressed = no filter (show everything).
+      const levels = [...($("log-level")?.querySelectorAll("[aria-pressed='true']") || [])].map((b) => b.dataset.v);
+      const tags = { err: "[ERR  ]", warn: "[WARN ]", info: "[INFO ]" };
       const lines = fullLog.split("\n");
       const filtered = lines.filter((line) => {
         if (!line.trim()) return false;
-        if (level === "all")  return true;
-        if (level === "err")  return line.indexOf("[ERR  ]") !== -1;
-        if (level === "warn") return line.indexOf("[WARN ]") !== -1 || line.indexOf("[ERR  ]") !== -1;
-        if (level === "info") return line.indexOf("[INFO ]") !== -1;
-        return true;
+        if (!levels.length) return true;
+        return levels.some((v) => line.indexOf(tags[v]) !== -1);
       });
       const area = $("log-area");
       if (area) area.value = filtered.join("\n");
@@ -1305,14 +1304,13 @@
     }
 
     function wireEvents() {
-      // Toggle group: one button pressed.
+      // Independent toggles (AND-style multi-select): each level button switches itself.
       $("log-level")?.addEventListener("click", (e) => {
         const picked = e.target.closest("button");
         if (!picked) return;
-        $("log-level").querySelectorAll("button").forEach((b) => {
-          b.classList.toggle("btn-active", b === picked);
-          b.setAttribute("aria-pressed", String(b === picked));
-        });
+        const on = picked.getAttribute("aria-pressed") !== "true";
+        picked.classList.toggle("btn-info", on);
+        picked.setAttribute("aria-pressed", String(on));
         filterLog();
       });
       const logClear = $("btn-log-clear");    if (logClear) logClear.addEventListener("click", clearLogLocal);

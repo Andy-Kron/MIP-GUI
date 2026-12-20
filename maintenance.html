@@ -559,27 +559,27 @@
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Export overviews, lists and playlists of the current configuration.">Export overviews, lists and playlists of the current configuration.</p>
             <div class="grid gap-4 sm:grid-cols-[auto_1fr] sm:gap-x-4">
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-export-pdf" data-i18n="Open snapshot">Open snapshot</button>
+                <button class="btn btn-sm btn-soft btn-primary w-full h-auto py-1.5" id="btn-export-pdf" data-i18n="Open snapshot">Open snapshot</button>
                 <p class="text-base-content/80" data-i18n="Printable overview of tuners, streams and LCN in a new tab. Save it as PDF via the print dialog.">Printable overview of tuners, streams and LCN in a new tab. Save it as PDF via the print dialog.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-export-json" data-i18n="Download configuration as JSON">Download configuration as JSON</button>
+                <button class="btn btn-sm btn-soft btn-primary w-full h-auto py-1.5" id="btn-export-json" data-i18n="Download configuration as JSON">Download configuration as JSON</button>
                 <p class="text-base-content/80" data-i18n="Device configuration in JSON format for evaluation.">Device configuration in JSON format for evaluation.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-export-streams" data-i18n="Download stream list as CSV">Download stream list as CSV</button>
+                <button class="btn btn-sm btn-soft btn-primary w-full h-auto py-1.5" id="btn-export-streams" data-i18n="Download stream list as CSV">Download stream list as CSV</button>
                 <p class="text-base-content/80" data-i18n="One row per output stream with destination IP, port, SID, TSID and ONID.">One row per output stream with destination IP, port, SID, TSID and ONID.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-export-lcn" data-i18n="Download LCN list as CSV">Download LCN list as CSV</button>
+                <button class="btn btn-sm btn-soft btn-primary w-full h-auto py-1.5" id="btn-export-lcn" data-i18n="Download LCN list as CSV">Download LCN list as CSV</button>
                 <p class="text-base-content/80" data-i18n="Programs sorted by channel number (LCN) with destination IP, port and service IDs.">Programs sorted by channel number (LCN) with destination IP, port and service IDs.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-m3u-download" data-i18n="Download M3U playlist">Download M3U playlist</button>
+                <button class="btn btn-sm btn-soft btn-primary w-full h-auto py-1.5" id="btn-m3u-download" data-i18n="Download M3U playlist">Download M3U playlist</button>
                 <p class="text-base-content/80" data-i18n="Playlist of the output streams, sorted by LCN, for IPTV players.">Playlist of the output streams, sorted by LCN, for IPTV players.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-satip-download" data-i18n="Download SAT&gt;IP multicast list">Download SAT&gt;IP multicast list</button>
+                <button class="btn btn-sm btn-soft btn-primary w-full h-auto py-1.5" id="btn-satip-download" data-i18n="Download SAT&gt;IP multicast list">Download SAT&gt;IP multicast list</button>
                 <p class="text-base-content/80" data-i18n="File satip_multicast.txt for SAT&gt;IP clients. Points to the playlist on the IPTV port.">File satip_multicast.txt for SAT&gt;IP clients. Points to the playlist on the IPTV port.</p>
               </div>
             </div>
@@ -616,7 +616,7 @@
             </dl>
             </div>
             <div class="card-actions justify-start mt-4">
-              <button class="btn btn-sm btn-outline btn-primary" id="btn-satdb-web">
+              <button class="btn btn-sm btn-soft btn-primary" id="btn-satdb-web">
                 <span data-i18n="Update from AXING">Update from AXING</span>
               </button>
             </div>
@@ -813,12 +813,12 @@
 
     <!-- CONFIGURATION FILE ============================================= -->
     <section data-area="config" hidden>
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+      <div class="flex flex-col gap-8">
 
         <!-- Full configuration file (re-importable). Not the same as Data ›
              Documentation's "Config as JSON" (evaluation export); the demo uses
              one export function for both until the real API in Phase 6. -->
-        <article data-sec="export" class="card bg-base-100 border border-divider rounded-box h-full">
+        <article data-sec="export" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Export device configuration">Export device configuration</h3>
             <p class="text-sm text-base-content/80 mb-4"
@@ -842,7 +842,7 @@
         </article>
 
         <!-- Import -->
-        <article data-sec="import" class="card bg-base-100 border border-divider rounded-box h-full">
+        <article data-sec="import" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Import device configuration">Import device configuration</h3>
             <p class="text-sm text-base-content/80 mb-4"
@@ -923,7 +923,6 @@
                    to fill it. -->
               <div class="flex flex-wrap gap-2 w-full @2xl:w-auto">
               <div id="log-level" class="join w-full @2xl:w-auto" role="group" aria-label="Log level filter" data-i18n-aria-label="Log level filter">
-                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap @2xl:flex-none @2xl:px-3 btn-active" data-v="all" aria-pressed="true" data-i18n="All">All</button>
                 <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap @2xl:flex-none @2xl:px-3" data-v="info" aria-pressed="false" data-i18n="Info">Info</button>
                 <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap @2xl:flex-none @2xl:px-3" data-v="warn" aria-pressed="false" data-i18n="Warning">Warning</button>
                 <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap @2xl:flex-none @2xl:px-3" data-v="err" aria-pressed="false" data-i18n="Error">Error</button>
@@ -963,9 +962,9 @@
 
   <script src="./js/mip.mock.js?v=1.0.0" defer></script>
   <script src="./js/mip.config.js?v=3.0.117" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.379" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.380" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.107" defer></script>
-  <script src="./js/mip.maintenance.js?v=1.0.77" defer></script>
+  <script src="./js/mip.maintenance.js?v=1.0.79" defer></script>
 </body>
 </html>
