@@ -290,19 +290,19 @@
         <div class="collapse collapse-arrow">
           <input type="checkbox" class="peer">
           <div class="collapse-title font-semibold pl-4 lg:pl-6" data-slot="title"></div>
-          <div class="collapse-content px-4 lg:px-6 peer-checked:pb-4 peer-checked:lg:pb-6" data-slot="content"></div>
+          <div class="collapse-content @container px-4 lg:px-6 peer-checked:pb-4 peer-checked:lg:pb-6" data-slot="content"></div>
         </div>
       </div>
     </template>
     <template id="sipsi-nit-template">
       <div data-nit-he class="lg:hidden mb-4 empty:hidden"></div>
-      <p class="text-sm text-base-content/70 mb-4" data-i18n="Set a manual Network ID to enable Cross Multiplex mode — routing programs from the same tuner to different modulators. Leave Auto for Remux mode, where each tuner maps 1:1 to its own modulator.">Set a manual Network ID to enable Cross Multiplex mode — routing programs from the same tuner to different modulators. Leave Auto for Remux mode, where each tuner maps 1:1 to its own modulator.</p>
+      <p class="max-w-prose text-pretty text-sm text-base-content/70 mb-4" data-i18n="Set a manual Network ID to enable Cross Multiplex mode — routing programs from the same tuner to different modulators. Leave Auto for Remux mode, where each tuner maps 1:1 to its own modulator.">Set a manual Network ID to enable Cross Multiplex mode — routing programs from the same tuner to different modulators. Leave Auto for Remux mode, where each tuner maps 1:1 to its own modulator.</p>
       <div class="text-sm font-medium mb-2" data-i18n="Per-modulator TSID / ONID">Per-modulator TSID / ONID</div>
-      <div class="grid grid-cols-1 min-[576px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 w-full" id="nit-mod-grid"></div>
+      <div class="grid grid-cols-1 @min-[24rem]:grid-cols-2 @min-[48rem]:grid-cols-4 gap-4 w-full" id="nit-mod-grid"></div>
       <!-- Network ID + Network name, 2 of the 4 columns each. Network ID: Auto/Manual join with a
-           hidden checkbox as state store (setNetIdMode). col-span from 576px, where the grid has 2 columns. -->
-      <div class="grid grid-cols-1 min-[576px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 mt-4 w-full">
-        <fieldset class="fieldset min-[576px]:col-span-2">
+           hidden checkbox as state store (setNetIdMode). col-span from a 24rem container, where the grid has 2 columns (container queries on the collapse content, not the viewport). -->
+      <div class="grid grid-cols-1 @min-[24rem]:grid-cols-2 @min-[48rem]:grid-cols-4 gap-4 mt-4 w-full">
+        <fieldset class="fieldset @min-[24rem]:col-span-2">
           <legend class="fieldset-legend" data-i18n="Network ID">Network ID</legend>
           <input type="checkbox" id="netid-manual" class="hidden">
           <div class="join w-full">
@@ -311,7 +311,7 @@
             <input type="text" inputmode="numeric" id="netid-val" class="join-item input input-sm flex-1 basis-0 min-w-18" value="Auto" min="1" max="65535" disabled oninput="validateNetId(this)" onchange="netIdChanged()">
           </div>
         </fieldset>
-        <fieldset class="fieldset min-[576px]:col-span-2">
+        <fieldset class="fieldset @min-[24rem]:col-span-2">
           <legend class="fieldset-legend" data-i18n="Network name">Network name</legend>
           <input type="text" id="net-name" class="input input-sm w-full" maxlength="30" placeholder="(from signal)" data-i18n-placeholder="(from signal)" oninput="sanitizeNetName(this)" onchange="mark()">
         </fieldset>
@@ -335,7 +335,7 @@
       <p class="text-sm text-base-content/70 -mt-2 mb-4" data-i18n="Pick a tuner here only if its transponder carries EIT for the entire program lineup, not just its own services. Default relays each tuner's own EIT.">Pick a tuner here only if its transponder carries EIT for the entire program lineup, not just its own services. Default relays each tuner's own EIT.</p>
       <div id="eit-default-wrap">
         <div class="text-sm font-medium mb-2" data-i18n="Custom EIT">Custom EIT</div>
-        <div class="grid grid-cols-1 min-[576px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 xl:gap-6" id="eit-pid-grid"></div>
+        <div class="grid grid-cols-1 @min-[24rem]:grid-cols-2 @min-[40rem]:grid-cols-4 gap-4" id="eit-pid-grid"></div>
       </div>
       <div id="eit-mod-wrap" class="hidden" data-only="mpts">
         <fieldset class="fieldset max-w-64">
@@ -346,7 +346,7 @@
       <div class="divider my-4" data-only="spts"></div>
       <label class="label cursor-pointer justify-start gap-3 mb-2 whitespace-normal" data-only="spts"><input type="checkbox" id="eit-combined-enabled" class="checkbox checkbox-sm checkbox-primary" onchange="onEitCombinedToggle()"><span data-i18n="Send combined EIT as separate multicast">Send combined EIT as separate multicast</span></label>
       <p class="text-sm text-base-content/70 mb-4" data-only="spts" data-i18n="Merges the EIT of every program currently selected for output into one dedicated UDP stream.">Merges the EIT of every program currently selected for output into one dedicated UDP stream.</p>
-      <div id="eit-combined-wrap" class="hidden grid grid-cols-1 min-[576px]:grid-cols-2 gap-4 md:gap-5 max-w-md" data-only="spts">
+      <div id="eit-combined-wrap" class="hidden grid grid-cols-1 @min-[24rem]:grid-cols-2 gap-4 max-w-md" data-only="spts">
         <fieldset class="fieldset">
           <legend class="fieldset-legend" data-i18n="Destination IP">Destination IP</legend>
           <input type="text" id="eit-combined-ip" class="input input-sm w-full font-mono" maxlength="15" placeholder="Destination IP" data-i18n-placeholder="Destination IP" oninput="validateEitCombinedIp(this)" onchange="mark()">
@@ -359,7 +359,7 @@
     </template>
     <template id="sipsi-sdt-template">
       <div class="text-sm font-medium mb-2" data-i18n="Custom SDT PID">Custom SDT PID</div>
-      <div class="grid grid-cols-1 min-[576px]:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 xl:gap-6" id="sdt-pid-grid"></div>
+      <div class="grid grid-cols-1 @min-[24rem]:grid-cols-2 @min-[40rem]:grid-cols-4 gap-4" id="sdt-pid-grid"></div>
     </template>
     <!-- MPTS only. -->
     <template id="sipsi-unref-template">
