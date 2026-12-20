@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.692">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.693">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -96,7 +96,7 @@
           <div class="card-body">
             <h3 class="card-title" data-i18n="Device info">Device info</h3>
             <div class="overflow-x-auto">
-              <table class="table table-narrow table-flat table-kv">
+              <table class="table table-narrow table-flat table-kv text-sm">
                 <colgroup><col class="sm:w-51"><col></colgroup>
                 <tbody>
                   <tr><td class="text-base-content/80" data-i18n="Device name">Device name</td><td id="dev-info-name">MIP 16-06</td></tr>
@@ -133,7 +133,7 @@
             <h3 class="card-title" data-i18n="Update">Update</h3>
             <p class="text-base text-base-content/80 mb-4" data-i18n="Upload new firmware to the device.">Upload new firmware to the device.</p>
             <div class="flex flex-col gap-4">
-              <dl class="kv-fixed">
+              <dl class="kv-fixed text-sm">
                 <dt class="text-base-content/80" data-i18n="Current version">Current version</dt>
                 <dd class="font-mono" data-dev="firmware"></dd>
                 <dt class="text-base-content/80" data-i18n="Build date">Build date</dt>
@@ -607,7 +607,7 @@
                data-i18n-html="The web update depends on the AXING server allowing cross-origin requests and may fail depending on where this app is hosted. If it fails, download the file directly from this URL and place it in the satdb/ folder.">
               The web update depends on the AXING server allowing cross-origin requests and may fail depending on where this app is hosted. If it fails, download the file directly from <a href="https://satdb.axing.com/page_files/sat_db_compressed.json" target="_blank" rel="noopener" class="link link-hover">this URL</a> and place it in the satdb/ folder.
             </p>
-            <dl class="kv-fixed">
+            <dl class="kv-fixed text-sm">
               <dt class="text-base-content/80" data-i18n="Database date">Database date</dt>
               <dd class="font-mono" id="satdb-date">Loading…</dd>
 
@@ -897,7 +897,7 @@
           <h3 class="card-title" data-i18n="Licenses">Licenses</h3>
           <p class="text-base text-base-content/80 mb-4" data-i18n="View all device features and licenses and apply a license file.">View all device features and licenses and apply a license file.</p>
           <div class="flex flex-col gap-4">
-            <dl class="kv-fixed" id="lic-list"></dl>
+            <dl class="kv-fixed text-sm" id="lic-list"></dl>
             <input type="file" id="lic-file" class="file-input file-input-sm w-full max-w-md" accept=".lic,.key"
                    aria-label="License file" data-i18n-aria-label="License file">
           </div>

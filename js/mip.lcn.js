@@ -11,7 +11,7 @@ window.initLcnTab = function (ctx) {
   "use strict";
 
   const {
-    BAR_BP, COL_MD, COL_XL, HEADENDS, LCN_TUNERS, MULTI, SITE, camSlotsOf, gridBtn, hidOf, lcnCfg, lcnService, lcnSvcs,
+    BAR_BP, COL_MD, HEADENDS, LCN_TUNERS, MULTI, SITE, camSlotsOf, gridBtn, hidOf, lcnCfg, lcnService, lcnSvcs,
     mark, modeOf, numOf, refreshActionBar, renderBarFilters, renderLockIcon, tunerTag,
   } = ctx;
 
@@ -1069,10 +1069,10 @@ window.initLcnTab = function (ctx) {
             ${t("Program name")}${window.sortIndicator(lcnSort, "name")}
           </span>
         </th>
-        <th class="th-sort ${COL_XL}" onclick="lcnSortBy('type')">
+        <th class="th-sort ${COL_MD}" onclick="lcnSortBy('type')">
           <span class="inline-flex items-center gap-1">${t("Type")}${window.sortIndicator(lcnSort, "type")}</span>
         </th>
-        <th class="${COL_XL}">${t("Encrypt")}</th>
+        <th class="${COL_MD}">${t("Encrypt")}</th>
         <th></th>
       </tr>`);
   }
@@ -1157,12 +1157,12 @@ window.initLcnTab = function (ctx) {
             <div class="flex flex-col min-w-0">
               <span class="text-sm font-semibold truncate max-w-80">${window.escapeHtml(window.svcName(svc))}</span>
               ${isGone ? `<span class="text-sm">${t("Not available")}</span>` : ""}
-              <span class="xl:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span>${isExt ? "" : " · " + window.svcCryptMeta(svc).label}</span>
+              <span class="md:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span>${isExt ? "" : " · " + window.svcCryptMeta(svc).label}</span>
             </div>
           </div>
         </td>
-        <td class="${COL_XL}">${typeCell}</td>
-        <td class="${COL_XL}">${cryptCell}</td>
+        <td class="${COL_MD}">${typeCell}</td>
+        <td class="${COL_MD}">${cryptCell}</td>
         <td>${detailsBtn}</td>
       </tr>`;
   }
