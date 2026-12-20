@@ -131,7 +131,7 @@
         <article data-sec="update" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Update">Update</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Upload new firmware to the device.">Upload new firmware to the device.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Upload new firmware to the device.">Upload new firmware to the device.</p>
             <div class="flex flex-col gap-4">
               <dl class="kv-fixed text-sm">
                 <dt class="text-base-content/80" data-i18n="Current version">Current version</dt>
@@ -161,7 +161,7 @@
         <article data-sec="name" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Device name (custom)">Device name (custom)</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Override the device name shown in the footer and on the network.">Override the device name shown in the footer and on the network.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Override the device name shown in the footer and on the network.">Override the device name shown in the footer and on the network.</p>
             <fieldset class="fieldset max-w-md">
               <legend class="fieldset-legend" data-i18n="Name">Name</legend>
               <input type="text" id="dev-name-setting"
@@ -177,7 +177,7 @@
         <article data-sec="cooling" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Cooling">Cooling</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Set the fan speed mode.">Set the fan speed mode.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Set the fan speed mode.">Set the fan speed mode.</p>
 
             <div class="flex flex-col gap-4 max-w-md">
               <fieldset class="fieldset">
@@ -203,7 +203,7 @@
         <article data-sec="password" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Change password">Change password</h3>
-            <p class="text-base text-base-content/80 mb-4"
+            <p class="text-sm text-base-content/80 mb-4"
                data-i18n="Choose a strong password to protect access to the device.">
               Choose a strong password to protect access to the device.
             </p>
@@ -283,7 +283,7 @@
         <article class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Reboot">Reboot</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Reboot the device after confirming — this interrupts all active streams.">Reboot the device after confirming — this interrupts all active streams.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Reboot the device after confirming — this interrupts all active streams.">Reboot the device after confirming — this interrupts all active streams.</p>
             <div class="card-actions justify-start">
               <button class="btn btn-sm btn-warning" id="btn-reboot-now">
                 <span class="ico ico-refresh ico-16"></span>
@@ -305,7 +305,7 @@
         <article data-sec="ethernet" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Ethernet interfaces">Ethernet interfaces</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Configure IP mode and addressing for ETH1 and ETH2 independently.">Configure IP mode and addressing for ETH1 and ETH2 independently.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Configure IP mode and addressing for ETH1 and ETH2 independently.">Configure IP mode and addressing for ETH1 and ETH2 independently.</p>
 
             <div class="overflow-x-auto">
               <table id="net-eth-table" class="table table-tight">
@@ -320,16 +320,10 @@
                   <tr>
                     <td data-i18n="Link">Link</td>
                     <td>
-                      <span class="inline-flex items-center gap-1.5">
-                        <span class="pip pip-success pip-pulse"></span>
-                        <span data-i18n="Up">Up</span>
-                      </span>
+                      <span class="badge badge-soft badge-success" data-i18n="Up">Up</span>
                     </td>
                     <td>
-                      <span class="inline-flex items-center gap-1.5">
-                        <span class="pip pip-success pip-pulse"></span>
-                        <span data-i18n="Up">Up</span>
-                      </span>
+                      <span class="badge badge-soft badge-success" data-i18n="Up">Up</span>
                     </td>
                   </tr>
                   <tr>
@@ -396,7 +390,7 @@
         <article data-sec="snmp" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="SNMP">SNMP</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Configure SNMP agent settings for network monitoring.">Configure SNMP agent settings for network monitoring.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Configure SNMP agent settings for network monitoring.">Configure SNMP agent settings for network monitoring.</p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               <fieldset class="fieldset">
@@ -441,7 +435,7 @@
         <article data-sec="neighbors" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Neighbor devices">Neighbor devices</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Other AXING devices detected in the same subnet — read-only.">Other AXING devices detected in the same subnet — read-only.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Other AXING devices detected in the same subnet — read-only.">Other AXING devices detected in the same subnet — read-only.</p>
 
             <div class="overflow-x-auto">
               <table class="table table-narrow table-flat">
@@ -477,7 +471,7 @@
         <article class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Output type">Output type</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Set the TS type and TS-packets-per-IP — both require a reboot to take effect.">Set the TS type and TS-packets-per-IP — both require a reboot to take effect.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Set the TS type and TS-packets-per-IP — both require a reboot to take effect.">Set the TS type and TS-packets-per-IP — both require a reboot to take effect.</p>
               <div class="flex flex-col gap-4 max-w-md">
                 <fieldset class="fieldset">
                   <legend class="fieldset-legend" data-i18n="TS type">TS type</legend>
@@ -519,7 +513,7 @@
         <article data-sec="sap" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="SAP (Session Announcement Protocol)">SAP (Session Announcement Protocol)</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Enable SAP announcements for stream discovery on the network.">Enable SAP announcements for stream discovery on the network.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Enable SAP announcements for stream discovery on the network.">Enable SAP announcements for stream discovery on the network.</p>
 
             <div class="flex flex-col gap-4">
               <label class="flex items-center gap-2 cursor-pointer w-fit">
@@ -562,7 +556,7 @@
         <article data-sec="docs" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Documentation">Documentation</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Export overviews, lists and playlists of the current configuration.">Export overviews, lists and playlists of the current configuration.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Export overviews, lists and playlists of the current configuration.">Export overviews, lists and playlists of the current configuration.</p>
             <div class="grid gap-4 sm:grid-cols-[auto_1fr] sm:gap-x-4">
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
                 <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-export-pdf" data-i18n="Open snapshot">Open snapshot</button>
@@ -598,7 +592,7 @@
         <article data-sec="satdb" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="SAT database">SAT database</h3>
-            <p class="text-base text-base-content/80 mb-4"
+            <p class="text-sm text-base-content/80 mb-4"
                data-i18n-html="Database used for SAT-DB lookup on the Input page. Data sourced from lyngsat.com and kingofsat.net.">
               Database used for SAT-DB lookup on the Input page. Data sourced from <a href="https://www.lyngsat.com" target="_blank" rel="noopener" class="link link-hover">lyngsat.com</a> and <a href="https://kingofsat.net" target="_blank" rel="noopener" class="link link-hover">kingofsat.net</a>.
             </p>
@@ -642,7 +636,7 @@
         <article data-sec="services" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Descrambling services">Descrambling services</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Choose Descramble, Pass through or Block per PID, per CI slot.">Choose Descramble, Pass through or Block per PID, per CI slot.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Choose Descramble, Pass through or Block per PID, per CI slot.">Choose Descramble, Pass through or Block per PID, per CI slot.</p>
 
             <!-- Slot filter chips (All + CI 1…6) injected by renderSvcTabs(). -->
             <div class="flex flex-col gap-4">
@@ -674,7 +668,7 @@
         <article data-sec="menu" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="CI Menu">CI Menu</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Navigate the CAM's on-screen menu remotely.">Navigate the CAM's on-screen menu remotely.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Navigate the CAM's on-screen menu remotely.">Navigate the CAM's on-screen menu remotely.</p>
 
             <div class="flex flex-col gap-4">
               <fieldset class="fieldset max-w-md">
@@ -698,7 +692,7 @@
         <article data-sec="log" class="card bg-base-100 border border-divider rounded-box">
           <div class="card-body">
             <h3 class="card-title" data-i18n="CAM log">CAM log</h3>
-            <p class="text-base text-base-content/80 mb-4" data-i18n="Filter and review CAM activity by slot and level.">Filter and review CAM activity by slot and level.</p>
+            <p class="text-sm text-base-content/80 mb-4" data-i18n="Filter and review CAM activity by slot and level.">Filter and review CAM activity by slot and level.</p>
             <div class="flex flex-col gap-4">
             <div class="@container flex flex-wrap items-center justify-between gap-4">
               <!-- Filters (what is shown) left, actions right. Below the @xl container
@@ -747,7 +741,7 @@
       <article class="card bg-base-100 border border-divider rounded-box">
         <div class="card-body">
           <h3 class="card-title" data-i18n="CAS">CAS</h3>
-          <p class="text-base text-base-content/80 mb-4"
+          <p class="text-sm text-base-content/80 mb-4"
              data-i18n="Conditional Access System configuration will be available in a future release.">
             Conditional Access System configuration will be available in a future release.
           </p>
@@ -764,7 +758,7 @@
       <article data-sec="portal" class="card bg-base-100 border border-divider rounded-box">
         <div class="card-body">
           <h3 class="card-title" data-i18n="SMARTPortal">SMARTPortal</h3>
-          <p class="text-base text-base-content/80 mb-4" data-i18n="Enable remote support access via the AXING cloud portal.">Enable remote support access via the AXING cloud portal.</p>
+          <p class="text-sm text-base-content/80 mb-4" data-i18n="Enable remote support access via the AXING cloud portal.">Enable remote support access via the AXING cloud portal.</p>
 
           <div class="flex flex-col gap-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -827,7 +821,7 @@
         <article data-sec="export" class="card bg-base-100 border border-divider rounded-box h-full">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Export device configuration">Export device configuration</h3>
-            <p class="text-base text-base-content/80 mb-4"
+            <p class="text-sm text-base-content/80 mb-4"
                data-i18n="Download the running configuration.">
               Download the running configuration.
             </p>
@@ -851,7 +845,7 @@
         <article data-sec="import" class="card bg-base-100 border border-divider rounded-box h-full">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Import device configuration">Import device configuration</h3>
-            <p class="text-base text-base-content/80 mb-4"
+            <p class="text-sm text-base-content/80 mb-4"
                data-i18n="Restore configuration from a backup file. The device will apply the imported settings immediately.">
               Restore configuration from a backup file. The device will apply the imported settings immediately.
             </p>
@@ -870,7 +864,7 @@
         <article data-sec="clear" class="card bg-base-100 border border-error/40 rounded-box h-full col-span-full">
           <div class="card-body">
             <h3 class="card-title text-error" data-i18n="Delete device configuration">Delete device configuration</h3>
-            <p class="text-base text-base-content/80 mb-4"
+            <p class="text-sm text-base-content/80 mb-4"
                data-i18n="Deletes all configured inputs and outputs. Network settings and system configuration are retained.">
               Deletes all configured inputs and outputs. Network settings and system configuration are retained.
             </p>
@@ -895,7 +889,7 @@
       <article class="card bg-base-100 border border-divider rounded-box">
         <div class="card-body">
           <h3 class="card-title" data-i18n="Licenses">Licenses</h3>
-          <p class="text-base text-base-content/80 mb-4" data-i18n="View all device features and licenses and apply a license file.">View all device features and licenses and apply a license file.</p>
+          <p class="text-sm text-base-content/80 mb-4" data-i18n="View all device features and licenses and apply a license file.">View all device features and licenses and apply a license file.</p>
           <div class="flex flex-col gap-4">
             <dl class="kv-fixed text-sm" id="lic-list"></dl>
             <input type="file" id="lic-file" class="file-input file-input-sm w-full max-w-md" accept=".lic,.key"
@@ -920,7 +914,7 @@
       <article class="card bg-base-100 border border-divider rounded-box">
         <div class="card-body">
           <h3 class="card-title" data-i18n="Logs">Logs</h3>
-          <p class="text-base text-base-content/80 mb-4" data-i18n="Filter, delete or download the system and status log.">Filter, delete or download the system and status log.</p>
+          <p class="text-sm text-base-content/80 mb-4" data-i18n="Filter, delete or download the system and status log.">Filter, delete or download the system and status log.</p>
             <div class="flex flex-col gap-4">
             <div class="@container flex flex-wrap items-center justify-between gap-4">
               <!-- Filters (what is shown) left, actions right. Below the @xl container
