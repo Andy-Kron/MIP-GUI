@@ -1350,7 +1350,7 @@
     }).join("");
     $("he-found").innerHTML = found.length
       ? found.map((n) => `<tr><td>${esc(n.device)}</td><td class="font-mono">${esc(n.ip)}</td>
-          <td class="text-end"><button type="button" class="btn btn-sm btn-outline btn-primary" data-he-add="${esc(n.ip)}"${full ? " disabled" : ""}>${t("Add")}</button></td></tr>`).join("")
+          <td class="text-end"><button type="button" class="btn btn-sm btn-primary" data-he-add="${esc(n.ip)}"${full ? " disabled" : ""}>${t("Add")}</button></td></tr>`).join("")
       : `<tr><td colspan="3" class="text-base-content/70">${t("No further MIP found")}</td></tr>`;
     $("he-ip").disabled = full;
     $("he-ip-add").disabled = full;
