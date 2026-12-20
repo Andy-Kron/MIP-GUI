@@ -452,14 +452,14 @@
     return flat;
   }
 
-  // Column visibility: below 40rem only checkbox, name and details; Tuner + MPTS
-  // from 40rem; HE, CAM and Edit from 48rem, without the details column; Type
-  // and Encrypt from xl (79.5rem, see the breakpoint override in input.css), below that as the second line under the name. What
-  // is hidden shows in the detail row.
+  // Column visibility: below 40rem only checkbox, name and details; Tuner, MPTS,
+  // HE, CAM and Edit from 40rem, without the details column; Type and Encrypt
+  // from xl (79.5rem, see the breakpoint override in input.css), below that as
+  // the second line under the name. What is hidden shows in the detail row.
   const COL_SM = "hidden sm:table-cell";
   const COL_MD = "hidden md:table-cell";
   const COL_XL = "hidden xl:table-cell";
-  // Columns of the detail row (only shown below 48rem).
+  // Columns of the detail row (only shown below 40rem).
   // (MPTS has no checkbox column.)
   const colCount = () => !window.matchMedia("(min-width: 40rem)").matches ? (TSTYPE === "mpts" ? 2 : 3) : 4;
 
@@ -498,16 +498,16 @@
       ${mpts ? "" : `<td><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${checked ? " checked" : ""}
         aria-label="${escapeHtml(boxLabel)}" title="${escapeHtml(boxLabel)}"
         onclick="setState(${tN},${svc.id},this.checked)"></td>`}
-      ${MULTI ? `<td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>` : ""}
+      ${MULTI ? `<td class="${COL_SM}">${window.deviceChip(hidOf(tN))}</td>` : ""}
       <td class="${COL_SM}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
       <td class="tsp-c-name text-sm${mpts ? " cursor-pointer" : ""}"><span class="truncate min-w-0" title="${name}">${name}</span>
         <div class="xl:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_XL} ${tm.cls}">${tm.label}</td>
       <td class="${COL_XL}">${crypt}</td>
-      <td class="${COL_MD}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(hidOf(tN)))}</div></td>
-      <td class="${COL_MD}">${editControlHtml(tN, svc, "btn-sm")}</td>
-      <td class="md:hidden"><button type="button" class="btn btn-ghost btn-sm btn-square" title="${t("Details")}" aria-label="${t("Details")}"
+      <td class="${COL_SM}"><div class="tsp-c-decrypt">${renderCamSelect(tN, svc)}${renderLockIcon(svc, camSlotsOf(hidOf(tN)))}</div></td>
+      <td class="${COL_SM}">${editControlHtml(tN, svc, "btn-sm")}</td>
+      <td class="sm:hidden"><button type="button" class="btn btn-ghost btn-sm btn-square" title="${t("Details")}" aria-label="${t("Details")}"
         aria-expanded="${open}" onclick="toggleProgDetails(${tN},${svc.id})">
         <span class="ico ico-chevron-right ico-16 expand-chevron${open ? " rotate-90" : ""}"></span></button></td>
     </tr>`;
@@ -528,15 +528,15 @@
   function renderMgridHead() {
     return `<tr>
       ${TSTYPE === "mpts" ? "" : `<th><span class="sr-only">${t("Include in TS output")}</span></th>`}
-      ${MULTI ? `<th class="${COL_MD}">${t("Device")}</th>` : ""}
+      ${MULTI ? `<th class="${COL_SM}">${t("Device")}</th>` : ""}
       <th class="${COL_SM}">${t("Tuner")}</th>
       ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
       ${sortTh("name", "", t("Program name"))}
       <th class="${COL_XL}">${t("Type")}</th>
       <th class="${COL_XL}">${t("Encrypt")}</th>
-      <th class="${COL_MD}" title="${escapeHtml(t("Descrambling via CI slot"))}">${t("CAM")}</th>
-      <th class="${COL_MD}"><span class="sr-only">${t("Edit")}</span></th>
-      <th class="md:hidden"><span class="sr-only">${t("Details")}</span></th>
+      <th class="${COL_SM}" title="${escapeHtml(t("Descrambling via CI slot"))}">${t("CAM")}</th>
+      <th class="${COL_SM}"><span class="sr-only">${t("Edit")}</span></th>
+      <th class="sm:hidden"><span class="sr-only">${t("Details")}</span></th>
     </tr>`;
   }
 
