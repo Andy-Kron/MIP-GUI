@@ -148,6 +148,7 @@
   "Locked": "Empfang",
   "locked": "Empfang",
   "Not locked": "Kein Empfang",
+  "Same transponder": "Gleicher Transponder",
   "not locked": "kein Empfang",
   "Applying configuration…": "Konfiguration wird übernommen…",
   "Scanning…": "Scannen…",

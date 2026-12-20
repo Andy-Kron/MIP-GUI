@@ -33,19 +33,26 @@
   // Rail filter: "all" or a headend id.
   let filter = window.MipConfig.headendFilter();
   const allIds = () => HEADENDS.flatMap((h) => Array.from({ length: window.MipConfig.tunerCount(h) }, (_, i) => runId(h, i + 1)));
-  // Column filters (not persisted); "" = off. status is a railStatus rank.
-  const NO_FILTERS = { tuner: "", freq: "", pol: "", status: "" };
+  // Column filters (not persisted); "" = off. status is a railStatus rank, dup "1" = transponder shared by another tuner.
+  const NO_FILTERS = { tuner: "", freq: "", pol: "", status: "", dup: "" };
   let colFilter = { ...NO_FILTERS };
   let heTabs = null;   // device tabs above the rail (set in initFilters)
   const filtersOn = () => Object.values(colFilter).some((v) => v !== "");
   function matchesFilters(id) {
     const cfg = tunerConfigs[id];
-    const { tuner, freq, pol, status } = colFilter;
+    const { tuner, freq, pol, status, dup } = colFilter;
     return (filter === "all" || hidOf(id) === filter)
       && (!tuner || numOf(id) === +tuner)
       && (!freq || String(railFreq(cfg)).startsWith(freq))
       && (!pol || railPol(cfg) === pol)
-      && (status === "" || railStatus(id).rank === +status);
+      && (status === "" || railStatus(id).rank === +status)
+      && (!dup || sharesTransponder(id));
+  }
+  // Transponder = frequency + polarization (empty for DVB-T/C), compared across all devices; off tuners never match.
+  function sharesTransponder(id) {
+    const key = (i) => railFreq(tunerConfigs[i]) + "|" + railPol(tunerConfigs[i]);
+    if (!railFreq(tunerConfigs[id])) return false;
+    return allIds().some((other) => other !== id && railFreq(tunerConfigs[other]) && key(other) === key(id));
   }
   // The open tuner stays listed even when it no longer matches, so its input survives.
   const visibleIds = () => allIds().filter((id) => id === activeTuner || matchesFilters(id));
@@ -465,7 +472,7 @@
       applyFilters();
     });
     // Toggle groups: a click on the pressed button clears the filter.
-    for (const key of ["tuner", "pol", "status"]) {
+    for (const key of ["tuner", "pol", "status", "dup"]) {
       $("f-" + key).addEventListener("click", (e) => {
         const value = e.target.closest("button")?.dataset[key];
         if (value === undefined) return;
@@ -490,7 +497,7 @@
     const mark = (el, on, cls) => el.classList.toggle(cls, on);
     $("f-freq").value = colFilter.freq;
     mark($("f-freq"), colFilter.freq !== "", "input-info");
-    for (const key of ["tuner", "pol", "status"]) {
+    for (const key of ["tuner", "pol", "status", "dup"]) {
       $("f-" + key).querySelectorAll("button").forEach((btn) => {
         const on = colFilter[key] === btn.dataset[key];
         btn.setAttribute("aria-pressed", String(on));

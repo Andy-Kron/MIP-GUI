@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-20** Input: Filter „Gleicher Transponder“ im Tuner-Filter-Dialog (Frequenz + Polarisation von einem anderen Tuner genutzt, über alle Geräte) (`mip.input.js`, `inputrf.html`, `de.json`).
+
 - **12-20** Maintenance → CAM: Tab-Leiste bündig an der Karte (kein Abstand, aktiver Tab verschmilzt mit dem Rahmen) wie auf Processing (`maintenance.html`).
 
 - **12-20** Aktive Filter (Select, Toggle-Buttons gefüllt `btn-info`, Chips, Suchfeld, Geräteleiste, Aktiv-Filter-Streifen, Zähler als Soft-Info-Badge, Filter-Button bei versteckten Filtern) von Warning auf Info; Amber bleibt für Duplikate, Ungespeichertes, Toasts (`input.css`, `mip.shell/processing/input/output.js`, HTMLs).
