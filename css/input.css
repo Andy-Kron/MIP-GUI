@@ -1359,6 +1359,11 @@ header .join .btn:active {
 [data-subtabs-host] .tabs-lift > .tab:not(.tab-active, [aria-selected="true"]) {
   border-bottom-color: transparent;
 }
+/* Maintenance CAM: with the first tab active the lifted tab sits flush on the panel's
+ * top-left corner, so that corner must be square (Processing sets rounded-tl-none). */
+[data-area="cam"] [data-subtabs-host]:has(.tab:first-child:is(.tab-active, [aria-selected="true"])) + div > article {
+  border-top-left-radius: 0;
+}
 /* DaisyUI's tabs-md sizes the label at 0.875rem — bump to page-base (1rem).
  * tabs-lg keeps DaisyUI's own 1.125rem. */
 [data-subtabs-host] .tabs-md > .tab {
