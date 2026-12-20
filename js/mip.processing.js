@@ -807,7 +807,7 @@
     LIST_HES.forEach((he) => {
       if (LIST_HES.length > 1) h += '<h4 class="mt-4 mb-2" title="' + escapeHtml(window.headendLabel(he)) + '">' +
         window.headendTag(he) + " · " + escapeHtml(MipConfig.model(he)) + "</h4>";
-      h += '<div class="grid grid-cols-1 @min-[30rem]:grid-cols-2 @min-[44rem]:grid-cols-3 @min-[58rem]:grid-cols-4 gap-2">';
+      h += '<div class="grid grid-cols-1 @min-[27rem]:grid-cols-2 @min-[40rem]:grid-cols-3 @min-[52rem]:grid-cols-4 gap-2">';
       for (let k = 1; k <= MipConfig.tunerCount(he); k++) {
         const mode = tunerModeOf(he, k);
         if (mode !== "default") n++;
@@ -819,9 +819,17 @@
       }
       h += "</div>";
     });
-    paintModalGrid("tsp-modebar-body", '<p class="text-sm text-base-content/70 mb-4">' +
-      t("Default: programs are assigned one by one, the tables (SDT, EIT, PIDs) are rebuilt. Include all: all programs of the tuner go to its own modulator, the tables are rebuilt. Transmodulator: the whole tuner goes unchanged to its own modulator, including SDT, EIT, PIDs and software updates (SSU).") +
-      "</p>" + h);
+    // One line per mode (three separate settings), each its own translation key.
+    const modeNotes = [
+      "Default: programs are assigned one by one, the tables (SDT, EIT, PIDs) are rebuilt.",
+      "Include all: all programs of the tuner go to its own modulator, the tables are rebuilt.",
+      "Transmodulator: the whole tuner goes unchanged to its own modulator, including SDT, EIT, PIDs and software updates (SSU).",
+    ].map((k) => {
+      const txt = t(k), c = txt.indexOf(":");   // the mode name before the colon is set in medium weight
+      return "<li>" + (c < 0 ? txt : '<span class="font-medium">' + txt.slice(0, c + 1) + "</span>" + txt.slice(c + 1)) + "</li>";
+    }).join("");
+    paintModalGrid("tsp-modebar-body", '<ul class="text-sm text-base-content/70 mb-4 flex flex-col gap-1">' +
+      modeNotes + "</ul>" + h);
     const badge = document.getElementById("tsp-modebar-badge");
     if (badge) { badge.hidden = !n; badge.textContent = n + " " + t("not default"); }
     syncTransparentLocks();
