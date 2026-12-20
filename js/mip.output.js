@@ -440,12 +440,18 @@
     if (ovModeFilter !== "all" && ovDestFilter === "missing") ovDestFilter = "all";
     render();
   };
+  // Duplicate name and duplicate address are either/or (a pick of one clears the other).
   window.ovFilterDest = function (v) {
     ovDestFilter = v || "all";
     if (ovDestFilter === "missing") ovModeFilter = "all";
+    if (ovDestFilter === "duplicate") ovNameFilter = "all";
     render();
   };
-  window.ovFilterName = function (v) { ovNameFilter = v || "all"; render(); };
+  window.ovFilterName = function (v) {
+    ovNameFilter = v || "all";
+    if (ovNameFilter === "duplicate" && ovDestFilter === "duplicate") ovDestFilter = "all";
+    render();
+  };
   // Filter modal: toggle buttons, a second click clears.
   window.ovToggleName = function () { window.ovFilterName(ovNameFilter === "duplicate" ? "all" : "duplicate"); };
   window.ovToggleDest = function (v) { window.ovFilterDest(ovDestFilter === v ? "all" : v); };
@@ -493,18 +499,30 @@
   function renderOvToolbarFilters() {
     const { BAR_BP, renderBarFilters } = window.barFilters;
     const searchLabel = document.getElementById("ov-ab-search").closest("label");
-    const bp = BAR_BP[69]; // needs 68.3rem (measured, German, search at its 12rem minimum)
+    const bp = BAR_BP[50]; // needs ~47.5rem (search at its 12rem minimum, two select look-alikes, Type join, count badge)
     searchLabel.nextElementSibling.classList.add(bp.showButton, "btn-sm"); // the Filter button
+    // Select look-alike with a popover grid of toggle buttons (a click on the pressed one clears that filter).
+    // Closed it shows the active choice, else the filter's name.
+    const popGrid = (col, name, options, cols) => {
+      const on = options.filter((o) => o.on);
+      const btns = options.map((o) =>
+        `<button type="button" class="btn btn-sm px-2${o.on ? " btn-info" : ""}" data-v="${o.v}" aria-pressed="${o.on}"` +
+        `${o.tip ? ` title="${window.escapeHtml(o.tip)}"` : ""} onclick="${o.handler}('${o.on ? "all" : o.v}')">${window.escapeHtml(o.text)}</button>`).join("");
+      return { col, name, cls: "w-36", active: on.length > 0, label: on.length ? on.map((o) => o.text).join(" + ") : name,
+        grid: `<div class="grid ${cols} gap-2">${btns}</div>` };
+    };
     renderBarFilters(searchLabel, [
       // "No address" and the output modes are one choice; it excludes "Duplicate address" the same way.
-      { name: t("Output"), label: t("Output:"), group: [
-        { col: "dest", join: [["missing", t("No address")]], handler: "ovFilterDest", value: ovDestFilter, tip: t("Destination IP or port missing") },
-        { col: "mode", join: [["off", t("Off")], ["UDP", "UDP"], ["RTP", "RTP"]], handler: "ovFilterMode", value: ovModeFilter },
-      ] },
-      { name: t("Duplicates"), label: t("Duplicate:"), group: [
-        { col: "name", join: [["duplicate", t("Name")]], handler: "ovFilterName", value: ovNameFilter, tip: t("Duplicate program name") },
-        { col: "dest", join: [["duplicate", t("Address")]], handler: "ovFilterDest", value: ovDestFilter, tip: t("Duplicate address and port") },
-      ] },
+      popGrid("ovout", t("Output"), [
+        { v: "missing", text: t("No address"), handler: "ovFilterDest", on: ovDestFilter === "missing", tip: t("Destination IP or port missing") },
+        { v: "off", text: t("Off"), handler: "ovFilterMode", on: ovModeFilter === "off" },
+        { v: "UDP", text: "UDP", handler: "ovFilterMode", on: ovModeFilter === "UDP" },
+        { v: "RTP", text: "RTP", handler: "ovFilterMode", on: ovModeFilter === "RTP" },
+      ], "grid-cols-1 w-44"),
+      popGrid("ovdup", t("Duplicates"), [
+        { v: "duplicate", text: t("Name"), handler: "ovFilterName", on: ovNameFilter === "duplicate", tip: t("Duplicate program name") },
+        { v: "duplicate", text: t("Address"), handler: "ovFilterDest", on: ovDestFilter === "duplicate", tip: t("Duplicate address and port") },
+      ], "grid-cols-1 w-44"),
       { col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "ovFilterType", value: ovTypeFilter },
     ], bp);
   }

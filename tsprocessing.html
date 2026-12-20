@@ -154,7 +154,7 @@
             <!-- Toolbar = first row of the table card: borderless search + the Filter
                  button, which renderTspFilterBar() inserts directly after the search
                  label. Static markup so typing focus survives table re-renders. -->
-            <div id="tsp-toolbar" class="flex md:hidden flex-wrap items-center gap-2 py-3 ps-1 pe-4 border-b border-divider">
+            <div id="tsp-toolbar" class="flex flex-wrap items-center gap-2 py-3 ps-1 pe-4 border-b border-divider">
               <!-- Program-name search; twin of #ov-lcn-search, keep in sync by hand. -->
               <label class="input input-ghost input-sm flex-1 min-w-[7rem]">
                 <span class="ico ico-search ico-16 text-base-content/60"></span>
@@ -731,7 +731,7 @@
             <!-- Persistent total-program counter — always visible, independent of
                  any filter (the chip row below covers "{visible} of {total}"
                  once a filter is active). Updated by lcnFilters.counts() (mip.lcn.js). -->
-            <span id="ov-lcn-total" class="ms-auto px-1 text-sm text-base-content/70 whitespace-nowrap"></span>
+            <span id="ov-lcn-total" class="ms-auto badge badge-soft tabular-nums whitespace-nowrap empty:hidden"></span>
           </div>
 
 
@@ -806,12 +806,12 @@
 
   <script src="./js/mip.mock.js?v=1.0.0" defer></script>
   <script src="./js/mip.config.js?v=3.0.117" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.377" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.379" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.107" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.lcn.js?v=1.0.6" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.544" defer></script>
+  <script src="./js/mip.lcn.js?v=1.0.7" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.546" defer></script>
 </body>
 </html>

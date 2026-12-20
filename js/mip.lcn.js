@@ -944,7 +944,7 @@ window.initLcnTab = function (ctx) {
         grid: '<div class="flex flex-col gap-2 w-72">' + lcnDeviceGrid() + "</div>" });
     }
     const items = LCN_STATES.map(([v, label]) => gridBtn("lcnFilterLcnStatus", v, t(label), lcnLcnFilter === v)).join("");
-    defs.push({ col: "lf", name: t("LCN status"), cls: "w-40", active: lcnLcnFilter !== "all",
+    defs.push({ col: "lf", name: t("LCN status"), cls: "w-40", hideBar: "max-md:hidden", active: lcnLcnFilter !== "all",
       label: lcnLcnFilter === "all" ? t("LCN") : t(lcnStateLabel(lcnLcnFilter)),
       grid: `<div class="grid gap-2 w-44">${items}</div>` });
     defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "lcnFilterType", value: lcnTypeFilter });

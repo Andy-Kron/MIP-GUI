@@ -88,7 +88,6 @@
 
   // === State =========================================================================
   let currentFilter = 0;   // tuner number, 0 = all
-  let tspBarOpen = false;  // toolbar filter controls shown (from lg; below, the Filter button opens the modal)
   let heFilter = 0;        // MPTS table: headend, 0 = all
   let svcSort = { col: null, dir: null };
   let nameSearch = "";
@@ -663,28 +662,26 @@
     }
   }
 
-  // Filter bar — single Filter button (badge = active-filter count), same
-  // pattern as the LCN tab (renderLcnFilterBar). data-qfilter marks it for
-  // removal on the next render (no wrapper element — a display:contents
-  // wrapper here hits the flex-wrap/Chromium bug, see the HTML comment).
-  // Also keeps the filter modal's controls and the chip row in sync — all
-  // three share one active-filter state, refreshed together on every render.
+  // Filter bar — same pattern as the LCN tab (renderLcnFilterBar): the toolbar is always shown; while the
+  // table card is wide enough (container query, BAR_BP) it holds all filter controls, below that the Filter
+  // button (badge = active-filter count) right after the search opens the modal. data-qfilter marks the button
+  // for removal on the next render (no wrapper element — a display:contents wrapper here hits the
+  // flex-wrap/Chromium bug, see the HTML comment). Also keeps the filter modal's controls and the chip row
+  // in sync — all three share one active-filter state, refreshed together on every render.
   function renderTspFilterBar() {
     paintModeBar();
     paintModalGrid("tsp-tunerbar", tspTunerChips());
-    const search = document.getElementById("tsp-ab-search");
-    if (!search) return;
-    // From md the whole toolbar (search + controls) stays hidden until the Filter button (in the tuner row) opens it;
-    // below md only the search shows and the button opens the modal.
-    document.getElementById("tsp-toolbar").classList.toggle("md:hidden", !tspBarOpen);
-    renderTspToolbarSelects(search.closest("label"), { hideBar: tspBarOpen ? "max-md:hidden" : "hidden" });
+    if (!window.mountFilterButton({
+      searchId: "tsp-ab-search", modalId: "tsp-filter-modal", activeCount: tspFilters.count(), textFrom: "sm",
+    })) return;
+    const searchLabel = document.getElementById("tsp-ab-search").closest("label");
+    // Same thresholds as LCN (the two bars switch together).
+    const bp = MULTI ? BAR_BP[66] : BAR_BP[58];
+    searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
+    renderTspToolbarSelects(searchLabel, bp);
     syncTspFilterModal();
     tspFilters.renderChips();
   }
-  window.tspFilterClick = function () {
-    if (window.matchMedia("(min-width: 48rem)").matches) { tspBarOpen = !tspBarOpen; renderTspFilterBar(); }
-    else { document.getElementById("tsp-filter-modal").showModal(); document.activeElement?.blur(); }
-  };
 
   // Toolbar filters of Programs and LCN (shared with Output, see mip.shell.js).
   const { BAR_BP, barOpt, barHead, renderBarFilters } = window.barFilters;
@@ -701,10 +698,10 @@
     if (mpts) {
       const out = outputFilter === "all" ? "M" : outputFilter === "unassigned" ? t("Unassigned")
         : outputFilter === "assigned" ? t("Assigned") : "M" + outputFilter;
-      defs.push({ col: "out", name: t("MPTS"), cls: "w-32", active: outputFilter !== "all", label: out,
+      defs.push({ col: "out", name: t("MPTS"), cls: "w-32", hideBar: "max-sm:hidden", active: outputFilter !== "all", label: out,
         grid: tspOutputGrid("grid-cols-4 w-44") });
     } else {
-      defs.push({ col: "sel", name: t("Selection"), cls: "w-40", handler: "filterSelection", value: rowFilter, active: rowFilter !== "all",
+      defs.push({ col: "sel", name: t("Selection"), cls: "w-40", hideBar: "max-sm:hidden", handler: "filterSelection", value: rowFilter, active: rowFilter !== "all",
         opts: barOpt("all", t("Selection")) + barOpt("active", t("Selected")) + barOpt("inactive", t("Not selected")) });
     }
     defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "filterType", value: typeFilter });
@@ -787,16 +784,7 @@
     let pop = gridBtn("filterTuner", 0, t("All tuners"), currentFilter === 0, "col-span-full");
     for (let i = 1; i <= tuners; i++) pop += gridBtn("filterTuner", i, i, currentFilter === i);
     const label = currentFilter ? t("Tuner") + " " + currentFilter : t("Tuner");
-    const n = tspFilters.count(), fl = window.escapeHtml(t("Filter"));
-    // From md the toolbar holds the filters; tuner chips and search stay visible, so only the rest counts as hidden.
-    const hidden = n - (currentFilter ? 1 : 0) - (nameSearch ? 1 : 0) > 0;
-    const filterBtn = `<button type="button" data-v="filter" class="btn btn-sm shrink-0${tspBarOpen ? " md:btn-active" : hidden ? " md:btn-info" : ""}${n ? " max-md:btn-info" : ""}"` +
-      ` title="${fl}" aria-label="${fl}" aria-expanded="${tspBarOpen}" onclick="tspFilterClick()">` +
-      // Solid icon = filters on: from md only hidden ones (like the blue button), below md any.
-      `<span class="ico ico-filter-solid ico-16 ${hidden ? "" : n ? "md:hidden!" : "hidden!"}"></span>` +
-      `<span class="ico ico-filter ico-16 ${hidden ? "hidden!" : n ? "max-md:hidden!" : ""}"></span><span>${fl}</span></button>`;
-    // From md: btn-active = toolbar open, btn-info = filters active inside the closed toolbar; below md the button opens the modal, btn-info = any filter on.
-    // Row 1: tuner label + "All" (from sm; below, the popover button) and the Filter button on the right; row 2: the chips.
+    // Row 1: tuner label + "All" (from sm; below, the popover button); row 2: the chips.
     return `<div class="flex items-center gap-1">` +
       `<button type="button" class="select select-sm w-26 sm:hidden${currentFilter ? " select-info" : ""}" popovertarget="tsp-pop-tunerbar"` +
       ` style="anchor-name:--tsp-pop-tunerbar" aria-haspopup="menu" title="${t("Tuner")}">${label}</button>` +
@@ -804,7 +792,7 @@
       `<div class="grid gap-2 grid-cols-4 w-44">${pop}</div></div>` +
       `<span class="hidden sm:inline pe-1 text-sm text-base-content/70">${t("Tuner")}</span>` +
       gridBtn("filterTuner", 0, t("All"), currentFilter === 0, "hidden sm:inline-flex").replace("px-0 ", "") +
-      `<span class="ms-auto">${filterBtn}</span></div>` +
+      `</div>` +
       `<div class="hidden sm:flex flex-wrap gap-1 mt-2" role="group" aria-label="${t("Tuner")}">${groups}</div>`;
   }
   // Processing mode per tuner, in the collapse above the tuner chips (MPTS only): "T1 | Default | Include all | Transmodulator".
