@@ -139,7 +139,7 @@
                 <dt class="text-base-content/80" data-i18n="Build date">Build date</dt>
                 <dd class="font-mono" data-dev="buildDay"></dd>
               </dl>
-              <input type="file" id="fw-file" class="file-input w-full max-w-md" accept=".bin,.img,.fw"
+              <input type="file" id="fw-file" class="file-input file-input-sm w-full max-w-md" accept=".bin,.img,.fw"
                      aria-label="Firmware file" data-i18n-aria-label="Firmware file">
               <!-- Consequence directly before the action button. -->
               <div role="alert" class="alert alert-warning alert-soft">
@@ -168,7 +168,7 @@
                      class="input input-sm w-full" value="MIP 16-06">
             </fieldset>
             <div class="card-actions justify-start mt-4">
-              <button class="btn btn-primary" id="btn-name-apply" data-i18n="Apply">Apply</button>
+              <button class="btn btn-sm btn-primary" id="btn-name-apply" data-i18n="Apply">Apply</button>
             </div>
           </div>
         </article>
@@ -191,7 +191,7 @@
             </div>
 
             <div class="card-actions justify-start mt-4">
-              <button class="btn btn-primary" id="btn-cooling-apply" data-i18n="Apply">Apply</button>
+              <button class="btn btn-sm btn-primary" id="btn-cooling-apply" data-i18n="Apply">Apply</button>
             </div>
           </div>
         </article>
@@ -267,7 +267,7 @@
 
               <!-- mt-2 + the form's gap-4 = the same 1.5rem as card-body gap + mt-4 elsewhere -->
               <div class="card-actions justify-start mt-2">
-                <button type="submit" class="btn btn-primary" id="btn-pw-change">
+                <button type="submit" class="btn btn-sm btn-primary" id="btn-pw-change">
                   <span class="ico ico-key ico-16"></span>
                   <span data-i18n="Change password">Change password</span>
                 </button>
@@ -387,7 +387,7 @@
             </div>
             <!-- Inline Apply — no page-wide action bar on this area. -->
             <div class="card-actions justify-start mt-4">
-              <button class="btn btn-primary" id="btn-eth-apply" data-i18n="Apply">Apply</button>
+              <button class="btn btn-sm btn-primary" id="btn-eth-apply" data-i18n="Apply">Apply</button>
             </div>
           </div>
         </article>
@@ -432,7 +432,7 @@
             </div>
 
             <div class="card-actions justify-start mt-4">
-              <button class="btn btn-primary" id="btn-snmp-apply" data-i18n="Apply">Apply</button>
+              <button class="btn btn-sm btn-primary" id="btn-snmp-apply" data-i18n="Apply">Apply</button>
             </div>
           </div>
         </article>
@@ -505,7 +505,7 @@
                    Apply. Without changes a click only shows an info toast (no
                    dialog, no reboot); with changes the warning confirm runs. -->
               <div class="card-actions justify-start mt-4">
-                <button class="btn btn-warning" id="btn-apply-reboot">
+                <button class="btn btn-sm btn-warning" id="btn-apply-reboot">
                   <span class="ico ico-refresh ico-16"></span>
                   <span data-i18n="Apply and reboot">Apply and reboot</span>
                 </button>
@@ -540,7 +540,7 @@
             </div>
 
             <div class="card-actions justify-start mt-4">
-              <button class="btn btn-primary" id="btn-sap-apply" data-i18n="Apply">Apply</button>
+              <button class="btn btn-sm btn-primary" id="btn-sap-apply" data-i18n="Apply">Apply</button>
             </div>
           </div>
         </article>
@@ -811,7 +811,7 @@
           </div>
 
           <div class="card-actions justify-start mt-4">
-            <button class="btn btn-primary" id="btn-portal-apply" data-i18n="Apply">Apply</button>
+            <button class="btn btn-sm btn-primary" id="btn-portal-apply" data-i18n="Apply">Apply</button>
           </div>
         </div>
       </article>
@@ -855,7 +855,7 @@
                data-i18n="Restore configuration from a backup file. The device will apply the imported settings immediately.">
               Restore configuration from a backup file. The device will apply the imported settings immediately.
             </p>
-            <input type="file" id="cfg-import-file" class="file-input w-full max-w-md" accept=".json"
+            <input type="file" id="cfg-import-file" class="file-input file-input-sm w-full max-w-md" accept=".json"
                    aria-label="Configuration file" data-i18n-aria-label="Configuration file">
             <div class="card-actions justify-start mt-4">
               <button class="btn btn-sm btn-primary" id="btn-cfg-import" disabled>
@@ -898,7 +898,7 @@
           <p class="text-base text-base-content/80 mb-4" data-i18n="View all device features and licenses and apply a license file.">View all device features and licenses and apply a license file.</p>
           <div class="flex flex-col gap-4">
             <dl class="kv-fixed" id="lic-list"></dl>
-            <input type="file" id="lic-file" class="file-input w-full max-w-md" accept=".lic,.key"
+            <input type="file" id="lic-file" class="file-input file-input-sm w-full max-w-md" accept=".lic,.key"
                    aria-label="License file" data-i18n-aria-label="License file">
           </div>
           <div class="card-actions justify-start mt-4">

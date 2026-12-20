@@ -321,8 +321,8 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
         <button type="button" class="btn btn-sm" onclick="openSipsiModal()"><span class="ico ico-sliders ico-16"></span><span data-i18n="Advanced settings">Advanced settings</span></button>
         <div class="flex gap-2 ms-auto">
-          <button type="button" class="btn btn-ghost" data-i18n="Discard" onclick="discardSipsi()">Discard</button>
-          <span class="indicator"><span id="tsp-sipsi-dirty" class="indicator-item pip pip-warning" hidden></span><button type="button" class="btn btn-primary" data-i18n="Apply" onclick="applySipsi()">Apply</button></span>
+          <button type="button" class="btn btn-sm btn-ghost" data-i18n="Discard" onclick="discardSipsi()">Discard</button>
+          <span class="indicator"><span id="tsp-sipsi-dirty" class="indicator-item pip pip-warning" hidden></span><button type="button" class="btn btn-sm btn-primary" data-i18n="Apply" onclick="applySipsi()">Apply</button></span>
         </div>
       </div>
     </template>
@@ -387,8 +387,8 @@
         <div id="tsp-advanced-he" class="empty:hidden mb-4"></div>
         <div data-sipsi-body class="flex flex-col gap-4"></div>
         <div class="modal-action">
-          <button type="button" class="btn btn-ghost" onclick="cancelSipsiModal()" data-i18n="Cancel">Cancel</button>
-          <button type="button" class="btn btn-primary" onclick="applySipsiModal()" data-i18n="Apply">Apply</button>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="cancelSipsiModal()" data-i18n="Cancel">Cancel</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="applySipsiModal()" data-i18n="Apply">Apply</button>
         </div>
       </div>
       <form method="dialog" class="modal-backdrop"><button aria-label="Close">close</button></form>
@@ -565,9 +565,9 @@
           </div>
           <div class="modal-action">
             <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-ghost" data-i18n="Cancel">Cancel</button>
+              <button type="submit" class="btn btn-sm btn-ghost" data-i18n="Cancel">Cancel</button>
             </form>
-            <button type="button" class="btn btn-primary px-8" onclick="applyLcnNumberSelected()">
+            <button type="button" class="btn btn-sm btn-primary px-8" onclick="applyLcnNumberSelected()">
               <span class="ico ico-list-ordered ico-16"></span>
               <span data-i18n="Renumber">Renumber</span>
             </button>
@@ -590,7 +590,7 @@
           </label>
           <ul id="lcn-pool-list" class="mt-2 max-h-51.5 overflow-y-auto border border-divider rounded-box divide-y divide-divider"></ul>
           <div class="flex justify-end mt-4">
-            <button type="button" id="lcn-pool-add" class="btn btn-primary" onclick="lcnAddFromPool()" disabled>
+            <button type="button" id="lcn-pool-add" class="btn btn-sm btn-primary" onclick="lcnAddFromPool()" disabled>
               <span><span data-i18n="Add selected">Add selected</span><span id="lcn-pool-count"></span></span>
             </button>
           </div>
@@ -644,9 +644,9 @@
           </div>
           <div class="modal-action">
             <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-ghost" data-i18n="Cancel">Cancel</button>
+              <button type="submit" class="btn btn-sm btn-ghost" data-i18n="Cancel">Cancel</button>
             </form>
-            <button type="button" class="btn btn-primary"
+            <button type="button" class="btn btn-sm btn-primary"
                     onclick="lcnAddExternal()" data-i18n="Add external">Add external</button>
           </div>
         </div>
@@ -812,6 +812,6 @@
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
   <script src="./js/mip.lcn.js?v=1.0.5" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.540" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.541" defer></script>
 </body>
 </html>

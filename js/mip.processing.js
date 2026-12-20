@@ -1432,8 +1432,8 @@
         escapeHtml(svcName(svc)) + "</h3>" +
       buildServiceDetailBody(svc) +
       '<div class="modal-action">' +
-        '<button type="button" class="btn btn-ghost" onclick="closeServiceDetail()">' + t("Cancel") + "</button>" +
-        '<button type="button" class="btn btn-primary px-8" onclick="applyServiceDetail()">' +
+        '<button type="button" class="btn btn-sm btn-ghost" onclick="closeServiceDetail()">' + t("Cancel") + "</button>" +
+        '<button type="button" class="btn btn-sm btn-primary px-8" onclick="applyServiceDetail()">' +
           t("Apply") + "</button>" +
       "</div>";
     if (isFrozenTuner(tN)) {
