@@ -504,7 +504,7 @@
       <dialog id="confirm-dialog" class="modal">
         <div class="modal-box">
           <h3 id="confirm-title"></h3>
-          <p id="confirm-message" class="py-4 whitespace-pre-line"></p>
+          <p id="confirm-message" class="py-4 text-sm whitespace-pre-line"></p>
           <div class="modal-action">
             <button id="confirm-cancel" class="btn btn-sm btn-ghost"></button>
             <button id="confirm-ok" class="btn btn-sm"></button>
@@ -517,7 +517,7 @@
         <div class="countdown-content">
           <span class="ico ico-refresh ico-48 countdown-spinner"></span>
           <h2 id="countdown-title"></h2>
-          <p id="countdown-message" class="text-base-content/80"></p>
+          <p id="countdown-message" class="text-sm text-base-content/80"></p>
           <div class="countdown-progress-track">
             <div id="countdown-progress-fill" class="countdown-progress-fill"></div>
           </div>
@@ -2066,14 +2066,14 @@
 
     const warn = () => sessionDialog("session-warn-dialog",
       '<h3 class="text-lg font-semibold mb-4">' + tr("Session expires soon") + "</h3>" +
-      '<p data-session-msg></p>' +
+      '<p class="text-sm" data-session-msg></p>' +
       '<div class="modal-action">' +
         '<button type="button" class="btn btn-sm btn-ghost" data-session-logout>' + tr("Log out now") + "</button>" +
         '<button type="button" class="btn btn-sm btn-primary" data-session-stay autofocus>' + tr("Stay logged in") + "</button>" +
       "</div>");
     const out = () => sessionDialog("session-expired-dialog",
       '<h3 class="text-lg font-semibold mb-4">' + tr("You have been logged out") + "</h3>" +
-      "<p>" + tr("Your session expired. Changes you have not applied are lost. Sign in again to continue.") + "</p>" +
+      "<p class=\"text-sm\">" + tr("Your session expired. Changes you have not applied are lost. Sign in again to continue.") + "</p>" +
       '<div class="modal-action">' +
         '<button type="button" class="btn btn-sm btn-primary" data-session-signin autofocus>' + tr("Sign in") + "</button>" +
       "</div>");
@@ -2301,7 +2301,7 @@
     }
     if (desc) {
       const p = document.createElement("p");
-      p.className = "text-base-content/80";
+      p.className = "max-w-prose text-pretty text-base-content/80";
       p.setAttribute("data-i18n", desc);
       p.textContent = desc;
       wrap.appendChild(p);
