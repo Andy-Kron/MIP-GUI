@@ -442,10 +442,10 @@ window.initLcnTab = function (ctx) {
     document.getElementById("lcn-msg").textContent = t("LCN") + " " + val + " " + t("is already in use.");
     const actions = document.getElementById("lcn-actions");
     actions.innerHTML =
-      '<button class="btn btn-primary w-full" data-lcn-action="keep" data-default>' + t("Keep duplicate") + "</button>" +
-      '<button class="btn btn-outline btn-primary w-full" data-lcn-action="free"' + (free ? "" : " disabled") + ">" + t("Use first free LCN") + ": " + (free || "—") + "</button>" +
-      '<button class="btn btn-outline btn-primary w-full" data-lcn-action="shift">' + t("Insert & shift others") + "</button>" +
-      '<button class="btn btn-ghost w-full" data-lcn-action="cancel">' + t("Cancel") + "</button>";
+      '<button class="btn btn-sm btn-primary w-full" data-lcn-action="keep" data-default>' + t("Keep duplicate") + "</button>" +
+      '<button class="btn btn-sm btn-outline btn-primary w-full" data-lcn-action="free"' + (free ? "" : " disabled") + ">" + t("Use first free LCN") + ": " + (free || "—") + "</button>" +
+      '<button class="btn btn-sm btn-outline btn-primary w-full" data-lcn-action="shift">' + t("Insert & shift others") + "</button>" +
+      '<button class="btn btn-sm btn-ghost w-full" data-lcn-action="cancel">' + t("Cancel") + "</button>";
     actions.querySelectorAll("[data-lcn-action]").forEach((b) => {
       b.onclick = () => lcnAction(b.dataset.lcnAction);
     });
@@ -808,7 +808,7 @@ window.initLcnTab = function (ctx) {
       .sort(window.compareBy((e) => window.svcName(e.svc).toLowerCase(), "asc"));
     document.getElementById("lcn-pool-list").innerHTML = rows.map((e) =>
       `<li><label class="flex items-center gap-3 px-3 py-2 cursor-pointer">
-         <input type="checkbox" class="checkbox checkbox-primary" data-pool-key="${e.key}" ${lcnPoolSel.has(e.key) ? "checked" : ""}
+         <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" data-pool-key="${e.key}" ${lcnPoolSel.has(e.key) ? "checked" : ""}
                 onchange="lcnPoolToggle(this)">
          <span class="flex-1 min-w-0 truncate">${window.escapeHtml(window.svcName(e.svc))}</span>
          <span class="text-sm text-base-content/70 whitespace-nowrap">${tunerTag(e.tN)} · ${window.svcTypeMeta(e.svc).label}</span>
@@ -1145,7 +1145,7 @@ window.initLcnTab = function (ctx) {
       <tr data-lcn-key="${rowKey}"${rowCls}>
         ${deviceCell}
         <td>
-          <input class="input w-16 ov-lcn-in" type="text" inputmode="numeric"
+          <input class="input input-sm w-16 ov-lcn-in" type="text" inputmode="numeric"
                  value="${svc.lcn || ""}"
                  onblur="${onblurHandler}"
                  oninput="validateLcnInput(this)">
@@ -1155,7 +1155,7 @@ window.initLcnTab = function (ctx) {
             <span class="ico ico-grip-vertical ico-16 shrink-0 ov-lcn-handle${dragDisabled ? " text-base-content/20 cursor-not-allowed" : " text-base-content/70 cursor-grab"}"
                   aria-label="${dragHandleLabel}" title="${dragHandleLabel}"></span>
             <div class="flex flex-col min-w-0">
-              <span class="text-base font-medium truncate max-w-80">${window.escapeHtml(window.svcName(svc))}</span>
+              <span class="text-sm font-semibold truncate max-w-80">${window.escapeHtml(window.svcName(svc))}</span>
               ${isGone ? `<span class="text-sm">${t("Not available")}</span>` : ""}
               <span class="xl:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span>${isExt ? "" : " · " + window.svcCryptMeta(svc).label}</span>
             </div>

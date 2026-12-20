@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.678">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.680">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -105,10 +105,10 @@
           </div>
           <div class="rail-detail-field-grid">
             <div id="tuner-on" class="join w-full" role="group" aria-label="Tuner" data-i18n-aria-label="Tuner">
-              <button type="button" class="btn join-item flex-1" data-on="0" aria-pressed="false" data-i18n="Off">Off</button>
-              <button type="button" class="btn join-item flex-1 hover:btn-secondary" data-on="1" aria-pressed="false" data-i18n="On">On</button>
+              <button type="button" class="btn btn-sm join-item flex-1" data-on="0" aria-pressed="false" data-i18n="Off">Off</button>
+              <button type="button" class="btn btn-sm join-item flex-1 hover:btn-secondary" data-on="1" aria-pressed="false" data-i18n="On">On</button>
             </div>
-            <label class="select w-full">
+            <label class="select select-sm w-full">
               <span class="label" data-i18n="DVB standard">DVB standard</span>
               <select id="input-signal">
                 <option value="DVB-S/S2/S2X">S/S2/S2X</option>
@@ -137,14 +137,14 @@
             <fieldset id="satdb-lookup" class="fieldset col-span-full relative">
               <legend class="fieldset-legend" id="satdb-lookup-label" data-i18n="SAT-DB lookup">SAT-DB lookup</legend>
               <div class="join w-full">
-                <select id="satdb-mode" class="select join-item w-36 flex-none"
+                <select id="satdb-mode" class="select select-sm join-item w-36 flex-none"
                         data-i18n-aria-label="SAT-DB search field" aria-label="SAT-DB search field">
                   <option value="transponder" data-i18n="Transponder" selected>Transponder</option>
                   <option value="program" data-i18n="Program">Program</option>
                 </select>
                 <div class="relative flex-1 min-w-0">
                   <span class="ico ico-search ico-16 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/60 pointer-events-none z-10"></span>
-                  <input id="satdb-input" type="text" class="input join-item w-full pl-9 pr-8" placeholder="Search…"
+                  <input id="satdb-input" type="text" class="input input-sm join-item w-full pl-9 pr-8" placeholder="Search…"
                          data-i18n-placeholder="Search…" autocomplete="off">
                   <button id="satdb-clear" type="button" hidden
                           class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-ghost btn-xs btn-square"
@@ -160,12 +160,12 @@
 
             <fieldset id="tp-freq-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="Frequency (MHz)">Frequency (MHz)</legend>
-              <input id="tp-freq" type="number" class="input validator w-full font-mono" value="0" required>
+              <input id="tp-freq" type="number" class="input input-sm validator w-full font-mono" value="0" required>
             </fieldset>
 
             <fieldset id="tp-pol-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="Polarization">Polarization</legend>
-              <select id="tp-pol" class="select w-full">
+              <select id="tp-pol" class="select select-sm w-full">
                 <option value="H" data-i18n="Horizontal">Horizontal</option>
                 <option value="V" data-i18n="Vertical">Vertical</option>
               </select>
@@ -173,7 +173,7 @@
 
             <fieldset id="lnb-voltage-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="LNB voltage">LNB voltage</legend>
-              <select id="lnb-voltage" class="select w-full">
+              <select id="lnb-voltage" class="select select-sm w-full">
                 <option value="On" data-i18n="On">On</option>
                 <option value="Off" data-i18n="Off">Off</option>
               </select>
@@ -182,9 +182,9 @@
             <fieldset id="lof-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="LOF Low/High (MHz)">LOF Low/High (MHz)</legend>
               <div class="join w-full">
-                <input id="lof-low" type="number" class="input join-item flex-1 min-w-0" value="9750" min="5000" max="18000"
+                <input id="lof-low" type="number" class="input input-sm join-item flex-1 min-w-0" value="9750" min="5000" max="18000"
                        data-i18n-aria-label="LOF Low (MHz)" aria-label="LOF Low (MHz)">
-                <input id="lof-high" type="number" class="input join-item flex-1 min-w-0" value="10600" min="5000" max="18000"
+                <input id="lof-high" type="number" class="input input-sm join-item flex-1 min-w-0" value="10600" min="5000" max="18000"
                        data-i18n-aria-label="LOF High (MHz)" aria-label="LOF High (MHz)">
               </div>
             </fieldset>
@@ -192,7 +192,7 @@
             <!-- Switch type with its dependent fields. -->
             <fieldset id="lnb-mode-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="Switch type">Switch type</legend>
-              <select id="lnb-mode" class="select w-full">
+              <select id="lnb-mode" class="select select-sm w-full">
                 <option value="legacy" data-i18n="Legacy (LNB)">Legacy (LNB)</option>
                 <option value="diseqc" data-i18n="DiSEqC">DiSEqC</option>
                 <option value="en50494-axing" data-i18n="Unicable 1 (AXING)">Unicable 1 (AXING)</option>
@@ -204,15 +204,15 @@
 
             <fieldset id="diseqc-sat-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="SAT system">SAT system</legend>
-              <select id="diseqc-sat" class="select w-full"></select>
+              <select id="diseqc-sat" class="select select-sm w-full"></select>
             </fieldset>
 
             <fieldset id="jess-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="User band / frequency (MHz)">User band / frequency (MHz)</legend>
               <div class="join w-full">
-                <select id="jess-ub" class="select join-item flex-1 min-w-0"
+                <select id="jess-ub" class="select select-sm join-item flex-1 min-w-0"
                         data-i18n-aria-label="User band (UB)" aria-label="User band (UB)"></select>
-                <input id="jess-freq" type="number" class="input join-item flex-1 min-w-0" value="975" min="950" max="2150"
+                <input id="jess-freq" type="number" class="input input-sm join-item flex-1 min-w-0" value="975" min="950" max="2150"
                        data-i18n-aria-label="UB frequency (MHz)" aria-label="UB frequency (MHz)">
               </div>
             </fieldset>
@@ -220,26 +220,26 @@
             <!-- ISI always starts a new row, so ISI | PLS stay together, apart from the switch type. -->
             <fieldset id="isi-field" class="fieldset col-start-1">
               <legend class="fieldset-legend" data-i18n="ISI (Stream ID)">ISI (Stream ID)</legend>
-              <input id="tp-isi" type="number" class="input w-full font-mono" value="0" min="0" max="255">
+              <input id="tp-isi" type="number" class="input input-sm w-full font-mono" value="0" min="0" max="255">
             </fieldset>
 
             <fieldset id="pls-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="PLS mode / code">PLS mode / code</legend>
               <div class="join w-full">
-                <select id="pls-mode" class="select join-item flex-1 min-w-0"
+                <select id="pls-mode" class="select select-sm join-item flex-1 min-w-0"
                         data-i18n-aria-label="PLS mode" aria-label="PLS mode">
                   <option value="None" data-i18n="None">None</option>
                   <option value="Root" data-i18n="Root">Root</option>
                   <option value="Gold" data-i18n="Gold">Gold</option>
                 </select>
-                <input id="pls-code" type="number" class="input join-item flex-1 min-w-0 font-mono" value="0" min="0" max="262143" disabled
+                <input id="pls-code" type="number" class="input input-sm join-item flex-1 min-w-0 font-mono" value="0" min="0" max="262143" disabled
                        data-i18n-aria-label="PLS code" aria-label="PLS code">
               </div>
             </fieldset>
 
             <fieldset id="plp-field" class="fieldset">
               <legend class="fieldset-legend" data-i18n="PLP ID">PLP ID</legend>
-              <input id="tp-plp" type="number" class="input w-full font-mono" value="0" min="0" max="255">
+              <input id="tp-plp" type="number" class="input input-sm w-full font-mono" value="0" min="0" max="255">
             </fieldset>
           </div>
         </div>

@@ -948,7 +948,7 @@
         const isEmpty = !slot || slot.status === "empty";
         opts += opt("CI " + i, i, camSlotTab === i, isEmpty);
       }
-      el.innerHTML = `<select class="select w-full sm:w-auto sm:min-w-[12rem]" onchange="camSlotFilter(+this.value)">${opts}</select>`;
+      el.innerHTML = `<select class="select select-sm w-full sm:w-auto sm:min-w-[12rem]" onchange="camSlotFilter(+this.value)">${opts}</select>`;
     }
 
     function renderSvcTable() {
@@ -1099,7 +1099,7 @@
         });
         el.innerHTML =
           '<table class="table table-sm w-full max-w-xl mb-4"><tbody>' + kv + "</tbody></table>" +
-          '<button type="button" class="btn" onclick="camCiMenuBack()">' +
+          '<button type="button" class="btn btn-sm" onclick="camCiMenuBack()">' +
             '<span class="ico ico-chevron-left ico-16"></span>' +
             "<span>" + esc(t("Back")) + "</span>" +
           "</button>";

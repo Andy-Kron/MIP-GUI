@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.678">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.680">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -46,7 +46,7 @@
          (filled by renderMaintenanceAreaTabs in mip.shell.js). A control, not a
          card. From 1024px the sticky rail below takes over. -->
     <nav class="sticky top-0 z-20 -mx-4 -mt-2 mb-6 md:mb-10 px-4 py-2 bg-base-200 lg:hidden" data-i18n-aria-label="Maintenance areas" aria-label="Maintenance areas">
-      <button type="button" class="btn btn-outline btn-primary w-full justify-between"
+      <button type="button" class="btn btn-sm btn-outline btn-primary w-full justify-between"
               popovertarget="maint-area-menu" style="anchor-name:--maint-area">
         <span><span class="font-normal" data-i18n="Maintenance">Maintenance</span>: <span id="maint-area-current"></span></span>
         <span class="ico ico-chevron-down ico-20" aria-hidden="true"></span>
@@ -147,7 +147,7 @@
               </div>
             </div>
             <div class="card-actions justify-start mt-4">
-              <button class="btn btn-warning" id="btn-fw-upload" disabled>
+              <button class="btn btn-sm btn-warning" id="btn-fw-upload" disabled>
                 <span class="ico ico-arrow-up ico-16"></span>
                 <span data-i18n="Upload &amp; install">Upload &amp; install</span>
               </button>
@@ -165,7 +165,7 @@
             <fieldset class="fieldset max-w-md">
               <legend class="fieldset-legend" data-i18n="Name">Name</legend>
               <input type="text" id="dev-name-setting"
-                     class="input w-full" value="MIP 16-06">
+                     class="input input-sm w-full" value="MIP 16-06">
             </fieldset>
             <div class="card-actions justify-start mt-4">
               <button class="btn btn-primary" id="btn-name-apply" data-i18n="Apply">Apply</button>
@@ -182,7 +182,7 @@
             <div class="flex flex-col gap-4 max-w-md">
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Fan mode">Fan mode</legend>
-                <select id="cooling-sel" class="select w-full">
+                <select id="cooling-sel" class="select select-sm w-full">
                   <option value="standard" data-i18n="Standard">Standard</option>
                   <option value="high"     data-i18n="High">High</option>
                   <option value="maximum"  data-i18n="Maximum">Maximum</option>
@@ -212,7 +212,7 @@
 
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Current password">Current password</legend>
-                <label class="input w-full">
+                <label class="input input-sm w-full">
                   <input type="password" id="pw-current" class="font-mono grow"
                          autocomplete="current-password"
                          aria-label="Current password"
@@ -229,7 +229,7 @@
 
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="New password">New password</legend>
-                <label class="input w-full">
+                <label class="input input-sm w-full">
                   <input type="password" id="pw-new" class="font-mono grow"
                          autocomplete="new-password" minlength="8"
                          aria-label="New password"
@@ -250,7 +250,7 @@
 
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Confirm new password">Confirm new password</legend>
-                <label class="input w-full">
+                <label class="input input-sm w-full">
                   <input type="password" id="pw-confirm" class="font-mono grow"
                          autocomplete="new-password" minlength="8"
                          aria-label="Confirm new password"
@@ -285,7 +285,7 @@
             <h3 class="card-title" data-i18n="Reboot">Reboot</h3>
             <p class="text-base text-base-content/80 mb-4" data-i18n="Reboot the device after confirming — this interrupts all active streams.">Reboot the device after confirming — this interrupts all active streams.</p>
             <div class="card-actions justify-start">
-              <button class="btn btn-warning" id="btn-reboot-now">
+              <button class="btn btn-sm btn-warning" id="btn-reboot-now">
                 <span class="ico ico-refresh ico-16"></span>
                 <span data-i18n="Reboot now">Reboot now</span>
               </button>
@@ -340,13 +340,13 @@
                   <tr>
                     <td data-i18n="IP mode">IP mode</td>
                     <td>
-                      <select id="dhcp-1" class="select w-full max-w-48">
+                      <select id="dhcp-1" class="select select-sm w-full max-w-48">
                         <option value="static" data-i18n="Static">Static</option>
                         <option value="dhcp" data-i18n="DHCP">DHCP</option>
                       </select>
                     </td>
                     <td>
-                      <select id="dhcp-2" class="select w-full max-w-48">
+                      <select id="dhcp-2" class="select select-sm w-full max-w-48">
                         <option value="static" data-i18n="Static">Static</option>
                         <option value="dhcp" data-i18n="DHCP">DHCP</option>
                       </select>
@@ -354,28 +354,28 @@
                   </tr>
                   <tr>
                     <td data-i18n="IP address">IP address</td>
-                    <td><input type="text" id="eth1-ip"   class="input font-mono w-full max-w-48 dhcp-dep-1"></td>
-                    <td><input type="text" id="eth2-ip"   class="input font-mono w-full max-w-48 dhcp-dep-2"></td>
+                    <td><input type="text" id="eth1-ip"   class="input input-sm font-mono w-full max-w-48 dhcp-dep-1"></td>
+                    <td><input type="text" id="eth2-ip"   class="input input-sm font-mono w-full max-w-48 dhcp-dep-2"></td>
                   </tr>
                   <tr>
                     <td data-i18n="Subnet mask">Subnet mask</td>
-                    <td><input type="text" id="eth1-mask" class="input font-mono w-full max-w-48 dhcp-dep-1"></td>
-                    <td><input type="text" id="eth2-mask" class="input font-mono w-full max-w-48 dhcp-dep-2"></td>
+                    <td><input type="text" id="eth1-mask" class="input input-sm font-mono w-full max-w-48 dhcp-dep-1"></td>
+                    <td><input type="text" id="eth2-mask" class="input input-sm font-mono w-full max-w-48 dhcp-dep-2"></td>
                   </tr>
                   <tr>
                     <td data-i18n="Gateway">Gateway</td>
-                    <td><input type="text" id="eth1-gw"   class="input font-mono w-full max-w-48 dhcp-dep-1"></td>
-                    <td><input type="text" id="eth2-gw"   class="input font-mono w-full max-w-48 dhcp-dep-2"></td>
+                    <td><input type="text" id="eth1-gw"   class="input input-sm font-mono w-full max-w-48 dhcp-dep-1"></td>
+                    <td><input type="text" id="eth2-gw"   class="input input-sm font-mono w-full max-w-48 dhcp-dep-2"></td>
                   </tr>
                   <tr>
                     <td data-i18n="DNS 1">DNS 1</td>
-                    <td><input type="text" id="eth1-dns1" class="input font-mono w-full max-w-48 dhcp-dep-1"></td>
-                    <td><input type="text" id="eth2-dns1" class="input font-mono w-full max-w-48 dhcp-dep-2"></td>
+                    <td><input type="text" id="eth1-dns1" class="input input-sm font-mono w-full max-w-48 dhcp-dep-1"></td>
+                    <td><input type="text" id="eth2-dns1" class="input input-sm font-mono w-full max-w-48 dhcp-dep-2"></td>
                   </tr>
                   <tr>
                     <td data-i18n="DNS 2">DNS 2</td>
-                    <td><input type="text" id="eth1-dns2" class="input font-mono w-full max-w-48 dhcp-dep-1"></td>
-                    <td><input type="text" id="eth2-dns2" class="input font-mono w-full max-w-48 dhcp-dep-2"></td>
+                    <td><input type="text" id="eth1-dns2" class="input input-sm font-mono w-full max-w-48 dhcp-dep-1"></td>
+                    <td><input type="text" id="eth2-dns2" class="input input-sm font-mono w-full max-w-48 dhcp-dep-2"></td>
                   </tr>
                   <tr>
                     <td data-i18n="MAC">MAC</td>
@@ -401,33 +401,33 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="SNMP agent">SNMP agent</legend>
-                <select id="snmp-en" class="select w-full">
+                <select id="snmp-en" class="select select-sm w-full">
                   <option value="disabled" data-i18n="Disabled">Disabled</option>
                   <option value="enabled" data-i18n="Enabled">Enabled</option>
                 </select>
               </fieldset>
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Version">Version</legend>
-                <select id="snmp-ver" class="select w-full snmp-dep">
+                <select id="snmp-ver" class="select select-sm w-full snmp-dep">
                   <option value="v1 / v2c" data-i18n="v1 / v2c">v1 / v2c</option>
                   <option value="v3" data-i18n="v3">v3</option>
                 </select>
               </fieldset>
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Read community">Read community</legend>
-                <input type="text" id="snmp-read" class="input w-full font-mono snmp-dep">
+                <input type="text" id="snmp-read" class="input input-sm w-full font-mono snmp-dep">
               </fieldset>
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Read-write community">Read-write community</legend>
-                <input type="text" id="snmp-rw" class="input w-full font-mono snmp-dep">
+                <input type="text" id="snmp-rw" class="input input-sm w-full font-mono snmp-dep">
               </fieldset>
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Trap host">Trap host</legend>
-                <input type="text" id="snmp-trap-host" class="input w-full font-mono snmp-dep" placeholder="0.0.0.0">
+                <input type="text" id="snmp-trap-host" class="input input-sm w-full font-mono snmp-dep" placeholder="0.0.0.0">
               </fieldset>
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Trap port">Trap port</legend>
-                <input type="number" id="snmp-trap-port" class="input w-full font-mono snmp-dep" min="1" max="65535">
+                <input type="number" id="snmp-trap-port" class="input input-sm w-full font-mono snmp-dep" min="1" max="65535">
               </fieldset>
             </div>
 
@@ -457,7 +457,7 @@
             </div>
 
             <div class="card-actions justify-start mt-4">
-              <button type="button" class="btn btn-outline btn-primary" data-action-headends data-i18n="Manage devices">Manage devices</button>
+              <button type="button" class="btn btn-sm btn-outline btn-primary" data-action-headends data-i18n="Manage devices">Manage devices</button>
             </div>
           </div>
         </article>
@@ -482,8 +482,8 @@
                 <fieldset class="fieldset">
                   <legend class="fieldset-legend" data-i18n="TS type">TS type</legend>
                   <div id="tstype-join" class="join w-full" role="group" aria-label="TS type" data-i18n-aria-label="TS type">
-                    <button type="button" class="btn join-item flex-1" data-tstype="spts" data-i18n="SPTS">SPTS</button>
-                    <button type="button" class="btn join-item flex-1" data-tstype="mpts" data-i18n="MPTS">MPTS</button>
+                    <button type="button" class="btn btn-sm join-item flex-1" data-tstype="spts" data-i18n="SPTS">SPTS</button>
+                    <button type="button" class="btn btn-sm join-item flex-1" data-tstype="mpts" data-i18n="MPTS">MPTS</button>
                   </div>
                   <input type="hidden" id="tstype-sel">
                   <p class="text-sm text-base-content/70"
@@ -493,7 +493,7 @@
                 </fieldset>
                 <fieldset class="fieldset">
                   <legend class="fieldset-legend" data-i18n="TS packets per IP">TS packets per IP</legend>
-                  <select id="tsip-sel" class="select w-full">
+                  <select id="tsip-sel" class="select select-sm w-full">
                     <option>1</option><option>2</option><option>3</option><option>4</option>
                     <option>5</option><option>6</option><option value="7" selected>7</option>
                   </select>
@@ -523,13 +523,13 @@
 
             <div class="flex flex-col gap-4">
               <label class="flex items-center gap-2 cursor-pointer w-fit">
-                <input type="checkbox" id="sap-enable" class="checkbox checkbox-primary">
+                <input type="checkbox" id="sap-enable" class="checkbox checkbox-sm checkbox-primary">
                 <span data-i18n="SAP announcements">SAP announcements</span>
               </label>
 
               <fieldset id="sap-interval-wrap" hidden class="fieldset max-w-md">
                 <legend class="fieldset-legend" data-i18n="Announcement interval">Announcement interval</legend>
-                <label class="input w-full">
+                <label class="input input-sm w-full">
                   <input type="number" id="sap-interval" class="font-mono grow"
                          value="300" min="10" max="3600"
                          aria-label="Announcement interval"
@@ -565,27 +565,27 @@
             <p class="text-base text-base-content/80 mb-4" data-i18n="Export overviews, lists and playlists of the current configuration.">Export overviews, lists and playlists of the current configuration.</p>
             <div class="grid gap-4 sm:grid-cols-[auto_1fr] sm:gap-x-4">
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-export-pdf" data-i18n="Open snapshot">Open snapshot</button>
+                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-export-pdf" data-i18n="Open snapshot">Open snapshot</button>
                 <p class="text-base-content/80" data-i18n="Printable overview of tuners, streams and LCN in a new tab. Save it as PDF via the print dialog.">Printable overview of tuners, streams and LCN in a new tab. Save it as PDF via the print dialog.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-export-json" data-i18n="Download configuration as JSON">Download configuration as JSON</button>
+                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-export-json" data-i18n="Download configuration as JSON">Download configuration as JSON</button>
                 <p class="text-base-content/80" data-i18n="Device configuration in JSON format for evaluation.">Device configuration in JSON format for evaluation.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-export-streams" data-i18n="Download stream list as CSV">Download stream list as CSV</button>
+                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-export-streams" data-i18n="Download stream list as CSV">Download stream list as CSV</button>
                 <p class="text-base-content/80" data-i18n="One row per output stream with destination IP, port, SID, TSID and ONID.">One row per output stream with destination IP, port, SID, TSID and ONID.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-export-lcn" data-i18n="Download LCN list as CSV">Download LCN list as CSV</button>
+                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-export-lcn" data-i18n="Download LCN list as CSV">Download LCN list as CSV</button>
                 <p class="text-base-content/80" data-i18n="Programs sorted by channel number (LCN) with destination IP, port and service IDs.">Programs sorted by channel number (LCN) with destination IP, port and service IDs.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-m3u-download" data-i18n="Download M3U playlist">Download M3U playlist</button>
+                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-m3u-download" data-i18n="Download M3U playlist">Download M3U playlist</button>
                 <p class="text-base-content/80" data-i18n="Playlist of the output streams, sorted by LCN, for IPTV players.">Playlist of the output streams, sorted by LCN, for IPTV players.</p>
               </div>
               <div class="grid gap-2 items-center sm:col-span-2 sm:grid-cols-subgrid">
-                <button class="btn btn-outline btn-primary w-full h-auto min-h-9 py-1.5" id="btn-satip-download" data-i18n="Download SAT&gt;IP multicast list">Download SAT&gt;IP multicast list</button>
+                <button class="btn btn-sm btn-outline btn-primary w-full h-auto py-1.5" id="btn-satip-download" data-i18n="Download SAT&gt;IP multicast list">Download SAT&gt;IP multicast list</button>
                 <p class="text-base-content/80" data-i18n="File satip_multicast.txt for SAT&gt;IP clients. Points to the playlist on the IPTV port.">File satip_multicast.txt for SAT&gt;IP clients. Points to the playlist on the IPTV port.</p>
               </div>
             </div>
@@ -622,7 +622,7 @@
             </dl>
             </div>
             <div class="card-actions justify-start mt-4">
-              <button class="btn btn-outline btn-primary" id="btn-satdb-web">
+              <button class="btn btn-sm btn-outline btn-primary" id="btn-satdb-web">
                 <span data-i18n="Update from AXING">Update from AXING</span>
               </button>
             </div>
@@ -679,14 +679,14 @@
             <div class="flex flex-col gap-4">
               <fieldset class="fieldset max-w-md">
                 <legend class="fieldset-legend" data-i18n="Select module">Select module</legend>
-                <select id="cam-menu-slot" class="select w-full"></select>
+                <select id="cam-menu-slot" class="select select-sm w-full"></select>
               </fieldset>
 
               <div id="cam-menu-content"></div>
             </div>
 
             <div class="card-actions justify-start mt-4">
-              <button type="button" id="cam-reboot-btn" class="btn btn-warning" data-action-cam-reboot>
+              <button type="button" id="cam-reboot-btn" class="btn btn-sm btn-warning" data-action-cam-reboot>
                 <span class="ico ico-refresh ico-16"></span>
                 <span data-i18n="Reboot CAM">Reboot CAM</span>
               </button>
@@ -706,12 +706,12 @@
                    line) filters and actions each take their own row and stretch
                    to fill it. -->
               <div class="flex flex-wrap gap-2 w-full @xl:w-auto">
-              <select id="cam-log-slot" class="select w-auto flex-1 @xl:flex-none"
+              <select id="cam-log-slot" class="select select-sm w-auto flex-1 @xl:flex-none"
                       aria-label="Slot filter" data-i18n-aria-label="Slot filter">
                 <option value="all" data-i18n="All slots">All slots</option>
                 <!-- CI 1..n from MipConfig.ciSlots (mip.maintenance.js) -->
               </select>
-              <select id="cam-log-level" class="select w-auto flex-1 @xl:flex-none"
+              <select id="cam-log-level" class="select select-sm w-auto flex-1 @xl:flex-none"
                       aria-label="Log level filter" data-i18n-aria-label="Log level filter">
                 <option value="all"  data-i18n="All levels">All levels</option>
                 <option value="info" data-i18n="Info">Info</option>
@@ -720,9 +720,9 @@
               </select>
               </div>
               <div class="flex flex-wrap gap-2 w-full @xl:w-auto">
-              <button class="btn btn-outline btn-error flex-1 @xl:flex-none" data-action-cam-log-clear
+              <button class="btn btn-sm btn-outline btn-error flex-1 @xl:flex-none" data-action-cam-log-clear
                       data-i18n="Delete">Delete</button>
-              <button class="btn btn-outline btn-primary flex-1 @xl:flex-none" data-action-cam-log-download>
+              <button class="btn btn-sm btn-outline btn-primary flex-1 @xl:flex-none" data-action-cam-log-download>
                 <span class="ico ico-download ico-16"></span>
                 <span data-i18n="Download">Download</span>
               </button>
@@ -770,11 +770,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Username">Username</legend>
-              <input type="text" id="portal-user" class="input w-full" autocomplete="username">
+              <input type="text" id="portal-user" class="input input-sm w-full" autocomplete="username">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Key">Key</legend>
-              <label class="input w-full">
+              <label class="input input-sm w-full">
                 <input type="password" id="portal-key" class="font-mono grow" autocomplete="off">
                 <button type="button" class="btn btn-ghost btn-xs btn-square"
                         data-pw-toggle="portal-key"
@@ -788,24 +788,24 @@
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Location">Location</legend>
-              <input type="text" id="portal-location" class="input w-full">
+              <input type="text" id="portal-location" class="input input-sm w-full">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Country">Country</legend>
-              <input type="text" id="portal-country" class="input w-full" maxlength="2">
+              <input type="text" id="portal-country" class="input input-sm w-full" maxlength="2">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Town">Town</legend>
-              <input type="text" id="portal-town" class="input w-full">
+              <input type="text" id="portal-town" class="input input-sm w-full">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Postal">Postal</legend>
-              <input type="text" id="portal-postal" class="input w-full">
+              <input type="text" id="portal-postal" class="input input-sm w-full">
             </fieldset>
           </div>
 
           <label class="flex items-center gap-2 cursor-pointer w-fit">
-            <input type="checkbox" id="portal-support" class="checkbox checkbox-primary">
+            <input type="checkbox" id="portal-support" class="checkbox checkbox-sm checkbox-primary">
             <span data-i18n="Support">Support</span>
           </label>
           </div>
@@ -834,12 +834,12 @@
             <fieldset class="fieldset max-w-md">
               <legend class="fieldset-legend" data-i18n="File name">File name</legend>
               <input type="text" id="cfg-save-name"
-                     class="input w-full font-mono" value="mip-16-06-config"
+                     class="input input-sm w-full font-mono" value="mip-16-06-config"
                      aria-label="File name"
                      data-i18n-aria-label="File name">
             </fieldset>
             <div class="card-actions justify-start mt-4">
-              <button class="btn btn-primary" id="btn-export-dat">
+              <button class="btn btn-sm btn-primary" id="btn-export-dat">
                 <span class="ico ico-download ico-16"></span>
                 <span data-i18n="Download configuration">Download configuration</span>
               </button>
@@ -858,7 +858,7 @@
             <input type="file" id="cfg-import-file" class="file-input w-full max-w-md" accept=".json"
                    aria-label="Configuration file" data-i18n-aria-label="Configuration file">
             <div class="card-actions justify-start mt-4">
-              <button class="btn btn-primary" id="btn-cfg-import" disabled>
+              <button class="btn btn-sm btn-primary" id="btn-cfg-import" disabled>
                 <span class="ico ico-upload ico-16"></span>
                 <span data-i18n="Upload configuration">Upload configuration</span>
               </button>
@@ -875,7 +875,7 @@
               Deletes all configured inputs and outputs. Network settings and system configuration are retained.
             </p>
             <div class="card-actions justify-start">
-              <button class="btn btn-error" id="btn-clear-config">
+              <button class="btn btn-sm btn-error" id="btn-clear-config">
                 <span class="ico ico-trash ico-16"></span>
                 <span data-i18n="Delete configuration">Delete configuration</span>
               </button>
@@ -902,7 +902,7 @@
                    aria-label="License file" data-i18n-aria-label="License file">
           </div>
           <div class="card-actions justify-start mt-4">
-            <button class="btn btn-primary" id="btn-lic-upload" disabled>
+            <button class="btn btn-sm btn-primary" id="btn-lic-upload" disabled>
               <span class="ico ico-arrow-up ico-16"></span>
               <span data-i18n="Apply license">Apply license</span>
             </button>
@@ -972,6 +972,6 @@
   <script src="./js/mip.shell.js?v=5.0.376" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.106" defer></script>
-  <script src="./js/mip.maintenance.js?v=1.0.76" defer></script>
+  <script src="./js/mip.maintenance.js?v=1.0.77" defer></script>
 </body>
 </html>

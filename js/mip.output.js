@@ -619,25 +619,25 @@
         <td class="max-w-72 cursor-pointer${dimmed}" data-ov-namecell
             title="${t("Click to select — Shift-click to select a range")}">
           <div class="flex items-center gap-1">
-            <span class="truncate${effOn ? " font-semibold" : ""}${svcDup ? " text-warning" : ""}" title="${svcDup ? t("Duplicate program") : window.escapeHtml(s.name)}">${window.escapeHtml(s.name)}</span>
+            <span class="truncate text-sm font-semibold${svcDup ? " text-warning" : ""}" title="${svcDup ? t("Duplicate program") : window.escapeHtml(s.name)}">${window.escapeHtml(s.name)}</span>
           </div>
         </td>
         <td>
-          <input type="text" class="input w-40"
+          <input type="text" class="input input-sm w-40"
                  maxlength="15" data-ov-dest value="${s.ip || ""}"
                  placeholder="${t("Destination IP")}" data-i18n-placeholder="Destination IP"
                  oninput="ovValidateIp(this)"
                  onchange="setSvcStream(${s.tN},${s.sid},'ip',this.value)">
         </td>
         <td>
-          <input type="text" class="input w-20" inputmode="numeric"
+          <input type="text" class="input input-sm w-20" inputmode="numeric"
                  maxlength="5" minlength="4" data-ov-port value="${s.port || ""}"
                  placeholder="1234"
                  oninput="ovValidatePort(this)"
                  onchange="setSvcStream(${s.tN},${s.sid},'port',this.value)">
         </td>
         <td>
-          <select class="select w-24" data-ov-mode
+          <select class="select select-sm w-24" data-ov-mode
                   onchange="setSvcOutputMode(${s.tN},${s.sid},this.value)">
             <option value="off"${mode === "off" ? " selected" : ""}>${t("Off")}</option>
             <option value="UDP"${mode === "UDP" ? " selected" : ""}>UDP</option>
@@ -723,7 +723,7 @@
           class="cursor-pointer ${rowClasses}">
         <td>
           <div class="flex items-center gap-1 min-w-0">
-            <span class="truncate${on ? " font-semibold" : ""}${dupName ? " text-warning" : on ? "" : " text-base-content/80"}"${dupName ? ` title="${t("Duplicate program")}"` : ""}>${window.escapeHtml(s.name)}</span>
+            <span class="truncate text-sm font-semibold${dupName ? " text-warning" : on ? "" : " text-base-content/80"}"${dupName ? ` title="${t("Duplicate program")}"` : ""}>${window.escapeHtml(s.name)}</span>
           </div>
           <div class="flex items-center gap-1 min-w-0 text-sm ${dupDest ? "text-warning" : "text-base-content/70"}"${dupDest ? ` title="${t("Duplicate destination")}"` : ""}>
             <span class="truncate">${dest}</span>

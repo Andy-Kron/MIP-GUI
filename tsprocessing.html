@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.678">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.680">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -111,7 +111,7 @@
           <div class="modal-action justify-between items-center">
             <span id="tsp-fm-total" class="text-sm text-base-content/70"></span>
             <form method="dialog" class="contents">
-              <button type="submit" class="btn" data-i18n="Close">Close</button>
+              <button type="submit" class="btn btn-sm" data-i18n="Close">Close</button>
             </form>
           </div>
         </div>
@@ -186,24 +186,24 @@
             <!-- (De)select all visible rows. MPTS: Unassign, "Assign T >> M" and the panel button. -->
             <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
               <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-primary"
+                <input type="checkbox" id="tsp-sel-all" class="checkbox checkbox-sm checkbox-primary"
                        onchange="tspSelectAllVisible(this.checked)">
                 <span id="tsp-sel-all-label">Select all visible</span>
               </label>
               <span id="tsp-sel-count" class="badge badge-soft badge-info hidden"></span>
               <div id="tsp-mpts-actions" class="flex gap-2 ms-auto">
-                <button type="button" id="tsp-unassign" class="btn btn-outline btn-error max-md:btn-square"
+                <button type="button" id="tsp-unassign" class="btn btn-sm btn-outline btn-error max-md:btn-square"
                         onclick="unassignSelection()" aria-label="Unassign" data-i18n-aria-label="Unassign" disabled>
                   <span class="max-md:hidden" data-i18n="Unassign">Unassign</span>
                   <span class="ico ico-close ico-16 md:hidden" aria-hidden="true"></span>
                 </button>
-                <button type="button" id="tsp-own-mux" class="btn btn-outline btn-primary max-md:px-2.5"
+                <button type="button" id="tsp-own-mux" class="btn btn-sm btn-outline btn-primary max-md:px-2.5"
                         onclick="assignOwnMux()" title="Each program goes to the modulator with its tuner number. Click again to remove the assignment." data-i18n-title="Each program goes to the modulator with its tuner number. Click again to remove the assignment."
                         aria-label="Assign T >> M" data-i18n-aria-label="Assign T >> M">
                   <span class="max-md:hidden" data-i18n="Assign T >> M">Assign T &gt;&gt; M</span>
                   <span class="md:hidden" aria-hidden="true">T &gt;&gt; M</span>
                 </button>
-                <button type="button" class="btn btn-outline btn-primary max-md:px-2.5 lg:hidden" aria-haspopup="dialog"
+                <button type="button" class="btn btn-sm btn-outline btn-primary max-md:px-2.5 lg:hidden" aria-haspopup="dialog"
                         onclick="openModDrawer()">
                   <span class="max-md:hidden" data-i18n="MPTS">MPTS</span>
                   <span class="md:hidden" aria-hidden="true">M</span>
@@ -273,7 +273,7 @@
            Default button, left-aligned. Dirty state surfaces via the page-wide
            action bar, not a marker here. -->
       <div class="flex flex-wrap items-center gap-4 mt-4 lg:mt-6">
-        <button type="button" id="tsp-advanced-btn" class="btn" onclick="openSipsiModal()">
+        <button type="button" id="tsp-advanced-btn" class="btn btn-sm" onclick="openSipsiModal()">
           <span class="ico ico-sliders ico-16"></span>
           <span data-i18n="Advanced settings">Advanced settings</span>
         </button>
@@ -306,20 +306,20 @@
           <legend class="fieldset-legend" data-i18n="Network ID">Network ID</legend>
           <input type="checkbox" id="netid-manual" class="hidden">
           <div class="join w-full">
-            <button type="button" id="netid-mode-auto" class="btn join-item flex-1" onclick="setNetIdMode(false)" data-i18n="Auto">Auto</button>
-            <button type="button" id="netid-mode-manual" class="btn join-item flex-1" onclick="setNetIdMode(true)" data-i18n="Manual">Manual</button>
-            <input type="text" inputmode="numeric" id="netid-val" class="join-item input flex-1 basis-0 min-w-18" value="Auto" min="1" max="65535" disabled oninput="validateNetId(this)" onchange="netIdChanged()">
+            <button type="button" id="netid-mode-auto" class="btn btn-sm join-item flex-1" onclick="setNetIdMode(false)" data-i18n="Auto">Auto</button>
+            <button type="button" id="netid-mode-manual" class="btn btn-sm join-item flex-1" onclick="setNetIdMode(true)" data-i18n="Manual">Manual</button>
+            <input type="text" inputmode="numeric" id="netid-val" class="join-item input input-sm flex-1 basis-0 min-w-18" value="Auto" min="1" max="65535" disabled oninput="validateNetId(this)" onchange="netIdChanged()">
           </div>
         </fieldset>
         <fieldset class="fieldset min-[576px]:col-span-2">
           <legend class="fieldset-legend" data-i18n="Network name">Network name</legend>
-          <input type="text" id="net-name" class="input w-full" maxlength="30" placeholder="(from signal)" data-i18n-placeholder="(from signal)" oninput="sanitizeNetName(this)" onchange="mark()">
+          <input type="text" id="net-name" class="input input-sm w-full" maxlength="30" placeholder="(from signal)" data-i18n-placeholder="(from signal)" oninput="sanitizeNetName(this)" onchange="mark()">
         </fieldset>
       </div>
       <span id="netid-mode-badge" class="badge badge-lg badge-soft badge-info mt-4" data-i18n="Remux mode">Remux mode</span>
       <!-- Foot of the card: Advanced settings left, the card's own Apply right. -->
       <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
-        <button type="button" class="btn" onclick="openSipsiModal()"><span class="ico ico-sliders ico-16"></span><span data-i18n="Advanced settings">Advanced settings</span></button>
+        <button type="button" class="btn btn-sm" onclick="openSipsiModal()"><span class="ico ico-sliders ico-16"></span><span data-i18n="Advanced settings">Advanced settings</span></button>
         <div class="flex gap-2 ms-auto">
           <button type="button" class="btn btn-ghost" data-i18n="Discard" onclick="discardSipsi()">Discard</button>
           <span class="indicator"><span id="tsp-sipsi-dirty" class="indicator-item pip pip-warning" hidden></span><button type="button" class="btn btn-primary" data-i18n="Apply" onclick="applySipsi()">Apply</button></span>
@@ -422,7 +422,7 @@
           </div>
           <div class="modal-action justify-end">
             <form method="dialog" class="contents">
-              <button type="submit" class="btn" data-i18n="Close">Close</button>
+              <button type="submit" class="btn btn-sm" data-i18n="Close">Close</button>
             </form>
           </div>
         </div>
@@ -481,7 +481,7 @@
               <div class="fieldset-legend" data-i18n="LCN status">LCN status</div>
               <label class="flex items-center justify-between gap-2 cursor-pointer">
                 <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-primary" id="ov-lcn-fm-dup"
+                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-dup"
                          onchange="lcnToggleLcnStatus('duplicates', this.checked)">
                   <span data-i18n="Duplicates">Duplicates</span>
                 </span>
@@ -489,7 +489,7 @@
               </label>
               <label class="flex items-center justify-between gap-2 cursor-pointer">
                 <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-primary" id="ov-lcn-fm-external"
+                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-external"
                          onchange="lcnToggleLcnStatus('external', this.checked)">
                   <span data-i18n="External">External</span>
                 </span>
@@ -497,7 +497,7 @@
               </label>
               <label class="flex items-center justify-between gap-2 cursor-pointer">
                 <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-primary" id="ov-lcn-fm-unassigned"
+                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-unassigned"
                          onchange="lcnToggleLcnStatus('unassigned', this.checked)">
                   <span data-i18n="Not in output">Not in output</span>
                 </span>
@@ -505,7 +505,7 @@
               </label>
               <label class="flex items-center justify-between gap-2 cursor-pointer">
                 <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-primary" id="ov-lcn-fm-gone"
+                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-gone"
                          onchange="lcnToggleLcnStatus('gone', this.checked)">
                   <span data-i18n="Not available">Not available</span>
                 </span>
@@ -516,7 +516,7 @@
           <div class="modal-action justify-between items-center">
             <span id="ov-lcn-fm-total" class="text-sm text-base-content/70"></span>
             <form method="dialog" class="contents">
-              <button type="submit" class="btn" data-i18n="Close">Close</button>
+              <button type="submit" class="btn btn-sm" data-i18n="Close">Close</button>
             </form>
           </div>
         </div>
@@ -536,11 +536,11 @@
                move), populated by updateLcnNumberSelectedPreview(). -->
           <p id="lcn-numsel-count" class="text-sm text-base-content/70 mb-3"></p>
           <div class="flex flex-wrap gap-2 px-6 py-3 my-1 -mx-6 border-y border-divider">
-            <button type="button" class="btn btn-ghost text-sm"
+            <button type="button" class="btn btn-sm btn-ghost"
                     onclick="clearLcnSelectionUI();document.getElementById('ov-lcn-numsel-modal').close()">
               <span data-i18n="Clear">Clear</span>
             </button>
-            <button type="button" class="btn btn-outline btn-error text-sm"
+            <button type="button" class="btn btn-sm btn-outline btn-error"
                     onclick="clearSelectedLcns();document.getElementById('ov-lcn-numsel-modal').close()">
               <span class="ico ico-trash ico-16"></span>
               <span data-i18n="Clear LCNs">Clear LCNs</span>
@@ -552,7 +552,7 @@
           <fieldset class="fieldset mb-4">
             <legend class="fieldset-legend" data-i18n="Start at">Start at</legend>
             <input id="lcn-numsel-start" type="text" inputmode="numeric"
-                   class="input w-full font-mono"
+                   class="input input-sm w-full font-mono"
                    oninput="validateLcnInput(this);updateLcnNumberSelectedPreview()">
           </fieldset>
           <!-- Live preview: sequence (first · second … last, single value when
@@ -582,7 +582,7 @@
 
           <!-- Pool: output programs taken off the LCN list (renderLcnPool); five rows visible, the rest scrolls -->
           <h4 class="mb-2" data-i18n="Removed programs">Removed programs</h4>
-          <label class="input w-full">
+          <label class="input input-sm w-full">
             <span class="ico ico-search ico-16 text-base-content/60"></span>
             <input type="search" id="lcn-pool-search" oninput="renderLcnPool()"
                    placeholder="Search program…" data-i18n-placeholder="Search program…"
@@ -602,17 +602,17 @@
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="LCN">LCN</legend>
               <input id="ov-ext-lcn" type="text" inputmode="numeric"
-                     class="input w-full font-mono"
+                     class="input input-sm w-full font-mono"
                      oninput="validateLcnInput(this)">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Program name">Program name</legend>
               <input id="ov-ext-name" type="text" maxlength="20"
-                     class="input w-full">
+                     class="input input-sm w-full">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Type">Type</legend>
-              <select id="ov-ext-type" class="select w-full">
+              <select id="ov-ext-type" class="select select-sm w-full">
                 <option value="1" data-i18n="SD TV">SD TV</option>
                 <option value="2" data-i18n="Radio">Radio</option>
                 <option value="12" data-i18n="Data">Data</option>
@@ -623,22 +623,22 @@
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="SID">SID</legend>
               <input id="ov-ext-sid" type="text" inputmode="numeric"
-                     class="input w-full font-mono">
+                     class="input input-sm w-full font-mono">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="TSID">TSID</legend>
               <input id="ov-ext-tsid" type="text" inputmode="numeric"
-                     class="input w-full font-mono">
+                     class="input input-sm w-full font-mono">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="ONID">ONID</legend>
               <input id="ov-ext-onid" type="text" inputmode="numeric"
-                     class="input w-full font-mono">
+                     class="input input-sm w-full font-mono">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Source">Source</legend>
               <input id="ov-ext-source" type="text"
-                     class="input w-full font-mono"
+                     class="input input-sm w-full font-mono"
                      placeholder="extern" data-i18n-placeholder="extern">
             </fieldset>
           </div>
@@ -681,12 +681,12 @@
             <dd id="ov-lcn-details-output"></dd>
           </dl>
           <div class="modal-action">
-            <button type="button" class="btn btn-error hidden" id="ov-lcn-details-remove">
+            <button type="button" class="btn btn-sm btn-error hidden" id="ov-lcn-details-remove">
               <span class="ico ico-trash ico-16"></span>
               <span data-i18n="Remove external entry">Remove external entry</span>
             </button>
             <form method="dialog" class="contents">
-              <button type="submit" class="btn" data-i18n="Close">Close</button>
+              <button type="submit" class="btn btn-sm" data-i18n="Close">Close</button>
             </form>
           </div>
         </div>
@@ -753,14 +753,14 @@
           <!-- (De)select all visible rows · selection count or hint · Number selected… -->
           <div id="ov-lcn-selbar" class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="ov-lcn-head-sel" class="checkbox checkbox-primary"
+              <input type="checkbox" id="ov-lcn-head-sel" class="checkbox checkbox-sm checkbox-primary"
                      onchange="lcnHeadSelectToggle(this.checked)">
               <span data-i18n="Select all visible">Select all visible</span>
             </label>
             <span id="ov-lcn-sel-count" class="badge badge-soft badge-info empty:hidden"></span>
-            <button type="button" id="ov-lcn-numsel-btn" class="btn btn-outline btn-primary ms-auto"
+            <button type="button" id="ov-lcn-numsel-btn" class="btn btn-sm btn-outline btn-primary ms-auto"
                     onclick="openLcnNumberSelectedDialog()" data-i18n="Number selected…" disabled>Number selected…</button>
-            <button type="button" id="ov-lcn-remove-btn" class="btn btn-outline btn-error btn-square"
+            <button type="button" id="ov-lcn-remove-btn" class="btn btn-sm btn-outline btn-error btn-square"
                     onclick="lcnRemoveSelected()" disabled
                     data-i18n-aria-label="Remove selected from the LCN list" aria-label="Remove selected from the LCN list"
                     data-i18n-title="Remove selected from the LCN list. The output keeps running." title="Remove selected from the LCN list. The output keeps running.">
@@ -811,7 +811,7 @@
   <script src="./js/axing.js?v=3.0.106" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
   <script src="./js/sortable.min.js?v=1.15.6" defer></script>
-  <script src="./js/mip.lcn.js?v=1.0.3" defer></script>
-  <script src="./js/mip.processing.js?v=5.0.536" defer></script>
+  <script src="./js/mip.lcn.js?v=1.0.5" defer></script>
+  <script src="./js/mip.processing.js?v=5.0.540" defer></script>
 </body>
 </html>

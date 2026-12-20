@@ -155,11 +155,11 @@
       else                      { btnCls = "btn-soft btn-success"; label = t("Active"); }
       const inner = `<span>CI ${ci}</span><span class="font-normal">${label}</span>`;
       if (isEmpty) {
-        h += `<button type="button" class="btn justify-between" disabled>${inner}</button>`;
+        h += `<button type="button" class="btn btn-sm justify-between" disabled>${inner}</button>`;
       } else {
         // Pass the slot through so CAM's services tab pre-filters to this CI
         // instead of showing the "All" view.
-        h += `<a class="btn ${btnCls} justify-between" href="maintenance.html?he=${h_}&area=cam&sec=services&slot=${ci}">${inner}</a>`;
+        h += `<a class="btn btn-sm ${btnCls} justify-between" href="maintenance.html?he=${h_}&area=cam&sec=services&slot=${ci}">${inner}</a>`;
       }
     }
     return h;

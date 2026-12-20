@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.678">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.680">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -93,7 +93,7 @@
           <div class="modal-action justify-between items-center">
             <span id="ov-fm-total" class="tabular-nums text-sm text-base-content/70"></span>
             <form method="dialog" class="contents">
-              <button type="submit" class="btn" data-i18n="Close">Close</button>
+              <button type="submit" class="btn btn-sm" data-i18n="Close">Close</button>
             </form>
           </div>
         </div>
@@ -109,32 +109,32 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="fieldset">
                 <span class="fieldset-legend" data-i18n="Destination IP">Destination IP</span>
-                <input type="text" name="ip" class="input w-full" maxlength="15" autocomplete="off"
+                <input type="text" name="ip" class="input input-sm w-full" maxlength="15" autocomplete="off"
                        placeholder="Destination IP" data-i18n-placeholder="Destination IP">
                 <span class="text-sm text-base-content/70" data-i18n="Use * to keep an octet, e.g. *.40.*.*">Use * to keep an octet, e.g. *.40.*.*</span>
               </label>
               <label class="fieldset">
                 <span class="fieldset-legend" data-i18n="Assignment">Assignment</span>
-                <select name="ipMode" class="select w-full">
+                <select name="ipMode" class="select select-sm w-full">
                   <option value="same" data-i18n="Same for all">Same for all</option>
                   <option value="seq" data-i18n="Sequential" selected>Sequential</option>
                 </select>
               </label>
               <label class="fieldset">
                 <span class="fieldset-legend" data-i18n="Dest. Port">Dest. Port</span>
-                <input type="text" name="port" class="input w-full" inputmode="numeric" maxlength="5" autocomplete="off"
+                <input type="text" name="port" class="input input-sm w-full" inputmode="numeric" maxlength="5" autocomplete="off"
                        placeholder="Dest. Port" data-i18n-placeholder="Dest. Port">
               </label>
               <label class="fieldset">
                 <span class="fieldset-legend" data-i18n="Assignment">Assignment</span>
-                <select name="portMode" class="select w-full">
+                <select name="portMode" class="select select-sm w-full">
                   <option value="same" data-i18n="Same for all">Same for all</option>
                   <option value="seq" data-i18n="Sequential">Sequential</option>
                 </select>
               </label>
               <label class="fieldset sm:col-span-2">
                 <span class="fieldset-legend" data-i18n="Output mode">Output mode</span>
-                <select name="mode" class="select w-full">
+                <select name="mode" class="select select-sm w-full">
                   <option value="" data-i18n="unchanged">unchanged</option>
                   <option value="off" data-i18n="Off">Off</option>
                   <option value="UDP">UDP</option>
@@ -147,7 +147,7 @@
             <div id="ov-batch-collide" hidden>
               <div id="ov-batch-collide-count" class="mt-2 text-sm text-warning"></div>
               <label class="flex items-center gap-2 cursor-pointer mt-1">
-                <input type="checkbox" name="skip" class="checkbox checkbox-primary">
+                <input type="checkbox" name="skip" class="checkbox checkbox-sm checkbox-primary">
                 <span data-i18n="Skip colliding outputs">Skip colliding outputs</span>
               </label>
             </div>
@@ -207,12 +207,12 @@
           <!-- (De)select all visible rows · selection count · Quick settings (acts on the selection) -->
           <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="ov-spts-sel-all" class="checkbox checkbox-primary"
+              <input type="checkbox" id="ov-spts-sel-all" class="checkbox checkbox-sm checkbox-primary"
                      onchange="sptsSelectAllVisible(this.checked)">
               <span data-i18n="Select all visible">Select all visible</span>
             </label>
             <span id="ov-spts-sel-count" class="badge badge-soft badge-info empty:hidden"></span>
-            <button type="button" class="btn btn-outline btn-primary ms-auto" data-quick="spts"
+            <button type="button" class="btn btn-sm btn-outline btn-primary ms-auto" data-quick="spts"
                     onclick="openBatch('spts')">
               <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
             </button>
@@ -251,7 +251,7 @@
           <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Output selector" aria-label="Output selector">
             <div class="rail-detail-head flex flex-wrap items-center justify-between gap-2">
               <h3 data-i18n="Outputs">Outputs</h3>
-              <button type="button" class="btn btn-outline btn-primary max-sm:px-2.5" data-quick="mpts"
+              <button type="button" class="btn btn-sm btn-outline btn-primary max-sm:px-2.5" data-quick="mpts"
                       onclick="openBatch('mpts')">
                 <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
               </button>
@@ -291,15 +291,15 @@
           <div class="rail-detail-field-grid">
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Destination IP">Destination IP</legend>
-              <input type="text" class="input w-full" maxlength="15" data-f="ip" data-ov-dest>
+              <input type="text" class="input input-sm w-full" maxlength="15" data-f="ip" data-ov-dest>
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Dest. Port">Dest. Port</legend>
-              <input type="text" class="input w-full" inputmode="numeric" maxlength="5" minlength="4" data-f="port" data-ov-port placeholder="1234">
+              <input type="text" class="input input-sm w-full" inputmode="numeric" maxlength="5" minlength="4" data-f="port" data-ov-port placeholder="1234">
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend" data-i18n="Output mode">Output mode</legend>
-              <select class="select w-full" data-f="mode" data-ov-mode>
+              <select class="select select-sm w-full" data-f="mode" data-ov-mode>
                 <option value="off" data-i18n="Off">Off</option>
                 <option value="UDP">UDP</option>
                 <option value="RTP">RTP</option>
@@ -346,33 +346,33 @@
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Output mode">Output mode</legend>
                 <div class="join w-full" data-f="mode">
-                  <button type="button" class="btn join-item flex-1" data-mode="off" data-i18n="Off">Off</button>
-                  <button type="button" class="btn join-item flex-1" data-mode="UDP">UDP</button>
-                  <button type="button" class="btn join-item flex-1" data-mode="RTP">RTP</button>
+                  <button type="button" class="btn btn-sm join-item flex-1" data-mode="off" data-i18n="Off">Off</button>
+                  <button type="button" class="btn btn-sm join-item flex-1" data-mode="UDP">UDP</button>
+                  <button type="button" class="btn btn-sm join-item flex-1" data-mode="RTP">RTP</button>
                 </div>
               </fieldset>
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Destination IP : Port">Destination IP : Port</legend>
                 <div class="join w-full">
-                  <input type="text" class="input join-item flex-1 min-w-0" maxlength="15" data-f="ip" data-ov-dest
+                  <input type="text" class="input input-sm join-item flex-1 min-w-0" maxlength="15" data-f="ip" data-ov-dest
                          data-i18n-aria-label="Destination IP" aria-label="Destination IP">
-                  <input type="text" class="input join-item flex-none w-20" inputmode="numeric" maxlength="5" minlength="4" data-f="port"
+                  <input type="text" class="input input-sm join-item flex-none w-20" inputmode="numeric" maxlength="5" minlength="4" data-f="port"
                          data-i18n-aria-label="Dest. Port" aria-label="Dest. Port">
                 </div>
               </fieldset>
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Source Port">Source Port</legend>
-                <input type="text" class="input w-full" inputmode="numeric" maxlength="5" data-f="srcPort">
+                <input type="text" class="input input-sm w-full" inputmode="numeric" maxlength="5" data-f="srcPort">
               </fieldset>
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Rate (Mbps)">Rate (Mbps)</legend>
                 <div class="join w-full">
-                  <select class="select join-item flex-1 min-w-0" data-f="rate" data-i18n-aria-label="Rate" aria-label="Rate">
+                  <select class="select select-sm join-item flex-1 min-w-0" data-f="rate" data-i18n-aria-label="Rate" aria-label="Rate">
                     <option value="VBR">VBR</option>
                     <option value="CBR auto">CBR auto</option>
                     <option value="CBR">CBR</option>
                   </select>
-                  <input type="text" class="input join-item flex-1 min-w-0" inputmode="numeric" data-f="cbr"
+                  <input type="text" class="input input-sm join-item flex-1 min-w-0" inputmode="numeric" data-f="cbr"
                          data-i18n-aria-label="Mbps" aria-label="Mbps">
                 </div>
               </fieldset>
@@ -427,6 +427,6 @@
   <script src="./js/mip.shell.js?v=5.0.376" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.106" defer></script>
-  <script src="./js/mip.output.js?v=3.0.247" defer></script>
+  <script src="./js/mip.output.js?v=3.0.250" defer></script>
 </body>
 </html>

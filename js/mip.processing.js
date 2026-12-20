@@ -198,7 +198,7 @@
     for (let ci = 1; ci <= slots; ci++) {
       opts += '<option value="' + ci + '"' + (svc.decrypt === ci ? " selected" : "") + ">CI " + ci + "</option>";
     }
-    return '<select class="select"' + (assignable && slots ? "" : " disabled") + hint +
+    return '<select class="select select-sm"' + (assignable && slots ? "" : " disabled") + hint +
       ' onchange="setCam(' + tN + "," + svc.id + ',this.value)">' + opts + "</select>";
   }
 
@@ -227,12 +227,12 @@
   // safe with N triggers sharing one popover).
   function mgridMptsCell(tN, svc) {
     if (isRoutedTuner(tN)) {
-      return '<button type="button" class="btn w-full border-none tsp-mpts-swatch tsp-mpts-pressed" data-mpts="' + svc.mpts +
+      return '<button type="button" class="btn btn-sm w-full border-none tsp-mpts-swatch tsp-mpts-pressed" data-mpts="' + svc.mpts +
         '" disabled title="' + t("This tuner sends all its programs to its own modulator") + '">M' + svc.mpts + "</button>";
     }
     const label = svc.mpts ? "M" + svc.mpts : "—";
-    const cls = svc.mpts ? "btn w-full border-none tsp-mpts-swatch tsp-mpts-pressed"
-      : "btn btn-dash w-full";
+    const cls = svc.mpts ? "btn btn-sm w-full border-none tsp-mpts-swatch tsp-mpts-pressed"
+      : "btn btn-sm btn-dash w-full";
     const sty = svc.mpts ? ' data-mpts="' + svc.mpts + '"' : "";
     return '<button type="button" class="' + cls + '"' + sty + ' data-mpts-trig data-tn="' + tN +
       '" data-sid="' + svc.id + '" popovertarget="tsp-mpts-assign-pop" title="' + t("Assign to modulator") + '" ' +
@@ -495,13 +495,13 @@
     const tm = window.svcTypeMeta(svc);
     const crypt = window.svcCryptMeta(svc).label;
     return `<tr class="${cls}" data-key="${key}" data-tn="${tN}" data-sid="${svc.id}"${mpts ? ` aria-selected="${checked}"` : ""}>
-      ${mpts ? "" : `<td><input type="checkbox" class="checkbox checkbox-primary"${checked ? " checked" : ""}
+      ${mpts ? "" : `<td><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${checked ? " checked" : ""}
         aria-label="${escapeHtml(boxLabel)}" title="${escapeHtml(boxLabel)}"
         onclick="setState(${tN},${svc.id},this.checked)"></td>`}
       ${MULTI ? `<td class="${COL_MD}">${window.deviceChip(hidOf(tN))}</td>` : ""}
       <td class="${COL_SM}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
-      <td class="tsp-c-name text-base${mpts ? " cursor-pointer" : ""}"><span class="truncate min-w-0" title="${name}">${name}</span>
+      <td class="tsp-c-name text-sm${mpts ? " cursor-pointer" : ""}"><span class="truncate min-w-0" title="${name}">${name}</span>
         <div class="xl:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_XL} ${tm.cls}">${tm.label}</td>
       <td class="${COL_XL}">${crypt}</td>
@@ -1340,12 +1340,12 @@
       pidRows += `
         <tr>
           <td>${escapeHtml(p.type)}</td>
-          <td><input class="input font-mono w-20" type="text" value="${p.pid}" readonly></td>
-          <td><input class="input font-mono w-20" type="text" inputmode="numeric" data-pid-out
+          <td><input class="input input-sm font-mono w-20" type="text" value="${p.pid}" readonly></td>
+          <td><input class="input input-sm font-mono w-20" type="text" inputmode="numeric" data-pid-out
                      value="${p.out > 0 ? p.out : ""}" placeholder="${p.pid}"
                      onchange="svcDraftPid(${idx},'out',+this.value||0)"></td>
-          <td class="text-center"><input type="checkbox" class="checkbox checkbox-primary"${p.fixed ? " checked" : ""} onchange="svcDraftPid(${idx},'fixed',this.checked)"></td>
-          <td class="text-center"><input type="checkbox" class="checkbox checkbox-primary"${p.block ? " checked" : ""} onchange="svcDraftPid(${idx},'block',this.checked)"></td>
+          <td class="text-center"><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${p.fixed ? " checked" : ""} onchange="svcDraftPid(${idx},'fixed',this.checked)"></td>
+          <td class="text-center"><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${p.block ? " checked" : ""} onchange="svcDraftPid(${idx},'block',this.checked)"></td>
         </tr>`;
     });
 
@@ -1358,16 +1358,16 @@
         <div class="flex flex-col gap-3">
           <fieldset class="fieldset">
             <legend class="fieldset-legend">${t("Name override")}</legend>
-            <input type="text" class="input w-full" maxlength="30" placeholder="${escapeHtml(svc.name)}"
+            <input type="text" class="input input-sm w-full" maxlength="30" placeholder="${escapeHtml(svc.name)}"
                    value="${escapeHtml(d.nameOv)}"
                    onchange="svcDraftSet('nameOv',this.value)">
           </fieldset>
           <fieldset class="fieldset">
             <legend class="fieldset-legend">${t("SID override")}</legend>
             <div class="join w-full">
-              <input type="number" class="input join-item flex-1 min-w-0"
+              <input type="number" class="input input-sm join-item flex-1 min-w-0"
                      value="${svc.id}" readonly aria-label="${t("SID")}">
-              <input type="number" class="input join-item flex-1 min-w-0" placeholder="${svc.id}"
+              <input type="number" class="input input-sm join-item flex-1 min-w-0" placeholder="${svc.id}"
                      value="${d.sidOv || ""}" min="1" max="65535" aria-label="${t("SID override")}"
                      onchange="svcDraftSet('sidOv',+this.value||0)">
             </div>
@@ -1553,7 +1553,7 @@
           : (filtering
               ? t("Filtering by") + " M" + m.id + " — " + t("click to clear")
               : t("Filter by") + " M" + m.id);
-        h += '<button type="button" class="btn tsp-chip' + dim + '" aria-current="' + aria +
+        h += '<button type="button" class="btn btn-sm tsp-chip' + dim + '" aria-current="' + aria +
           '" data-mpts="' + m.id + '" title="' + clickTitle + '" onclick="onMuxClick(' + m.id + ", " + he + ')">' +
           '<span class="tsp-chip-id">M' + m.id + "</span>" +
           "<span>" + (cnt[m.id] || 0) + "</span>" +
@@ -1750,9 +1750,9 @@
       html +=
         '<div class="join w-full" aria-label="' + t("TSID / ONID") + '">' +
         '<span class="join-item w-12 flex items-center justify-center border-none tsp-mpts-swatch text-sm font-semibold" data-mpts="' + m.id + '">M' + m.id + "</span>" +
-        '<input type="number" id="nit-tsid-val-' + m.id + '" class="join-item input flex-1 min-w-16" value="' + tsidVal +
+        '<input type="number" id="nit-tsid-val-' + m.id + '" class="join-item input input-sm flex-1 min-w-16" value="' + tsidVal +
           '" min="0" max="65535"' + (mode === "auto" ? " disabled" : "") + ' onchange="mark()">' +
-        '<input type="number" id="nit-onid-val-' + m.id + '" class="join-item input flex-1 min-w-16" value="' + onidVal +
+        '<input type="number" id="nit-onid-val-' + m.id + '" class="join-item input input-sm flex-1 min-w-16" value="' + onidVal +
           '" min="0" max="65535"' + (mode === "auto" ? " disabled" : "") + ' onchange="mark()">' +
         "</div>";
     });

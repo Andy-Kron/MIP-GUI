@@ -1312,7 +1312,6 @@ header .join .btn:active {
   white-space: nowrap;
   font-family: var(--font-sans);
   font-variant-numeric: slashed-zero tabular-nums;
-  font-size: 1rem;
   font-weight: 500;
 }
 /* The cells fill the button edge-to-edge. */
@@ -1454,7 +1453,7 @@ label:has(> :is(.checkbox-sm, .radio-sm, .toggle-sm)) { font-size: 0.875rem; }
    balloon to DaisyUI's default .select clamp width. */
 .tsp-c-decrypt .select { width: 5rem; }
 
-.tsp-c-name .truncate { font-weight: 500; }
+.tsp-c-name .truncate { font-weight: 600; }
 
 /* Changed (pending) row — a left 3px warning accent on the row's left edge (full
    height, before the row padding — the first cell starts 1rem in, so accenting it
