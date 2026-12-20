@@ -110,7 +110,7 @@ var MipConfig = (function() {
       case 'diseqc':          return 'DiSEqC';
       case 'en50494-axing':   return 'Unicable 1 (AXING)';
       case 'en50607-axing':   return 'Unicable 2 (AXING)';
-      case 'en50607-sky':     return 'Unicable 2 (Sky Italia)';
+      case 'en50607-sky':     return 'Unicable 2 (Sky IT)';
       case 'unicable-custom': return 'Unicable (custom)';
       default:                return 'Legacy (LNB)';
     }

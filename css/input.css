@@ -680,8 +680,8 @@ body {
    viewport. */
 :is([data-page="input"], [data-page="output"]) .rail-detail-panel { container-type: inline-size; }
 :is([data-page="input"], [data-page="output"]) .rail-detail-field-grid { grid-template-columns: minmax(0, 1fr); }
-/* 32rem / 38rem: below that a column is too narrow for "DVB-Standard | S/S2/S2X". */
-@container (min-width: 32rem) {
+/* 24rem / 38rem: below that a column is too narrow for "DVB-Standard | S/S2/S2X". */
+@container (min-width: 24rem) {
   [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Tuner detail: three columns from 38rem card content width — that is the
@@ -691,6 +691,10 @@ body {
   [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Two columns at most: the place Frequency + Polarization take in manual mode. */
   #satdb-lookup { grid-column: span 2; }
+}
+/* Inline detail row under a tuner (list full width below 64rem): four columns. */
+@container (min-width: 50rem) {
+  [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* Output a bit later: "IP : Port" shares one column. */
 @container (min-width: 32rem) {

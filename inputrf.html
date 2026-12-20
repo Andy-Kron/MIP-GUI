@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.681">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.689">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -104,18 +104,21 @@
             </button>
           </div>
           <div class="rail-detail-field-grid">
-            <div id="tuner-on" class="join w-full" role="group" aria-label="Tuner" data-i18n-aria-label="Tuner">
-              <button type="button" class="btn btn-sm join-item flex-1" data-on="0" aria-pressed="false" data-i18n="Off">Off</button>
-              <button type="button" class="btn btn-sm join-item flex-1 hover:btn-secondary" data-on="1" aria-pressed="false" data-i18n="On">On</button>
-            </div>
-            <label class="select select-sm w-full">
-              <span class="label" data-i18n="DVB standard">DVB standard</span>
-              <select id="input-signal">
-                <option value="DVB-S/S2/S2X">S/S2/S2X</option>
-                <option value="DVB-T/T2">T/T2</option>
-                <option value="DVB-C">C</option>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="Tuner">Tuner</legend>
+              <div id="tuner-on" class="join w-full" role="group" aria-label="Tuner" data-i18n-aria-label="Tuner">
+                <button type="button" class="btn btn-sm join-item flex-1" data-on="0" aria-pressed="false" data-i18n="Off">Off</button>
+                <button type="button" class="btn btn-sm join-item flex-1 hover:btn-secondary" data-on="1" aria-pressed="false" data-i18n="On">On</button>
+              </div>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend" data-i18n="DVB standard">DVB standard</legend>
+              <select id="input-signal" class="select select-sm w-full">
+                <option value="DVB-S/S2/S2X">DVB-S/S2/S2X</option>
+                <option value="DVB-T/T2">DVB-T/T2</option>
+                <option value="DVB-C">DVB-C</option>
               </select>
-            </label>
+            </fieldset>
           </div>
         </div>
 
@@ -197,7 +200,7 @@
                 <option value="diseqc" data-i18n="DiSEqC">DiSEqC</option>
                 <option value="en50494-axing" data-i18n="Unicable 1 (AXING)">Unicable 1 (AXING)</option>
                 <option value="en50607-axing" data-i18n="Unicable 2 (AXING)">Unicable 2 (AXING)</option>
-                <option value="en50607-sky" data-i18n="Unicable 2 (Sky Italia)">Unicable 2 (Sky Italia)</option>
+                <option value="en50607-sky" data-i18n="Unicable 2 (Sky IT)">Unicable 2 (Sky IT)</option>
                 <option value="unicable-custom" data-i18n="Unicable (custom)">Unicable (custom)</option>
               </select>
             </fieldset>
@@ -208,7 +211,7 @@
             </fieldset>
 
             <fieldset id="jess-field" class="fieldset">
-              <legend class="fieldset-legend" data-i18n="User band / frequency (MHz)">User band / frequency (MHz)</legend>
+              <legend class="fieldset-legend" data-i18n="UB / frequency (MHz)">UB / frequency (MHz)</legend>
               <div class="join w-full">
                 <select id="jess-ub" class="select select-sm join-item flex-1 min-w-0"
                         data-i18n-aria-label="User band (UB)" aria-label="User band (UB)"></select>
@@ -333,7 +336,7 @@
   </footer>
 
   <script src="./js/mip.mock.js?v=1.0.0" defer></script>
-  <script src="./js/mip.config.js?v=3.0.116" defer></script>
+  <script src="./js/mip.config.js?v=3.0.117" defer></script>
   <script src="./js/mip.shell.js?v=5.0.377" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.107" defer></script>
