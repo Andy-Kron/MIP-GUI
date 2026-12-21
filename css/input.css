@@ -656,38 +656,41 @@ body {
    viewport. */
 :is([data-page="input"], [data-page="output"]) .rail-detail-panel { container-type: inline-size; }
 :is([data-page="input"], [data-page="output"]) .rail-detail-field-grid { grid-template-columns: minmax(0, 1fr); }
-/* 24rem / 38rem: below that a column is too narrow for "DVB-Standard | S/S2/S2X". */
+/* 24rem / 37.5rem: below that a column is too narrow for "DVB-Standard | S/S2/S2X".
+   The upper steps are 37.5 / 49.5rem, 8px below 38 / 50rem (inputs and MPTS alike):
+   a maximised Edge at 1280px loses 8px to the window frame, which left the card
+   1px short of three columns. */
 @container (min-width: 24rem) {
   [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Tuner detail: three columns from 38rem card content width — that is the
+/* Tuner detail: three columns from 37.5rem card content width — that is the
    detail card beside the 36rem list at xl (80rem shell cap); with the -sm
    controls a column (~12rem) still fits "DVB standard | S/S2/S2X". */
-@container (min-width: 38rem) {
+@container (min-width: 37.5rem) {
   [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Two columns at most: the place Frequency + Polarization take in manual mode. */
   #satdb-lookup { grid-column: span 2; }
 }
 /* Inline detail row under a tuner (list full width below 64rem): four columns. */
-@container (min-width: 50rem) {
+@container (min-width: 49.5rem) {
   [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* Output a bit later. */
 @container (min-width: 32rem) {
   [data-page="output"] .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* MPTS detail: same column steps as the tuner detail (24 / 38 / 50rem). With two
+/* MPTS detail: same column steps as the tuner detail (24 / 37.5 / 49.5rem). With two
    columns the IP starts a new row, so IP and port stay side by side. */
 @container (min-width: 24rem) {
   [data-page="output"] .ov-mdetail .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@container (min-width: 38rem) {
+@container (min-width: 37.5rem) {
   [data-page="output"] .ov-mdetail .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@container (min-width: 24rem) and (width < 38rem) {
+@container (min-width: 24rem) and (width < 37.5rem) {
   [data-page="output"] .ov-mdetail .rail-detail-field-grid > :has([data-f="ip"]) { grid-column-start: 1; }
 }
-@container (min-width: 50rem) {
+@container (min-width: 49.5rem) {
   [data-page="output"] .ov-mdetail .rail-detail-field-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* Signal parameters: the two tables sit side by side (3fr/2fr) only when the
