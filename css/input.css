@@ -1317,6 +1317,20 @@ header .join .btn:active {
 .tsp-chip { padding: 0; }
 .tsp-chip > span { display: flex; align-items: center; justify-content: center; }
 .tsp-chip > span:last-child { justify-content: flex-end; padding-inline-end: 0.5rem; }
+/* Chip text except the ID block; descendants too (the text-xs unit brings its
+   own line-height). 1.2 also fits two lines into btn-sm. */
+.tsp-chip > span:not(.tsp-chip-id),
+.tsp-chip > span:not(.tsp-chip-id) * { line-height: 1.2; }
+/* Aliased mux: ID block | two lines. */
+.tsp-chip-aliased { grid-template-columns: 3rem minmax(0, 1fr); }
+.tsp-chip > .tsp-chip-lines {
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding-inline-end: 0.5rem;
+  text-align: start;
+}
+.tsp-chip-meta { display: flex; justify-content: space-between; }
 .tsp-chip-id {
   background: var(--mpts-c);
   color: var(--mpts-fg);

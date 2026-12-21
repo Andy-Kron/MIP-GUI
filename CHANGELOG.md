@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-21** Processing: MPTS-Kacheln mit Alias zweizeilig, Zahl und Bitrate leichter, Zeilenhöhe 1.2; Tuner-Modus als Info-Textfarbe statt Punkt (`mip.processing.js`, `input.css`, Hilfe).
 - **12-21** Output MPTS-Detail: IP und Port als eigene Felder, Spalten-Umbrüche nach Kartenbreite wie Input, Alias 14 px; die aufgeklappte Zeile passt sich beim Größenändern an (`outputip.html`, `input.css`, `mip.output.js`).
 - **12-21** Processing: MPTS-Filter 2 rem breiter, damit „Nicht zugewiesen“ passt (`mip.processing.js`).
 - **12-21** Overview: Karte „Geräte“ (Status, SW, Ausgangstyp, Ein-/Ausgänge, Bitrate) mit Befunden je Fehlerart; dieselbe Prüfung speist den Header-Pip (`mip.shell.js`, `mip.overview.js`, `index.html`).

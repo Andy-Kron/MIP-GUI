@@ -1549,13 +1549,22 @@
           : (filtering
               ? t("Filtering by") + " M" + m.id + " — " + t("click to clear")
               : t("Filter by") + " M" + m.id);
-        h += '<button type="button" class="btn btn-sm tsp-chip' + dim + '" aria-current="' + aria +
-          '" data-mpts="' + m.id + '" title="' + clickTitle + '" onclick="onMuxClick(' + m.id + ", " + he + ')">' +
-          '<span class="tsp-chip-id">M' + m.id + "</span>" +
-          "<span>" + (cnt[m.id] || 0) + "</span>" +
-          (transp ? '<span title="' + t("Tuner mode") + '"><span class="pip pip-info"></span></span>' : '<span class="opacity-55">·</span>') +
-          // Inner span keeps number and unit in one inline box (shared baseline)
-          '<span class="tsp-chip-br" title="' + brTitle + '"><span>' + mbit.toFixed(1) + ' <span class="text-xs">' + t("Mbps") + "</span></span></span>" +
+        const alias = (m.alias || "").trim();
+        const count = cnt[m.id] || 0;
+        // Mux driven by a tuner mode: chip text (not the ID block) turns info
+        const modeHint = transp ? " (" + t("Tuner mode") + ")" : "";
+        // Inner span keeps number and unit in one inline box (shared baseline)
+        const brHtml = '<span class="tsp-chip-br" title="' + brTitle + '"><span>' + mbit.toFixed(1) +
+          ' <span class="text-xs">' + t("Mbps") + "</span></span></span>";
+        // With an alias: two lines (alias on top, count and bitrate below)
+        const cells = alias
+          ? '<span class="tsp-chip-lines text-xs"><span class="truncate">' + escapeHtml(alias) + "</span>" +
+            '<span class="tsp-chip-meta"><span>' + count + "</span>" + brHtml + "</span></span>"
+          : "<span>" + count + '</span><span class="opacity-55">·</span>' + brHtml;
+        h += '<button type="button" class="btn btn-sm tsp-chip' + (alias ? " tsp-chip-aliased" : "") + (transp ? " text-info" : "") + dim +
+          '" aria-current="' + aria + '" data-mpts="' + m.id + '" title="' + (alias ? escapeHtml(alias) + " — " : "") + clickTitle + modeHint +
+          '" onclick="onMuxClick(' + m.id + ", " + he + ')">' +
+          '<span class="tsp-chip-id">M' + m.id + "</span>" + cells +
           "</button>";
       });
       h += "</div>";
