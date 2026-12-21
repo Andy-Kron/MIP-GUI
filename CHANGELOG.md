@@ -8,6 +8,8 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-21** Output MPTS-Detail: IP und Port als eigene Felder, Spalten nach Kartenbreite (mind. 11 rem je Spalte), Alias 14 px; die aufgeklappte Zeile passt sich beim Größenändern an (`outputip.html`, `input.css`, `mip.output.js`).
+- **12-21** Processing: MPTS-Filter 2 rem breiter, damit „Nicht zugewiesen“ passt (`mip.processing.js`).
 - **12-21** Overview: Karte „Geräte“ (Status, SW, Ausgangstyp, Ein-/Ausgänge, Bitrate) mit Befunden je Fehlerart; dieselbe Prüfung speist den Header-Pip (`mip.shell.js`, `mip.overview.js`, `index.html`).
 - **12-21** Gleiche Transponder in der Tuner-Tabelle markiert wie doppelte Ziele; Vergleich nun mit Satellit hinter Schalter und ISI/PLP, auch im Input-Filter (`mip.overview.js`, `mip.input.js`).
 - **12-21** Spalte „System“ aus Tuner-Tabelle und PDF-Snapshot entfernt (`mip.overview.js`, `mip.maintenance.js`).
