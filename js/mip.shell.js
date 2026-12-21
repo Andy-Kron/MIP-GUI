@@ -2176,31 +2176,102 @@
   // A scan result counts as received unless it says otherwise: Locked / Not locked are the only two.
   window.isLocked = (status) => !!status && status !== "Not locked";
 
-  // === System status indicator ====================================================
-  // Computes overall device health from tuner scan + CAM hardware state and
-  // shows it as the pip in the header.
-  //
-  // Three states:
-  //   err  — any enabled tuner without a Locked scan, or any CAM slot in error
-  //   warn — any CAM-decrypt service
-  //          that isn't actually selected/enabled (orphan)
-  //   ok   — everything green, or no enabled tuners yet
-  window.updateSystemStatus = function () {
-    let hasErr = false, hasWarn = false;
-    if (!window.MipConfig) return;
-    // Worst state across all headends.
-    window.MipConfig.headends().forEach((h) => {
-      const cfg = window.MipConfig.load(h);
-      for (let ti = 1; ti <= MipConfig.tunerCount(h); ti++) {
-        const tc = cfg.tuners[String(ti)] || null;
+  // === Health checks ==============================================================
+  // Transponder identity of a tuner ("" = none): two tuners with the same key
+  // receive the same multiplex. Satellite position counts only behind a switch.
+  window.transponderKey = function (tc) {
+    if (!tc || tc.inputSignal === "off" || !tc.freq) return "";
+    const sat = tc.inputSignal === "DVB-S/S2/S2X";
+    return [tc.inputSignal, tc.freq, sat ? tc.pol : "",
+      sat && tc.lnbMode !== "legacy" ? tc.diseqcSat : "", tc.isi || 0, tc.plp || 0].join("|");
+  };
+
+  // Every finding over all headends, the one rule for the Overview and the header
+  // pip. `cfgs` = configs with services built, all headends (checks are network-wide).
+  // One entry per kind of finding, whatever the number of places:
+  // [{ level: "err"|"warn", hids, text, href (first place) }], errors first.
+  window.siteIssues = function (cfgs) {
+    const M = window.MipConfig, t = window.t;
+    const found = {};
+    const add = (level, kind, hids, href) => {
+      const i = found[kind] || (found[kind] = { level, hids: [], text: t(kind), href });
+      if (level === "err") i.level = level;
+      hids.forEach((h) => { if (!i.hids.includes(h)) i.hids.push(h); });
+    };
+    const dests = {}, xps = {}, nits = [];
+
+    cfgs.forEach((cfg) => {
+      const h = cfg.hid;
+      let enabled = 0, unlocked = [];
+      for (let n = 1; n <= M.tunerCount(h); n++) {
+        const tc = cfg.tuners[String(n)];
         if (!tc || tc.inputSignal === "off") continue;
-        if (!window.isLocked(MipConfig.loadScan(h, ti)?.signal?.status)) hasErr = true;
+        enabled++;
+        if (!window.isLocked(M.loadScan(h, n)?.signal?.status)) unlocked.push(n);
+        const key = window.transponderKey(tc);
+        if (key) (xps[key] = xps[key] || []).push({ h, n });
       }
-      const slots = MipConfig.loadCam(h).slots;
-      if (Object.values(slots).some((s) => s && s.status === "error")) hasErr = true;
-      if (Object.keys(MipConfig.orphanDecrypts(cfg)).length) hasWarn = true;
+      if (unlocked.length) {
+        add(unlocked.length === enabled ? "err" : "warn", "Inputs without signal", [h], "inputrf.html?he=" + h + "&tuner=" + unlocked[0]);
+      }
+      if (Object.values(M.loadCam(h).slots).some((s) => s && s.status === "error")) {
+        add("err", "CAM module error", [h], "maintenance.html?he=" + h + "&area=cam&sec=services");
+      }
+      if (Object.keys(M.orphanDecrypts(cfg)).length) {
+        add("warn", "Decrypted program is not in the output", [h], "maintenance.html?he=" + h + "&area=cam&sec=services");
+      }
+
+      const spts = cfg.output.tstype === "spts";
+      let total = 0;
+      window.outputStreams(cfg).forEach(({ src, tuner, on, br }) => {
+        if (!on) return;
+        total += br;
+        const href = "outputip.html?sec=streams&highlight=" + (spts ? "spts_" + M.runId(h, tuner) + "_" + src.id : "mpts_" + M.runId(h, src.id));
+        const key = window.destKey(src);
+        (dests[key] = dests[key] || []).push({ h, href });
+        if (spts || src.rate !== "CBR") return;
+        let payload = 0;
+        for (let n = 1; n <= M.tunerCount(h); n++) {
+          (cfg.services[n] || []).forEach((s) => { if (s.select && s.mpts === src.id) payload += s.br || 0; });
+        }
+        if (payload > (+src.cbr || 0)) {
+          add("err", "Programs exceed the CBR rate", [h], href);
+        }
+      });
+      const max = M.MODELS[M.model(h)].maxMbps;
+      if (total > max) {
+        add("err", "IP output overloaded", [h], "outputip.html?sec=streams");
+      }
+      // Only headends that send a NIT take part in the comparison (SPTS has none).
+      if (!spts) {
+        const nit = (cfg.sipsi && cfg.sipsi.nit) || {};
+        const manual = nit.mode === "manual";
+        nits.push({ h, name: nit.netname || "", nid: manual ? String(nit.netid) : "Auto" });
+      }
     });
-    const status = hasErr ? "err" : hasWarn ? "warn" : "ok";
+
+    Object.keys(dests).forEach((key) => {
+      const list = dests[key];
+      if (list.length < 2) return;
+      add("err", "Duplicate destinations on output", list.map((x) => x.h), list[0].href);
+    });
+    Object.values(xps).forEach((list) => {
+      if (list.length < 2) return;
+      add("warn", "Same transponder on several tuners", list.map((x) => x.h), "inputrf.html?he=" + list[1].h + "&tuner=" + list[1].n);
+    });
+    if (new Set(nits.map((n) => n.name + "\n" + n.nid)).size > 1) {
+      add("err", "NIT differs between devices", nits.map((n) => n.h), "tsprocessing.html?he=" + nits[1].h + "&sec=services");
+    }
+    return Object.values(found).sort((a, b) => (a.level === "err" ? 0 : 1) - (b.level === "err" ? 0 : 1));
+  };
+
+  // === System status indicator ====================================================
+  // Worst finding of siteIssues(), shown as the pip in the header.
+  window.updateSystemStatus = function () {
+    const M = window.MipConfig;
+    if (!M) return;
+    const issues = window.siteIssues(M.headends().map((h) => M.buildServicesFromScan(M.load(h))));
+    const status = issues.length ? issues[0].level : "ok";
     const pip = document.querySelector("[data-sys-header-pip]");
     if (pip) {
       pip.classList.remove("pip-success", "pip-warning", "pip-error");

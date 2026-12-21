@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.695">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.696">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -40,16 +40,27 @@
 
     <div class="max-w-screen-xl mx-auto flex flex-col gap-8">
 
-    <div>
-      <h1 data-i18n="Overview">Overview</h1>
-      <p class="text-base-content/70 text-sm" data-device-info>MIP 16-06 <span class="opacity-60">·</span> <span data-firmware></span></p>
-    </div>
+    <h1 data-i18n="Overview">Overview</h1>
 
     <!-- Headend filter, filled only with more than one headend. -->
     <div id="he-filter-host" class="empty:hidden"></div>
 
     <!-- The overview shows only the essentials: input, output, CAM -->
     <div class="flex flex-col gap-8">
+
+    <!-- Devices: one row per headend plus the findings of window.siteIssues() -->
+    <section class="card bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title mb-4" data-i18n="Devices">Devices</h2>
+        <div class="overflow-x-auto">
+          <table class="table table-tight table-narrow">
+            <thead id="overview-device-thead" class="bg-base-200"></thead>
+            <tbody id="overview-device-tbody"></tbody>
+          </table>
+        </div>
+        <ul id="overview-issues" class="flex flex-col gap-2 mt-4 empty:hidden"></ul>
+      </div>
+    </section>
 
     <!-- Tuner inputs -->
     <section class="card bg-base-100">
@@ -127,10 +138,10 @@
        #drawer-right-close, [data-set-theme], …). All deferred, executing in
        document order after DOM parse. -->
   <script src="./js/mip.mock.js?v=1.0.0" defer></script>
-  <script src="./js/mip.config.js?v=3.0.117" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.392" defer></script>
+  <script src="./js/mip.config.js?v=3.0.118" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.395" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.107" defer></script>
-  <script src="./js/mip.overview.js?v=3.0.136" defer></script>
+  <script src="./js/mip.overview.js?v=3.0.137" defer></script>
 </body>
 </html>

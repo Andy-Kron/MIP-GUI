@@ -113,9 +113,67 @@
     // Columns follow SPTS as soon as one SPTS headend is in view.
     const mode = cfgs.some((c) => inView(c.hid) && c.output.tstype === "spts") ? "spts" : "mpts";
     return {
-      cfgs: cfgs.filter((c) => inView(c.hid)), mode, tuners, streams, destCounts: window.destCounts(cfgs), combinedEit,
+      cfgs: cfgs.filter((c) => inView(c.hid)), issues: window.siteIssues(cfgs), mode, tuners, streams, destCounts: window.destCounts(cfgs), combinedEit,
       activeStreamCount: streams.filter((s) => s.on).length,
     };
+  }
+
+  // === Devices ====================================================================
+
+  const HEALTH = { err: ["badge-error", "Error"], warn: ["badge-warning", "Warning"], ok: ["badge-success", "OK"] };
+  const healthBadge = (level) => `<span class="badge badge-sm badge-soft ${HEALTH[level][0]}">${t(HEALTH[level][1])}</span>`;
+
+  function deviceStats(cfg) {
+    const h = cfg.hid, spts = cfg.output.tstype === "spts";
+    const s = { total: MipConfig.tunerCount(h), active: 0, bad: 0 };
+    for (let n = 1; n <= s.total; n++) {
+      const tc = cfg.tuners[String(n)];
+      if (!tc || tc.inputSignal === "off") continue;
+      s.active++;
+      if (!window.isLocked(MipConfig.loadScan(h, n)?.signal?.status)) s.bad++;
+    }
+    // Same rows as the Output streams card (SPTS: only with a destination IP).
+    const out = window.outputStreams(cfg).filter(({ src }) => !spts || src.ip);
+    s.outTotal = out.length;
+    s.outActive = out.filter((o) => o.on).length;
+    s.mbps = out.reduce((sum, o) => sum + o.br, 0);
+    s.type = spts ? "IPTV SPTS" : "IPTV MPTS";
+    return s;
+  }
+
+  // Under sm the status, SW, output type and bitrate columns move into their neighbours.
+  function deviceRow(status, name, sw, s, bold) {
+    const bad = s.bad ? ` <span class="badge badge-sm badge-soft badge-warning" title="${t("Inputs without signal")}">${s.bad}</span>` : "";
+    const sub = (text) => `<div class="sm:hidden text-sm text-base-content/70">${text}</div>`;
+    const mbps = s.mbps.toFixed(1) + " Mbps";
+    return `<tr${bold ? ' class="font-semibold"' : ""}><td class="hidden sm:table-cell">${status}</td>
+      <td>${name}${sub([sw, s.type].filter(Boolean).join(" · "))}${status ? `<div class="sm:hidden">${status}</div>` : ""}</td>
+      <td class="hidden sm:table-cell">${sw}</td><td class="hidden sm:table-cell">${s.type}</td>
+      <td class="whitespace-nowrap">${s.active} / ${s.total}${bad}</td>
+      <td class="whitespace-nowrap">${s.outActive} / ${s.outTotal}${sub(mbps)}</td>
+      <td class="hidden sm:table-cell whitespace-nowrap">${mbps}</td></tr>`;
+  }
+
+  // Rows follow the device filter; findings stay network-wide.
+  function renderDevices(cfgs, issues) {
+    const th = (key, cls) => `<th${cls ? ` class="${cls}"` : ""}>${t(key)}</th>`;
+    const wide = "hidden sm:table-cell";
+    $("overview-device-thead").innerHTML = "<tr>" + th("Status", wide) + th("Device") + th("SW version", wide)
+      + th("Output type", wide) + th("Inputs") + th("Outputs") + th("Bitrate", wide) + "</tr>";
+    const sum = { total: 0, active: 0, bad: 0, outTotal: 0, outActive: 0, mbps: 0, type: "" };
+    const rows = cfgs.map((cfg) => {
+      const h = cfg.hid, s = deviceStats(cfg);
+      Object.keys(sum).forEach((k) => { if (k !== "type") sum[k] += s[k]; });
+      const own = issues.filter((i) => i.hids.includes(h));
+      const model = window.escapeHtml(MipConfig.model(h));
+      const name = multi() ? `${window.deviceChip(h)} <span class="whitespace-nowrap">${model}</span>` : model;
+      return deviceRow(healthBadge(own.length ? own[0].level : "ok"), name,
+        "v" + window.escapeHtml(window.MIP_MOCK.device.firmware), s);
+    });
+    if (cfgs.length > 1) rows.push(deviceRow("", t("Total"), "", sum, true));
+    $("overview-device-tbody").innerHTML = rows.join("");
+    $("overview-issues").innerHTML = issues.map((i) =>
+      `<li class="flex items-start gap-2">${healthBadge(i.level)}<a class="link link-hover min-w-0" href="${i.href}">${window.escapeHtml(i.text)}</a></li>`).join("");
   }
 
   // === CAM modules ================================================================
@@ -351,6 +409,7 @@
 
   function renderOverview() {
     const data = loadOverviewData();
+    renderDevices(data.cfgs, data.issues);
     renderCamModules(data.cfgs);
     renderTunerTable(data.tuners);
     renderStreamsTable(data);

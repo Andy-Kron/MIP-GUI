@@ -694,5 +694,17 @@
   "This tuner sends all its programs to its own modulator": "Dieser Tuner schickt alle seine Programme an seinen eigenen Modulator",
   "Transmodulator tuner: this program passes unchanged, nothing can be edited here.": "Transmodulator-Tuner: dieses Programm läuft unverändert durch, hier lässt sich nichts bearbeiten.",
   "Include all tuner: PID mapping and filtering are not available for this program.": "Tuner mit „Alle übernehmen“: PID-Mapping und PID-Filterung sind für dieses Programm nicht verfügbar.",
-  "Tuners in Transmodulator mode pass SDT, EIT and PIDs through unchanged, these settings do not apply to them.": "Tuner im Modus Transmodulator reichen SDT, EIT und PIDs unverändert durch, diese Einstellungen gelten für sie nicht."
+  "Tuners in Transmodulator mode pass SDT, EIT and PIDs through unchanged, these settings do not apply to them.": "Tuner im Modus Transmodulator reichen SDT, EIT und PIDs unverändert durch, diese Einstellungen gelten für sie nicht.",
+  "Devices": "Geräte",
+  "Duplicate destinations on output": "Doppelte Ziele am Ausgang",
+  "SW version": "SW-Version",
+  "Total": "Gesamt",
+  "OK": "OK",
+  "Inputs without signal": "Eingänge ohne Signal",
+  "CAM module error": "Fehler am CAM-Modul",
+  "Decrypted program is not in the output": "Entschlüsseltes Programm ist nicht im Ausgang",
+  "Programs exceed the CBR rate": "Programme überschreiten die CBR-Rate",
+  "IP output overloaded": "IP-Ausgang überlastet",
+  "Same transponder on several tuners": "Gleicher Transponder auf mehreren Tunern",
+  "NIT differs between devices": "NIT ist zwischen den Geräten verschieden"
 }

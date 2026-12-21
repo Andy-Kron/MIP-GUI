@@ -48,11 +48,10 @@
       && (status === "" || railStatus(id).rank === +status)
       && (!dup || sharesTransponder(id));
   }
-  // Transponder = frequency + polarization (empty for DVB-T/C), compared across all devices; off tuners never match.
+  // Same transponder (window.transponderKey), compared across all devices; off tuners never match.
   function sharesTransponder(id) {
-    const key = (i) => railFreq(tunerConfigs[i]) + "|" + railPol(tunerConfigs[i]);
-    if (!railFreq(tunerConfigs[id])) return false;
-    return allIds().some((other) => other !== id && railFreq(tunerConfigs[other]) && key(other) === key(id));
+    const key = window.transponderKey(tunerConfigs[id]);
+    return !!key && allIds().some((other) => other !== id && window.transponderKey(tunerConfigs[other]) === key);
   }
   // The open tuner stays listed even when it no longer matches, so its input survives.
   const visibleIds = () => allIds().filter((id) => id === activeTuner || matchesFilters(id));

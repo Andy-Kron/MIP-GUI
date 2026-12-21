@@ -57,8 +57,8 @@ var MipConfig = (function() {
      default shape. Loops over one headend use tunerCount(h) / mptsCount(h);
      CI/CAM exists only where ciSlots(h) > 0. */
   var MODELS = {
-    'MIP 16-06': { tuners: 16, mpts: 16, ci: 6 },
-    'MIP 8-00':  { tuners: 8,  mpts: 8,  ci: 0 }
+    'MIP 16-06': { tuners: 16, mpts: 16, ci: 6, maxMbps: 900 },   // maxMbps: IP output limit (assumed, Gigabit port)
+    'MIP 8-00':  { tuners: 8,  mpts: 8,  ci: 0, maxMbps: 900 }
   };
   var DEFAULT_MODEL = 'MIP 16-06';
   var TUNER_COUNT = 16;
