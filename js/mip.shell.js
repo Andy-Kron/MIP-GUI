@@ -268,12 +268,10 @@
   // and tracks the trigger on scroll for free.
 
   // Sidebar nav content, daisyUI "menu with title" (flat <li class="menu-title">
-  // between the links). Overview on top, then Configuration; Maintenance is a
-  // collapsible submenu (<details>, open on maintenance.html) listing its
-  // areas flat, the same list as the in-page rail. The submenu's nested <ul>
-  // drops daisyUI's indent + guide line (ms-0 ps-0 before:hidden) so it stays
-  // flat; links under a title or summary get a slight ps-6 indent. The active
-  // link carries aria-current="page" (native styling).
+  // between the links). Overview on top, then Configuration and Maintenance
+  // (its areas flat, the same list as the in-page rail), neither collapsible.
+  // Links under a title get a slight ps-6 indent. The active link carries
+  // aria-current="page" (native styling).
   function renderSidebarNav() {
     // Sec/area-aware matcher (path + ?sec / ?area) so that among items sharing
     // a page only the one matching the current URL is marked.
@@ -286,14 +284,6 @@
     const title = (name, cls) => `<li class="menu-title${cls || ""}" data-i18n="${name}">${name}</li>`;
     return VISIBLE_NAV.filter((g) => g.items?.length).map((g) => {
       if (g.noHeader) return g.items.map((it) => link(it)).join("");
-      if (g.group === "Maintenance") {
-        const inner = g.items.map((it) => link(it, true)).join("");
-        const open = currentPage() === "maintenance.html" ? " open" : "";
-        return `<li><details${open}>
-          <summary><span class="text-base font-semibold uppercase text-base-content/50" data-i18n="${g.group}">${g.group}</span></summary>
-          <ul class="ms-0 ps-0 before:hidden">${inner}</ul>
-        </details></li>`;
-      }
       return title(g.group, " uppercase") + g.items.map((it) => link(it, true)).join("");
     }).join("");
   }

@@ -158,9 +158,8 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   bleibt bei Nav-Klick offen, 1,5 rem zwischen ihrer Linie und dem Inhalt). Sie schmälert den Inhalt nie: Main behält
   80 rem und steht mittig (110 rem = 80 rem + zweimal 14,5 rem für Sidebar und Abstand; bewusste Abweichung von den Tailwind-Breakpoints); auf jeder Breite default zu.
   Ein expliziter Toggle im Push-Modus wird in `mip-nav-aside` persistiert. Header-Hamburger immer sichtbar (kein Icon-Swap; offen = `btn-active` + `aria-expanded`), zugleich der einzige Schließen-Button (kein „Hide“ in der Sidebar). Nav (`renderSidebarNav`, daisyUI „Menu with title“): Overview,
-  Configuration, Maintenance als einklappbares `<details>` (offen nur auf `maintenance.html`)
-  mit derselben flachen Area-Liste wie der Rail; dessen Unterliste flach (`ms-0 ps-0 before:hidden`),
-  Links unter Titel/Summary leicht eingerückt (`ps-6`); aktiver Link = `aria-current="page"` im
+  Configuration, Maintenance (nicht einklappbar) mit derselben flachen Area-Liste wie der Rail;
+  Links unter einem Titel leicht eingerückt (`ps-6`); aktiver Link = `aria-current="page"` im
   nativen daisyUI-Stil, kein Primary/Teal. Auf Maintenance blendet ein offenes Push-Aside die Area-Spalte aus
   (`:has()`, die Areas stehen ohnehin in der Nav).
 - **Main** — `min-w-0` ist Pflicht (Flex-Min-Width-Falle bei breiten Tabellen).
