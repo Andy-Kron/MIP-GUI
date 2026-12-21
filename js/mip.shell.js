@@ -349,7 +349,7 @@
       </a>
 
       <button type="button"
-              class="btn btn-ghost gap-2 text-base-content/80 font-normal"
+              class="btn btn-ghost gap-2 text-sm text-base-content/80 font-normal"
               popovertarget="user-menu-popover"
               style="anchor-name:--user-menu-anchor"
               data-i18n-aria-label="User menu" aria-label="User menu">
