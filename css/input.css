@@ -1303,7 +1303,7 @@ header .join .btn:active {
  * explicitly or the ID digits lose the slashed zero. */
 .tsp-chip {
   display: grid;
-  grid-template-columns: 3rem 3ch 0.5rem minmax(0, 1fr);
+  grid-template-columns: 2.5rem 3ch 0.5rem minmax(0, 1fr);
   gap: 0.5rem;
   align-items: stretch;
   overflow: hidden;
@@ -1322,7 +1322,7 @@ header .join .btn:active {
 .tsp-chip > span:not(.tsp-chip-id),
 .tsp-chip > span:not(.tsp-chip-id) * { line-height: 1.2; }
 /* Aliased mux: ID block | two lines. */
-.tsp-chip-aliased { grid-template-columns: 3rem minmax(0, 1fr); }
+.tsp-chip-aliased { grid-template-columns: 2.5rem minmax(0, 1fr); }
 .tsp-chip > .tsp-chip-lines {
   flex-direction: column;
   align-items: stretch;

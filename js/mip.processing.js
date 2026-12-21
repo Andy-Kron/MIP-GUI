@@ -314,7 +314,7 @@
     // still clickable so pickMptsAssign can explain via the Cross Multiplex
     // modal instead of a dead button.
     const locked = !crossMultiplexFor(hidOf(tN));
-    let grid = '<div class="grid grid-cols-4 gap-2 w-44">' +
+    let grid = '<div class="grid grid-cols-4 gap-2 w-46">' +
       '<button type="button" class="btn btn-sm btn-outline btn-dash btn-secondary col-span-4' +
       '" aria-pressed="' + !current + '" onclick="pickMptsAssign(0)">' + t("No assignment") + "</button>";
     for (let m = 1; m <= MipConfig.mptsCount(hidOf(tN)); m++) {
@@ -499,7 +499,7 @@
         onclick="setState(${tN},${svc.id},this.checked)"></td>`}
       ${MULTI ? `<td class="${COL_SM}">${window.deviceChip(hidOf(tN))}</td>` : ""}
       <td class="${COL_SM}">${numOf(tN)}</td>
-      ${mpts ? `<td class="${COL_SM}"><div class="w-12">${mgridMptsCell(tN, svc)}</div></td>` : ""}
+      ${mpts ? `<td class="${COL_SM}"><div class="w-10">${mgridMptsCell(tN, svc)}</div></td>` : ""}
       <td class="tsp-c-name text-sm${mpts ? " cursor-pointer" : ""}"><span class="truncate min-w-0" title="${name}">${name}</span>
         <div class="xl:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_XL} ${tm.cls}">${tm.label}</td>
