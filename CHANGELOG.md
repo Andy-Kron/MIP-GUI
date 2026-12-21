@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-21** Overview: Karte „Geräte“ (Status, SW, Ausgangstyp, Ein-/Ausgänge, Bitrate) mit Befunden je Fehlerart; dieselbe Prüfung speist den Header-Pip (`mip.shell.js`, `mip.overview.js`, `index.html`).
+- **12-21** Gleiche Transponder in der Tuner-Tabelle markiert wie doppelte Ziele; Vergleich nun mit Satellit hinter Schalter und ISI/PLP, auch im Input-Filter (`mip.overview.js`, `mip.input.js`).
+- **12-21** Spalte „System“ aus Tuner-Tabelle und PDF-Snapshot entfernt (`mip.overview.js`, `mip.maintenance.js`).
 - **12-21** Seitenleiste: „Maintenance“ nicht mehr einklappbar, damit die Areas auf jeder Seite sichtbar bleiben; Area-Menü auf Maintenance `menu-sm` passend zu seinem Button (`mip.shell.js`, `maintenance.html`).
 - **12-21** 36-px-Override entfernt: Normalgröße ist wieder daisyUI-Standard 40 px; User-Menü-Button im Header `text-sm` (`input.css`, `mip.shell.js`).
 - **12-21** Alle Controls auf `-sm` (außer Navigation und Discard/Apply), Header-Menüs `menu-sm` mit 16-px-Icons, Modal-/Kartentexte `text-sm`, Seitenbeschreibung `max-w-prose` (`input.css`, `mip.shell.js`, HTMLs).
