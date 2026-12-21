@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-21** Seitenleiste: „Maintenance“ nicht mehr einklappbar, damit die Areas auf jeder Seite sichtbar bleiben; Area-Menü auf Maintenance `menu-sm` passend zu seinem Button (`mip.shell.js`, `maintenance.html`).
 - **12-21** 36-px-Override entfernt: Normalgröße ist wieder daisyUI-Standard 40 px; User-Menü-Button im Header `text-sm` (`input.css`, `mip.shell.js`).
 - **12-21** Alle Controls auf `-sm` (außer Navigation und Discard/Apply), Header-Menüs `menu-sm` mit 16-px-Icons, Modal-/Kartentexte `text-sm`, Seitenbeschreibung `max-w-prose` (`input.css`, `mip.shell.js`, HTMLs).
 - **12-21** Processing: Filterleiste immer sichtbar, Filter-Button wie LCN, „Auswahl“/„LCN“ länger sichtbar; Output: Ausgang/Duplikate als Popover-Selects, Zähler als Badge (`mip.processing/lcn/output/shell.js`).
