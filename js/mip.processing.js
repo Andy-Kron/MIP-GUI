@@ -698,7 +698,7 @@
     if (mpts) {
       const out = outputFilter === "all" ? "M" : outputFilter === "unassigned" ? t("Unassigned")
         : outputFilter === "assigned" ? t("Assigned") : "M" + outputFilter;
-      defs.push({ col: "out", name: t("MPTS"), cls: "w-32", hideBar: "max-sm:hidden", active: outputFilter !== "all", label: out,
+      defs.push({ col: "out", name: t("MPTS"), cls: "w-40", hideBar: "max-sm:hidden", active: outputFilter !== "all", label: out,
         grid: tspOutputGrid("grid-cols-4 w-44") });
     } else {
       defs.push({ col: "sel", name: t("Selection"), cls: "w-40", hideBar: "max-sm:hidden", handler: "filterSelection", value: rowFilter, active: rowFilter !== "all",

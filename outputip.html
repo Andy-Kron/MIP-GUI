@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.696">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.705">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -352,13 +352,12 @@
                 </div>
               </fieldset>
               <fieldset class="fieldset">
-                <legend class="fieldset-legend" data-i18n="Destination IP : Port">Destination IP : Port</legend>
-                <div class="join w-full">
-                  <input type="text" class="input input-sm join-item flex-1 min-w-0" maxlength="15" data-f="ip" data-ov-dest
-                         data-i18n-aria-label="Destination IP" aria-label="Destination IP">
-                  <input type="text" class="input input-sm join-item flex-none w-20" inputmode="numeric" maxlength="5" minlength="4" data-f="port"
-                         data-i18n-aria-label="Dest. Port" aria-label="Dest. Port">
-                </div>
+                <legend class="fieldset-legend" data-i18n="Destination IP">Destination IP</legend>
+                <input type="text" class="input input-sm w-full" maxlength="15" data-f="ip" data-ov-dest>
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend" data-i18n="Dest. Port">Dest. Port</legend>
+                <input type="text" class="input input-sm w-full" inputmode="numeric" maxlength="5" minlength="4" data-f="port">
               </fieldset>
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Source Port">Source Port</legend>
@@ -372,7 +371,7 @@
                     <option value="CBR auto">CBR auto</option>
                     <option value="CBR">CBR</option>
                   </select>
-                  <input type="text" class="input input-sm join-item flex-1 min-w-0" inputmode="numeric" data-f="cbr"
+                  <input type="text" class="input input-sm join-item flex-none w-16" inputmode="numeric" data-f="cbr"
                          data-i18n-aria-label="Mbps" aria-label="Mbps">
                 </div>
               </fieldset>
@@ -424,9 +423,9 @@
 
   <script src="./js/mip.mock.js?v=1.0.0" defer></script>
   <script src="./js/mip.config.js?v=3.0.118" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.395" defer></script>
+  <script src="./js/mip.shell.js?v=5.0.396" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.107" defer></script>
-  <script src="./js/mip.output.js?v=3.0.254" defer></script>
+  <script src="./js/mip.output.js?v=3.0.255" defer></script>
 </body>
 </html>

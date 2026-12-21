@@ -672,9 +672,23 @@ body {
 @container (min-width: 50rem) {
   [data-page="input"] .rail-detail-field-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-/* Output a bit later: "IP : Port" shares one column. */
+/* Output a bit later. */
 @container (min-width: 32rem) {
   [data-page="output"] .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* MPTS detail breaks earlier: a column needs 11rem (gap 1.5rem). With two
+   columns the IP starts a new row, so IP and port stay side by side. */
+@container (min-width: 23.5rem) {
+  [data-page="output"] .ov-mdetail .rail-detail-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 36rem) {
+  [data-page="output"] .ov-mdetail .rail-detail-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (min-width: 23.5rem) and (width < 36rem) {
+  [data-page="output"] .ov-mdetail .rail-detail-field-grid > :has([data-f="ip"]) { grid-column-start: 1; }
+}
+@container (min-width: 48.5rem) {
+  [data-page="output"] .ov-mdetail .rail-detail-field-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* Signal parameters: the two tables sit side by side (3fr/2fr) only when the
    card itself has 30rem of content width; otherwise stacked. Programs is
@@ -1150,7 +1164,7 @@ header .join .btn:active {
 .ov-mdetail-alias {
   width: 100%; background: transparent; border: 0;
   border-bottom: 1px solid transparent; padding: 0.125rem 0;
-  font-size: var(--fs-base);
+  font-size: var(--fs-sm);
   color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
 .ov-mdetail-alias:focus {

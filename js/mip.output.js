@@ -857,14 +857,14 @@
     const cell = detailRow.insertCell();
     cell.appendChild(sptsDetail);
     row.after(detailRow);
-    fitSptsDetailSpan();
+    fitDetailSpan(sptsDetail);
   }
   // The detail cell spans the columns that are actually shown. Counting hidden
   // cells (e.g. Mode below 40rem, Device below 64rem) would add a phantom column
   // to the fixed-layout table and shift it sideways.
-  function fitSptsDetailSpan() {
-    const row = sptsDetail?.closest("tr")?.previousElementSibling;
-    const cell = sptsDetail?.closest("td");
+  function fitDetailSpan(node) {
+    const row = node?.closest("tr")?.previousElementSibling;
+    const cell = node?.closest("td");
     if (!row || !cell) return;
     cell.colSpan = [...row.cells].filter((c) => getComputedStyle(c).display !== "none").length;
   }
@@ -1122,9 +1122,9 @@
         const row = document.createElement("tr");
         row.className = "inline-detail-row";
         const cell = row.insertCell();
-        cell.colSpan = [...selected.cells].filter((c) => getComputedStyle(c).display !== "none").length;
         cell.appendChild(detail);
         rail.querySelector(`[data-mpts="${mptsSelected}"]`).after(row);
+        fitDetailSpan(detail);
       }
     }
     oldRow?.remove();
@@ -1489,7 +1489,7 @@
     syncSptsDeviceRow();
   });
   ["(min-width: 40rem)", "(min-width: 63.5rem)"].forEach((q) =>
-    window.matchMedia(q).addEventListener("change", fitSptsDetailSpan));
+    window.matchMedia(q).addEventListener("change", () => { fitDetailSpan(sptsDetail); fitDetailSpan(detail); }));
   sptsWide.addEventListener("change", () => {
     closeSptsDetail();
     if (hasSpts()) renderSpts();

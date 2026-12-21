@@ -246,7 +246,6 @@
   "PIDs not referenced in any PMT — forwarded directly to the specified MPTS output.": "PIDs, die in keiner PMT referenziert sind — werden direkt an den angegebenen MPTS-Ausgang weitergeleitet.",
   "Input PID": "Eingangs-PID",
   "Output PID": "Ausgangs-PID",
-  "Destination IP : Port": "Zieladresse IP : Port",
   "Destination IP": "Zieladresse",
   "Dest. IP": "Ziel-IP",
   "Dest. Port": "Zielport",
