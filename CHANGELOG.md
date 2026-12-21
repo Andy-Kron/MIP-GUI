@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-21** Processing: gesperrte Zeilen im Tuner-Modus zeigen das auch (M-Button abgeblendet, Verbots-Cursor, Modus als Tooltip und Toast) (`mip.processing.js`).
 - **12-21** Der Suchlauf berechnet die Transponder-Bitrate aus SR, Modulation und FEC (DVB-S/S2); bei Transmodulator ist sie die Bitrate des Modulators, damit die Anzeigen realistisch sind (`mip.input.js`, `mip.shell.js`, `mip.processing.js`, `mip.output.js`).
 - **12-21** Processing: MPTS-Kacheln mit Alias zweizeilig, Zahl und Bitrate leichter, Zeilenhöhe 1.2; Tuner-Modus als Pip oben rechts an Tuner-Chip und Kachel; M-Blöcke in Kachel, Tabelle und Popover gleich 40 px breit (`mip.processing.js`, `input.css`, Hilfe).
 - **12-21** Output MPTS-Detail: IP und Port als eigene Felder, Spalten-Umbrüche nach Kartenbreite wie Input, Alias 14 px; die aufgeklappte Zeile passt sich beim Größenändern an (`outputip.html`, `input.css`, `mip.output.js`).

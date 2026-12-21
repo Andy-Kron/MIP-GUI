@@ -228,10 +228,17 @@
   // data-mpts-trig marks it for wireMptsAssignPopover's content/anchor wiring;
   // popovertarget does the actual open/close (see that function for why this is
   // safe with N triggers sharing one popover).
+  // Why a row of a tuner in Include all / Transmodulator mode cannot be picked or
+  // reassigned: tooltip on the locked cells, toast on click (touch has no hover).
+  const lockHint = (tN) => t("Processing mode") + ": " +
+    t(tunerModeOf(hidOf(tN), numOf(tN)) === "transmod" ? "Transmodulator" : "Include all");
+
   function mgridMptsCell(tN, svc) {
     if (isRoutedTuner(tN)) {
-      return '<button type="button" class="btn btn-sm w-full border-none tsp-mpts-swatch tsp-mpts-pressed" data-mpts="' + svc.mpts +
-        '" disabled title="' + t("This tuner sends all its programs to its own modulator") + '">M' + svc.mpts + "</button>";
+      // The wrapper takes hover and click: a disabled button gets neither.
+      return '<span class="block cursor-not-allowed" data-locked="' + tN + '" title="' + lockHint(tN) + '">' +
+        '<button type="button" class="btn btn-sm w-full border-none tsp-mpts-swatch opacity-50" data-mpts="' + svc.mpts +
+        '" disabled>M' + svc.mpts + "</button></span>";
     }
     const label = svc.mpts ? "M" + svc.mpts : "—";
     const cls = svc.mpts ? "btn btn-sm w-full border-none tsp-mpts-swatch tsp-mpts-pressed"
@@ -504,7 +511,7 @@
       ${MULTI ? `<td class="${COL_SM}">${window.deviceChip(hidOf(tN))}</td>` : ""}
       <td class="${COL_SM}">${numOf(tN)}</td>
       ${mpts ? `<td class="${COL_SM}"><div class="w-10">${mgridMptsCell(tN, svc)}</div></td>` : ""}
-      <td class="tsp-c-name text-sm${mpts ? " cursor-pointer" : ""}"><span class="truncate min-w-0" title="${name}">${name}</span>
+      <td class="tsp-c-name text-sm${mpts ? (isRoutedTuner(tN) ? " cursor-not-allowed" : " cursor-pointer") : ""}"${isRoutedTuner(tN) ? ` data-locked="${tN}" title="${lockHint(tN)}"` : ""}><span class="truncate min-w-0"${isRoutedTuner(tN) ? "" : ` title="${name}"`}>${name}</span>
         <div class="xl:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_XL} ${tm.cls}">${tm.label}</td>
       <td class="${COL_XL}">${crypt}</td>
@@ -1052,6 +1059,11 @@
   function wireMgridRowPick() {
     document.addEventListener("click", (e) => {
       if (TSTYPE !== "mpts" || e.target.closest("input,select,button,a,label")) return;
+      const locked = e.target.closest("[data-locked]");
+      if (locked) {
+        window.showToast(lockHint(+locked.dataset.locked), { variant: "info" });
+        return;
+      }
       if (!e.target.closest("#tsp-mgrid-wrap td.tsp-c-name")) return;
       const row = e.target.closest("tr[data-tn]");
       if (row) window.pickRow(+row.dataset.tn, +row.dataset.sid, e);
