@@ -513,18 +513,13 @@
         const inputSignal = tc ? tc.inputSignal || "" : "";
         const isSat = inputSignal.indexOf("DVB-S") === 0;
         const lnbLabel = isSat ? t(MipConfig.lnbModeLabel(lnbMode)) : "-";
-        // Same compact label as the Overview tuner table (S2/S2X/C/T2).
-        const std = sc ? sc.std : "";
-        const systemMap = { "DVB-S/S2/S2X": t("S2"), "DVB-T/T2": t("T2"), "DVB-C": t("C") };
-        let systemLabel = systemMap[inputSignal] || t("S2");
-        if (std === "DVB-S2X" || std === "S2X") systemLabel = t("S2X");
         const jessUb = tc ? tc.jessUb || "" : "";
         const jessFreq = tc ? tc.jessFreq || "" : "";
         if (isSat && lnbMode !== "legacy" && lnbMode !== "diseqc") hasUnicable = true;
         const merVal = sig ? sig.mer : null;
         tunerData.push({
           n: i, en, statusClr, status,
-          inputSignal, systemLabel,
+          inputSignal,
           freq: tc ? tc.freq || "" : "",
           pol:  isSat ? (tc ? tc.pol || "" : "") : "-",
           lnbLabel, jessUb, jessFreq,
@@ -537,7 +532,7 @@
       tunerData.forEach((td) => {
         tunerRows += "<tr" + (td.en ? "" : ' class="row-dim"') + ">"
           + '<td><span class="pip-inline" style="background:' + td.statusClr + '"></span>T' + td.n + "</td>"
-          + "<td>" + escapeHtml(td.systemLabel) + "</td><td>" + (td.freq ? escapeHtml(td.freq) + " MHz" : "") + "</td><td>" + escapeHtml(td.pol) + "</td>"
+          + "<td>" + (td.freq ? escapeHtml(td.freq) + " MHz" : "") + "</td><td>" + escapeHtml(td.pol) + "</td>"
           + "<td>" + escapeHtml(td.lnbLabel) + "</td>"
           + (hasUnicable ? "<td>" + escapeHtml(td.jessUb) + "</td><td>" + (td.jessFreq ? escapeHtml(td.jessFreq) + " MHz" : "") + "</td>" : "")
           + "<td>" + escapeHtml(td.level) + "</td><td>" + escapeHtml(td.mer) + "</td><td>" + escapeHtml(td.ber) + "</td>"
@@ -649,7 +644,7 @@
         +   '<div class="info-item"><div class="info-label">' + escapeHtml(t("Total bitrate")) + '</div><div class="info-val">' + totalBitrate + "</div></div>"
         + "</div>"
         + "<h2>" + escapeHtml(t("Tuner inputs")) + "</h2>"
-        + '<table class="tuner-table"><thead><tr><th>' + escapeHtml(t("Tuner")) + "</th><th>" + escapeHtml(t("System")) + "</th><th>"
+        + '<table class="tuner-table"><thead><tr><th>' + escapeHtml(t("Tuner")) + "</th><th>"
         + escapeHtml(t("Frequency")) + "</th><th>" + escapeHtml(t("Pol")) + "</th><th>" + escapeHtml(t("Switch type")) + "</th>"
         + (hasUnicable ? "<th>" + escapeHtml(t("UB")) + "</th><th>" + escapeHtml(t("UB frequency")) + "</th>" : "")
         + "<th>" + escapeHtml(t("Level")) + "</th><th>" + escapeHtml(t("MER")) + "</th><th>" + escapeHtml(t("BER")) + "</th><th>" + escapeHtml(t("Status")) + "</th></tr></thead>"

@@ -26,7 +26,7 @@
   const headendCell = (h) => multi() ? `<td>${window.deviceChip(h)}</td>` : "";
 
   // Tuner-table column filters — transient (no persistence, resets on
-  // reload), independently toggleable. Base columns (Tuner/System/
+  // reload), independently toggleable. Base columns (Tuner/
   // Frequency/Pol/Level/MER/BER) are always shown.
   const tunerColFilters = { switch: false, unicable: false, modulation: false };
 
@@ -47,7 +47,6 @@
       jessFreq: cfg ? cfg.jessFreq : 0,
       sig: scan ? scan.signal : null,
       svcs: scan ? scan.services || [] : [],
-      std: scan ? scan.std : "",
       sr: scan ? scan.sr : 0,
       modulation: scan ? scan.modulation : "",
     };
@@ -173,7 +172,7 @@
     const el = $("overview-tuner-thead");
     if (!el) return;
     const th = (key, cls) => `<th${cls ? ' class="' + cls + '"' : ""} data-i18n="${key}">${key}</th>`;
-    let html = '<tr><th class="w-6"></th>' + (multi() ? th("Device") : "") + th("Tuner") + th("System") + th("Frequency") + th("Pol");
+    let html = '<tr><th class="w-6"></th>' + (multi() ? th("Device") : "") + th("Tuner") + th("Frequency") + th("Pol");
     if (tunerColFilters.modulation) html += th("SR") + th("Modulation");
     if (tunerColFilters.switch) html += th("Switch type") + th("SAT system");
     if (tunerColFilters.unicable) html += th("UB") + th("UB frequency");
@@ -191,7 +190,7 @@
           <td><span class="pip" role="img" aria-label="${t("Disabled")}" title="${t("Disabled")}"></span></td>
           ${headendCell(tu.hid)}
           <td><a class="link font-mono" href="inputrf.html?he=${tu.hid}&tuner=${tu.n}">T${tu.n}</a></td>
-          <td>—</td><td>—</td><td>—</td>
+          <td>—</td><td>—</td>
           ${"<td>—</td>".repeat(extraCols)}
           <td>—</td><td>—</td><td>—</td>
         </tr>
@@ -206,10 +205,6 @@
     const pipCls = locked ? "pip-success" : "pip-error";
     const isSat = tu.inputSignal === "DVB-S/S2/S2X";
     const isTer = tu.inputSignal === "DVB-T/T2";
-
-    const systemMap = { "DVB-S/S2/S2X": t("S2"), "DVB-T/T2": t("T2"), "DVB-C": t("C") };
-    let systemLabel = systemMap[tu.inputSignal] || t("S2");
-    if (tu.std === "DVB-S2X" || tu.std === "S2X") systemLabel = t("S2X");
 
     const lnbText = isSat ? t(MipConfig.lnbModeLabel(tu.lnbMode)) : "—";
     const isJess = tu.lnbMode === "en50494-axing" || tu.lnbMode === "en50607-axing"
@@ -241,7 +236,6 @@
                   title="${hasSignal ? t(locked ? "Locked" : "Not locked") : t("Not scanned")}"></span></td>
         ${headendCell(tu.hid)}
         <td><a class="link font-mono" href="inputrf.html?he=${tu.hid}&tuner=${tu.n}">T${tu.n}</a></td>
-        <td>${systemLabel}</td>
         <td>${tu.freq ? tu.freq + " MHz" : "—"}</td>
         <td>${isSat && tu.freq ? tu.pol : "—"}</td>
         ${modulationCols}
