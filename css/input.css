@@ -87,24 +87,6 @@
   border: var(--border) solid var(--color-divider);
 }
 
-/*
- * Normal control size = 36px (deliberate deviation from the AXING UI-Kit's 40px).
- * daisyUI hard-codes the multiplier per size (xs 6, sm 8, md 10, lg 12, xl 14) on
- * --size-field (0.25rem), so only the unsized default gets 9 here. xs/sm/lg/xl keep
- * their native 24/32/48/56px. Sits outside @layer, so it must exclude the size
- * classes, otherwise it would beat .btn-sm etc.
- */
-.btn:not(.btn-xs, .btn-sm, .btn-lg, .btn-xl),
-.input:not(.input-xs, .input-sm, .input-lg, .input-xl),
-.select:not(.select-xs, .select-sm, .select-lg, .select-xl),
-.file-input:not(.file-input-xs, .file-input-sm, .file-input-lg, .file-input-xl),
-.file-input:not(.file-input-xs, .file-input-sm, .file-input-lg, .file-input-xl)::file-selector-button {
-  --size: calc(var(--size-field, 0.25rem) * 9);
-}
-.tabs:not(.tabs-xs, .tabs-sm, .tabs-lg, .tabs-xl) {
-  --tab-height: calc(var(--size-field, 0.25rem) * 9);
-}
-
 /* Table: .table-tight tightens cell padding to 0.5rem while keeping md row sizing
  * and fs-base font size — the "tight rows of normal-text + form controls" pattern
  * used across data-heavy pages (Processing, Output, …). Distinct from .table-sm,

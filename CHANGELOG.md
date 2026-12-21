@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-21** 36-px-Override entfernt: Normalgröße ist wieder daisyUI-Standard 40 px (`input.css`).
 - **12-21** Alle Controls auf `-sm` (außer Navigation und Discard/Apply), Header-Menüs `menu-sm` mit 16-px-Icons, Modal-/Kartentexte `text-sm`, Seitenbeschreibung `max-w-prose` (`input.css`, `mip.shell.js`, HTMLs).
 - **12-21** Processing: Filterleiste immer sichtbar, Filter-Button wie LCN, „Auswahl“/„LCN“ länger sichtbar; Output: Ausgang/Duplikate als Popover-Selects, Zähler als Badge (`mip.processing/lcn/output/shell.js`).
 - **12-21** Input-Detail-Raster 2/3/4 Spalten, Signal-Parameter ab 30 rem; Verarbeitungsmodus und SI/PSI-Raster per Container Query (`input.css`, `inputrf.html`, `tsprocessing.html`, `mip.processing.js`).
