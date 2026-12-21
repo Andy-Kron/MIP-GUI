@@ -39,6 +39,7 @@
       n: ti,
       enabled: cfg ? cfg.inputSignal !== "off" : false,
       freq: cfg ? cfg.freq : 0,
+      xp: window.transponderKey(cfg),
       pol: cfg ? cfg.pol : "",
       inputSignal: cfg ? cfg.inputSignal : "DVB-S/S2/S2X",
       lnbMode: cfg ? cfg.lnbMode : "legacy",
@@ -93,6 +94,12 @@
     const cfgs = headends.map((h) => window.MipConfig.buildServicesFromScan(window.MipConfig.load(h)));
     const inView = (h) => heFilter === "all" || heFilter === h;
     const tuners = [], spts = [], mpts = [], combinedEit = [];
+    // Tuners per transponder over all headends, like destCounts for the outputs.
+    const xpCounts = {};
+    cfgs.forEach((cfg) => Object.values(cfg.tuners).forEach((tc) => {
+      const key = window.transponderKey(tc);
+      if (key) xpCounts[key] = (xpCounts[key] || 0) + 1;
+    }));
     cfgs.forEach((cfg) => {
       const h = cfg.hid;
       const isSpts = cfg.output.tstype === "spts";
@@ -113,7 +120,7 @@
     // Columns follow SPTS as soon as one SPTS headend is in view.
     const mode = cfgs.some((c) => inView(c.hid) && c.output.tstype === "spts") ? "spts" : "mpts";
     return {
-      cfgs: cfgs.filter((c) => inView(c.hid)), issues: window.siteIssues(cfgs), mode, tuners, streams, destCounts: window.destCounts(cfgs), combinedEit,
+      cfgs: cfgs.filter((c) => inView(c.hid)), issues: window.siteIssues(cfgs), mode, tuners, streams, destCounts: window.destCounts(cfgs), xpCounts, combinedEit,
       activeStreamCount: streams.filter((s) => s.on).length,
     };
   }
@@ -239,7 +246,7 @@
     if (window.translatePage) window.translatePage(el);
   }
 
-  function renderTunerRow(tu) {
+  function renderTunerRow(tu, xpCounts) {
     if (!tu.enabled) {
       const extraCols = (tunerColFilters.modulation ? 2 : 0)
         + (tunerColFilters.switch ? 2 : 0) + (tunerColFilters.unicable ? 2 : 0);
@@ -287,6 +294,9 @@
     const unicableCols = tunerColFilters.unicable
       ? `<td>${isJess ? tu.jessUb : "—"}</td><td>${isJess ? tu.jessFreq + " MHz" : "—"}</td>` : "";
 
+    // Same transponder: warning colour + tooltip, as for duplicate destinations.
+    const dup = xpCounts[tu.xp] > 1 ? ` class="text-warning" title="${t("Same transponder on several tuners")}"` : "";
+
     return `
       <tr class="row-hover">
         <td><span class="pip ${pipCls}" role="img"
@@ -294,8 +304,8 @@
                   title="${hasSignal ? t(locked ? "Locked" : "Not locked") : t("Not scanned")}"></span></td>
         ${headendCell(tu.hid)}
         <td><a class="link font-mono" href="inputrf.html?he=${tu.hid}&tuner=${tu.n}">T${tu.n}</a></td>
-        <td>${tu.freq ? tu.freq + " MHz" : "—"}</td>
-        <td>${isSat && tu.freq ? tu.pol : "—"}</td>
+        <td${dup}>${tu.freq ? tu.freq + " MHz" : "—"}</td>
+        <td${dup}>${isSat && tu.freq ? tu.pol : "—"}</td>
         ${modulationCols}
         ${switchCols}
         ${unicableCols}
@@ -306,11 +316,11 @@
     `;
   }
 
-  function renderTunerTable(tuners) {
+  function renderTunerTable(tuners, xpCounts) {
     renderTunerThead();
     const el = $("overview-tuner-tbody");
     if (!el) return;
-    el.innerHTML = tuners.map(renderTunerRow).join("");
+    el.innerHTML = tuners.map((tu) => renderTunerRow(tu, xpCounts)).join("");
     const countEl = $("overview-tuner-count");
     if (countEl) {
       const active = tuners.reduce((n, tu) => n + (tu.enabled ? 1 : 0), 0);
@@ -411,7 +421,7 @@
     const data = loadOverviewData();
     renderDevices(data.cfgs, data.issues);
     renderCamModules(data.cfgs);
-    renderTunerTable(data.tuners);
+    renderTunerTable(data.tuners, data.xpCounts);
     renderStreamsTable(data);
   }
 
