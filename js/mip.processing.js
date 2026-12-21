@@ -1554,7 +1554,8 @@
           '<span class="tsp-chip-id">M' + m.id + "</span>" +
           "<span>" + (cnt[m.id] || 0) + "</span>" +
           (transp ? '<span title="' + t("Tuner mode") + '"><span class="pip pip-info"></span></span>' : '<span class="opacity-55">·</span>') +
-          '<span class="tsp-chip-br" title="' + brTitle + '">' + mbit.toFixed(1) + " " + t("Mbps") + "</span>" +
+          // Inner span keeps number and unit in one inline box (shared baseline)
+          '<span class="tsp-chip-br" title="' + brTitle + '"><span>' + mbit.toFixed(1) + ' <span class="text-xs">' + t("Mbps") + "</span></span></span>" +
           "</button>";
       });
       h += "</div>";

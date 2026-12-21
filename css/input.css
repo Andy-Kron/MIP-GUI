@@ -1310,7 +1310,8 @@ header .join .btn:active {
   white-space: nowrap;
   font-family: var(--font-sans);
   font-variant-numeric: slashed-zero tabular-nums;
-  font-weight: 500;
+  /* Count and bitrate; the ID block sets its own 500 */
+  font-weight: 400;
 }
 /* The cells fill the button edge-to-edge. */
 .tsp-chip { padding: 0; }
