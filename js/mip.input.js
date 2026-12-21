@@ -1053,6 +1053,23 @@
     updateProgramsCount(services.length);
   }
 
+  // === Transponder bitrate =======================================================
+  // TS rate in Mbps from the SAT-DB parameters (SR in kS/s), 0 if unknown.
+  // DVB-S: QPSK, FEC and Reed-Solomon 188/204. DVB-S2: net bits per symbol of
+  // normal frames without pilots (ETSI EN 302 307, BCH and LDPC included).
+  const S2_EFF = {
+    "QPSK": { "1/4": 0.490243, "1/3": 0.656448, "2/5": 0.789412, "1/2": 0.988858, "3/5": 1.188304, "2/3": 1.322253,
+              "3/4": 1.487473, "4/5": 1.587196, "5/6": 1.654663, "8/9": 1.766451, "9/10": 1.788612 },
+    "8PSK": { "3/5": 1.779991, "2/3": 1.980636, "3/4": 2.228124, "5/6": 2.478562, "8/9": 2.646012, "9/10": 2.679207 },
+    "16APSK": { "2/3": 2.637201, "3/4": 2.966728, "4/5": 3.165623, "5/6": 3.300184, "8/9": 3.523143, "9/10": 3.567342 }
+  };
+  function transponderRate(tp) {
+    const [num, den] = String(tp.FEC || "").split("/").map(Number);
+    const eff = tp.DVB === "DVB-S2" ? S2_EFF[tp.PSK]?.[tp.FEC]
+      : tp.DVB === "DVB-S" && num && den ? 2 * (num / den) * (188 / 204) : 0;
+    return +((tp.SR || 0) / 1000 * (eff || 0)).toFixed(2);
+  }
+
   // === Scan workflow =============================================================
   // The scan of one tuner, without any UI: resolves to { scan, dupSkipped } in the
   // stored shape of mip-tuner-<h>-<n>, or null if nothing locks; rejects if the
@@ -1078,7 +1095,7 @@
       return true;
     });
     return { dupSkipped, scan: { ...base, freq: tp.Frequency, pol: tp.Pol.toUpperCase(), std: tp.DVB, sr: tp.SR,
-      tsId: tp.TSID, onId: tp.ONID, br: tp.BR, modulation: tp.PSK || tp.Stream || "",
+      tsId: tp.TSID, onId: tp.ONID, br: transponderRate(tp) || tp.BR, modulation: tp.PSK || tp.Stream || "",
       signal: window.MIP_MOCK.satSignal(tp),
       services: services.map((svc) => {
         const type = svc.ServiceType === "radio" ? "Radio" : "TV";

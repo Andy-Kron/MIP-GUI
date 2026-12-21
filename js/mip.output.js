@@ -1132,7 +1132,8 @@
 
   function paintMptsDetail(m) {
     const svcs = getMptsServices(m.uid);
-    const totalBr = svcs.reduce((sum, item) => sum + (item.svc.br || 0), 0);
+    const whole = window.transmodBitrate(CFGS[hidOf(m.uid)], m.id);
+    const totalBr = whole ?? svcs.reduce((sum, item) => sum + (item.svc.br || 0), 0);
     const f = (name) => detail.querySelector(`[data-f="${name}"]`);
     const slot = (name) => detail.querySelector(`[data-slot="${name}"]`);
 
@@ -1157,7 +1158,7 @@
     paintField(f("port"), m.port || "");
     paintField(f("srcPort"), m.srcPort != null ? m.srcPort : 1000);
     f("rate").value = m.rate;
-    f("cbr").value = window.mptsOutputBitrate(m, totalBr);
+    f("cbr").value = whole !== null && m.rate !== "CBR" ? whole.toFixed(1) : window.mptsOutputBitrate(m, totalBr);
     f("cbr").disabled = m.rate !== "CBR";
 
     // Programs — same table styling as the Tuner detail's Programs panel

@@ -1306,7 +1306,6 @@ header .join .btn:active {
   grid-template-columns: 2.5rem 3ch 0.5rem minmax(0, 1fr);
   gap: 0.5rem;
   align-items: stretch;
-  overflow: hidden;
   white-space: nowrap;
   font-family: var(--font-sans);
   font-variant-numeric: slashed-zero tabular-nums;

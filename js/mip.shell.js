@@ -718,6 +718,15 @@
     return (payload + sipsiOverhead + nullPadding + pcrOverhead).toFixed(1);
   };
 
+  // Transmodulator mode sends the tuner's whole TS unchanged, so modulator n
+  // carries the transponder's rate (tables and null packets included). Returns
+  // Mbps, or null if the mode is off or the rate is unknown.
+  window.transmodBitrate = function (cfg, n) {
+    const tc = cfg.tuners[String(n)];
+    if (cfg.output.tstype !== "mpts" || tc?.mode !== "transmod" || tc.inputSignal === "off") return null;
+    return +MipConfig.loadScan(cfg.hid, n)?.br || null;
+  };
+
   // Every output of one headend, the one rule for "on", rate and destination:
   // the selected programs (SPTS) or the modulators (MPTS). `src` = the service or
   // modulator itself; `on` = switched on with a complete destination; `br` = Mbps
@@ -738,7 +747,8 @@
       const own = svcs.filter((x) => x.src.mpts === src.id);
       const sends = on(src, src.active);
       const payload = own.reduce((sum, x) => sum + (x.src.br || 0), 0);
-      return { src, programs: own.length, on: sends, br: sends ? +window.mptsOutputBitrate(src, payload) : 0 };
+      const whole = window.transmodBitrate(cfg, src.id);
+      return { src, programs: own.length, on: sends, br: sends ? whole ?? +window.mptsOutputBitrate(src, payload) : 0 };
     });
   };
   // Duplicate destinations: how many outputs that are on send to each destKey, over
@@ -2234,7 +2244,7 @@
         for (let n = 1; n <= M.tunerCount(h); n++) {
           (cfg.services[n] || []).forEach((s) => { if (s.select && s.mpts === src.id) payload += s.br || 0; });
         }
-        if (payload > (+src.cbr || 0)) {
+        if ((window.transmodBitrate(cfg, src.id) ?? payload) > (+src.cbr || 0)) {
           add("err", "Programs exceed the CBR rate", [h], href);
         }
       });

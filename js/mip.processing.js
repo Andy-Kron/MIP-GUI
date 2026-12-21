@@ -118,6 +118,10 @@
         if (s.select) br[s.mpts] = (br[s.mpts] || 0) + (s.br || 0);
       });
     }
+    CFGS[h].mpts.forEach((m) => {
+      const whole = window.transmodBitrate(CFGS[h], m.id);
+      if (whole !== null) br[m.id] = whole;
+    });
     return { cnt, br };
   }
 
@@ -770,11 +774,12 @@
   // "Tuner" + "All", below it groups of 8 (equal chip width in each, ~3rem min): side by side if both fit, else one group per row.
   function tspTunerChips() {
     const tuners = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
-    const chip = (v, label) => gridBtn("filterTuner", v, label, currentFilter === v, "flex-1 min-w-0");
-    // A tuner outside Default mode carries a small marker on its chip.
+    const chip = (v, label, extra = "") => gridBtn("filterTuner", v, label, currentFilter === v, "flex-1 min-w-0" + extra);
+    // A tuner outside Default mode carries an info pip on the top-right corner of its
+    // chip and of its modulator tile; the base-100 ring keeps it visible on btn-info.
+    const modePip = '<span class="pip pip-info absolute -top-1 -end-1 ring-2 ring-base-100" title="' + t("Tuner mode") + '"></span>';
     const anyRouted = (i) => TSTYPE === "mpts" && (heFilter ? [heFilter] : LIST_HES).some((h) => tunerModeOf(h, i) !== "default");
-    const tChip = (i) => chip(i, "T" + i + (anyRouted(i)
-      ? ' <span class="pip pip-info ms-1" title="' + t("Tuner mode") + '"></span>' : ""));
+    const tChip = (i) => anyRouted(i) ? chip(i, "T" + i + modePip, " relative") : chip(i, "T" + i);
     let groups = "";
     for (let from = 1; from <= tuners; from += 8) {
       let g = "";
@@ -1551,7 +1556,7 @@
               : t("Filter by") + " M" + m.id);
         const alias = (m.alias || "").trim();
         const count = cnt[m.id] || 0;
-        // Mux driven by a tuner mode: chip text (not the ID block) turns info
+        // Mux driven by a tuner mode: named in the tooltip, marked by the corner pip
         const modeHint = transp ? " (" + t("Tuner mode") + ")" : "";
         // Inner span keeps number and unit in one inline box (shared baseline)
         const brHtml = '<span class="tsp-chip-br" title="' + brTitle + '"><span>' + mbit.toFixed(1) +
@@ -1561,9 +1566,11 @@
           ? '<span class="tsp-chip-lines text-xs"><span class="truncate">' + escapeHtml(alias) + "</span>" +
             '<span class="tsp-chip-meta"><span>' + count + "</span>" + brHtml + "</span></span>"
           : "<span>" + count + '</span><span class="opacity-55">·</span>' + brHtml;
-        h += '<button type="button" class="btn btn-sm tsp-chip' + (alias ? " tsp-chip-aliased" : "") + (transp ? " text-info" : "") + dim +
+        h += '<button type="button" class="btn btn-sm tsp-chip' + (alias ? " tsp-chip-aliased" : "") + (transp ? " relative" : "") + dim +
           '" aria-current="' + aria + '" data-mpts="' + m.id + '" title="' + (alias ? escapeHtml(alias) + " — " : "") + clickTitle + modeHint +
           '" onclick="onMuxClick(' + m.id + ", " + he + ')">' +
+          // First child: the last span keeps its right-hand padding rule
+          (transp ? '<span class="pip pip-info absolute -top-1 -end-1 ring-2 ring-base-100"></span>' : "") +
           '<span class="tsp-chip-id">M' + m.id + "</span>" + cells +
           "</button>";
       });
