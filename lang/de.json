@@ -473,7 +473,7 @@
   "No module in this slot": "Kein Modul in diesem Steckplatz",
   "No unreferenced PIDs configured.": "Keine nicht referenzierten PIDs konfiguriert.",
   "Descrambling error": "Entschlüsselungsfehler",
-  "PID in": "PID ein",
+  "PID in/out": "PID ein/aus",
   "PID out": "PID aus",
   "Proto": "Proto",
   "Reboot": "Neustart",

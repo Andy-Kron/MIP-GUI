@@ -1337,7 +1337,7 @@
     document.querySelectorAll("#tsp-svc-modal-box [data-pid-out]").forEach((inp) => {
       const v = +inp.value || 0;
       const rangeBad = v > 0 && (v < 32 || v > 8190);
-      inp.classList.toggle("input-error", rangeBad || (v > 0 && bad.has(v)));
+      inp.closest(".input").classList.toggle("input-error", rangeBad || (v > 0 && bad.has(v)));
     });
   };
 
@@ -1356,10 +1356,9 @@
       pidRows += `
         <tr>
           <td>${escapeHtml(p.type)}</td>
-          <td><input class="input input-sm font-mono w-20" type="text" value="${p.pid}" readonly></td>
-          <td><input class="input input-sm font-mono w-20" type="text" inputmode="numeric" data-pid-out
-                     value="${p.out > 0 ? p.out : ""}" placeholder="${p.pid}"
-                     onchange="svcDraftPid(${idx},'out',+this.value||0)"></td>
+          <td><label class="input input-sm font-mono w-36"><span class="label w-10">${p.pid}</span><input type="text" inputmode="numeric" data-pid-out
+                     value="${p.out > 0 ? p.out : ""}" placeholder="${p.pid}" aria-label="${t("PID out")} ${p.pid}"
+                     onchange="svcDraftPid(${idx},'out',+this.value||0)"></label></td>
           <td class="text-center"><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${p.fixed ? " checked" : ""} onchange="svcDraftPid(${idx},'fixed',this.checked)"></td>
           <td class="text-center"><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${p.block ? " checked" : ""} onchange="svcDraftPid(${idx},'block',this.checked)"></td>
         </tr>`;
@@ -1396,8 +1395,7 @@
               <thead>
                 <tr>
                   <th>${t("Stream type")}</th>
-                  <th>${t("PID in")}</th>
-                  <th>${t("PID out")}</th>
+                  <th>${t("PID in/out")}</th>
                   <th class="text-center">${t("Fixed")}</th>
                   <th class="text-center">${t("Block")}</th>
                 </tr>
