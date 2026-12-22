@@ -207,7 +207,7 @@ window.MIP_MOCK = (function () {
      `pids`, the CAM area lists `camPids` (types are i18n keys there). */
   const pids = {
     TV: [
-      { pid: 0, type: "PMT", mode: "Pass" },
+      { pid: 100, type: "PMT", mode: "Pass" },
       { pid: 256, type: "H.264 Video", mode: "Pass" },
       { pid: 257, type: "MPEG1 Audio", mode: "Pass" },
       { pid: 258, type: "MPEG1 Audio", mode: "Block" },
@@ -215,12 +215,12 @@ window.MIP_MOCK = (function () {
       { pid: 260, type: "Private data", mode: "Pass" },
     ],
     Radio: [
-      { pid: 0, type: "PMT", mode: "Pass" },
+      { pid: 100, type: "PMT", mode: "Pass" },
       { pid: 300, type: "MPEG1 Audio", mode: "Pass" },
       { pid: 301, type: "Private data", mode: "Pass" },
     ],
     Data: [
-      { pid: 0, type: "PMT", mode: "Pass" },
+      { pid: 100, type: "PMT", mode: "Pass" },
       { pid: 400, type: "Private data", mode: "Pass" },
     ],
   };

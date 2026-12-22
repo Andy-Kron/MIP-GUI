@@ -1329,16 +1329,52 @@
     return [...bad];
   }
 
-  // Re-mark the modal's PID-out inputs: red on out-of-range (32–8190) or a mux
-  // collision (from the draft). Called after each PID-out edit.
+  // Automatic remapping of one program (MPTS): a PID already taken on its modulator gets a free one. Fixed and
+  // manually entered PIDs keep their value; earlier programs (tuner, list order) keep theirs. Result: index → new PID.
+  function pidRemaps(tN, sid, draft) {
+    const out = new Map();
+    const svc = getService(tN, +sid);
+    const mux = svc && TSTYPE === "mpts" ? +svc.mpts : 0;
+    if (!mux || isFrozenTuner(tN)) return out;
+    const services = CFGS[hidOf(+tN)].services;
+    const list = Object.keys(services).sort((a, b) => a - b).flatMap((tk) => (services[tk] || [])
+      .filter((s) => +s.mpts === mux).map((s) => (s === svc ? { self: true, pids: draft }
+        : { pids: s.pids && s.pids.length ? s.pids : seedPids(s) })));
+    const used = new Set();
+    list.forEach((e) => e.pids.forEach((p) => {
+      if (!p.block && (+p.out > 0 || p.fixed)) used.add(+p.out > 0 ? +p.out : p.pid);
+    }));
+    let next = 4096;
+    list.forEach((e) => e.pids.forEach((p, i) => {
+      if (p.block || p.fixed || +p.out > 0) return;
+      if (!used.has(p.pid)) { used.add(p.pid); return; }
+      while (used.has(next)) next++;
+      used.add(next);
+      if (e.self) out.set(i, next);
+    }));
+    return out;
+  }
+
+  // Redraw the modal's PID rows from the draft: a blocked PID has no output and cannot be fixed, an automatically
+  // remapped one shows its new value, red on out-of-range (32–8190) or a mux collision.
   window.refreshPidConflicts = function () {
     if (!_svcDraft) return;
     const bad = new Set(pidOutConflicts(_svcDraft.tN, _svcDraft.sid, _svcDraft.pids));
-    document.querySelectorAll("#tsp-svc-modal-box [data-pid-out]").forEach((inp) => {
+    const frozen = isFrozenTuner(_svcDraft.tN);
+    const remaps = pidRemaps(_svcDraft.tN, _svcDraft.sid, _svcDraft.pids);
+    document.querySelectorAll("#tsp-svc-modal-box [data-pid-out]").forEach((inp, i) => {
+      const p = _svcDraft.pids[i];
+      inp.disabled = frozen || p.block;
+      inp.value = !p.block && p.out > 0 ? p.out : "";
+      inp.placeholder = p.block ? "" : remaps.get(i) || p.pid;
+      inp.classList.toggle("placeholder:text-info", remaps.has(i));
+      inp.title = remaps.has(i) ? t("Remapped automatically") : "";
+      inp.closest("tr").querySelector("[data-pid-fixed]").disabled = frozen || p.block;
       const v = +inp.value || 0;
       const rangeBad = v > 0 && (v < 32 || v > 8190);
       inp.classList.toggle("input-error", rangeBad || (v > 0 && bad.has(v)));
     });
+    document.querySelector("#tsp-svc-modal-box [data-pid-remap-note]")?.classList.toggle("hidden", !remaps.size);
   };
 
   // Draft field writers — edit only the draft, never the model (Cancel discards).
@@ -1352,6 +1388,7 @@
     // Editable fields come from the draft (built in openServiceDetail).
     const d = _svcDraft;
     let pidRows = "";
+    const canFilter = window.MIP_FEATURES.some((f) => f.id === "pid-filter" && f.active);
     d.pids.forEach((p, idx) => {
       pidRows += `
         <tr>
@@ -1362,8 +1399,8 @@
                      value="${p.out > 0 ? p.out : ""}" placeholder="${p.pid}" aria-label="${t("PID out")} ${p.pid}"
                      onchange="svcDraftPid(${idx},'out',+this.value||0)">
             </div></td>
-          <td class="text-center"><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${p.fixed ? " checked" : ""} onchange="svcDraftPid(${idx},'fixed',this.checked)"></td>
-          <td class="text-center"><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${p.block ? " checked" : ""} onchange="svcDraftPid(${idx},'block',this.checked)"></td>
+          <td class="text-center"><input type="checkbox" data-pid-fixed class="checkbox checkbox-sm checkbox-primary"${p.fixed ? " checked" : ""} onchange="svcDraftPid(${idx},'fixed',this.checked)"></td>
+          <td class="text-center"><input type="checkbox" ${p.type === "PMT" ? "disabled " : canFilter ? "" : `disabled title="${t("PID filtering is not licensed")}" `}class="checkbox checkbox-sm checkbox-primary"${p.block ? " checked" : ""} onchange="svcDraftPid(${idx},'block',this.checked)"></td>
         </tr>`;
     });
 
@@ -1406,6 +1443,7 @@
               <tbody>${pidRows}</tbody>
             </table>
           </div>
+          <p class="hidden text-sm text-base-content/70 mt-2" data-pid-remap-note>${t("Blue: remapped automatically, the PID is already used on this modulator.")}</p>
         </div>
       </div>`;
   }

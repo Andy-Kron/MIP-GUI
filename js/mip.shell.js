@@ -29,7 +29,7 @@
   // reviewable.
   const FEATURES = [
     { id: "portal",     label: "SMARTPortal",   active: true  },
-    { id: "pid-filter", label: "PID filtering", active: false },
+    { id: "pid-filter", label: "PID filtering", active: true  },
     // CI slots are a model trait: only a device with slots has CAM.
     { id: "cam",        label: "CAM",           get active() { return MipConfig.ciSlots(MipConfig.current()) > 0; } },
     { id: "simulcrypt", label: "Simulcrypt",    active: true  },

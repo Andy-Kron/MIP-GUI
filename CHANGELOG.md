@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-23** PID-Dialog wie in der Anleitung: automatisches Remapping sichtbar, Sperren nicht bei PMT, gesperrte PID ohne Ausgang; Lizenz „PID filtering“ aktiv.
 - **12-23** PID-Dialog: PID ein und aus als ein Join (Eingangs-PID readonly links) statt zwei Spalten (`mip.processing.js`).
 - **12-23** Tuner-Modi wie am Gerät: „Alle übernehmen“ erlaubt PID-Mapping, LCN kommt in beiden Modi aus dem Signal; Transmodulator sperrt auch CAM; Kurztexte neu.
 - **12-22** Processing: „Abbrechen“ im Zuweisungs-Popover schließt ohne Änderung (`mip.processing.js`).
