@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-22** Maintenance: TS-Typ SPTS/MPTS als Primary-Buttons wie Off/On im Tuner-Detail (`maintenance.html`, `mip.maintenance.js`).
 - **12-22** Output Quick settings: Zieladresse mit Maske `___.___.___.___`, automatischen Punkten und rotem Rahmen bei Fehlern, damit das aktuelle Oktett erkennbar ist (`mip.output.js`, `outputip.html`, Hilfe).
 - **12-22** Tuner-Detail: Off/On als Primary-Buttons, gewählt gefüllt, sonst Outline (`inputrf.html`, `mip.input.js`).
 - **12-21** Eingang und MPTS-Detail: drei Spalten ab 37,5 rem, vier ab 49,5 rem, weil dem maximierten Edge bei 1280 px 8 px fehlen (`input.css`).

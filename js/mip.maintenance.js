@@ -99,12 +99,12 @@
     let _savedTsip   = stored.output.tsip;
 
 
-    // TS type: two buttons write the hidden #tstype-sel (read by getVal); the chosen one is Secondary.
+    // TS type: two buttons write the hidden #tstype-sel (read by getVal); both Primary, the chosen one filled.
     function paintTsType() {
       const cur = getVal("tstype-sel");
       document.querySelectorAll("#tstype-join [data-tstype]").forEach((btn) => {
         const on = btn.dataset.tstype === cur;
-        btn.classList.toggle("btn-secondary", on);
+        btn.classList.toggle("btn-outline", !on);
         btn.setAttribute("aria-pressed", on);
       });
     }
