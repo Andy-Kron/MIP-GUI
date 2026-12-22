@@ -207,6 +207,16 @@
     });
   }
 
+  // Two buttons write the hidden #tp-pol; the chosen one is btn-active.
+  function paintPol(value) {
+    $("tp-pol").value = value;
+    $("tp-pol-join").querySelectorAll("button").forEach((btn) => {
+      const active = btn.dataset.v === value;
+      btn.classList.toggle("btn-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+
   function readFormConfig(saved) {
     const inputSignal = signalValue();
     // A hidden or locked number is not checked by applyF: only a valid one replaces the saved value.
@@ -251,7 +261,7 @@
     $("lnb-mode").value    = cfg.lnbMode;
     paintLnbVoltage(cfg.lnbVoltage);
     $("tp-freq").value     = cfg.freq;
-    $("tp-pol").value      = cfg.pol;
+    paintPol(cfg.pol);
     $("pls-mode").value    = cfg.plsMode;
     $("pls-code").value    = cfg.plsCode;
     $("pls-code").disabled = cfg.plsMode === "None";
@@ -805,7 +815,7 @@
     const pol = parts[2].toUpperCase();
 
     $("tp-freq").value = freq;
-    $("tp-pol").value = pol === "V" ? "V" : "H";
+    paintPol(pol === "V" ? "V" : "H");
     // Programmatic .value assignment doesn't fire the input event, so the
     // validator wired to it (validateFreq) doesn't auto-reevaluate. Drive
     // it manually so a stale aria-invalid="true" (from a previous invalid
@@ -1259,7 +1269,7 @@
   function wireDetail() {
     // Form field change → mark dirty
     ["tp-freq", "lof-low", "lof-high", "jess-freq", "pls-code", "tp-isi", "tp-plp",
-     "tp-pol", "diseqc-sat"].forEach((id) => {
+     "diseqc-sat"].forEach((id) => {
       const el = $(id);
       if (el) el.addEventListener("change", mark);
     });
@@ -1268,6 +1278,13 @@
       const btn = e.target.closest("button[data-v]");
       if (!btn || btn.dataset.v === $("lnb-voltage").value) return;
       paintLnbVoltage(btn.dataset.v);
+      mark();
+    });
+
+    $("tp-pol-join").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-v]");
+      if (!btn || btn.dataset.v === $("tp-pol").value) return;
+      paintPol(btn.dataset.v);
       mark();
     });
 

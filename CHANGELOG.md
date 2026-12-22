@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-22** Tuner-Detail: Polarisation als neutraler Button-Join statt Auswahlfeld (`inputrf.html`, `mip.input.js`).
 - **12-22** Tuner-Detail: „Speichern & Suchlauf“ wird beim Suchlauf zu „Abbrechen“ mit Kreisel-Icon und bricht ihn ab (`inputrf.html`, `mip.input.js`, `de.json`).
 - **12-22** SAT-DB-Suche: „Programm“ steht vor „Transponder“ und ist vorgewählt (`inputrf.html`, `mip.input.js`).
 - **12-22** Tuner-Detail: LNB-Spannung als Off/On-Button-Join (Secondary) statt Auswahlfeld (`inputrf.html`, `mip.input.js`).
