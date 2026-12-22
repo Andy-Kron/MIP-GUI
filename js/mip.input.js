@@ -60,6 +60,7 @@
   let detail = null;        // the mounted template clone, or null
   let dirty = false;
   const scanSteps = {};     // tunerNum → progress text while a scan runs
+  const scanRuns = {};      // tunerNum → token of that scan; a cancelled scan has lost it
   const wide = window.matchMedia("(min-width: 63.5rem)");
   // Concrete signal type to show (disabled) while the form's Input-signal
   // select is on "off" — seeded from cfg.lastSignalType on load/tuner-switch,
@@ -1014,17 +1015,15 @@
     if (el) el.textContent = cnt;
   }
 
-  // Scan-progress strip and busy Apply — shown while this tuner scans.
+  // Scan-progress strip and Apply / Cancel — shown while this tuner scans.
   function renderScanProgress(tunerNum) {
     const step = scanSteps[tunerNum];
     show($("scan-progress"), !!step);
     if (step) detail.querySelector("[data-scan-step]").textContent = step;
-    // Busy, not disabled: a greyed button would hide the spinning icon.
+    // While scanning, Apply is the way to cancel.
     const btn = $("detail-apply"), label = btn.querySelector("[data-apply-label]");
-    btn.classList.toggle("pointer-events-none", !!step);
-    btn.setAttribute("aria-busy", String(!!step));
-    btn.querySelector("[data-apply-icon]").classList.toggle("motion-safe:animate-spin", !!step);
-    label.dataset.i18n = step ? "Scan running…" : "Apply and scan";
+    btn.querySelector("[data-apply-icon]").hidden = !step;
+    label.dataset.i18n = step ? "Cancel" : "Apply and scan";
     label.textContent = t(label.dataset.i18n);
   }
   function setScanStep(tunerNum, text) {
@@ -1161,6 +1160,8 @@
   function doScan(tunerNum) {
     const { freq, pol, inputSignal } = tunerConfigs[tunerNum];
 
+    const run = scanRuns[tunerNum] = {};
+    const cancelled = () => scanRuns[tunerNum] !== run;
     setScanStep(tunerNum, t("Applying configuration…"));
     paintTuner(tunerNum);
     if (typeof window.showToast === "function") {
@@ -1179,6 +1180,7 @@
     // of guessing the duration of the chained step setTimeouts.
     return new Promise((resolve) => {
       function runStep(i) {
+        if (cancelled()) return resolve();
         if (i < steps.length) {
           setScanStep(tunerNum, steps[i].text);
           setTimeout(() => runStep(i + 1), steps[i].delay);
@@ -1187,10 +1189,12 @@
         // Without the SAT-DB the scan ends and the last result stays.
         setScanStep(tunerNum, t("Matching transponder…"));
         setTimeout(() => {
+          if (cancelled()) return resolve();
           scanTuner(tunerNum, { freq, pol, inputSignal }).then((res) => {
-            finishScan(tunerNum, res, freq, pol);
+            if (!cancelled()) finishScan(tunerNum, res, freq, pol);
             resolve();
           }, () => {
+            if (cancelled()) return resolve();
             delete scanSteps[tunerNum];
             paintTuner(tunerNum);
             satdbFailed();
@@ -1200,6 +1204,15 @@
       }
       setTimeout(() => runStep(0), 300);
     });
+  }
+
+  // The values stay saved and the last scan result stays.
+  function cancelScan(tunerNum) {
+    delete scanRuns[tunerNum];
+    delete scanSteps[tunerNum];
+    paintTuner(tunerNum);
+    window.showToast(tunerName(tunerNum) + " — " + t("Scan cancelled"), { variant: "info" });
+    window.addLog("info", t("Tuner") + " " + tunerTag(tunerNum) + " " + t("Scan cancelled"));
   }
 
   function finishScan(tunerNum, res, freq, pol) {
@@ -1297,7 +1310,10 @@
 
     $("detail-close").addEventListener("click", requestClose);
     $("detail-discard").addEventListener("click", discardChanges);
-    $("detail-apply").addEventListener("click", () => { if (!scanSteps[activeTuner]) applyF(); });
+    $("detail-apply").addEventListener("click", (e) => {
+      if (!scanSteps[activeTuner]) applyF();
+      else if (e.detail < 2) cancelScan(activeTuner);
+    });
   }
 
   function wireEvents() {

@@ -58,7 +58,7 @@
   "Discard": "Verwerfen",
   "Apply": "Speichern",
   "Apply and scan": "Speichern & Suchlauf",
-  "Scan running…": "Suchlauf läuft…",
+  "Scan cancelled": "Suchlauf abgebrochen",
   "Apply and reboot": "Übernehmen und neustarten",
   "Tuner settings": "Tuner-Einstellungen",
   "Signal parameters": "Signal-Parameter",
