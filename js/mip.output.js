@@ -1149,9 +1149,7 @@
     const mode = m.active === false ? "off" : m.proto;
     f("mode").querySelectorAll("[data-mode]").forEach((btn) => {
       const on = btn.dataset.mode === mode;
-      // Off stays neutral, a sending mode (UDP / RTP) is Secondary.
-      btn.classList.toggle("btn-active", on && mode === "off");
-      btn.classList.toggle("btn-secondary", on && mode !== "off");
+      btn.classList.toggle("btn-outline", !on);
       btn.setAttribute("aria-pressed", on);
     });
     paintField(f("ip"), m.ip || "");
