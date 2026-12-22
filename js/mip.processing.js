@@ -326,8 +326,6 @@
     // modal instead of a dead button.
     const locked = !crossMultiplexFor(hidOf(tN));
     let grid = '<div class="grid grid-cols-4 gap-2 w-46">' +
-      '<button type="button" class="btn btn-sm btn-ghost col-span-4" popovertarget="' + pop.id +
-      '" popovertargetaction="hide">' + t("Cancel") + "</button>" +
       '<button type="button" class="btn btn-sm btn-outline btn-dash btn-secondary col-span-4' +
       '" aria-pressed="' + !current + '" onclick="pickMptsAssign(0)">' + t("No assignment") + "</button>";
     for (let m = 1; m <= MipConfig.mptsCount(hidOf(tN)); m++) {
@@ -340,7 +338,8 @@
       grid += '<button type="button" class="' + cls + '" data-mpts="' + m + '" aria-pressed="' + active +
         '" title="' + title + '" onclick="pickMptsAssign(' + m + ')">M' + m + "</button>";
     }
-    grid += "</div>";
+    grid += '<button type="button" class="btn btn-sm btn-ghost col-span-4" popovertarget="' + pop.id +
+      '" popovertargetaction="hide">' + t("Cancel") + "</button></div>";
     pop.innerHTML = grid;
     return pop;
   }
