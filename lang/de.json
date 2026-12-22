@@ -474,6 +474,7 @@
   "No unreferenced PIDs configured.": "Keine nicht referenzierten PIDs konfiguriert.",
   "Descrambling error": "Entschlüsselungsfehler",
   "PID in/out": "PID ein/aus",
+  "PID in": "PID ein",
   "PID out": "PID aus",
   "Proto": "Proto",
   "Reboot": "Neustart",

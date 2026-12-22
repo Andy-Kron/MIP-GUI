@@ -8,7 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-23** PID-Dialog: PID ein und aus als ein Feld (Eingangs-PID als Label links) statt zwei Spalten (`mip.processing.js`).
+- **12-23** PID-Dialog: PID ein und aus als ein Join (Eingangs-PID readonly links) statt zwei Spalten (`mip.processing.js`).
 - **12-23** Tuner-Modi wie am Gerät: „Alle übernehmen“ erlaubt PID-Mapping, LCN kommt in beiden Modi aus dem Signal; Transmodulator sperrt auch CAM; Kurztexte neu.
 - **12-22** Processing: „Abbrechen“ im Zuweisungs-Popover schließt ohne Änderung (`mip.processing.js`).
 - **12-22** Output MPTS-Detail: Ausgabemodus Off/UDP/RTP als Secondary-Buttons wie Polarisation (`outputip.html`, `mip.output.js`).
