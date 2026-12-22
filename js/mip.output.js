@@ -1271,6 +1271,12 @@
     rest.replaceChildren(typed, tail);
   };
 
+  // Typed characters no address contains are not taken at all. Pasted text stays
+  // as it is and turns red: cleaning it silently could change the address.
+  window.onBatchIpBeforeInput = function (e) {
+    if (e.inputType === "insertText" && /[^\d.,*]/.test(e.data || "")) e.preventDefault();
+  };
+
   // Sets the dot by itself once an octet cannot grow any further ("*", three
   // digits, 26–99); typing the dot anyway, or a comma, does no harm.
   window.onBatchIpInput = function (e) {

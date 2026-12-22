@@ -112,7 +112,7 @@
                 <!-- #ov-batch-ip-rest continues the typed address with "___" for the missing octets. -->
                 <span class="relative">
                   <input type="text" name="ip" class="input input-sm w-full" maxlength="15" autocomplete="off"
-                         placeholder="___.___.___.___" oninput="onBatchIpInput(event)"
+                         placeholder="___.___.___.___" oninput="onBatchIpInput(event)" onbeforeinput="onBatchIpBeforeInput(event)"
                          onfocus="paintBatchIp()" onblur="paintBatchIp()">
                   <span id="ov-batch-ip-rest" aria-hidden="true"
                         class="absolute inset-y-0 left-0 flex items-center whitespace-pre pointer-events-none"></span>
@@ -432,6 +432,6 @@
   <script src="./js/mip.shell.js?v=5.0.400" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.107" defer></script>
-  <script src="./js/mip.output.js?v=3.0.257" defer></script>
+  <script src="./js/mip.output.js?v=3.0.258" defer></script>
 </body>
 </html>
