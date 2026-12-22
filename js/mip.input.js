@@ -1014,12 +1014,18 @@
     if (el) el.textContent = cnt;
   }
 
-  // Scan-progress strip and locked Apply — shown while this tuner scans.
+  // Scan-progress strip and busy Apply — shown while this tuner scans.
   function renderScanProgress(tunerNum) {
     const step = scanSteps[tunerNum];
     show($("scan-progress"), !!step);
     if (step) detail.querySelector("[data-scan-step]").textContent = step;
-    $("detail-apply").disabled = !!step;
+    // Busy, not disabled: a greyed button would hide the spinning icon.
+    const btn = $("detail-apply"), label = btn.querySelector("[data-apply-label]");
+    btn.classList.toggle("pointer-events-none", !!step);
+    btn.setAttribute("aria-busy", String(!!step));
+    btn.querySelector("[data-apply-icon]").classList.toggle("motion-safe:animate-spin", !!step);
+    label.dataset.i18n = step ? "Scan running…" : "Apply and scan";
+    label.textContent = t(label.dataset.i18n);
   }
   function setScanStep(tunerNum, text) {
     scanSteps[tunerNum] = text;
@@ -1291,7 +1297,7 @@
 
     $("detail-close").addEventListener("click", requestClose);
     $("detail-discard").addEventListener("click", discardChanges);
-    $("detail-apply").addEventListener("click", applyF);
+    $("detail-apply").addEventListener("click", () => { if (!scanSteps[activeTuner]) applyF(); });
   }
 
   function wireEvents() {
