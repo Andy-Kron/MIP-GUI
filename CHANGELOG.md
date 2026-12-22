@@ -8,18 +8,11 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-23** PID-Dialog wie in der Anleitung: automatisches Remapping sichtbar, Sperren nicht bei PMT, gesperrte PID ohne Ausgang; Lizenz „PID filtering“ aktiv.
-- **12-23** PID-Dialog: PID ein und aus als ein Join (Eingangs-PID readonly links) statt zwei Spalten (`mip.processing.js`).
-- **12-23** Tuner-Modi wie am Gerät: „Alle übernehmen“ erlaubt PID-Mapping, LCN kommt in beiden Modi aus dem Signal; Transmodulator sperrt auch CAM; Kurztexte neu.
-- **12-22** Processing: „Abbrechen“ im Zuweisungs-Popover schließt ohne Änderung (`mip.processing.js`).
-- **12-22** Output MPTS-Detail: Ausgabemodus Off/UDP/RTP als Secondary-Buttons wie Polarisation (`outputip.html`, `mip.output.js`).
-- **12-22** Tuner-Detail: Polarisation als Button-Join (Secondary) statt Auswahlfeld (`inputrf.html`, `mip.input.js`).
-- **12-22** Tuner-Detail: „Speichern & Suchlauf“ wird beim Suchlauf zu „Abbrechen“ mit Kreisel-Icon und bricht ihn ab (`inputrf.html`, `mip.input.js`, `de.json`).
-- **12-22** SAT-DB-Suche: „Programm“ steht vor „Transponder“ und ist vorgewählt (`inputrf.html`, `mip.input.js`).
-- **12-22** Tuner-Detail: LNB-Spannung als Off/On-Button-Join (Secondary) statt Auswahlfeld (`inputrf.html`, `mip.input.js`).
-- **12-22** Maintenance: TS-Typ SPTS/MPTS als Primary-Buttons wie Off/On im Tuner-Detail (`maintenance.html`, `mip.maintenance.js`).
-- **12-22** Output Quick settings: Zieladresse mit Maske `___.___.___.___`, automatischen Punkten und rotem Rahmen bei Fehlern, damit das aktuelle Oktett erkennbar ist (`mip.output.js`, `outputip.html`, Hilfe).
-- **12-22** Tuner-Detail: Off/On als Primary-Buttons, gewählt gefüllt, sonst Outline (`inputrf.html`, `mip.input.js`).
+- **12-23** Tuner-Modi wie am Gerät: LCN aus dem Signal und gesperrt, „Alle übernehmen“ mit PID-Bearbeitung, Transmodulator sperrt auch CAM (`mip.config/lcn/processing.js`).
+- **12-23** PID-Dialog nach Anleitung: „PID ein/aus“ als Join, automatisches Remapping sichtbar, Sperren nicht bei PMT; Lizenz „PID filtering“ aktiv.
+- **12-22** Off/On, LNB-Spannung, Polarisation, Ausgabemodus und TS-Typ als Button-Joins (gewählt gefüllt); Suchlauf abbrechbar; SAT-DB sucht zuerst nach Programm.
+- **12-22** Output Quick settings: Zieladresse mit Maske, automatischen Punkten und rotem Rahmen bei Fehlern, damit das aktuelle Oktett erkennbar ist (`mip.output.js`).
+- **12-22** Kleinigkeiten: „Abbrechen“ im Zuweisungs-Popover, Seitentext am Ausgang (MPTS).
 - **12-21** Eingang und MPTS-Detail: drei Spalten ab 37,5 rem, vier ab 49,5 rem, weil dem maximierten Edge bei 1280 px 8 px fehlen (`input.css`).
 - **12-21** Processing: gesperrte Zeilen im Tuner-Modus zeigen das auch (M-Button abgeblendet, Verbots-Cursor, Modus als Tooltip und Toast) (`mip.processing.js`).
 - **12-21** Der Suchlauf berechnet die Transponder-Bitrate aus SR, Modulation und FEC (DVB-S/S2); bei Transmodulator ist sie die Bitrate des Modulators, damit die Anzeigen realistisch sind (`mip.input.js`, `mip.shell.js`, `mip.processing.js`, `mip.output.js`).
