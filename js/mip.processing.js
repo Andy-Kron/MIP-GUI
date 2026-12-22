@@ -338,7 +338,8 @@
       grid += '<button type="button" class="' + cls + '" data-mpts="' + m + '" aria-pressed="' + active +
         '" title="' + title + '" onclick="pickMptsAssign(' + m + ')">M' + m + "</button>";
     }
-    grid += "</div>";
+    grid += '<button type="button" class="btn btn-sm btn-ghost col-span-4" popovertarget="' + pop.id +
+      '" popovertargetaction="hide">' + t("Cancel") + "</button></div>";
     pop.innerHTML = grid;
     return pop;
   }
