@@ -1242,6 +1242,49 @@
     return cur.map((c, i) => (p[i] === "*" ? c : String(+p[i]))).join(".");
   };
 
+  // Already wrong while typing: foreign characters, an octet above 255, a fifth
+  // octet or a first octet no stream destination can have.
+  const isIpDeadEnd = (v) => {
+    const p = v.split(".");
+    return p.length > 4 || p.some((x) => !/^(\*|\d{0,3})$/.test(x) || +x > 255)
+      || (p.length > 1 && p[0] !== "*" && (+p[0] === 0 || +p[0] === 127 || +p[0] >= 240));
+  };
+
+  // Red border (unfinished counts only once the field is left) and the "___" of
+  // the missing octets behind the typed text, in the input's own font.
+  window.paintBatchIp = function () {
+    const el = batchFields().ip, v = el.value, rest = $("ov-batch-ip-rest");
+    const unfinished = document.activeElement !== el && v !== "" && !window.isValidDestIp(v) && !isIpPattern(v);
+    el.classList.toggle("input-error", isIpDeadEnd(v) || unfinished);
+    const p = v.split("."), last = p[p.length - 1];
+    // Only while typing; an empty field shows the mask as its placeholder.
+    const missing = document.activeElement !== el || v === "" || isIpDeadEnd(v) ? ""
+      : (last === "*" ? "" : "_".repeat(3 - last.length)) + ".___".repeat(4 - p.length);
+    const cs = getComputedStyle(el);
+    for (const k of ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "fontFeatureSettings", "fontVariantNumeric"]) rest.style[k] = cs[k];
+    rest.style.paddingLeft = parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft) + "px";
+    const typed = document.createElement("span"), tail = document.createElement("span");
+    typed.className = "invisible";
+    typed.textContent = v;
+    tail.className = "opacity-40";
+    tail.textContent = missing;
+    rest.replaceChildren(typed, tail);
+  };
+
+  // Sets the dot by itself once an octet cannot grow any further ("*", three
+  // digits, 26–99); typing the dot anyway, or a comma, does no harm.
+  window.onBatchIpInput = function (e) {
+    const el = e.target, atEnd = el.selectionStart === el.value.length;
+    if (atEnd && (e.inputType || "").startsWith("insert")) {
+      let v = el.value.replace(/,/g, ".").replace(/^\./, "").replace(/\.{2,}/g, ".")
+        .replace(/(^|\.)(\d{3})(\d)$/, "$1$2.$3");
+      const p = v.split("."), last = p[p.length - 1];
+      if (p.length < 4 && (last === "*" || (/^\d+$/.test(last) && +last <= 255 && (last.length === 3 || +last > 25)))) v += ".";
+      el.value = v.slice(0, 15);
+    }
+    window.paintBatchIp();
+  };
+
   // What each target is now and will be, and whether its new destination is shared.
   // "Off" keeps the protocol, like the mode field of a single output.
   function batchPlan() {
@@ -1295,6 +1338,7 @@
     window.refreshBatchPreview();
     $("ov-batch-modal").showModal();
     document.activeElement?.blur();   // no field preselected: the phone keyboard stays closed
+    window.paintBatchIp();
   };
 
   window.applyBatch = function () {

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.714">
+  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.715">
   <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
@@ -109,8 +109,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="fieldset">
                 <span class="fieldset-legend" data-i18n="Destination IP">Destination IP</span>
-                <input type="text" name="ip" class="input input-sm w-full" maxlength="15" autocomplete="off"
-                       placeholder="Destination IP" data-i18n-placeholder="Destination IP">
+                <!-- #ov-batch-ip-rest continues the typed address with "___" for the missing octets. -->
+                <span class="relative">
+                  <input type="text" name="ip" class="input input-sm w-full" maxlength="15" autocomplete="off"
+                         placeholder="___.___.___.___" oninput="onBatchIpInput(event)"
+                         onfocus="paintBatchIp()" onblur="paintBatchIp()">
+                  <span id="ov-batch-ip-rest" aria-hidden="true"
+                        class="absolute inset-y-0 left-0 flex items-center whitespace-pre pointer-events-none"></span>
+                </span>
                 <span class="text-sm text-base-content/70" data-i18n="Use * to keep an octet, e.g. *.40.*.*">Use * to keep an octet, e.g. *.40.*.*</span>
               </label>
               <label class="fieldset">
@@ -426,6 +432,6 @@
   <script src="./js/mip.shell.js?v=5.0.399" defer></script>
   <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
   <script src="./js/axing.js?v=3.0.107" defer></script>
-  <script src="./js/mip.output.js?v=3.0.256" defer></script>
+  <script src="./js/mip.output.js?v=3.0.257" defer></script>
 </body>
 </html>
