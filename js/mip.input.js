@@ -188,7 +188,7 @@
     group.dataset.on = isOff ? "0" : "1";
     group.querySelectorAll("button").forEach((btn) => {
       const active = btn.dataset.on === group.dataset.on;
-      btn.classList.toggle(btn.dataset.on === "1" ? "btn-secondary" : "btn-active", active);
+      btn.classList.toggle("btn-outline", !active);
       btn.setAttribute("aria-pressed", String(active));
     });
   }

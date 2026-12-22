@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-22** Tuner-Detail: Off/On als Primary-Buttons, gewählt gefüllt, sonst Outline (`inputrf.html`, `mip.input.js`).
 - **12-21** Eingang und MPTS-Detail: drei Spalten ab 37,5 rem, vier ab 49,5 rem, weil dem maximierten Edge bei 1280 px 8 px fehlen (`input.css`).
 - **12-21** Processing: gesperrte Zeilen im Tuner-Modus zeigen das auch (M-Button abgeblendet, Verbots-Cursor, Modus als Tooltip und Toast) (`mip.processing.js`).
 - **12-21** Der Suchlauf berechnet die Transponder-Bitrate aus SR, Modulation und FEC (DVB-S/S2); bei Transmodulator ist sie die Bitrate des Modulators, damit die Anzeigen realistisch sind (`mip.input.js`, `mip.shell.js`, `mip.processing.js`, `mip.output.js`).
@@ -23,7 +24,6 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 - **12-21** Processing: Filterleiste immer sichtbar, Filter-Button wie LCN, „Auswahl“/„LCN“ länger sichtbar; Output: Ausgang/Duplikate als Popover-Selects, Zähler als Badge (`mip.processing/lcn/output/shell.js`).
 - **12-21** Input-Detail-Raster 2/3/4 Spalten, Signal-Parameter ab 30 rem; Verarbeitungsmodus und SI/PSI-Raster per Container Query (`input.css`, `inputrf.html`, `tsprocessing.html`, `mip.processing.js`).
 - **12-21** Maintenance: Konfigurationsdatei einspaltig, Log-Level als unabhängige Toggles, CI-Menü so breit wie das Select, Download-Buttons `btn-soft`; Step-Nav als Outline (`maintenance.html`, `mip.maintenance.js`, `mip.shell.js`).
-
 - **12-20** Output Quick settings: Platzhalter `*` in „Destination IP“ lässt ein Oktett je Ausgang unverändert (z. B. `*.40.*.*`: 239.1.1.x → 239.40.1.x) (`mip.output.js`, `outputip.html`, `de.json`).
 
 - **12-20** Input: Filter „Gleicher Transponder“ im Tuner-Filter-Dialog (Frequenz + Polarisation von einem anderen Tuner genutzt, über alle Geräte) (`mip.input.js`, `inputrf.html`, `de.json`).
