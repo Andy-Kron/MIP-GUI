@@ -70,7 +70,7 @@
 
   // SAT-DB lazy cache + lookup-dropdown state
   let satDb = null;
-  let satdbMode = "transponder";   // 'program' | 'transponder'
+  let satdbMode = "program";   // 'program' | 'transponder'
   let satdbTpOptions = [];
   let satdbSvcOptions = [];
   let satdbBuilt = false;
