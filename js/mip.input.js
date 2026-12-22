@@ -207,12 +207,12 @@
     });
   }
 
-  // Two buttons write the hidden #tp-pol; the chosen one is btn-active.
+  // Two buttons write the hidden #tp-pol; the chosen one is filled.
   function paintPol(value) {
     $("tp-pol").value = value;
     $("tp-pol-join").querySelectorAll("button").forEach((btn) => {
       const active = btn.dataset.v === value;
-      btn.classList.toggle("btn-active", active);
+      btn.classList.toggle("btn-outline", !active);
       btn.setAttribute("aria-pressed", String(active));
     });
   }
