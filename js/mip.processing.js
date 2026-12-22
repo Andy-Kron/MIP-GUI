@@ -195,13 +195,15 @@
     // "not selected" case is self-evident from the row's own Selected checkbox
     // right next to it, so no hint needed there.
     const slots = MipConfig.ciSlots(hidOf(tN));
-    const hint = !slots ? ' title="' + t("No CI slots") + '"'
+    const frozen = isFrozenTuner(tN);   // Transmodulator passes the program unchanged
+    const hint = frozen ? ' title="' + lockHint(tN) + '"'
+      : !slots ? ' title="' + t("No CI slots") + '"'
       : (TSTYPE === "mpts" && !assignable) ? ' title="' + t("Assign modulator first") + '"' : "";
     let opts = '<option value="0"' + (!svc.decrypt ? " selected" : "") + ">—</option>";
     for (let ci = 1; ci <= slots; ci++) {
       opts += '<option value="' + ci + '"' + (svc.decrypt === ci ? " selected" : "") + ">CI " + ci + "</option>";
     }
-    return '<select class="select select-sm"' + (assignable && slots ? "" : " disabled") + hint +
+    return '<select class="select select-sm"' + (assignable && slots && !frozen ? "" : " disabled") + hint +
       ' onchange="setCam(' + tN + "," + svc.id + ',this.value)">' + opts + "</select>";
   }
 
@@ -834,9 +836,9 @@
     });
     // One line per mode (three separate settings), each its own translation key.
     const modeNotes = [
-      "Default: programs are assigned one by one, the tables (SDT, EIT, PIDs) are rebuilt.",
-      "Include all: all programs of the tuner go to its own modulator, the tables are rebuilt.",
-      "Transmodulator: the whole tuner goes unchanged to its own modulator, including SDT, EIT, PIDs and software updates (SSU).",
+      "Default: assign programs one by one. All settings are available.",
+      "Include all: all programs go to the modulator with the tuner's number. Everything except the LCN can be edited.",
+      "Transmodulator: the tuner goes 1:1 to that modulator. Programs cannot be edited.",
     ].map((k) => {
       const txt = t(k), c = txt.indexOf(":");   // the mode name before the colon is set in medium weight
       return "<li>" + (c < 0 ? txt : '<span class="font-medium">' + txt.slice(0, c + 1) + "</span>" + txt.slice(c + 1)) + "</li>";
@@ -1456,11 +1458,6 @@
       box.querySelector('[onclick="applyServiceDetail()"]')?.remove();
       box.querySelector("h3").insertAdjacentHTML("afterend", '<p class="text-sm text-base-content/70 mb-4">' +
         t("Transmodulator tuner: this program passes unchanged, nothing can be edited here.") + "</p>");
-    } else if (isRoutedTuner(tN)) {
-      // Include all: name and SID stay editable, the PID table (mapping, filtering) does not apply.
-      box.querySelectorAll("tbody input").forEach((el) => { el.disabled = true; });
-      box.querySelector("h3").insertAdjacentHTML("afterend", '<p class="text-sm text-base-content/70 mb-4">' +
-        t("Include all tuner: PID mapping and filtering are not available for this program.") + "</p>");
     }
     if (typeof window.translatePage === "function") window.translatePage(box);
     window.refreshPidConflicts();
@@ -2150,6 +2147,9 @@
     putLcn(pendingLcn);
     if (ok) {
       BASE.svc = captureSvcFields();
+      // A tuner switched to Include all / Transmodulator takes the LCNs of its signal.
+      HEADENDS.forEach((h) => MipConfig.applySignalLcn(CFGS[h]));
+      BASE.lcn.nums = captureLcn().nums;
       SITE.lcnRemoved = prunedRemoved(SITE.lcnRemoved);
       BASE.lcn.removed = prunedRemoved(BASE.lcn.removed);
       if (withSipsi) takeSipsiSnapshot();

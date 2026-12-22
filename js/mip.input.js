@@ -1122,9 +1122,10 @@
     return { dupSkipped, scan: { ...base, freq: tp.Frequency, pol: tp.Pol.toUpperCase(), std: tp.DVB, sr: tp.SR,
       tsId: tp.TSID, onId: tp.ONID, br: transponderRate(tp) || tp.BR, modulation: tp.PSK || tp.Stream || "",
       signal: window.MIP_MOCK.satSignal(tp),
-      services: services.map((svc) => {
+      // Demo LCN of the incoming signal (the SAT-DB has none), used by Include all / Transmodulator.
+      services: services.map((svc, i) => {
         const type = svc.ServiceType === "radio" ? "Radio" : "TV";
-        return { name: svc.Name, sid: svc.SID, type, crypt: svc.Encrypted === "encrypted" ? "CA" : "FTA",
+        return { name: svc.Name, sid: svc.SID, lcn: (numOf(tunerNum) - 1) * 50 + i + 1, type, crypt: svc.Encrypted === "encrypted" ? "CA" : "FTA",
           lang: svc.Lang || "", serviceType: window.MipConfig.toServiceType(type, svc.Resolution || "") };
       }) } };
   }

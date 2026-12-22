@@ -151,11 +151,15 @@ window.initLcnTab = function (ctx) {
   // excludes the selected entries themselves since their existing numbers are
   // about to be overwritten.
   const lcnKey = (id, sid) => "H" + hidOf(id) + "_T" + numOf(id) + "_" + sid;
+  // Tuner in Include all / Transmodulator mode: the LCN comes from the signal and cannot be changed.
+  const lcnLockedTuner = (id) => modeOf(id) === "mpts" && (lcnCfg(id).tuners[String(numOf(id))]?.mode || "default") !== "default";
+  const lcnLocked = (entry) => entry.kind === "int" && lcnLockedTuner(entry.tN);
+  const lcnEditableSelection = () => lcnVisibleOrder().filter((e) => lcnSelection.has(e.key) && !lcnLocked(e));
   function lcnUsedExcludingSelection() {
     const used = [];
     LCN_TUNERS.forEach((tn) => {
       lcnSvcs(tn.n).forEach((s) => {
-        if (lcnSelection.has(lcnKey(tn.n, s.id))) return;
+        if (lcnSelection.has(lcnKey(tn.n, s.id)) && !lcnLockedTuner(tn.n)) return;
         const l = +s.lcn || 0;
         if (l) used.push(l);
       });
@@ -176,7 +180,7 @@ window.initLcnTab = function (ctx) {
     const previewEl = document.getElementById("lcn-numsel-preview");
     const collideEl = document.getElementById("lcn-numsel-collide");
     if (!previewEl || !collideEl) return;
-    const n = lcnSelectionCount();
+    const n = lcnEditableSelection().length;
     const countEl = document.getElementById("lcn-numsel-count");
     if (countEl) countEl.textContent = n + " " + t("selected");
     collideEl.classList.add("hidden");
@@ -203,7 +207,7 @@ window.initLcnTab = function (ctx) {
   // every other bulk action in this tab.
   window.applyLcnNumberSelected = function () {
     const start = parseInt(document.getElementById("lcn-numsel-start")?.value, 10);
-    const order = lcnVisibleOrder().filter((e) => lcnSelection.has(e.key));
+    const order = lcnEditableSelection();
     if (!start || start < 1 || start + order.length - 1 > LCN_MAX) {
       if (window.showToast) window.showToast(t("Invalid LCN range"), { variant: "warning" });
       return;
@@ -221,7 +225,7 @@ window.initLcnTab = function (ctx) {
   // reversible via Discard until Apply). Routing/output are untouched, only
   // the number itself is freed.
   window.clearSelectedLcns = function () {
-    const order = lcnVisibleOrder().filter((e) => lcnSelection.has(e.key));
+    const order = lcnEditableSelection();
     if (!order.length) return;
     order.forEach((entry) => { entry.svc.lcn = 0; });
     clearLcnSelection();
@@ -498,6 +502,8 @@ window.initLcnTab = function (ctx) {
       others.sort((a, b) => a.lcn - b.lcn);
       const occupied = {};
       others.forEach((s) => { occupied[s.lcn] = true; });
+      // Numbers from the signal stay where they are.
+      const fixed = new Set(LCN_TUNERS.filter((tn) => lcnLockedTuner(tn.n)).flatMap((tn) => lcnSvcs(tn.n)));
       let gap = val;
       while (occupied[gap]) gap++;
       if (gap > LCN_MAX) {
@@ -505,7 +511,7 @@ window.initLcnTab = function (ctx) {
         document.getElementById("lcn-msg").textContent = t("Not possible: no free LCN above") + " " + val + ".";
         return;
       }
-      const toShift = others.filter((s) => s.lcn >= val);
+      const toShift = others.filter((s) => s.lcn >= val && !fixed.has(s));
       for (let i = 0; i < toShift.length; i++) {
         const cur = toShift[i].lcn;
         if (!occupied[cur + 1]) { toShift[i].lcn = cur + 1; break; }
@@ -1146,7 +1152,7 @@ window.initLcnTab = function (ctx) {
         ${deviceCell}
         <td>
           <input class="input input-sm w-16 ov-lcn-in" type="text" inputmode="numeric"
-                 value="${svc.lcn || ""}"
+                 value="${svc.lcn || ""}"${lcnLocked(entry) ? ` disabled title="${window.escapeHtml(t("LCN from the incoming signal"))}"` : ""}
                  onblur="${onblurHandler}"
                  oninput="validateLcnInput(this)">
         </td>
@@ -1183,6 +1189,8 @@ window.initLcnTab = function (ctx) {
   function renderLcn() {
     const tbody = document.getElementById("ov-lcn-tbody");
     if (!tbody) return;
+    // Put signal numbers back after bulk actions or a drag shift.
+    HEADENDS.forEach((h) => MipConfig.applySignalLcn(lcnCfg(MipConfig.runId(h, 1))));
     renderLcnHead();
     renderLcnFilterBar();
 
@@ -1404,7 +1412,7 @@ window.initLcnTab = function (ctx) {
     // Insert-and-shift LCN mutation is sort-mode only. Swap/MultiDrag just
     // track the new visual order via cfg.lcnOrder — user re-numbers via
     // "Select all" + "Number selected…" if they want LCN values to follow.
-    if (lcnDragMode === "sort" && moved && (+moved.svc.lcn || 0) > 0) {
+    if (lcnDragMode === "sort" && moved && !lcnLocked(moved) && (+moved.svc.lcn || 0) > 0) {
       // Post-drop: target sits at newIndex ± 1 (shifted aside to make room
       // for moved). Direction tells us which.
       const targetIdx = ev.newIndex > ev.oldIndex ? ev.newIndex - 1 : ev.newIndex + 1;

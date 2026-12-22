@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-23** Tuner-Modi wie am Gerät: „Alle übernehmen“ erlaubt PID-Mapping, LCN kommt in beiden Modi aus dem Signal; Transmodulator sperrt auch CAM; Kurztexte neu.
 - **12-22** Processing: „Abbrechen“ im Zuweisungs-Popover schließt ohne Änderung (`mip.processing.js`).
 - **12-22** Output MPTS-Detail: Ausgabemodus Off/UDP/RTP als Secondary-Buttons wie Polarisation (`outputip.html`, `mip.output.js`).
 - **12-22** Tuner-Detail: Polarisation als Button-Join (Secondary) statt Auswahlfeld (`inputrf.html`, `mip.input.js`).

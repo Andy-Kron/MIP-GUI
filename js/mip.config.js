@@ -420,8 +420,19 @@ var MipConfig = (function() {
         }
       }
     }
+    applySignalLcn(cfg);
     cfg.hid = h;
     return cfg;
+  }
+
+  /* Include all / Transmodulator: the LCN is the one of the incoming signal (none if the signal has none). */
+  function applySignalLcn(cfg) {
+    if (!cfg.output || cfg.output.tstype !== 'mpts') return;
+    for (var k in cfg.services) {
+      var tc = cfg.tuners[k];
+      if (!tc || !tc.mode || tc.mode === 'default') continue;
+      (cfg.services[k] || []).forEach(function(s) { s.lcn = s.sigLcn || 0; });
+    }
   }
 
   /* Load one headend's config, merged with defaults */
@@ -673,6 +684,7 @@ var MipConfig = (function() {
           prev.tsId = tIds.tsId;
           prev.onId = tIds.onId;
           prev.br = newBr;
+          prev.sigLcn = s.lcn || 0;
           // Preserve previously-stored output fields; default empty when
           // first encountered. proto stays 'UDP' as the protocol default.
           if (prev.ip === undefined) prev.ip = '';
@@ -685,11 +697,12 @@ var MipConfig = (function() {
           id: s.sid, name: s.name, type: s.type || 'TV', crypt: s.crypt || 'FTA',
           serviceType: st, streamOn: false,
           select: 0, decrypt: 0, ip: '', port: 1234, proto: 'UDP',
-          mpts: 0, lcn: 0, br: newBr, pids: null,
+          mpts: 0, lcn: 0, sigLcn: s.lcn || 0, br: newBr, pids: null,
           tsId: tIds.tsId, onId: tIds.onId
         };
       });
     }
+    applySignalLcn(cfg);
     return cfg;
   }
 
@@ -802,6 +815,7 @@ var MipConfig = (function() {
     hidOf: hidOf,
     numOf: numOf,
     buildServicesFromScan: buildServicesFromScan,
+    applySignalLcn: applySignalLcn,
     loadTuners: loadTuners,
     isTunerEnabled: isTunerEnabled,
     clearAll: clearAll,
