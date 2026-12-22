@@ -196,6 +196,16 @@
   function signalValue() {
     return $("tuner-on").dataset.on === "1" ? signalType() : "off";
   }
+  // Two buttons write the hidden #lnb-voltage (read by readFormConfig).
+  function paintLnbVoltage(value) {
+    $("lnb-voltage").value = value;
+    $("lnb-voltage-join").querySelectorAll("button").forEach((btn) => {
+      const active = btn.dataset.v === value;
+      btn.classList.toggle("btn-outline", !active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+
   function readFormConfig(saved) {
     const inputSignal = signalValue();
     // A hidden or locked number is not checked by applyF: only a valid one replaces the saved value.
@@ -238,7 +248,7 @@
     $("lof-low").value     = cfg.lofLow;
     $("lof-high").value    = cfg.lofHigh;
     $("lnb-mode").value    = cfg.lnbMode;
-    $("lnb-voltage").value = cfg.lnbVoltage;
+    paintLnbVoltage(cfg.lnbVoltage);
     $("tp-freq").value     = cfg.freq;
     $("tp-pol").value      = cfg.pol;
     $("pls-mode").value    = cfg.plsMode;
@@ -1230,9 +1240,16 @@
   function wireDetail() {
     // Form field change → mark dirty
     ["tp-freq", "lof-low", "lof-high", "jess-freq", "pls-code", "tp-isi", "tp-plp",
-     "lnb-voltage", "tp-pol", "diseqc-sat"].forEach((id) => {
+     "tp-pol", "diseqc-sat"].forEach((id) => {
       const el = $(id);
       if (el) el.addEventListener("change", mark);
+    });
+
+    $("lnb-voltage-join").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-v]");
+      if (!btn || btn.dataset.v === $("lnb-voltage").value) return;
+      paintLnbVoltage(btn.dataset.v);
+      mark();
     });
 
     // Live frequency validation — re-check on every keystroke so the
