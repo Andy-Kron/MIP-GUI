@@ -1356,7 +1356,7 @@
       pidRows += `
         <tr>
           <td>${escapeHtml(p.type)}</td>
-          <td><label class="input input-sm font-mono w-36"><span class="label w-10">${p.pid}</span><input type="text" inputmode="numeric" data-pid-out
+          <td><label class="input input-sm font-mono w-40"><span class="label w-14">${p.pid}</span><input type="text" inputmode="numeric" data-pid-out
                      value="${p.out > 0 ? p.out : ""}" placeholder="${p.pid}" aria-label="${t("PID out")} ${p.pid}"
                      onchange="svcDraftPid(${idx},'out',+this.value||0)"></label></td>
           <td class="text-center"><input type="checkbox" class="checkbox checkbox-sm checkbox-primary"${p.fixed ? " checked" : ""} onchange="svcDraftPid(${idx},'fixed',this.checked)"></td>
