@@ -8,6 +8,9 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-23** Eine Version für die ganze Oberfläche (`v5.03.01`): angezeigte Firmware und `?v=` aller Assets, hochgezählt mit `npm run bump`, damit der geladene Stand erkennbar ist (`mip.version.js`, `tools/bump.mjs`).
+- **12-23** Ausgang: MPTS steht über SPTS; SPTS-Detail als Badge-Reihe mit Processing-Link; Ausgabemodus in Quick settings und MPTS-Detail als Primary-Join (`outputip.html`, `mip.output.js`).
+- **12-23** Overview: in „Output streams“ Device als erste Spalte, SID entfernt; „Devices“ mit Ausgangstyp als Badge, SPTS-Ausgänge und Stream-Zähler nur als Anzahl (keine feste Obergrenze), ohne Summenzeile (`mip.overview.js`).
 - **12-23** Tuner-Modi wie am Gerät: LCN aus dem Signal und gesperrt, „Alle übernehmen“ mit PID-Bearbeitung, Transmodulator sperrt auch CAM (`mip.config/lcn/processing.js`).
 - **12-23** PID-Dialog nach Anleitung: „PID ein/aus“ als Join, automatisches Remapping sichtbar, Sperren nicht bei PMT; Lizenz „PID filtering“ aktiv.
 - **12-22** Off/On, LNB-Spannung, Polarisation, Ausgabemodus und TS-Typ als Button-Joins (gewählt gefüllt); Suchlauf abbrechbar; SAT-DB sucht zuerst nach Programm.

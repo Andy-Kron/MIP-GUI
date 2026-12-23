@@ -824,7 +824,8 @@
 
   // Device is a table column from 64rem, so the detail shows it only below that.
   function syncSptsDeviceRow() {
-    sptsDetail?.querySelectorAll('[data-slot="device-dt"], [data-slot="device"]').forEach((e) => { e.hidden = !MULTI || wide.matches; });
+    const badge = sptsDetail?.querySelector('[data-slot="device"]');
+    if (badge) badge.hidden = !MULTI || wide.matches;
   }
 
   function placeSptsDetail(list) {
@@ -843,7 +844,7 @@
       f("mode").value = s.streamOn ? s.proto : "off";
     }
     const emitting = s.streamOn && !!s.ip && !!s.port;
-    const ids = { tuner: numOf(s.tN), type: t(s.type || ""), sid: s.sidShown, tsid: s.tsId, onid: s.onId,
+    const ids = { tuner: "T" + numOf(s.tN), type: t(s.type || ""), sid: "SID: " + s.sidShown, tsid: "TSID: " + s.tsId, onid: "ONID: " + s.onId,
       bitrate: (emitting ? s.br : 0).toFixed(1) + " " + t("Mbps") };
     for (const name in ids) sptsDetail.querySelector(`[data-slot="${name}"]`).textContent = ids[name];
     sptsDetail.querySelector('[data-slot="device"]').textContent = window.headendLabel(hidOf(s.tN));
@@ -1315,6 +1316,8 @@
   // Live preview + collision warning; the fields stay untouched so typing keeps focus.
   window.refreshBatchPreview = function () {
     const plan = batchPlan(), max = 8;
+    // Checked mode filled, the others outline (btn-outline keeps the text teal on the fill).
+    $("ov-batch-form").querySelectorAll('input[name="mode"]').forEach((r) => r.classList.toggle("btn-outline", !r.checked));
     // With a pattern every output keeps its own octets, so "Sequential" does not apply.
     batchFields().ipMode.disabled = isIpPattern(batchFields().ip.value);
     $("ov-batch-preview").innerHTML = plan.slice(0, max).map(({ o, next, collides }) =>

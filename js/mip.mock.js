@@ -13,7 +13,7 @@ window.MIP_MOCK = (function () {
     hardwareName: "MIP",
     hardwareVersion: "V465-20240515-U (IPO)",
     serial: "8689350",
-    firmware: "5.02",
+    firmware: window.MIP_VERSION,
     buildDate: "2026-03-02 14:34:47",
     uptime: "12d 07h 41m",
     cpuTemp: 72,      // °C, shown as elevated
@@ -109,7 +109,7 @@ window.MIP_MOCK = (function () {
 
   /* System log of the device (one line per event). */
   const systemLog = [
-    "2026-04-05 06:00:03  [INFO ]  System started. Firmware 5.02 (2026-03-02)",
+    "2026-04-05 06:00:03  [INFO ]  System started. Firmware " + window.MIP_VERSION + " (2026-03-02)",
     "2026-04-05 06:00:04  [INFO ]  ETH1 link up – 1000BASE-T full duplex",
     "2026-04-05 06:00:04  [INFO ]  ETH2 link up – 1000BASE-T full duplex",
     "2026-04-05 06:00:05  [INFO ]  Tuner T1 locked – DVB-S2 11362 MHz H SR 22000",

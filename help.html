@@ -7,10 +7,10 @@
 <title>AXING MIP 16-06 | Help</title>
 <link rel="icon" href="logos/axing-favicon.svg" type="image/svg+xml">
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
-<script src="js/theme-init.js?v=3.0.87"></script>
+<script src="js/theme-init.js?v=5.03.01"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=3.0.717">
-<link rel="stylesheet" href="css/axing-icons.css?v=3.0.86">
+<link rel="stylesheet" href="css/axing.min.css?v=5.03.01">
+<link rel="stylesheet" href="css/axing-icons.css?v=5.03.01">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
  * so the layout/typography rules below don't need touching yet; theme
@@ -181,7 +181,7 @@ code {
 <h2 id="overview">2. Overview</h2>
 <p>The overview shows the current state. Nothing is set up here.</p>
 <ul class="list-disc">
-  <li><strong>Devices:</strong> status, software version, output type, inputs, outputs and data rate per device. Errors and warnings are listed below, for example duplicate destinations, same transponder, different NIT or overload. A click opens the place.</li>
+  <li><strong>Devices:</strong> status, software version, output type, inputs, outputs and data rate per device. With SPTS, <em>Outputs</em> shows only the number of running streams, as there is no fixed maximum per device. Errors and warnings are listed below, for example duplicate destinations, same transponder, different NIT or overload. A click opens the place.</li>
   <li><strong>CAM modules:</strong> colour and text show the state. A click opens the slot.</li>
   <li><strong>Tuner inputs:</strong> reception values per tuner. Green dot = locked, red = not locked. Identical transponders are yellow. Show more columns with the buttons.</li>
   <li><strong>Outputs:</strong> all streams with destination and data rate. Switched-off ones are pale, duplicate destinations yellow.</li>
@@ -282,14 +282,6 @@ code {
 <h2 id="output">5. Output</h2>
 <p>Set up the stream destinations here. The output type (SPTS or MPTS) is shown next to the heading.</p>
 
-<h3>SPTS: one stream per program</h3>
-<ul class="list-disc">
-  <li>Enter <strong>destination IP</strong>, <strong>destination port</strong> and <strong>output mode</strong> (Off, UDP, RTP) per program.</li>
-  <li>On a phone the arrow opens the fields.</li>
-  <li><strong>Several at once:</strong> click programs, then <em>Quick settings</em>. In <em>Destination IP</em> the dots are set by themselves; a red border marks a wrong address.</li>
-  <li>Filters: missing address, output mode, duplicate names or addresses, type.</li>
-</ul>
-
 <h3>MPTS: one stream per modulator</h3>
 <ul class="list-disc">
   <li>Click a modulator in the list.</li>
@@ -298,8 +290,17 @@ code {
   <li><em>Quick settings</em> changes all modulators at once and saves right away.</li>
 </ul>
 
+<h3>SPTS: one stream per program</h3>
+<ul class="list-disc">
+  <li>Enter <strong>destination IP</strong>, <strong>destination port</strong> and <strong>output mode</strong> (Off, UDP, RTP) per program.</li>
+  <li>On a phone the arrow opens the fields.</li>
+  <li><strong>Several at once:</strong> click programs, then <em>Quick settings</em>. In <em>Destination IP</em> the dots are set by themselves; a red border marks a wrong address.</li>
+  <li>Filters: missing address, output mode, duplicate names or addresses, type.</li>
+</ul>
+
 <h3>Good to know</h3>
 <ul class="list-disc">
+  <li>With devices of both types, MPTS is shown first, SPTS below.</li>
   <li>A stream without address or port is switched off when you save.</li>
   <li>Duplicate destinations are allowed but marked yellow.</li>
 </ul>

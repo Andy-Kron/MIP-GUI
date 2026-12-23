@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=1.0.1"></script>
-  <script src="./js/theme-init.js?v=3.0.87"></script>
+  <script src="./js/mip.init.js?v=5.03.01"></script>
+  <script src="./js/theme-init.js?v=5.03.01"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.717">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.01">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.01">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -95,8 +95,8 @@
         </h2>
         <div class="overflow-x-auto">
           <table id="overview-streams-table" class="table table-tight">
-            <!-- Column set differs by TSTYPE (Name/SID are SPTS-only, Bitrate's
-                 position differs too) — thead is built in mip.overview.js. -->
+            <!-- Column set differs by TSTYPE (Name is SPTS-only) —
+                 thead is built in mip.overview.js. -->
             <thead id="overview-streams-thead" class="bg-base-200"></thead>
             <tbody id="overview-streams-tbody"></tbody>
           </table>
@@ -137,11 +137,12 @@
        queries its module-level constants (#sidebar-toggle,
        #drawer-right-close, [data-set-theme], …). All deferred, executing in
        document order after DOM parse. -->
-  <script src="./js/mip.mock.js?v=1.0.1" defer></script>
-  <script src="./js/mip.config.js?v=3.0.119" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.407" defer></script>
-  <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
-  <script src="./js/axing.js?v=3.0.107" defer></script>
-  <script src="./js/mip.overview.js?v=3.0.138" defer></script>
+  <script src="./js/mip.version.js?v=5.03.01" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.01" defer></script>
+  <script src="./js/mip.config.js?v=5.03.01" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.01" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.01" defer></script>
+  <script src="./js/axing.js?v=5.03.01" defer></script>
+  <script src="./js/mip.overview.js?v=5.03.01" defer></script>
 </body>
 </html>

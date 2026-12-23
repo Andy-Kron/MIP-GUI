@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=1.0.1"></script>
-  <script src="./js/theme-init.js?v=3.0.87"></script>
+  <script src="./js/mip.init.js?v=5.03.01"></script>
+  <script src="./js/theme-init.js?v=5.03.01"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=3.0.717">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=3.0.86">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.01">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.01">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -138,15 +138,15 @@
                   <option value="seq" data-i18n="Sequential">Sequential</option>
                 </select>
               </label>
-              <label class="fieldset sm:col-span-2">
-                <span class="fieldset-legend" data-i18n="Output mode">Output mode</span>
-                <select name="mode" class="select select-sm w-full">
-                  <option value="" data-i18n="unchanged">unchanged</option>
-                  <option value="off" data-i18n="Off">Off</option>
-                  <option value="UDP">UDP</option>
-                  <option value="RTP">RTP</option>
-                </select>
-              </label>
+              <fieldset class="fieldset sm:col-span-2">
+                <legend class="fieldset-legend" data-i18n="Output mode">Output mode</legend>
+                <div class="join w-full">
+                  <input type="radio" name="mode" value="" class="join-item btn btn-sm btn-outline btn-primary flex-1" data-i18n-aria-label="unchanged" aria-label="unchanged" checked>
+                  <input type="radio" name="mode" value="off" class="join-item btn btn-sm btn-outline btn-primary flex-1" data-i18n-aria-label="Off" aria-label="Off">
+                  <input type="radio" name="mode" value="UDP" class="join-item btn btn-sm btn-outline btn-primary flex-1" aria-label="UDP">
+                  <input type="radio" name="mode" value="RTP" class="join-item btn btn-sm btn-outline btn-primary flex-1" aria-label="RTP">
+                </div>
+              </fieldset>
             </div>
             <div class="fieldset-legend mt-3" data-i18n="Result">Result</div>
             <div id="ov-batch-preview" class="rounded-box bg-base-200 p-2 text-sm flex flex-col gap-1 max-h-40 overflow-y-auto"></div>
@@ -167,6 +167,56 @@
         </div>
         <form method="dialog" class="modal-backdrop"><button>close</button></form>
       </dialog>
+
+      <!-- MPTS master-detail: two separate cards, mirrors the Input page's
+           tuner rail + detail 1:1 (.rail-detail-md/.rail-detail-rail/.rail-detail-panel reused
+           as-is). renderMpts() fills #ov-mrail-host and #ov-mdetail-host;
+           render() hides this wrap in SPTS mode. #ov-mgrid stays an id — it is
+           the apply-gate's `#ov-mgrid input.input-error` scope for the detail
+           fields. -->
+      <div id="ov-mgrid-wrap" class="hidden">
+
+        <div id="ov-mgrid" class="rail-detail-md mb-4">
+
+          <!-- Rail (master) card — one table row per output, same pattern as the
+               Input tuner rail. renderMpts() fills #ov-mrail-host. -->
+          <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Output selector" aria-label="Output selector">
+            <div class="rail-detail-head flex flex-wrap items-center justify-between gap-2">
+              <h3 data-i18n="Outputs">Outputs</h3>
+              <button type="button" class="btn btn-sm btn-outline btn-primary max-sm:px-2.5" data-quick="mpts"
+                      onclick="openBatch('mpts')">
+                <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
+              </button>
+            </div>
+            <div class="rail-detail-body">
+              <table class="table w-full" id="mpts-table">
+                <thead>
+                  <tr>
+                    <th id="ov-mrail-device" data-i18n="Device">Device</th>
+                    <th class="sm:text-center" data-i18n="Output">Output</th>
+                    <th class="max-sm:hidden" data-i18n="Destination IP">Destination IP</th>
+                    <th class="max-sm:hidden text-end" data-i18n="Dest. Port">Dest. Port</th>
+                    <th class="text-center"><span class="max-sm:hidden" data-i18n="Output mode">Output mode</span><span class="sm:hidden" data-i18n="Mode">Mode</span></th>
+                    <th aria-hidden="true"></th>
+                  </tr>
+                </thead>
+                <tbody id="ov-mrail-host"></tbody>
+              </table>
+            </div>
+          </aside>
+
+          <!-- Detail slot beside the rail (from 64rem). Below that the detail is
+               inserted as a row under the tapped output (mip.output.js). -->
+          <div id="ov-mdetail-host" class="hidden lg:block flex-1 min-w-0">
+            <div id="ov-mdetail-empty" class="rounded-box border border-dashed border-divider bg-base-100 px-4 py-16 text-center text-base-content/70"
+                 data-i18n="Select an output from the list to edit it.">Select an output from the list to edit it.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Between the MPTS and the SPTS block when devices of both types are shown (render()). -->
+      <div id="ov-type-divider" class="divider my-8 hidden"></div>
 
       <!-- SPTS: per-program destination table in its own card. render() hides
            it in MPTS mode. Program selection stays owned by TS Processing —
@@ -239,57 +289,6 @@
         </div>
       </section>
 
-      <!-- Between the SPTS and the MPTS block when devices of both types are shown (render()). -->
-      <div id="ov-type-divider" class="divider my-8 hidden"></div>
-
-      <!-- MPTS master-detail: two separate cards, mirrors the Input page's
-           tuner rail + detail 1:1 (.rail-detail-md/.rail-detail-rail/.rail-detail-panel reused
-           as-is). renderMpts() fills #ov-mrail-host and #ov-mdetail-host;
-           render() hides this wrap in SPTS mode. #ov-mgrid stays an id — it is
-           the apply-gate's `#ov-mgrid input.input-error` scope for the detail
-           fields. -->
-      <div id="ov-mgrid-wrap" class="hidden">
-
-        <div id="ov-mgrid" class="rail-detail-md mb-4">
-
-          <!-- Rail (master) card — one table row per output, same pattern as the
-               Input tuner rail. renderMpts() fills #ov-mrail-host. -->
-          <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Output selector" aria-label="Output selector">
-            <div class="rail-detail-head flex flex-wrap items-center justify-between gap-2">
-              <h3 data-i18n="Outputs">Outputs</h3>
-              <button type="button" class="btn btn-sm btn-outline btn-primary max-sm:px-2.5" data-quick="mpts"
-                      onclick="openBatch('mpts')">
-                <span data-i18n="Quick settings">Quick settings</span><span data-quick-mode></span>
-              </button>
-            </div>
-            <div class="rail-detail-body">
-              <table class="table w-full" id="mpts-table">
-                <thead>
-                  <tr>
-                    <th id="ov-mrail-device" data-i18n="Device">Device</th>
-                    <th class="sm:text-center" data-i18n="Output">Output</th>
-                    <th class="max-sm:hidden" data-i18n="Destination IP">Destination IP</th>
-                    <th class="max-sm:hidden text-end" data-i18n="Dest. Port">Dest. Port</th>
-                    <th class="text-center"><span class="max-sm:hidden" data-i18n="Output mode">Output mode</span><span class="sm:hidden" data-i18n="Mode">Mode</span></th>
-                    <th aria-hidden="true"></th>
-                  </tr>
-                </thead>
-                <tbody id="ov-mrail-host"></tbody>
-              </table>
-            </div>
-          </aside>
-
-          <!-- Detail slot beside the rail (from 64rem). Below that the detail is
-               inserted as a row under the tapped output (mip.output.js). -->
-          <div id="ov-mdetail-host" class="hidden lg:block flex-1 min-w-0">
-            <div id="ov-mdetail-empty" class="rounded-box border border-dashed border-divider bg-base-100 px-4 py-16 text-center text-base-content/70"
-                 data-i18n="Select an output from the list to edit it.">Select an output from the list to edit it.</div>
-          </div>
-
-        </div>
-      </div>
-
-
       <!-- SPTS detail: one clone, placed under the open program. From 48rem the
            fields are dropped, the table row already has them. -->
       <template id="spts-detail-template">
@@ -315,19 +314,19 @@
 
           <hr class="rail-detail-hr border-divider">
 
-          <dl class="kv text-sm">
-            <dt data-slot="device-dt" data-i18n="Device" hidden>Device</dt><dd data-slot="device" hidden></dd>
-            <dt data-i18n="Tuner">Tuner</dt><dd data-slot="tuner"></dd>
-            <dt data-i18n="Type">Type</dt><dd data-slot="type"></dd>
-            <dt data-i18n="SID">SID</dt><dd data-slot="sid"></dd>
-            <dt data-i18n="TSID">TSID</dt><dd data-slot="tsid"></dd>
-            <dt data-i18n="ONID">ONID</dt><dd data-slot="onid"></dd>
-            <dt data-i18n="Bitrate">Bitrate</dt><dd data-slot="bitrate"></dd>
-          </dl>
-          <a class="btn btn-ghost btn-sm justify-start mt-2" data-slot="link">
-            <span class="ico ico-muted ico-external-link ico-16"></span>
-            <span data-i18n="Open in Processing">Open in Processing</span>
-          </a>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge badge-soft" data-slot="device" hidden></span>
+            <span class="badge badge-soft" data-slot="tuner"></span>
+            <span class="badge badge-soft" data-slot="type"></span>
+            <span class="badge badge-soft" data-slot="sid"></span>
+            <span class="badge badge-soft" data-slot="tsid"></span>
+            <span class="badge badge-soft" data-slot="onid"></span>
+            <span class="badge badge-soft" data-slot="bitrate"></span>
+            <a class="btn btn-ghost btn-sm" data-slot="link">
+              <span class="ico ico-muted ico-external-link ico-16"></span>
+              <span data-i18n="Open in Processing">Open in Processing</span>
+            </a>
+          </div>
         </div>
       </template>
 
@@ -352,9 +351,9 @@
               <fieldset class="fieldset">
                 <legend class="fieldset-legend" data-i18n="Output mode">Output mode</legend>
                 <div class="join w-full" data-f="mode">
-                  <button type="button" class="btn btn-sm btn-secondary btn-outline join-item flex-1" data-mode="off" data-i18n="Off">Off</button>
-                  <button type="button" class="btn btn-sm btn-secondary btn-outline join-item flex-1" data-mode="UDP">UDP</button>
-                  <button type="button" class="btn btn-sm btn-secondary btn-outline join-item flex-1" data-mode="RTP">RTP</button>
+                  <button type="button" class="btn btn-sm btn-primary btn-outline join-item flex-1" data-mode="off" data-i18n="Off">Off</button>
+                  <button type="button" class="btn btn-sm btn-primary btn-outline join-item flex-1" data-mode="UDP">UDP</button>
+                  <button type="button" class="btn btn-sm btn-primary btn-outline join-item flex-1" data-mode="RTP">RTP</button>
                 </div>
               </fieldset>
               <fieldset class="fieldset">
@@ -427,11 +426,12 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.mock.js?v=1.0.1" defer></script>
-  <script src="./js/mip.config.js?v=3.0.119" defer></script>
-  <script src="./js/mip.shell.js?v=5.0.407" defer></script>
-  <script src="./js/theme-switcher.js?v=1.0.0" defer></script>
-  <script src="./js/axing.js?v=3.0.107" defer></script>
-  <script src="./js/mip.output.js?v=3.0.259" defer></script>
+  <script src="./js/mip.version.js?v=5.03.01" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.01" defer></script>
+  <script src="./js/mip.config.js?v=5.03.01" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.01" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.01" defer></script>
+  <script src="./js/axing.js?v=5.03.01" defer></script>
+  <script src="./js/mip.output.js?v=5.03.01" defer></script>
 </body>
 </html>

@@ -44,6 +44,6 @@ Während der Entwicklung baut `npm run dev` das CSS bei jeder Änderung neu.
 
 ## Dokumentation
 
-- [CLAUDE.md](CLAUDE.md) — Ist-Zustand, Architektur, Konventionen und Build-Regeln (inkl. Asset-Versionierung)
+- [CLAUDE.md](CLAUDE.md) — Ist-Zustand, Architektur, Konventionen und Build-Regeln (inkl. Versionierung: eine Version für die ganze Oberfläche, hochgezählt mit `npm run bump`)
 - [CHANGELOG.md](CHANGELOG.md) — Änderungen je Session
 - [docs/](docs/) — Detailthemen und bekannte Fallen

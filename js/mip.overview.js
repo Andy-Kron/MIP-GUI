@@ -59,7 +59,7 @@
   function buildSptsStreams(mipCfg) {
     return window.outputStreams(mipCfg).filter(({ src }) => src.ip).map(({ src, tuner, on, br }) => ({
       hid: mipCfg.hid, tuner: runId(mipCfg.hid, tuner), id: src.id,
-      sid: window.svcSid(src), name: window.svcName(src),
+      name: window.svcName(src),
       ip: src.ip, port: src.port, proto: src.proto || "UDP", on,
       type: "SPTS", br, lcn: +src.lcn || 0,
     }));
@@ -144,20 +144,24 @@
     s.outTotal = out.length;
     s.outActive = out.filter((o) => o.on).length;
     s.mbps = out.reduce((sum, o) => sum + o.br, 0);
-    s.type = spts ? "IPTV SPTS" : "IPTV MPTS";
+    s.type = spts ? "SPTS" : "MPTS";
     return s;
   }
 
   // Under sm the status, SW, output type and bitrate columns move into their neighbours.
-  function deviceRow(status, name, sw, s, bold) {
+  function deviceRow(status, name, sw, s) {
     const bad = s.bad ? ` <span class="badge badge-sm badge-soft badge-warning" title="${t("Inputs without signal")}">${s.bad}</span>` : "";
     const sub = (text) => `<div class="sm:hidden text-sm text-base-content/70">${text}</div>`;
     const mbps = s.mbps.toFixed(1) + " Mbps";
-    return `<tr${bold ? ' class="font-semibold"' : ""}><td class="hidden sm:table-cell">${status}</td>
-      <td>${name}${sub([sw, s.type].filter(Boolean).join(" · "))}${status ? `<div class="sm:hidden">${status}</div>` : ""}</td>
-      <td class="hidden sm:table-cell">${sw}</td><td class="hidden sm:table-cell">${s.type}</td>
+    // Same badge as next to the Output page title.
+    const type = `<span class="badge badge-soft badge-info">${s.type}</span>`;
+    // SPTS has no fixed number of outputs: only the running streams, no "x / y".
+    const outputs = s.type === "SPTS" ? s.outActive : `${s.outActive} / ${s.outTotal}`;
+    return `<tr><td class="hidden sm:table-cell">${status}</td>
+      <td>${name}${sub(sw + " " + type)}<div class="sm:hidden">${status}</div></td>
+      <td class="hidden sm:table-cell">${sw}</td><td class="hidden sm:table-cell">${type}</td>
       <td class="whitespace-nowrap">${s.active} / ${s.total}${bad}</td>
-      <td class="whitespace-nowrap">${s.outActive} / ${s.outTotal}${sub(mbps)}</td>
+      <td class="whitespace-nowrap">${outputs}${sub(mbps)}</td>
       <td class="hidden sm:table-cell whitespace-nowrap">${mbps}</td></tr>`;
   }
 
@@ -167,17 +171,14 @@
     const wide = "hidden sm:table-cell";
     $("overview-device-thead").innerHTML = "<tr>" + th("Status", wide) + th("Device") + th("SW version", wide)
       + th("Output type", wide) + th("Inputs") + th("Outputs") + th("Bitrate", wide) + "</tr>";
-    const sum = { total: 0, active: 0, bad: 0, outTotal: 0, outActive: 0, mbps: 0, type: "" };
     const rows = cfgs.map((cfg) => {
       const h = cfg.hid, s = deviceStats(cfg);
-      Object.keys(sum).forEach((k) => { if (k !== "type") sum[k] += s[k]; });
       const own = issues.filter((i) => i.hids.includes(h));
       const model = window.escapeHtml(MipConfig.model(h));
       const name = multi() ? `${window.deviceChip(h)} <span class="whitespace-nowrap">${model}</span>` : model;
       return deviceRow(healthBadge(own.length ? own[0].level : "ok"), name,
         "v" + window.escapeHtml(window.MIP_MOCK.device.firmware), s);
     });
-    if (cfgs.length > 1) rows.push(deviceRow("", t("Total"), "", sum, true));
     $("overview-device-tbody").innerHTML = rows.join("");
     $("overview-issues").innerHTML = issues.map((i) =>
       `<li class="flex items-start gap-2">${healthBadge(i.level)}<a class="link link-hover min-w-0" href="${i.href}">${window.escapeHtml(i.text)}</a></li>`).join("");
@@ -330,15 +331,15 @@
 
   // === Streams table ==============================================================
 
-  // Column order differs by mode, not just which columns show: SPTS carries
-  // Name + SID and puts Bitrate right after Name; MPTS has neither.
+  // Columns differ by mode: only SPTS carries Name, before Bitrate. Device
+  // (several headends only) comes first.
   function renderStreamsThead(TSTYPE) {
     const thead = $("overview-streams-thead");
     if (!thead) return;
     const head = TSTYPE === "spts"
-      ? [t("ID"), t("Output mode"), t("Destination IP"), t("Dest. Port"), t("Name"), t("Bitrate"), t("SID")]
+      ? [t("ID"), t("Output mode"), t("Destination IP"), t("Dest. Port"), t("Name"), t("Bitrate")]
       : [t("ID"), t("Output mode"), t("Destination IP"), t("Dest. Port"), t("Bitrate")];
-    if (multi()) head.splice(1, 0, t("Device"));
+    if (multi()) head.unshift(t("Device"));
     thead.innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>`;
   }
 
@@ -369,10 +370,9 @@
 
     if (TSTYPE === "spts") {
       const nameCell = `<td>${window.escapeHtml(s.name)}</td>`;
-      const sidCell = `<td>${s.sid || (s.mptsId ? "—" : "")}</td>`;
-      return `${rowOpen}${idCell}${headendCell(s.hid)}${modeCell}${ipCell}${portCell}${nameCell}${bitrateCell}${sidCell}</tr>`;
+      return `${rowOpen}${headendCell(s.hid)}${idCell}${modeCell}${ipCell}${portCell}${nameCell}${bitrateCell}</tr>`;
     }
-    return `${rowOpen}${idCell}${headendCell(s.hid)}${modeCell}${ipCell}${portCell}${bitrateCell}</tr>`;
+    return `${rowOpen}${headendCell(s.hid)}${idCell}${modeCell}${ipCell}${portCell}${bitrateCell}</tr>`;
   }
 
   // Combined EIT multicast monitoring row (SPTS only) — same shape as the
@@ -383,13 +383,12 @@
     const label = t("Open in Processing");
     return `
       <tr class="row-hover">
-        <td><a class="link font-mono" href="${href}" title="${label}">EIT</a></td>
         ${headendCell(row.hid)}
+        <td><a class="link font-mono" href="${href}" title="${label}">EIT</a></td>
         <td>UDP</td>
         <td>${row.ip || "—"}</td>
         <td>${row.port || "—"}</td>
         <td><span class="badge badge-sm badge-ghost me-1">EIT</span><span class="italic text-base-content/80">${t("Combined EIT")}</span></td>
-        <td>—</td>
         <td>—</td>
       </tr>`;
   }
@@ -402,7 +401,7 @@
     renderStreamsThead(mode);
 
     if (streams.length === 0 && !combinedEit.length) {
-      const colspan = (mode === "spts" ? 7 : 5) + (multi() ? 1 : 0);
+      const colspan = (mode === "spts" ? 6 : 5) + (multi() ? 1 : 0);
       tbody.innerHTML = window.emptyRow(colspan, `${t("No output streams")} — ${t("scan tuners in Input first")}`);
     } else {
       // Off MPTS outputs may have no destination at all (empty string); those
@@ -411,8 +410,8 @@
       tbody.innerHTML = streams.map((s) => renderStreamRow(s, mode, destCounts)).join("")
         + combinedEit.map(renderCombinedEitOverviewRow).join("");
     }
-    // Active/total hint mirrors the Tuner inputs card ("N / M").
-    if (countEl) countEl.textContent = `${activeStreamCount} / ${streams.length}`;
+    // "N / M" like the Tuner inputs card; with SPTS in view there is no fixed M.
+    if (countEl) countEl.textContent = mode === "spts" ? activeStreamCount : `${activeStreamCount} / ${streams.length}`;
   }
 
   // === Orchestrator ===============================================================
