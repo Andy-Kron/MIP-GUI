@@ -1,4 +1,4 @@
-/* AXING UI-Kit 3.3.0 — pinned copy of the kit's src/input.css. Do not edit; update by copying a newer kit version. */
+/* AXING UI-Kit 3.3.1 — pinned copy of the kit's src/input.css. Do not edit; update by copying a newer kit version. */
 @import "tailwindcss";
 /* Vendor script, not a source of class names */
 @source not "../js/cally.js";
@@ -557,6 +557,14 @@ input[type="search"]::-webkit-search-cancel-button {
   .join-item.btn-active:not(.btn-primary, .btn-secondary, .btn-accent, .btn-neutral, .btn-info, .btn-success,
     .btn-warning, .btn-error, .btn-ghost, .btn-link, .btn-outline, .btn-soft, .btn-dash, :disabled, .btn-disabled) {
     background-color: var(--btn-pressed-bg, var(--btn-bg));
+  }
+
+  /* Current phase (Steps / Phases): the exact primary color, like the other solid primary buttons.
+     daisyUI draws every .btn with aria-current as pressed (color mixed with black); hover and
+     active keep that feedback. */
+  .btn-primary[aria-current="step"]:not(:hover, :active, :disabled, .btn-disabled) {
+    --btn-bg: var(--btn-color);
+    --btn-border: var(--btn-color);
   }
 
   /* divider line in the line colour (daisyUI: base content at 10 %); colour variants keep theirs */

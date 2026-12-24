@@ -33,7 +33,7 @@ Historie: siehe [CHANGELOG.md](CHANGELOG.md) und `git log`.
 |---|---|
 | Utility-CSS | Tailwind 4 (CSS-first via `@theme`) |
 | Component-Library | DaisyUI 5 |
-| Theme + Komponenten-Regeln | **AXING UI-Kit 3.3.0** — festgehaltene Kopie `css/axing-ui-kit.css` (= Kit-`src/input.css`, hier nie editieren), dazu Kit-`axing-icons.css`, `theme-init.js`, `theme-switcher.js`, Fonts, Logos |
+| Theme + Komponenten-Regeln | **AXING UI-Kit 3.3.1** — festgehaltene Kopie `css/axing-ui-kit.css` (= Kit-`src/input.css`, hier nie editieren), dazu Kit-`axing-icons.css`, `theme-init.js`, `theme-switcher.js`, Fonts, Logos |
 | Icons | `css/axing-icons.css` (Kit-Kopie) — Tabler-Style-SVGs als `mask-image` |
 | Fonts | IBM Plex Sans + Mono als Variable-woff2, `@font-face` aus dem Kit-Build |
 | Helpers | `js/axing.js` (Sidebar, Toast, Confirm, Countdown …) + MIP-Erweiterungen |
