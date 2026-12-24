@@ -814,7 +814,7 @@
       `</div>` +
       `<div class="hidden sm:flex flex-wrap gap-1 mt-2" role="group" aria-label="${t("Tuner")}">${groups}</div>`;
   }
-  // Processing mode per tuner, in the collapse above the tuner chips (MPTS only): "T1 | Default | Include all | Transmodulator".
+  // Processing mode per tuner, in its own collapse card above the tabs (MPTS only): "T1 | Default | Include all | Transmodulator".
   // Include all = every program goes to the tuner's own modulator, tables are rebuilt.
   // Transmodulator = the whole transport stream (SDT, EIT, PIDs, SSU) goes unchanged to the tuner's own modulator.
   function paintModeBar() {

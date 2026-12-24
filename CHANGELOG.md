@@ -8,7 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-24** Processing: Tabellenkopf in Programs und LCN hinterlegt, mit voller Schriftfarbe und kräftiger Unterlinie, damit sich die Tabelle von den Filterzeilen abhebt (`input.css`).
+- **12-24** Processing: Tabellenkopf in Programs und LCN hinterlegt und der Verarbeitungsmodus als eigene Karte über die Reiter gezogen, damit sich die Programmtabelle abhebt (`input.css`, `tsprocessing.html`).
 - **12-24** Kleinere Fehler: EIT-/SDT-PID nur noch Standardwert oder 32–8190 (0 ist für die PAT reserviert), Frequenzen mit zwei Nachkommastellen (z. B. 306,25 MHz), Firmware- und Lizenz-Upload melden sich in der Demo; IP-Auslastung in der Wartung bezieht sich auf 900 Mbps wie die Warnung (`mip.processing/input/maintenance.js`). Toter Code gelöscht (Phasen-Umschaltung, Sektionen im Output, LCN-Sortierungen); die Programmsuche zeichnet erst nach einer Tipp-Pause neu. M3U, CSV und Ausdruck liegen in `mip.export.js` und nutzen dieselbe Regel für „Ausgang an“ wie die Oberfläche. Doppelte Logik (Zeilenauswahl, vergebene LCN, Tunerfelder, Quellport, Combined EIT) läuft über gemeinsame Helfer; eine eigene UB-Frequenz bleibt beim Aus- und Einschalten des Tuners erhalten.
 - **12-24** LCN: „Einfügen und verschieben“ und Ziehen überspringen gesperrte Signal-LCNs, statt neue Duplikate zu erzeugen (`mip.lcn.js`).
 - **12-24** Anzeigen korrigiert: doppelte LCN auch bei Filter markiert, doppelte SID am selben Modulator abgelehnt, MER-Schwellen je Standard, fehlende Messwerte als „—“, „Log löschen“ leert die Logs wirklich (`mip.lcn/processing/shell/input/maintenance.js`).

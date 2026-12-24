@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=5.03.17"></script>
-  <script src="./js/theme-init.js?v=5.03.17"></script>
+  <script src="./js/mip.init.js?v=5.03.18"></script>
+  <script src="./js/theme-init.js?v=5.03.18"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.17">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.17">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.18">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.18">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -43,6 +43,21 @@
     <!-- Device the page works on (several devices only): its output type decides between the
          MPTS and the SPTS view, so it is chosen up front like on Maintenance. -->
     <div id="he-host" class="mb-8 max-w-screen-xl mx-auto empty:hidden"></div>
+
+    <!-- Processing mode per tuner (MPTS only), body + badge painted by paintModeBar(). Part of the
+         Programs tab's Apply/Discard, so data-sec hides it on LCN. -->
+    <section data-sec="services" class="max-w-screen-xl mx-auto">
+      <div id="tsp-modebar" class="hidden card bg-base-100 mb-4">
+        <div class="collapse collapse-arrow">
+          <input type="checkbox" class="peer" aria-label="Processing mode" data-i18n-aria-label="Processing mode">
+          <div class="collapse-title flex items-center gap-2 font-semibold pl-4 lg:pl-6">
+            <span data-i18n="Processing mode">Processing mode</span>
+            <span id="tsp-modebar-badge" class="badge badge-soft badge-info" hidden></span>
+          </div>
+          <div class="collapse-content @container px-4 lg:px-6 peer-checked:pb-4 peer-checked:lg:pb-6"><div id="tsp-modebar-body"></div></div>
+        </div>
+      </div>
+    </section>
 
     <!-- Transport Streams and Network card (MPTS only) — rendered by
          mip.processing.js (renderSipsiPanel clones #sipsi-nit-template → [data-nit-host]). Sits above the
@@ -135,18 +150,6 @@
 
         <section class="@container min-w-0 lg:flex-1">
           <div class="flex flex-col">
-
-            <!-- Processing mode per tuner (MPTS only): collapse above the tuner chips, body + badge painted by paintModeBar(). -->
-            <div id="tsp-modebar" class="hidden border-b border-divider">
-              <div class="collapse collapse-arrow rounded-none">
-                <input type="checkbox" class="peer" aria-label="Processing mode" data-i18n-aria-label="Processing mode">
-                <div class="collapse-title flex items-center gap-2 font-semibold">
-                  <span data-i18n="Processing mode">Processing mode</span>
-                  <span id="tsp-modebar-badge" class="badge badge-soft badge-info" hidden></span>
-                </div>
-                <div class="collapse-content px-4 peer-checked:pb-4"><div id="tsp-modebar-body"></div></div>
-              </div>
-            </div>
 
             <!-- Tuner filter chips (All + one per tuner), painted by renderTspFilterBar(). -->
             <div id="tsp-tunerbar" class="px-4 py-3 border-b border-divider"></div>
@@ -805,15 +808,15 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.version.js?v=5.03.17" defer></script>
-  <script src="./js/mip.mock.js?v=5.03.17" defer></script>
-  <script src="./js/mip.config.js?v=5.03.17" defer></script>
-  <script src="./js/mip.shell.js?v=5.03.17" defer></script>
-  <script src="./js/theme-switcher.js?v=5.03.17" defer></script>
-  <script src="./js/axing.js?v=5.03.17" defer></script>
+  <script src="./js/mip.version.js?v=5.03.18" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.18" defer></script>
+  <script src="./js/mip.config.js?v=5.03.18" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.18" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.18" defer></script>
+  <script src="./js/axing.js?v=5.03.18" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
-  <script src="./js/sortable.min.js?v=5.03.17" defer></script>
-  <script src="./js/mip.lcn.js?v=5.03.17" defer></script>
-  <script src="./js/mip.processing.js?v=5.03.17" defer></script>
+  <script src="./js/sortable.min.js?v=5.03.18" defer></script>
+  <script src="./js/mip.lcn.js?v=5.03.18" defer></script>
+  <script src="./js/mip.processing.js?v=5.03.18" defer></script>
 </body>
 </html>
