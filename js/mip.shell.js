@@ -1576,21 +1576,6 @@
     return '<tr' + id + '><td colspan="' + colspan + '" class="text-center text-base-content/70 italic ' + pad + '">' + msg + "</td></tr>";
   };
 
-  // Replace el.innerHTML but restore focus + text-cursor to the same-id element
-  // afterwards — survives full-subtree re-renders while a field is being edited.
-  // Program search inside a table's name column head (Programs, LCN). The head has to be drawn with
-  // patchRows, which keeps the input, its focus and cursor while typing.
-  window.headSearchHtml = function ({ id, value, oninput, onclear, cls }) {
-    const esc = window.escapeHtml, t = window.t;
-    return `<label class="input input-sm flex-1 min-w-32 max-w-64 font-normal${cls ? " " + cls : ""}" onclick="event.stopPropagation()">
-        <span class="ico ico-search ico-16 text-base-content/60"></span>
-        <input type="text" class="min-w-0" id="${id}" placeholder="${t("Search…")}" aria-label="${t("Search program…")}" value="${esc(value)}" oninput="${oninput}(this.value)">
-        <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2" onclick="${onclear}()" aria-label="${t("Clear")}" title="${t("Clear")}" tabindex="-1">
-          <span class="ico ico-close ico-16 text-base-content/60"></span>
-        </button>
-      </label>`;
-  };
-
   window.setInnerHTMLPreservingFocus = function (el, html) {
     const ae = document.activeElement;
     const focusedId = ae && ae.id && el.contains(ae) ? ae.id : null;

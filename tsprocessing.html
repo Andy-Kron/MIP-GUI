@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=5.03.49"></script>
-  <script src="./js/theme-init.js?v=5.03.49"></script>
+  <script src="./js/mip.init.js?v=5.03.50"></script>
+  <script src="./js/theme-init.js?v=5.03.50"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.49">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.49">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.50">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.50">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -117,7 +117,20 @@
                 </div>
               </div>
             </div>
-            <div id="tsp-filterpanel" class="hidden grid grid-cols-1 sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-y-3 px-4 py-3 border-b border-divider"></div>
+            <div id="tsp-filterpanel" class="hidden grid grid-cols-1 sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-y-3 px-4 py-3 border-b border-divider">
+              <span class="text-sm text-base-content/70 sm:pt-1.5" data-i18n="Search">Search</span>
+              <label class="input input-sm w-full max-w-64">
+                <span class="ico ico-search ico-16 text-base-content/60"></span>
+                <input type="text" id="tsp-ab-search" placeholder="Search…" data-i18n-placeholder="Search…"
+                       aria-label="Search program…" data-i18n-aria-label="Search program…" oninput="setNameSearch(this.value)">
+                <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2" onclick="clearNameSearch()" tabindex="-1"
+                        data-i18n-aria-label="Clear" aria-label="Clear" data-i18n-title="Clear" title="Clear">
+                  <span class="ico ico-close ico-16 text-base-content/60"></span>
+                </button>
+              </label>
+              <!-- Painted by the script; the search above is static so typing keeps the focus. -->
+              <div id="tsp-filterrows" class="contents"></div>
+            </div>
 
             <!-- (De)select all visible rows. MPTS: Unassign, "Assign T >> M" and the panel button. -->
             <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
@@ -543,8 +556,7 @@
       <section class="@container bg-base-100 border border-divider rounded-box overflow-clip">
         <div class="flex flex-col">
           <!-- Toolbar = first row of the table panel: Filter button, active chips, Options, Add, total
-               counter. The panel below holds all filters, painted by renderLcnFilterBar(). The program
-               search sits in the table head. (S21: no display utility on #ov-lcn-chiprow.) -->
+               counter. The panel below holds the program search and all filters. (S21: no display utility on #ov-lcn-chiprow.) -->
           <div class="flex flex-wrap items-start gap-2 px-4 py-3 border-b border-divider">
             <button type="button" id="ov-lcn-filter-btn" class="btn btn-sm" aria-expanded="false" aria-controls="ov-lcn-filterpanel" onclick="toggleLcnFilters()">
               <span data-funnel class="ico ico-filter ico-16"></span>
@@ -584,7 +596,20 @@
           </div>
 
 
-          <div id="ov-lcn-filterpanel" class="hidden grid grid-cols-1 sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-y-3 px-4 py-3 border-b border-divider"></div>
+          <div id="ov-lcn-filterpanel" class="hidden grid grid-cols-1 sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-y-3 px-4 py-3 border-b border-divider">
+              <span class="text-sm text-base-content/70 sm:pt-1.5" data-i18n="Search">Search</span>
+              <label class="input input-sm w-full max-w-64">
+                <span class="ico ico-search ico-16 text-base-content/60"></span>
+                <input type="text" id="ov-lcn-search" placeholder="Search…" data-i18n-placeholder="Search…"
+                       aria-label="Search program…" data-i18n-aria-label="Search program…" oninput="lcnSearch(this.value)">
+                <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2" onclick="lcnClearSearch()" tabindex="-1"
+                        data-i18n-aria-label="Clear" aria-label="Clear" data-i18n-title="Clear" title="Clear">
+                  <span class="ico ico-close ico-16 text-base-content/60"></span>
+                </button>
+              </label>
+              <!-- Painted by the script; the search above is static so typing keeps the focus. -->
+              <div id="ov-lcn-filterrows" class="contents"></div>
+            </div>
 
           <!-- (De)select all visible rows · selection count or hint · Number selected… -->
           <div id="ov-lcn-selbar" class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
@@ -640,15 +665,15 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.version.js?v=5.03.49" defer></script>
-  <script src="./js/mip.mock.js?v=5.03.49" defer></script>
-  <script src="./js/mip.config.js?v=5.03.49" defer></script>
-  <script src="./js/mip.shell.js?v=5.03.49" defer></script>
-  <script src="./js/theme-switcher.js?v=5.03.49" defer></script>
-  <script src="./js/axing.js?v=5.03.49" defer></script>
+  <script src="./js/mip.version.js?v=5.03.50" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.50" defer></script>
+  <script src="./js/mip.config.js?v=5.03.50" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.50" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.50" defer></script>
+  <script src="./js/axing.js?v=5.03.50" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
-  <script src="./js/sortable.min.js?v=5.03.49" defer></script>
-  <script src="./js/mip.lcn.js?v=5.03.49" defer></script>
-  <script src="./js/mip.processing.js?v=5.03.49" defer></script>
+  <script src="./js/sortable.min.js?v=5.03.50" defer></script>
+  <script src="./js/mip.lcn.js?v=5.03.50" defer></script>
+  <script src="./js/mip.processing.js?v=5.03.50" defer></script>
 </body>
 </html>

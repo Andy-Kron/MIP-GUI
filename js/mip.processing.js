@@ -151,10 +151,8 @@
 
   // Typing redraws once it pauses: a full redraw takes long with many programs.
   let searchTimer = null;
-  let searchText = "";   // as typed, for the box in the table head
   window.setNameSearch = function (v) {
-    searchText = v || "";
-    nameSearch = searchText.toLowerCase();
+    nameSearch = String(v || "").toLowerCase();
     // Soft warning fill on the search box while it holds a query.
     const box = document.getElementById("tsp-ab-search");
     const label = box && box.closest(".input");
@@ -538,14 +536,10 @@
   };
 
   // Name sorts in SPTS only.
-  function sortTh(col, cls, label, extra = "") {
-    const wrap = (title) => `<span class="flex flex-wrap items-center gap-x-4 gap-y-1">${title}${extra}</span>`;
-    if (TSTYPE === "mpts") return `<th class="${cls}">${wrap(label)}</th>`;
-    return `<th class="th-sort ${cls}" onclick="sortSvc('${col}')">${wrap(`<span class="inline-flex items-center gap-1">${label}${window.sortIndicator(svcSort, col)}</span>`)}</th>`;
+  function sortTh(col, cls, label) {
+    if (TSTYPE === "mpts") return `<th class="${cls}">${label}</th>`;
+    return `<th class="th-sort ${cls}" onclick="sortSvc('${col}')"><span class="inline-flex items-center gap-1">${label}${window.sortIndicator(svcSort, col)}</span></th>`;
   }
-
-  const searchBoxHtml = () => window.headSearchHtml({ id: "tsp-ab-search", value: searchText,
-    oninput: "setNameSearch", onclear: "clearNameSearch", cls: searchText ? "tsp-search-active" : "" });
 
   function renderMgridHead() {
     return `<tr>
@@ -553,7 +547,7 @@
       ${MULTI ? `<th class="${COL_SM}">${t("Device")}</th>` : ""}
       <th class="${COL_SM}">${t("Tuner")}</th>
       ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
-      ${sortTh("name", "", t("Program name"), searchBoxHtml())}
+      ${sortTh("name", "", t("Program name"))}
       <th class="${COL_XL}">${t("Type")}</th>
       <th class="${COL_XL}">${t("Encrypt")}</th>
       <th class="${COL_SM}" title="${escapeHtml(t("Descrambling via CI slot"))}">${t("CAM")}</th>
@@ -696,7 +690,7 @@
     const panel = document.getElementById("tsp-filterpanel");
     if (!btn || !panel) return;
     paintFilterButton(btn, panel, tspFilters.count() > 0, filtersOpen);
-    paintFilterPanel(panel);
+    paintFilterPanel(document.getElementById("tsp-filterrows"));
     tspFilters.renderChips();
   }
 
@@ -710,7 +704,7 @@
     ids: { row: "tsp-chiprow", list: "tsp-chiplist", count: "tsp-chip-count" },
     filters: [
       { kind: "search", chip: () => nameSearch && '"' + nameSearch + '"', clear: () => {
-        nameSearch = searchText = "";
+        nameSearch = "";
         const el = document.getElementById("tsp-ab-search");
         if (el) { el.value = ""; el.closest(".input")?.classList.remove("tsp-search-active"); }
       } },

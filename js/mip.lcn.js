@@ -863,7 +863,7 @@ window.initLcnTab = function (ctx) {
     const panel = document.getElementById("ov-lcn-filterpanel");
     if (!btn || !panel) return;
     paintFilterButton(btn, panel, lcnFilters.count() > 0, lcnFiltersOpen);
-    paintLcnPanel(panel);
+    paintLcnPanel(document.getElementById("ov-lcn-filterrows"));
     lcnFilters.renderChips();
     // The chip row carries "{visible} of {total}", the plain total would repeat it.
     const total = document.getElementById("ov-lcn-total");
@@ -959,11 +959,8 @@ window.initLcnTab = function (ctx) {
           </span>
         </th>
         <th>
-          <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span class="th-sort inline-flex items-center gap-1" onclick="lcnSortBy('name')">
-              ${t("Program name")}${window.sortIndicator(lcnSort, "name")}
-            </span>
-            ${window.headSearchHtml({ id: "ov-lcn-search", value: lcnSearchText, oninput: "lcnSearch", onclear: "lcnClearSearch", cls: "max-sm:hidden" })}
+          <span class="th-sort inline-flex items-center gap-1" onclick="lcnSortBy('name')">
+            ${t("Program name")}${window.sortIndicator(lcnSort, "name")}
           </span>
         </th>
         <th class="th-sort ${COL_MD}" onclick="lcnSortBy('type')">
