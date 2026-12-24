@@ -18,8 +18,8 @@
  * Helpers used (all on window): t, $, MipConfig, showToast, addLog,
  * confirmDialog, showCountdown, translatePage, renderTabs, mountSubSections,
  * renderMaintenanceAreaTabs, escapeHtml, svcTypeMeta, safeLocalStorageSet,
- * bindFilePicker, downloadBlob, loadExportData, buildM3uContent,
- * exportStreamsCsv, exportLcnCsv.
+ * bindFilePicker, downloadBlob; from mip.export.js: buildM3uContent,
+ * exportStreamsCsv, exportLcnCsv, buildSnapshotHtml.
  */
 (function () {
   "use strict";
@@ -470,218 +470,19 @@
       if (window.addLog)    window.addLog("info", "Config exported as " + name + ".json");
     }
 
-    // Generates a self-contained HTML document with inline <style> + Tuner /
-    // Streams / LCN tables and opens it in a new tab. User prints from there
-    // (browser print dialog → "Save as PDF" for archival).
+    // Opens the printable snapshot of this device in a new tab ("Save as PDF" there).
     function doExportSnapshot() {
-      let cfg = MipConfig.load(HID);
-      cfg = MipConfig.buildServicesFromScan(cfg);
-      const productType = MipConfig.model(HID);
-      const customName = (cfg.device && cfg.device.name && cfg.device.name !== productType) ? cfg.device.name : "";
-      const deviceName = (window.hasMultipleHeadends() ? window.headendTag(HID) + " " : "") + (customName || productType);
-      const escapeHtml = window.escapeHtml;
-      const now = new Date();
-      const dateStr = now.getFullYear() + "-"
-        + String(now.getMonth() + 1).padStart(2, "0") + "-"
-        + String(now.getDate()).padStart(2, "0");
-      const timeStr = String(now.getHours()).padStart(2, "0") + ":"
-        + String(now.getMinutes()).padStart(2, "0");
-      const TSTYPE = cfg.output.tstype || "spts";
-
       const dev = deviceInfo();
-      const firmware = dev.firmwareLong;
-      const serial = dev.serial;
-      const ip = (cfg.network && cfg.network.eth1 && cfg.network.eth1.ip) || "192.168.0.31";
-      const boardTemp = dev.boardTemp;
-      const FAN_MODES = { standard: "Standard", high: "High", maximum: "Maximum" };
-      const fanModeLabel = t(FAN_MODES[cfg.device && cfg.device.cooling] || "Standard");
-      const remoteAccess = !!(cfg.network && cfg.network.smartportal && cfg.network.smartportal.support);
-      const totalBitrate = computeIpOutputBitrate().toFixed(1) + " Mbps";
-
-      const tunerData = [];
-      let hasUnicable = false;
-      for (let i = 1; i <= MipConfig.tunerCount(HID); i++) {
-        const tc = cfg.tuners[String(i)] || null;
-        const sc = MipConfig.loadScan(HID, i);
-        const en = tc ? tc.inputSignal !== "off" : false;
-        const sig = sc ? sc.signal : null;
-        const locked = window.isLocked(sig && sig.status);
-        let status = en ? (locked ? t("Locked") : t("Not locked")) : t("Disabled");
-        let statusClr = locked ? "#2dce89" : "#e85d6f";
-        if (!en) statusClr = "#565e68";
-        const lnbMode = tc ? tc.lnbMode || "legacy" : "legacy";
-        const inputSignal = tc ? tc.inputSignal || "" : "";
-        const isSat = inputSignal.indexOf("DVB-S") === 0;
-        const lnbLabel = isSat ? t(MipConfig.lnbModeLabel(lnbMode)) : "-";
-        const jessUb = tc ? tc.jessUb || "" : "";
-        const jessFreq = tc ? tc.jessFreq || "" : "";
-        if (isSat && lnbMode !== "legacy" && lnbMode !== "diseqc") hasUnicable = true;
-        const merVal = sig ? sig.mer : null;
-        tunerData.push({
-          n: i, en, statusClr, status,
-          inputSignal,
-          freq: tc ? tc.freq || "" : "",
-          pol:  isSat ? (tc ? tc.pol || "" : "") : "-",
-          lnbLabel, jessUb, jessFreq,
-          level: sig ? (sig.level ? sig.level + " dBµV" : "") : "",
-          mer:   merVal ? merVal + " dB" : "",
-          ber:   sig ? (sig.berMant ? sig.berMant + "e-" + sig.berExp : "") : "",
-        });
-      }
-      let tunerRows = "";
-      tunerData.forEach((td) => {
-        tunerRows += "<tr" + (td.en ? "" : ' class="row-dim"') + ">"
-          + '<td><span class="pip-inline" style="background:' + td.statusClr + '"></span>T' + td.n + "</td>"
-          + "<td>" + (td.freq ? escapeHtml(td.freq) + " MHz" : "") + "</td><td>" + escapeHtml(td.pol) + "</td>"
-          + "<td>" + escapeHtml(td.lnbLabel) + "</td>"
-          + (hasUnicable ? "<td>" + escapeHtml(td.jessUb) + "</td><td>" + (td.jessFreq ? escapeHtml(td.jessFreq) + " MHz" : "") + "</td>" : "")
-          + "<td>" + escapeHtml(td.level) + "</td><td>" + escapeHtml(td.mer) + "</td><td>" + escapeHtml(td.ber) + "</td>"
-          + "<td>" + escapeHtml(td.status) + "</td></tr>";
-      });
-
-      // Output streams — mirrors Overview's mip.overview.js: same per-mode
-      // column set/order/sort, off (SPTS) / inactive-or-invalid-dest (MPTS)
-      // outputs listed too and dimmed via .row-dim instead of being excluded.
-      let streamRows = "";
-      let streamCols;
-      const svcName = window.svcName, svcSid = window.svcSid;
-      if (TSTYPE === "spts") {
-        streamCols = 9;
-        const rows = window.outputStreams(cfg).filter(({ src }) => src.ip).map(({ src: s, on, br }) => ({
-          lcn: +s.lcn || 0, ip: s.ip, port: s.port, proto: s.proto || "UDP",
-          on, name: svcName(s), sid: svcSid(s) || "",
-          br, tsId: s.tsId || 0, onId: s.onId || 0,
-        }));
-        rows.sort((a, b) => {
-          const la = a.lcn || Infinity, lb = b.lcn || Infinity;
-          return la - lb || window.ipToNum(a.ip) - window.ipToNum(b.ip) || a.port - b.port;
-        });
-        rows.forEach((r, i) => {
-          const modeLabel = r.on ? r.proto : t("Off");
-          streamRows += "<tr" + (r.on ? "" : ' class="row-dim"') + "><td>S" + (i + 1) + "</td><td>"
-            + escapeHtml(modeLabel) + "</td><td>" + escapeHtml(r.ip) + "</td><td>" + escapeHtml(r.port) + "</td><td>"
-            + escapeHtml(r.name) + "</td><td>" + r.br.toFixed(1) + " Mbps</td><td>"
-            + escapeHtml(r.sid) + "</td><td>" + escapeHtml(r.tsId) + "</td><td>" + escapeHtml(r.onId) + "</td></tr>";
-        });
-      } else {
-        streamCols = 7;
-        window.outputStreams(cfg).sort((a, b) => a.src.id - b.src.id).forEach(({ src: m, on, br }) => {
-          const mIds = MipConfig.resolveMptsIds(cfg, m.id);
-          const modeLabel = on ? (m.proto || "UDP") : t("Off");
-          streamRows += "<tr" + (on ? "" : ' class="row-dim"') + "><td>M" + m.id + "</td><td>"
-            + escapeHtml(modeLabel) + "</td><td>" + escapeHtml(m.ip || "") + "</td><td>" + escapeHtml(m.port || "") + "</td><td>"
-            + escapeHtml(mIds.tsId) + "</td><td>" + escapeHtml(mIds.onId) + "</td><td>" + br.toFixed(1) + " Mbps</td></tr>";
-        });
-      }
-      if (!streamRows) streamRows = '<tr><td colspan="' + streamCols + '" class="empty-cell">' + escapeHtml(t("No output streams")) + "</td></tr>";
-
-      const mptsById = {};
-      (cfg.mpts || []).forEach((m) => { mptsById[m.id] = m; });
-      const lcnEntries = [];
-      for (let t4 = 1; t4 <= MipConfig.tunerCount(HID); t4++) {
-        (cfg.services[t4] || []).forEach((s) => {
-          if (!s.lcn || !s.select) return;
-          lcnEntries.push(s);
-        });
-      }
-      lcnEntries.sort((a, b) => (+a.lcn || 0) - (+b.lcn || 0));
-      const lcnRows = lcnEntries.map((s) => {
-        const m = TSTYPE === "mpts" && s.mpts ? mptsById[s.mpts] : null;
-        const proto = m ? (m.proto || "UDP") : (s.proto || "UDP");
-        const ipv   = m ? (m.ip   || "")    : (s.ip   || "");
-        const port  = m ? (m.port || "")    : (s.port || "");
-        return "<tr><td>" + escapeHtml(s.lcn) + "</td><td>" + escapeHtml(svcName(s)) + "</td><td>"
-          + escapeHtml(proto) + "</td><td>" + escapeHtml(ipv) + "</td><td>" + escapeHtml(port) + "</td><td>"
-          + escapeHtml(svcSid(s) || "") + "</td></tr>";
-      }).join("");
-
-      let html = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>"
-        + escapeHtml(deviceName) + " — " + escapeHtml(t("Snapshot")) + " " + dateStr + "</title>"
-        + "<style>"
-        + "*{margin:0;padding:0;box-sizing:border-box}"
-        + "body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:oklch(100% 0 0);color:oklch(21% 0.006 285.885);padding:40px;max-width:960px;margin:0 auto;font-size:14px;line-height:1.5}"
-        + ".header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;padding-bottom:16px;border-bottom:2px solid #009993}"
-        + ".header-left h1{font-size:1.25rem;font-weight:600;margin-bottom:4px}"
-        + ".header-left p{font-size:14px;color:oklch(21% 0.006 285.885 / 70%)}"
-        + ".logo{height:28px}"
-        + ".info{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:32px}"
-        + ".info-item{background:oklch(95% 0 0);border:1px solid oklch(90% 0 0);border-radius:8px;padding:10px 14px}"
-        + ".info-label{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:oklch(21% 0.006 285.885 / 70%);margin-bottom:2px}"
-        + ".info-val{font-size:.875rem;font-weight:500}"
-        + "h2{font-size:1rem;font-weight:600;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid oklch(90% 0 0)}"
-        + "table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}"
-        + "th{padding:6px 10px;text-align:left;font-size:14px;font-weight:500;color:oklch(21% 0.006 285.885 / 70%);text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid oklch(90% 0 0);background:oklch(95% 0 0)}"
-        + "td{padding:5px 10px;border-bottom:1px solid oklch(90% 0 0)}"
-        + ".footer{margin-top:40px;padding-top:12px;border-top:1px solid oklch(90% 0 0);text-align:center;font-size:14px;color:oklch(21% 0.006 285.885 / 70%)}"
-        + ".tuner-table{font-size:14px}"
-        + ".tuner-table th,.tuner-table td{padding:4px 8px;white-space:nowrap}"
-        + ".row-dim{opacity:.4}"
-        + ".pip-inline{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}"
-        + ".empty-cell{text-align:center;color:oklch(21% 0.006 285.885 / 55%);padding:1rem}"
-        + ".print-btn{position:fixed;top:20px;right:20px;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:#009993;color:#fff;border:none;border-radius:8px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 1px 3px rgb(0 0 0 / .15);transition:background .15s}"
-        + ".print-btn:hover{background:color-mix(in oklab, #009993, black 10%)}"
-        + "@media print{@page{margin:15mm}body{padding:20px;max-width:none}h2{break-after:avoid}table{break-inside:avoid}.print-btn{display:none!important}}"
-        + "</" + "style></" + "head><body>"
-        + '<button class="print-btn" type="button" onclick="window.print()" aria-label="' + escapeHtml(t("Print")) + '">'
-        +   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
-        +   escapeHtml(t("Print"))
-        + "</button>"
-        + '<div class="header">'
-        +   '<div class="header-left">'
-        +     "<h1>" + productType + (customName ? ' <span style="color:#656d76;font-weight:400">·</span> ' + escapeHtml(customName) : "") + "</h1>"
-        +     "<p>" + escapeHtml(t("Snapshot")) + " — " + dateStr + " " + timeStr + "</p>"
-        +   "</div>"
-        +   '<img class="logo" src="logos/axing-logo-i-black.svg" alt="AXING">'
-        + "</div>"
-        + '<div class="info">'
-        +   '<div class="info-item"><div class="info-label">' + escapeHtml(t("Device")) + '</div><div class="info-val">' + escapeHtml(deviceName) + "</div></div>"
-        +   '<div class="info-item"><div class="info-label">' + escapeHtml(t("Firmware")) + '</div><div class="info-val">' + firmware + "</div></div>"
-        +   '<div class="info-item"><div class="info-label">' + escapeHtml(t("Serial number")) + '</div><div class="info-val">' + serial + "</div></div>"
-        +   '<div class="info-item"><div class="info-label">' + escapeHtml(t("IP (Control)")) + '</div><div class="info-val">' + ip + "</div></div>"
-        +   '<div class="info-item"><div class="info-label">' + escapeHtml(t("Board temperature")) + '</div><div class="info-val">' + boardTemp + "</div></div>"
-        +   '<div class="info-item"><div class="info-label">' + escapeHtml(t("Fan mode")) + '</div><div class="info-val">' + fanModeLabel + "</div></div>"
-        +   '<div class="info-item"><div class="info-label">' + escapeHtml(t("SMARTPortal")) + '</div><div class="info-val">' + (remoteAccess ? escapeHtml(t("Yes")) : escapeHtml(t("No"))) + "</div></div>"
-        +   '<div class="info-item"><div class="info-label">' + escapeHtml(t("Total bitrate")) + '</div><div class="info-val">' + totalBitrate + "</div></div>"
-        + "</div>"
-        + "<h2>" + escapeHtml(t("Tuner inputs")) + "</h2>"
-        + '<table class="tuner-table"><thead><tr><th>' + escapeHtml(t("Tuner")) + "</th><th>"
-        + escapeHtml(t("Frequency")) + "</th><th>" + escapeHtml(t("Pol")) + "</th><th>" + escapeHtml(t("Switch type")) + "</th>"
-        + (hasUnicable ? "<th>" + escapeHtml(t("UB")) + "</th><th>" + escapeHtml(t("UB frequency")) + "</th>" : "")
-        + "<th>" + escapeHtml(t("Level")) + "</th><th>" + escapeHtml(t("MER")) + "</th><th>" + escapeHtml(t("BER")) + "</th><th>" + escapeHtml(t("Status")) + "</th></tr></thead>"
-        + "<tbody>" + tunerRows + "</tbody></table>"
-        + "<h2>" + escapeHtml(t("Output streams")) + " (" + TSTYPE.toUpperCase() + ")</h2>"
-        + "<table><thead><tr>"
-        + (TSTYPE === "spts"
-            ? "<th>" + escapeHtml(t("ID")) + "</th><th>" + escapeHtml(t("Output mode")) + "</th><th>" + escapeHtml(t("Dest. IP")) + "</th>"
-              + "<th>" + escapeHtml(t("Dest. Port")) + "</th><th>" + escapeHtml(t("Name")) + "</th><th>" + escapeHtml(t("Bitrate")) + "</th>"
-              + "<th>" + escapeHtml(t("SID")) + "</th><th>" + escapeHtml(t("TSID")) + "</th><th>" + escapeHtml(t("ONID")) + "</th>"
-            : "<th>" + escapeHtml(t("ID")) + "</th><th>" + escapeHtml(t("Output mode")) + "</th><th>" + escapeHtml(t("Dest. IP")) + "</th>"
-              + "<th>" + escapeHtml(t("Dest. Port")) + "</th><th>" + escapeHtml(t("TSID")) + "</th><th>" + escapeHtml(t("ONID")) + "</th>"
-              + "<th>" + escapeHtml(t("Bitrate")) + "</th>")
-        + "</tr></thead>"
-        + "<tbody>" + streamRows + "</tbody></table>";
-
-      if (lcnRows) {
-        html += "<h2>" + escapeHtml(t("LCN Channel List")) + "</h2>"
-          + "<table><thead><tr><th>" + escapeHtml(t("LCN")) + "</th><th>" + escapeHtml(t("Service")) + "</th><th>"
-          + escapeHtml(t("Proto")) + "</th><th>" + escapeHtml(t("Dest. IP")) + "</th><th>" + escapeHtml(t("Dest. Port"))
-          + "</th><th>" + escapeHtml(t("SID")) + "</th></tr></thead>"
-          + "<tbody>" + lcnRows + "</tbody></table>";
-      }
-
-      html += '<div class="footer">AXING ' + escapeHtml(MipConfig.model(HID)) + ' · IPTV Streamer · ' + escapeHtml(t("Firmware")) + " "
-        + firmware + "</div>"
-        + "</" + "body></" + "html>";
-
+      const html = window.buildSnapshotHtml(HID, { firmware: dev.firmwareLong, serial: dev.serial, boardTemp: dev.boardTemp });
       const w = window.open("", "_blank");
       if (!w) {
-        if (window.showToast) window.showToast(t("Pop-up blocked — allow pop-ups to open the snapshot."), { variant: "warning" });
+        window.showToast(t("Pop-up blocked — allow pop-ups to open the snapshot."), { variant: "warning" });
         return;
       }
       w.document.write(html);
       w.document.close();
-      if (window.showToast) window.showToast(t("Snapshot opened in new tab"), { variant: "success" });
-      if (window.addLog)    window.addLog("info", "Snapshot opened in new tab");
+      window.showToast(t("Snapshot opened in new tab"), { variant: "success" });
+      window.addLog("info", "Snapshot opened in new tab");
     }
 
     function doImport() {

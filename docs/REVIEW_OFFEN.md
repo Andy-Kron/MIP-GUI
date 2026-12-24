@@ -1,7 +1,7 @@
 # Offene Punkte aus dem Code-Review
 
-Stand: 2026-12-24, Version 5.03.14. Die Fehler aus dem Review vom Dezember (Schritte 1 und 2, LCN-Verschieben,
-kleinere Fehler) sind behoben, siehe [CHANGELOG.md](../CHANGELOG.md). Offen sind die Umbauten der Schritte 3–6 und kleinere Punkte.
+Stand: 2026-12-24, Version 5.03.15. Die Fehler aus dem Review vom Dezember (Schritte 1 und 2, LCN-Verschieben,
+kleinere Fehler) sind behoben, siehe [CHANGELOG.md](../CHANGELOG.md). Offen sind die Umbauten der Schritte 3, 4 und 6 und kleinere Punkte.
 Erledigtes löschen; ist alles erledigt, die Datei löschen.
 
 Leitlinie: immer die einfachste Lösung, keine neuen Frameworks.
@@ -30,13 +30,6 @@ Kein akuter Fehler, die Schritte sind einzeln machbar. Schritte 3 und 4 spätest
 - [ ] Firmware und Modell je Gerät abfragen; heute zeigen alle Geräte die Firmware des Hauptgeräts.
 - [ ] Beispiel-PIDs: zwei Listen (`pids`, `camPids`) und zwei Speicherorte (`cam.pidSettings`), dasselbe Programm zeigt je
       Seite andere PIDs. Eine Quelle je Programm.
-
-### Schritt 5 — Exporte vereinheitlichen
-
-- [ ] `buildM3uContent`, `exportLcnCsv`, `exportStreamsCsv` (`mip.shell.js`) auf `outputStreams()` umstellen, damit überall
-      dieselbe Regel für „Ausgang an“ gilt; in eine eigene Datei legen.
-- [ ] `doExportSnapshot` (`mip.maintenance.js`): über 200 Zeilen mit eigenem HTML, CSS und Farben; Daten, Tabellen und Stil
-      trennen, die LCN-Liste ebenfalls aus der gemeinsamen Quelle.
 
 ### Schritt 6 — Gemeinsame Helfer
 
