@@ -1452,10 +1452,14 @@ label:has(> :is(.checkbox-sm, .radio-sm, .toggle-sm)) { font-size: 0.875rem; }
 
 /* === Processing program table (#tsp-mgrid-wrap, flat, both output types) ====== */
 /* Programs, LCN and Output (SPTS) tables use plain .table-flat; only the fixed
- * 2.5rem header height (Programs/LCN) is set here, .table-flat would shrink <thead>. */
+ * 2.5rem header height (Programs/LCN) is set here, .table-flat would shrink <thead>.
+ * The filled head separates the data from the filter rows above it. */
 #tsp-mgrid-wrap table > thead > tr > th,
 #ov-lcn-table > thead > tr > th {
   height: 2.5rem;
+  background-color: var(--color-base-200);
+  color: var(--color-base-content);
+  border-bottom: var(--border) solid color-mix(in oklab, var(--color-base-content) 25%, transparent);
 }
 
 #tsp-mgrid-wrap > .table { min-width: 0; }
