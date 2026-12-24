@@ -792,6 +792,9 @@ body {
 #ov-streams-tbody > tr[aria-current="true"] > td:first-child,
 #ov-streams-tbody .inline-detail-row .rail-detail-panel { box-shadow: inset 3px 0 0 var(--color-primary); }
 #ov-streams-tbody .inline-detail-row .rail-detail-panel { border: 0; border-radius: 0; padding-inline: 1rem; }
+/* The kit sets 1rem on every .btn without the class .btn-lg, which also catches
+   sm:btn-lg: give it daisyUI's btn-lg font size back. */
+@media (min-width: 40rem) { .detail-actions .btn { --fontsize: 1.125rem; } }
 .detail-actions {
   position: sticky; bottom: 0; z-index: 10;
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem;
