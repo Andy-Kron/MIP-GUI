@@ -1228,18 +1228,12 @@ window.initLcnTab = function (ctx) {
     syncLcnGearMenu();
   }
 
-  // Reflects the persisted drag-mode preference on the gear modal's
-  // Insert/Swap join buttons — active/ghost class, same pattern as the
-  // Programs-tab filter modal's syncJoin(). Modal markup sits outside the
-  // tbody, so it survives renderLcn()'s innerHTML rebuild; still called
-  // after every (re-)render for the initial-load case.
+  // Reflects the persisted drag-mode preference on the gear modal's Insert/Swap radios. Modal markup
+  // sits outside the tbody, so it survives renderLcn(); still called after every (re-)render for the
+  // initial-load case.
   function syncLcnGearMenu() {
-    const host = document.getElementById("ov-lcn-gear-dragmode");
-    if (!host) return;
-    host.querySelectorAll("[data-lcn-dragmode]").forEach((btn) => {
-      const active = btn.getAttribute("data-lcn-dragmode") === lcnDragMode;
-      btn.className = "btn btn-sm flex-1 join-item" + (active ? " btn-active" : "");
-    });
+    const radio = document.querySelector(`#ov-lcn-gear-dragmode input[value="${lcnDragMode}"]`);
+    if (radio) radio.checked = true;
   }
 
   window.setLcnDragMode = function (mode) {
