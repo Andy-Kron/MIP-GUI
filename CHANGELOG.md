@@ -8,7 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-24** Output (SPTS): Filter ebenfalls als aufklappbarer Bereich statt Leiste und Modal, Programmsuche im aufgeklappten Bereich; Panel-Helfer `window.filterPanel` in `mip.shell.js`, alte Toolbar-/Modal-Helfer entfernt.
+- **12-24** Output (SPTS): Filter ebenfalls als aufklappbarer Bereich statt Leiste und Modal, Programmsuche im aufgeklappten Bereich; Panel-Helfer `window.filterPanel` in `mip.shell.js`, alte Toolbar-/Modal-Helfer entfernt; Tabellenkopf wie in Programme hinterlegt.
 - **12-24** Programs: ein Button „Filter“ klappt alle Filter in der Karte auf und ersetzt Tuner-Chips, Filterleiste und Filter-Modal; aktive Filter bleiben als Chips sichtbar; LCN ebenso, ohne Filter-Modal; die Programmsuche liegt auf allen drei Tabellen im Filterbereich (`mip.processing.js`, `mip.lcn.js`, `tsprocessing.html`).
 - **12-24** Programs und LCN: die Programmsuche steht im Spaltenkopf „Program name“ statt in der Werkzeugzeile, Platzhalter „Suche…“ (`mip.processing.js`).
 - **12-24** Processing: damit sich die Programmtabelle abhebt, ist ihr Kopf (auch LCN) hinterlegt und der Verarbeitungsmodus eine eigene Karte unter „Transport Streams and Network“; beide Karten haben denselben Fuß (Discard / Apply, Linie bei Änderungen) und dasselbe Feldraster (`tsprocessing.html`, `mip.processing.js`, `input.css`).
