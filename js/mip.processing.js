@@ -800,8 +800,11 @@
     if (tspMaxCi()) {
       const slots = [["any", t("With CI")], ["none", t("Without CI")]];
       for (let i = 1; i <= tspMaxCi(); i++) slots.push([String(i), "CI " + i]);
-      h += filterRow(t("CAM"), filterJoin("filterCam", camFilter, slots.slice(0, 2)) +
-        filterJoin("filterCam", camFilter, slots.slice(2)), "flex flex-wrap gap-2");
+      h += filterRow(t("CAM"), slots.map(([v, label]) => {
+        const on = String(camFilter) === v;
+        return `<button type="button" class="btn btn-sm${on ? " btn-info" : ""}" data-k="filterCam:${v}" aria-pressed="${on}"` +
+          ` onclick="filterCam('${on ? "all" : v}')">${escapeHtml(label)}</button>`;
+      }).join(""));
     }
     panel.innerHTML = h;
     if (focused) panel.querySelector(`[data-k="${focused}"]`)?.focus({ preventScroll: true });
