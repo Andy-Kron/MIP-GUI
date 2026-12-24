@@ -238,20 +238,22 @@
   function renderMainNav() {
     const activePage = currentPage();
     const baseBtn = "btn join-item flex-1 min-w-0 md:flex-none md:w-44 btn-primary";
+    // Inactive: outline on a base-100 fill like the config phases; hover keeps daisyUI's primary fill.
+    const outline = " btn-outline [&:not(:hover,:active,:focus-visible)]:bg-base-100";
     const buttons = [];
     const options = [];
     VISIBLE_NAV.filter((g) => g.items?.length).forEach((g) => {
       if (g.noHeader) {
         g.items.forEach((it) => {
           const isActive = it.href.split("?")[0] === activePage;
-          const cls = `${baseBtn}${isActive ? "" : " btn-outline"}`;
+          const cls = `${baseBtn}${isActive ? "" : outline}`;
           buttons.push(`<a href="${it.href}" class="${cls}" data-i18n="${it.label}">${it.label}</a>`);
           options.push(`<option value="${it.href}"${isActive ? " selected" : ""} data-i18n="${it.label}">${it.label}</option>`);
         });
         return;
       }
       const groupActive = g.items.some((it) => it.href.split("?")[0] === activePage);
-      const variant = groupActive ? "" : " btn-outline";
+      const variant = groupActive ? "" : outline;
       buttons.push(`<a href="${g.items[0].href}" class="${baseBtn}${variant}" data-i18n="${g.group}">${g.group}</a>`);
       options.push(`<option value="${g.items[0].href}"${groupActive ? " selected" : ""} data-i18n="${g.group}">${g.group}</option>`);
     });
