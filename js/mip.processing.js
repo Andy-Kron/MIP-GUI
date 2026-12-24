@@ -771,7 +771,7 @@
     // button and of its modulator tile; the base-100 ring keeps it visible on btn-info.
     const modePip = '<span class="pip pip-info absolute -top-1 -end-1 ring-2 ring-base-100" title="' + t("Tuner mode") + '"></span>';
     const anyRouted = (i) => TSTYPE === "mpts" && (heFilter ? [heFilter] : LIST_HES).some((h) => tunerModeOf(h, i) !== "default");
-    return '<div class="flex gap-1">' + gridBtn("filterTuner", 0, t("All"), currentFilter === 0, "px-3!") + "</div>" +
+    return '<div class="flex gap-1 basis-full">' + gridBtn("filterTuner", 0, t("All"), currentFilter === 0, "px-3!") + "</div>" +
       groupsOf8(tuners, (i) => gridBtn("filterTuner", i, "T" + i + (anyRouted(i) ? modePip : ""), currentFilter === i,
         "flex-1 min-w-0" + (anyRouted(i) ? " relative" : "")));
   }
@@ -909,7 +909,7 @@
     const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
     const is = (v) => String(outputFilter) === String(v);
     const state = (v, label) => gridBtn("filterOutput", v, label, is(v), "px-3!");
-    return '<div class="flex flex-wrap gap-1">' + state("all", t("All")) + state("unassigned", t("Unassigned")) +
+    return '<div class="flex flex-wrap gap-1 basis-full">' + state("all", t("All")) + state("unassigned", t("Unassigned")) +
       state("assigned", t("Assigned")) + "</div>" +
       groupsOf8(mc, (m) =>
         `<button type="button" class="btn btn-sm px-0 flex-1 min-w-0 border-none tsp-mpts-swatch ${is(m) ? "tsp-mpts-pressed outline-2 outline-offset-2 outline-warning" : "tsp-mpts-raised"}"` +
