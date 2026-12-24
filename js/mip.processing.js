@@ -1749,6 +1749,10 @@
     return card;
   }
 
+  // Valid: the table's own default or 32–8190; the PIDs below 32 belong to other DVB tables (0 = PAT).
+  const sipsiFieldOk = (el) => window.numberInRange(el)
+    && (!el.dataset.tablePid || +el.value === +el.dataset.tablePid || +el.value >= 32);
+
   // 16 Tuner+PID joins ("Tuner 1"…"Tuner 16") — shared by the EIT "Custom EIT" grid and the
   // SDT "Custom SDT PID" grid. Same join pattern as nit-mod-grid's M<n> badge
   // + input. Always all 16 physical tuner slots (ALL_TUNERS), independent of
@@ -1757,12 +1761,12 @@
   function tunerPidJoinsHtml(idPrefix, pidsMap, defaultPid) {
     let html = "";
     ALL_TUNERS.forEach((tn) => {
-      const val = pidsMap?.[String(tn.n)] ?? defaultPid;   // 0 is a valid entry
+      const val = pidsMap?.[String(tn.n)] || defaultPid;
       html +=
         '<div class="join" aria-label="' + t("Tuner") + ' ' + tn.n + '">' +
         '<span class="join-item w-20 flex-none px-1 flex items-center justify-center border border-base-300 bg-base-200 text-base-content text-sm font-semibold whitespace-nowrap">' + t("Tuner") + ' ' + tn.n + "</span>" +
         '<input type="number" id="' + idPrefix + '-pid-' + tn.n + '" class="join-item input input-sm flex-1 min-w-16" value="' + val +
-        '" min="0" max="8190" onchange="mark()">' +
+        '" min="' + defaultPid + '" max="8190" data-table-pid="' + defaultPid + '" title="' + defaultPid + ' / 32–8190" onchange="mark()">' +
         "</div>";
     });
     return html;
@@ -1870,7 +1874,7 @@
     if (src) src.value = (v && v.source) || "default";
     ALL_TUNERS.forEach((tn) => {
       const el = document.getElementById("eit-pid-" + tn.n);
-      if (el) el.value = v?.tunerPids?.[String(tn.n)] ?? 18;
+      if (el) el.value = v?.tunerPids?.[String(tn.n)] || 18;
     });
     const modOv = document.getElementById("eit-mod-override");
     if (modOv) modOv.value = (v && v.modOverride) || "default";
@@ -1921,7 +1925,7 @@
   function applySdtValues(v) {
     ALL_TUNERS.forEach((tn) => {
       const el = document.getElementById("sdt-pid-" + tn.n);
-      if (el) el.value = v?.tunerPids?.[String(tn.n)] ?? 17;
+      if (el) el.value = v?.tunerPids?.[String(tn.n)] || 17;
     });
   }
 
@@ -2079,7 +2083,7 @@
   };
 
   window.applySipsiModal = function () {
-    if (!window.checkFields(document.querySelectorAll("[data-sipsi-body] input[type=number]"))) return;
+    if (!window.checkFields(document.querySelectorAll("[data-sipsi-body] input[type=number]"), sipsiFieldOk)) return;
     _sipsiModalApplied = true;
     document.getElementById("tsp-advanced-modal")?.close();
   };

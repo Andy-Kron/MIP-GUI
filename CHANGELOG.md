@@ -8,7 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-24** Kleinere Fehler: EIT-/SDT-PID 0 bleibt nach dem Laden erhalten, Frequenzen mit Nachkommastellen werden übernommen (z. B. 177,5 MHz), Firmware- und Lizenz-Upload melden sich in der Demo (`mip.processing/input/maintenance.js`).
+- **12-24** Kleinere Fehler: EIT-/SDT-PID nur noch Standardwert oder 32–8190 (0 ist für die PAT reserviert), Frequenzen mit zwei Nachkommastellen (z. B. 306,25 MHz), Firmware- und Lizenz-Upload melden sich in der Demo (`mip.processing/input/maintenance.js`).
 - **12-24** LCN: „Einfügen und verschieben“ und Ziehen überspringen gesperrte Signal-LCNs, statt neue Duplikate zu erzeugen (`mip.lcn.js`).
 - **12-24** Anzeigen korrigiert: doppelte LCN auch bei Filter markiert, doppelte SID am selben Modulator abgelehnt, MER-Schwellen je Standard, fehlende Messwerte als „—“, „Log löschen“ leert die Logs wirklich (`mip.lcn/processing/shell/input/maintenance.js`).
 - **12-24** Datenfehler behoben: „Apply and scan“ behält den Tuner-Modus; die SAT-DB-Auswahl speichert den Satelliten (`sat`), damit der Suchlauf nicht den eines anderen trifft (`mip.input.js`).

@@ -1306,6 +1306,10 @@
     // input-error border shows up immediately when the user types an
     // out-of-range value.
     $("tp-freq").addEventListener("input", () => { formSat = ""; validateFreq(true); });
+    // The device takes two decimals (306.25 MHz).
+    $("tp-freq").addEventListener("change", (e) => {
+      if (e.target.value) e.target.value = Math.round(e.target.value * 100) / 100;
+    });
     $("manual-tp").addEventListener("change", (e) => {
       localStorage.setItem(MANUAL_KEY, e.target.checked ? "1" : "0");
       applyEntryMode(signalType() === "DVB-S/S2/S2X", false);
