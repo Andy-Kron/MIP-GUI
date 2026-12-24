@@ -826,7 +826,7 @@
     LIST_HES.forEach((he) => {
       if (LIST_HES.length > 1) h += '<h4 class="mt-4 mb-2" title="' + escapeHtml(window.headendLabel(he)) + '">' +
         window.headendTag(he) + " · " + escapeHtml(MipConfig.model(he)) + "</h4>";
-      h += '<div class="grid grid-cols-1 @min-[27rem]:grid-cols-2 @min-[40rem]:grid-cols-3 @min-[52rem]:grid-cols-4 gap-2">';
+      h += '<div class="grid grid-cols-1 @min-[24rem]:grid-cols-2 @min-[48rem]:grid-cols-4 gap-4">';
       for (let k = 1; k <= MipConfig.tunerCount(he); k++) {
         const mode = tunerModeOf(he, k);
         if (mode !== "default") n++;
@@ -1197,7 +1197,7 @@
   function refreshActionBar() {
     const dirtyServices = servicesDirty();
     const dirtySipsi = sipsiDirty();
-    document.getElementById("tsp-sipsi-dirty")?.toggleAttribute("hidden", !dirtySipsi);
+    document.getElementById("tsp-foot-net")?.classList.toggle("is-dirty", dirtySipsi);
     const dirtyLcn = lcnChanged();
     document.getElementById("tsp-foot-services")?.classList.toggle("is-dirty", dirtyServices);
     document.getElementById("tsp-foot-mode")?.classList.toggle("is-dirty", dirtyServices);
