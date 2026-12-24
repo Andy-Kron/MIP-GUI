@@ -1,7 +1,7 @@
 # Offene Punkte aus dem Code-Review
 
-Stand: 2026-12-24, Version 5.03.15. Die Fehler aus dem Review vom Dezember (Schritte 1 und 2, LCN-Verschieben,
-kleinere Fehler) sind behoben, siehe [CHANGELOG.md](../CHANGELOG.md). Offen sind die Umbauten der Schritte 3, 4 und 6 und kleinere Punkte.
+Stand: 2026-12-24, Version 5.03.16. Die Fehler aus dem Review vom Dezember (Schritte 1 und 2, LCN-Verschieben,
+kleinere Fehler) sind behoben, siehe [CHANGELOG.md](../CHANGELOG.md). Offen sind die Umbauten der Schritte 3 und 4 und kleinere Punkte.
 Erledigtes löschen; ist alles erledigt, die Datei löschen.
 
 Leitlinie: immer die einfachste Lösung, keine neuen Frameworks.
@@ -30,15 +30,6 @@ Kein akuter Fehler, die Schritte sind einzeln machbar. Schritte 3 und 4 spätest
 - [ ] Firmware und Modell je Gerät abfragen; heute zeigen alle Geräte die Firmware des Hauptgeräts.
 - [ ] Beispiel-PIDs: zwei Listen (`pids`, `camPids`) und zwei Speicherorte (`cam.pidSettings`), dasselbe Programm zeigt je
       Seite andere PIDs. Eine Quelle je Programm.
-
-### Schritt 6 — Gemeinsame Helfer
-
-- [ ] Zeilenauswahl mit Shift-Bereich: dreimal gebaut (Processing, LCN, Output), ein Helfer in der Shell.
-- [ ] „Alle vergebenen LCN“ wird in `mip.lcn.js` mehrfach gesammelt (Nummerieren, Hinweis, Einfügen), eine Funktion.
-- [ ] Tunerfelder (`mip.input.js`): Sichtbarkeit beim Laden und beim Wechsel des Eingangssignals doppelt beschrieben,
-      eine Funktion `syncFields(typ, aus)`; dazu die zwei fast gleichen Paare für Select-Füllen und Button-Gruppen.
-- [ ] Quellport-Prüfung (`mip.output.js`): dreimal, ein `isValidSrcPort()`.
-- [ ] Combined-EIT-Zeile: in `mip.output.js` und `mip.overview.js` getrennt gebaut, Daten einmal aus der Shell.
 
 ## Ohne Schritt
 

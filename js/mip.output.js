@@ -71,7 +71,6 @@
   // by Apply/Discard model state. Keys "T{n}_{sid}". The target set of Quick settings.
   // Mirrors Processing's MPTS/LCN selection pattern (mip.processing.js).
   const sptsSelection = new Set();
-  let sptsLastPick = null;  // {tN, sid} anchor for shift-range
 
   // Writes only the headends whose streams or modulators changed. The mode is
   // per headend, so SPTS rows (table foot) and modulators (detail) never mix.
@@ -136,12 +135,11 @@
     const v = el.value.trim();
     el.classList.toggle("input-error", v !== "" && !window.isValidPort(v));
   };
+  const isValidSrcPort = (v) => Number.isInteger(+v) && +v >= 1000 && +v <= 65535;
   window.ovValidateSrcPort = function (el) {
-    // Source port range 1000–65535. Empty is allowed — falls back to the
-    // 1000 default on commit.
+    // Empty is allowed — falls back to the 1000 default on commit.
     const v = el.value.trim();
-    const n = +v;
-    el.classList.toggle("input-error", v !== "" && (!Number.isInteger(n) || n < 1000 || n > 65535));
+    el.classList.toggle("input-error", v !== "" && !isValidSrcPort(v));
   };
   // Constant rate of a modulator, in Mbps.
   const isValidRate = (v) => String(v).trim() !== "" && isFinite(v) && +v > 0;
@@ -249,9 +247,8 @@
     if (k === "srcPort") {
       const trimmed = (v == null ? "" : String(v)).trim();
       if (trimmed === "") { m.srcPort = 1000; syncDetailState(); return; }
-      const n = +trimmed;
-      if (!Number.isInteger(n) || n < 1000 || n > 65535) return;  // invalid: keep model, border-tint stays
-      v = n;
+      if (!isValidSrcPort(trimmed)) return;  // invalid: keep model, border-tint stays
+      v = +trimmed;
     }
     if (k === "cbr") {
       if (!isValidRate(v)) return;
@@ -392,25 +389,11 @@
   // === SPTS row selection ============================================
   const sptsSelKey = (tN, sid) => "T" + tN + "_" + sid;
   const isSptsSelected = (tN, sid) => sptsSelection.has(sptsSelKey(tN, sid));
-  function toggleSptsSel(tN, sid) {
-    const k = sptsSelKey(tN, sid);
-    if (sptsSelection.has(k)) sptsSelection.delete(k); else sptsSelection.add(k);
-  }
-  // Shift-range over the current visible (filtered/sorted) order — mirrors
-  // Processing's selectRange().
-  function selectSptsRange(tN, sid) {
-    const order = sptsRows();
-    const a = order.findIndex((r) => sptsLastPick && r.tN === sptsLastPick.tN && r.sid === sptsLastPick.sid);
-    const b = order.findIndex((r) => r.tN === tN && r.sid === sid);
-    if (a < 0 || b < 0) { toggleSptsSel(tN, sid); return; }
-    const lo = Math.min(a, b), hi = Math.max(a, b);
-    for (let i = lo; i <= hi; i++) sptsSelection.add(sptsSelKey(order[i].tN, order[i].sid));
-  }
+  const sptsPicker = window.rowPicker(sptsSelection, () => sptsRows().map((r) => sptsSelKey(r.tN, r.sid)));
   // Row pick — click on the program name toggles it, Shift-click extends a
   // range. Not part of Apply/Discard; purely narrows the Quick settings target set.
   window.pickSptsRow = function (tN, sid, ev) {
-    if (ev && ev.shiftKey && sptsLastPick) selectSptsRange(tN, sid);
-    else { toggleSptsSel(tN, sid); sptsLastPick = { tN, sid }; }
+    sptsPicker.pick(sptsSelKey(tN, sid), ev);
     render();
   };
   // Select-all checkbox (tri-state) + selection count in the table card's selection row.
@@ -593,8 +576,7 @@
     // card, not here) is a read-only monitoring entry, not a real program: no
     // data-spts/data-pick, excluded from checkDestDuplicates(), filters and
     // the "{visible} of {total}" Programs counter below.
-    const combinedRow = HEADENDS.filter((h) => inView(h) && modeOfHeadend(h) === "spts")
-      .map((h) => renderCombinedEitRow(h, lcnCol)).join("");
+    const combinedRow = combinedEits().map((e) => renderCombinedEitRow(e, lcnCol)).join("");
     let html = "";
     if (list.length === 0 && !combinedRow) {
       const msg = (ovNameSearch || ovFilters.count() > 0)
@@ -680,29 +662,29 @@
   // and the enable toggle are configured on Processing's EIT card
   // (js/mip.processing.js), not here; this is display-only, no inputs.
   // Output mode is always UDP (no protocol choice for this stream).
-  function renderCombinedEitRow(h, lcnCol) {
-    const cm = CFGS[h].sipsi && CFGS[h].sipsi.eit && CFGS[h].sipsi.eit.combinedMulticast;
-    if (!cm || !cm.enabled) return "";
+  const combinedEits = () => HEADENDS.filter(inView).map((h) => window.combinedEit(CFGS[h])).filter(Boolean);
+  const eitLink = (href) => `
+          <a href="${href}" class="btn btn-ghost btn-sm btn-square"
+             aria-label="${t("Open in Processing")}" title="${t("Open in Processing")}">
+            <span class="ico ico-muted ico-external-link ico-16"></span>
+          </a>`;
+  function renderCombinedEitRow({ hid, ip, port, href }, lcnCol) {
     return `
       <tr class="bg-base-200/40">
-        ${MULTI ? `<td class="hidden lg:table-cell">${window.deviceChip(h)}</td>` : ""}
+        ${MULTI ? `<td class="hidden lg:table-cell">${window.deviceChip(hid)}</td>` : ""}
         ${lcnCol ? '<td class="hidden lg:table-cell">—</td>' : ""}
         <td class="max-w-72">
           <div class="flex items-center gap-2">
             <span class="badge badge-sm badge-ghost">EIT</span>
-            <span class="lg:hidden">${headendBadge(h)}</span>
+            <span class="lg:hidden">${headendBadge(hid)}</span>
             <span class="truncate italic text-base-content/80">${t("Combined EIT")}</span>
           </div>
         </td>
-        <td>${window.escapeHtml(cm.destIp || "—")}</td>
-        <td>${cm.destPort || "—"}</td>
+        <td>${window.escapeHtml(ip)}</td>
+        <td>${port}</td>
         <td>UDP</td>
         <td class="hidden lg:table-cell">—</td>
-        <td>
-          <a href="tsprocessing.html?he=${h}&sec=services&advanced=eit" class="btn btn-ghost btn-sm btn-square"
-             aria-label="${t("Open in Processing")}" title="${t("Open in Processing")}">
-            <span class="ico ico-muted ico-external-link ico-16"></span>
-          </a>
+        <td>${eitLink(href)}
         </td>
       </tr>`;
   }
@@ -720,8 +702,7 @@
     const counts = destCounts();
     const html = list.map((s) => renderSptsCompactRow(s, dupSvcs, counts));
     const tbody = document.getElementById("ov-streams-tbody");
-    const eit = HEADENDS.filter((h) => inView(h) && modeOfHeadend(h) === "spts")
-      .map(renderCombinedEitCompactRow).join("");
+    const eit = combinedEits().map(renderCombinedEitCompactRow).join("");
     // The open detail row stays where it is, so it keeps its focus.
     window.patchRows(tbody, html.join("") + eit || window.emptyRow(3, ovFilters.count() > 0
       ? t("No programs match") : t("No streams") + " — " + t("select programs in Processing first")),
@@ -761,21 +742,15 @@
       </tr>`;
   }
 
-  function renderCombinedEitCompactRow(h) {
-    const cm = CFGS[h].sipsi && CFGS[h].sipsi.eit && CFGS[h].sipsi.eit.combinedMulticast;
-    if (!cm || !cm.enabled) return "";
+  function renderCombinedEitCompactRow({ hid, ip, port, href }) {
     return `
       <tr class="bg-base-200/40">
         <td>
-          <div class="flex items-center gap-1 min-w-0"><span class="badge badge-sm badge-ghost">EIT</span>${headendBadge(h)}<span class="italic text-base-content/80 truncate">${t("Combined EIT")}</span></div>
-          <div class="min-w-0 truncate text-sm text-base-content/70">${window.escapeHtml(cm.destIp || "—")}:${cm.destPort || "—"}</div>
+          <div class="flex items-center gap-1 min-w-0"><span class="badge badge-sm badge-ghost">EIT</span>${headendBadge(hid)}<span class="italic text-base-content/80 truncate">${t("Combined EIT")}</span></div>
+          <div class="min-w-0 truncate text-sm text-base-content/70">${window.escapeHtml(ip)}:${port}</div>
         </td>
         <td class="text-center hidden sm:table-cell"><span class="badge badge-soft">UDP</span></td>
-        <td class="text-end">
-          <a href="tsprocessing.html?he=${h}&sec=services&advanced=eit" class="btn btn-ghost btn-sm btn-square"
-             aria-label="${t("Open in Processing")}" title="${t("Open in Processing")}">
-            <span class="ico ico-muted ico-external-link ico-16"></span>
-          </a>
+        <td class="text-end">${eitLink(href)}
         </td>
       </tr>`;
   }
@@ -978,10 +953,9 @@
     const bad = new Set();
     MPTS.forEach((m) => {
       if (m.active === false) return;
-      const sp = m.srcPort != null ? m.srcPort : 1000;
       const ipBad = m.ip && !window.isValidDestIp(m.ip);
       const portBad = m.port && !window.isValidPort(m.port);
-      const spBad = !Number.isInteger(+sp) || +sp < 1000 || +sp > 65535;
+      const spBad = !isValidSrcPort(m.srcPort ?? 1000);
       if (ipBad || portBad || spBad) bad.add(m.uid);
     });
     return bad;

@@ -103,11 +103,8 @@ window.initLcnTab = function (ctx) {
   // dialog (count + Clear + Clear LCNs) and its action-bar trigger button.
   const lcnSelection = new Set();
   const lcnSelectionCount = () => lcnSelection.size;
-  function toggleLcnSel(key) {
-    if (lcnSelection.has(key)) lcnSelection.delete(key); else lcnSelection.add(key);
-  }
   function clearLcnSelection() { lcnSelection.clear(); }
-  let lastLcnPick = null;   // key anchor for shift-range
+  const lcnPicker = window.rowPicker(lcnSelection, () => lcnVisibleOrder().map((e) => e.key));
 
   // Entries in the exact order the table currently renders them (post
   // filter/sort/drag) — read from the DOM the same way handleLcnDrop does,
@@ -122,19 +119,9 @@ window.initLcnTab = function (ctx) {
     return keys.map((k) => keyToEntry.get(k)).filter(Boolean);
   }
 
-  function lcnSelectRange(key) {
-    const order = lcnVisibleOrder();
-    const a = order.findIndex((e) => e.key === lastLcnPick);
-    const b = order.findIndex((e) => e.key === key);
-    if (a < 0 || b < 0) { toggleLcnSel(key); return; }
-    const lo = Math.min(a, b), hi = Math.max(a, b);
-    for (let i = lo; i <= hi; i++) lcnSelection.add(order[i].key);
-  }
-
   // Row pick. Shift-click extends a range over the currently visible order.
   window.lcnPickRow = function (key, ev) {
-    if (ev && ev.shiftKey && lastLcnPick) lcnSelectRange(key);
-    else { toggleLcnSel(key); lastLcnPick = key; }
+    lcnPicker.pick(key, ev);
     renderLcn();
     refreshActionBar();
   };
@@ -163,23 +150,17 @@ window.initLcnTab = function (ctx) {
     return n;
   }
   const lcnEditableSelection = () => lcnVisibleOrder().filter((e) => lcnSelection.has(e.key) && !lcnLocked(e));
-  function lcnUsedExcludingSelection() {
-    const used = [];
-    LCN_TUNERS.forEach((tn) => {
-      lcnSvcs(tn.n).forEach((s) => {
-        if (lcnSelection.has(lcnKey(tn.n, s.id)) && !lcnLockedTuner(tn.n)) return;
-        const l = +s.lcn || 0;
-        if (l) used.push(l);
-      });
-    });
-    (SITE.externalServices || []).forEach((e) => {
-      if (lcnSelection.has("ext-" + e.uid)) return;
-      const l = +e.lcn || 0;
-      if (l) used.push(l);
-    });
-    SITE.lcnKept.forEach((k) => { if (+k.lcn && !lcnSelection.has(k.key)) used.push(+k.lcn); });
-    return used;
+  // Every service that has a number, as {key, svc, locked}: programs, external and unavailable ones.
+  function lcnNumbered() {
+    return [
+      ...LCN_TUNERS.flatMap((tn) => lcnSvcs(tn.n).map((svc) => ({ key: lcnKey(tn.n, svc.id), svc, locked: lcnLockedTuner(tn.n) }))),
+      ...(SITE.externalServices || []).map((svc) => ({ key: "ext-" + svc.uid, svc })),
+      ...SITE.lcnKept.map((svc) => ({ key: svc.key, svc })),
+    ].filter((x) => +x.svc.lcn);
   }
+  // Numbers in use, without those the selection is about to overwrite.
+  const lcnUsedExcludingSelection = () =>
+    lcnNumbered().filter((x) => x.locked || !lcnSelection.has(x.key)).map((x) => +x.svc.lcn);
 
   // Live preview: "first · second … last" (or just the single value for
   // n=1), plus a non-blocking collision count. Doesn't touch the model —
@@ -361,31 +342,8 @@ window.initLcnTab = function (ctx) {
     return entry.inactive || (modeOf(entry.tN) === "spts" && entry.svc.streamOn === false);
   }
 
-  // Collect every used LCN across both internal and external services.
-  // excludeEntry skips a single entry (used by setLcnFromLcnTable so the
-  // current row's value doesn't false-trigger a dup against itself).
-  function getAllLcns(excludeEntry) {
-    const used = [];
-    LCN_TUNERS.forEach((tn) => {
-      lcnSvcs(tn.n).forEach((s) => {
-        const l = +s.lcn || 0;
-        if (!l) return;
-        if (excludeEntry && excludeEntry.kind === "int"
-            && excludeEntry.tN === tn.n && excludeEntry.sid === s.id) return;
-        used.push(l);
-      });
-    });
-    (SITE.externalServices || []).forEach((e) => {
-      const l = +e.lcn || 0;
-      if (!l) return;
-      if (excludeEntry && excludeEntry.kind === "ext" && excludeEntry.uid === e.uid) return;
-      used.push(l);
-    });
-    SITE.lcnKept.forEach((k) => {
-      if (+k.lcn && !(excludeEntry && excludeEntry.key === k.key)) used.push(+k.lcn);
-    });
-    return used;
-  }
+  // Every used LCN, without the one of `exceptSvc` (the row being edited).
+  const getAllLcns = (exceptSvc) => lcnNumbered().filter((x) => x.svc !== exceptSvc).map((x) => +x.svc.lcn);
 
   const LCN_MAX = 999;
   // 0 = none left.
@@ -489,20 +447,8 @@ window.initLcnTab = function (ctx) {
       // free slot opens. Includes external services so cross-kind LCN conflicts
       // shift cleanly. Numbers from the signal stay where they are and are skipped.
       const val = ctx.val;
-      const others = [];
-      LCN_TUNERS.forEach((tn) => {
-        lcnSvcs(tn.n).forEach((s) => {
-          if (!s.lcn) return;
-          if (ctx.kind === "int" && tn.n === ctx.tN && s.id === ctx.sid) return;
-          others.push(s);
-        });
-      });
-      (SITE.externalServices || []).forEach((e) => {
-        if (!e.lcn) return;
-        if (ctx.kind === "ext" && e.uid === ctx.uid) return;
-        others.push(e);
-      });
-      SITE.lcnKept.forEach((k) => { if (k.lcn && k.key !== ctx.key) others.push(k); });
+      const svc = getPendingSvc(ctx);
+      const others = lcnNumbered().map((x) => x.svc).filter((s) => s !== svc);
       const occupied = new Set(others.map((s) => +s.lcn));
       const fixed = lcnFixedNumbers();
       const start = fixed.has(val) ? lcnStep(val, 1, fixed) : val;
@@ -516,7 +462,6 @@ window.initLcnTab = function (ctx) {
       others.forEach((s) => {
         if (s.lcn >= start && s.lcn < gap && !fixed.has(+s.lcn)) s.lcn = lcnStep(+s.lcn, 1, fixed);
       });
-      const svc = getPendingSvc(ctx);
       if (svc) svc.lcn = start;
       if (start !== val) window.showToast(t("LCN from the incoming signal") + ": " + val + " → " + start, { variant: "info" });
       lcnPending = null;
@@ -526,9 +471,8 @@ window.initLcnTab = function (ctx) {
       return;
     }
     if (action === "free") {
-      const used = getAllLcns(ctx);
-      const free = findFirstFreeLcn(used);
       const svc = getPendingSvc(ctx);
+      const free = findFirstFreeLcn(getAllLcns(svc));
       if (svc) svc.lcn = free;
       lcnPending = null;
       lcnDlg?.close();
@@ -564,7 +508,7 @@ window.initLcnTab = function (ctx) {
     if (val === current) {
       // Re-validate against current state — a still-conflicting LCN sitting on the row reopens the dialog.
       if (val) {
-        const usedNow = getAllLcns(entry);
+        const usedNow = getAllLcns(svc);
         if (usedNow.indexOf(val) !== -1) {
           const freeNow = findFirstFreeLcn(usedNow.concat([val]));
           lcnPending = Object.assign({}, entry, { val: val, oldLcn: current });
@@ -577,7 +521,7 @@ window.initLcnTab = function (ctx) {
     const oldLcn = current;
     svc.lcn = val;
     if (val) {
-      const used = getAllLcns(entry);
+      const used = getAllLcns(svc);
       if (used.indexOf(val) !== -1) {
         const free = findFirstFreeLcn(used.concat([val]));
         lcnPending = Object.assign({}, entry, { val: val, oldLcn: oldLcn });
@@ -725,7 +669,7 @@ window.initLcnTab = function (ctx) {
 
     // A shared LCN is allowed: the entry is added, a warning toast says so, and the
     // LCN table marks the duplicate fields.
-    if (getAllLcns(null).indexOf(lcn) !== -1 && typeof window.showToast === "function") {
+    if (getAllLcns().indexOf(lcn) !== -1 && typeof window.showToast === "function") {
       window.showToast(t("LCN") + " " + lcn + " " + t("is already in use."),
         { variant: "warning", duration: 4000 });
     }

@@ -586,6 +586,36 @@
     const n = +v;
     return isFinite(n) && Math.floor(n) === n && n >= 1234 && n <= 65535;
   };
+  // The combined EIT multicast of one headend (SPTS only, set up on Processing's EIT card), or
+  // null if it is off. Shown as a read-only row that links there; not part of outputStreams().
+  window.combinedEit = function (cfg) {
+    const cm = cfg.output.tstype === "spts" && cfg.sipsi?.eit?.combinedMulticast;
+    if (!cm || !cm.enabled) return null;
+    return {
+      hid: cfg.hid, ip: cm.destIp || "—", port: cm.destPort || "—",
+      href: `tsprocessing.html?he=${cfg.hid}&sec=services&advanced=eit`,
+    };
+  };
+
+  // Row selection by click, Shift = range from the last picked row (Programs, LCN, SPTS output).
+  // `selection` = Set of row keys, `order()` = selectable keys as the table shows them.
+  window.rowPicker = function (selection, order) {
+    let last = null;
+    return {
+      pick(key, ev) {
+        if (ev?.shiftKey && last) {
+          const keys = order(), a = keys.indexOf(last), b = keys.indexOf(key);
+          if (a >= 0 && b >= 0) {
+            keys.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((k) => selection.add(k));
+            return;
+          }
+        } else last = key;
+        if (!selection.delete(key)) selection.add(key);
+      },
+      reset() { last = null; },
+    };
+  };
+
   // Address of a device (not multicast).
   window.isHostIp = function (v) {
     const p = String(v).split(".");

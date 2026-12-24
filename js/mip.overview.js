@@ -65,16 +65,6 @@
     }));
   }
 
-  // Combined EIT multicast (Processing EIT-card, SPTS only) — a monitoring
-  // entry, not a real program, so it's kept out of buildSptsStreams()'
-  // streams/totals entirely and rendered as its own appended row (mirrors the
-  // Output tab's renderCombinedEitRow in mip.output.js).
-  function buildCombinedEitRow(mipCfg) {
-    const cm = mipCfg.sipsi && mipCfg.sipsi.eit && mipCfg.sipsi.eit.combinedMulticast;
-    if (!cm || !cm.enabled) return null;
-    return { ip: cm.destIp || "", port: cm.destPort || "" };
-  }
-
   // A model has a fixed number of hardware outputs (mptsCount) — mirror SPTS' "list everything,
   // dim what's off" so the table doubles as a full routing overview here too.
   // Empty modulators still qualify as ON — a valid empty MPTS is a real active output.
@@ -108,8 +98,8 @@
         tuners.push(loadTunerView(h, ti, cfg.tuners[String(ti)] || null));
       }
       if (isSpts) spts.push(...buildSptsStreams(cfg)); else mpts.push(...buildMptsStreams(cfg));
-      const eit = isSpts ? buildCombinedEitRow(cfg) : null;
-      if (eit) combinedEit.push(Object.assign({ hid: h }, eit));
+      const eit = window.combinedEit(cfg);
+      if (eit) combinedEit.push(eit);
     });
     spts.sort((a, b) => {
       const la = a.lcn || Infinity, lb = b.lcn || Infinity;
@@ -379,15 +369,14 @@
   // Output tab's renderCombinedEitRow (mip.output.js): read-only, no
   // data-spts, links straight to the Processing EIT-card via ?advanced=eit.
   function renderCombinedEitOverviewRow(row) {
-    const href = "tsprocessing.html?he=" + row.hid + "&sec=services&advanced=eit";
     const label = t("Open in Processing");
     return `
       <tr class="row-hover">
         ${headendCell(row.hid)}
-        <td><a class="link font-mono" href="${href}" title="${label}">EIT</a></td>
+        <td><a class="link font-mono" href="${row.href}" title="${label}">EIT</a></td>
         <td>UDP</td>
-        <td>${row.ip || "—"}</td>
-        <td>${row.port || "—"}</td>
+        <td>${window.escapeHtml(row.ip)}</td>
+        <td>${row.port}</td>
         <td><span class="badge badge-sm badge-ghost me-1">EIT</span><span class="italic text-base-content/80">${t("Combined EIT")}</span></td>
         <td>—</td>
       </tr>`;

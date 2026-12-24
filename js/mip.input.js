@@ -62,12 +62,6 @@
   const scanSteps = {};     // tunerNum → progress text while a scan runs
   const scanRuns = {};      // tunerNum → token of that scan; a cancelled scan has lost it
   const wide = window.matchMedia("(min-width: 63.5rem)");
-  // Concrete signal type to show (disabled) while the form's Input-signal
-  // select is on "off" — seeded from cfg.lastSignalType on load/tuner-switch,
-  // updated live whenever the user picks a real type before Applying. Not
-  // part of tunerConfigs: that object is the last-SAVED state (Discard reads
-  // it), this is transient form state.
-  let formLastSignalType = "DVB-S/S2/S2X";
   let formSat = "";   // satellite (SATPrefix) of the SAT-DB pick; "" = typed by hand, unknown
 
   // SAT-DB lazy cache + lookup-dropdown state
@@ -153,27 +147,12 @@
     return 0;
   }
 
-  function populateUb(max) {
-    const sel = $("jess-ub");
+  // Fills a select with 1..max and keeps the chosen number if it still exists.
+  function fillNumbers(id, max) {
+    const sel = $(id);
     const cur = parseInt(sel.value, 10) || 1;
-    sel.innerHTML = "";
-    for (let i = 1; i <= max; i++) {
-      const o = document.createElement("option");
-      o.value = i; o.textContent = i;
-      sel.appendChild(o);
-    }
+    sel.replaceChildren(...Array.from({ length: max }, (_, i) => new Option(i + 1)));
     sel.value = cur <= max ? cur : 1;
-  }
-  function populateSatSystem(count) {
-    const sel = $("diseqc-sat");
-    const cur = parseInt(sel.value, 10) || 1;
-    sel.innerHTML = "";
-    for (let i = 1; i <= count; i++) {
-      const o = document.createElement("option");
-      o.value = i; o.textContent = i;
-      sel.appendChild(o);
-    }
-    sel.value = cur <= count ? cur : 1;
   }
 
   // === Form ↔ in-memory config ==================================================
@@ -186,10 +165,13 @@
     const sel = $("input-signal");
     sel.value = type;
     sel.disabled = isOff;
-    const group = $("tuner-on");
-    group.dataset.on = isOff ? "0" : "1";
-    group.querySelectorAll("button").forEach((btn) => {
-      const active = btn.dataset.on === group.dataset.on;
+    $("tuner-on").dataset.on = isOff ? "0" : "1";
+    paintJoin("tuner-on", (btn) => btn.dataset.on === $("tuner-on").dataset.on);
+  }
+  // Button join: the active button is filled, the others are outlined.
+  function paintJoin(id, isActive) {
+    $(id).querySelectorAll("button").forEach((btn) => {
+      const active = isActive(btn);
       btn.classList.toggle("btn-outline", !active);
       btn.setAttribute("aria-pressed", String(active));
     });
@@ -198,24 +180,31 @@
   function signalValue() {
     return $("tuner-on").dataset.on === "1" ? signalType() : "off";
   }
-  // Two buttons write the hidden #lnb-voltage (read by readFormConfig).
-  function paintLnbVoltage(value) {
-    $("lnb-voltage").value = value;
-    $("lnb-voltage-join").querySelectorAll("button").forEach((btn) => {
-      const active = btn.dataset.v === value;
-      btn.classList.toggle("btn-outline", !active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
+  // Two buttons (#<id>-join) write a hidden field (#<id>, read by readFormConfig): lnb-voltage, tp-pol.
+  function setJoin(id, value) {
+    $(id).value = value;
+    paintJoin(id + "-join", (btn) => btn.dataset.v === value);
   }
 
-  // Two buttons write the hidden #tp-pol; the chosen one is filled.
-  function paintPol(value) {
-    $("tp-pol").value = value;
-    $("tp-pol-join").querySelectorAll("button").forEach((btn) => {
-      const active = btn.dataset.v === value;
-      btn.classList.toggle("btn-outline", !active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
+  // Shows, hides and locks the fields for the chosen DVB standard, Off / On and switch type. Off
+  // keeps them visible but locked. Changes no value except a select's number that no longer exists.
+  function syncFields() {
+    const type = signalType(), mode = $("lnb-mode").value;
+    const isOff = signalValue() === "off", isSat = type === "DVB-S/S2/S2X";
+    show($("tp-hint"), !isOff && !isSat);
+    ["lof-field", "lnb-mode-field", "lnb-voltage-field", "pls-field", "isi-field"]
+      .forEach((id) => showField($(id), isSat, isOff));
+    showField($("plp-field"), type === "DVB-T/T2", isOff);
+    applyEntryMode(isSat, isOff);
+
+    const satCount = satSystemCountForMode(mode);
+    showField($("diseqc-sat-field"), isSat && satCount > 0, isOff);
+    if (satCount) fillNumbers("diseqc-sat", satCount);
+    showField($("jess-field"), isSat && isScrMode(mode), isOff);
+    if (isScrMode(mode)) fillNumbers("jess-ub", ubCountForMode(mode));
+    // AXING and Sky switches have fixed frequencies.
+    $("jess-freq").readOnly = isAxingMode(mode) || isSkyMode(mode);
+    $("pls-code").disabled = $("pls-mode").value === "None";
   }
 
   function readFormConfig(saved) {
@@ -224,10 +213,7 @@
     const int = (id, key) => window.numberInRange($(id)) ? +$(id).value : saved[key];
     return {
       inputSignal,
-      // Off preserves whatever concrete type the form last knew about
-      // (formLastSignalType, seeded on load/switch); any real type just
-      // records itself as its own "last" value.
-      lastSignalType: inputSignal !== "off" ? inputSignal : formLastSignalType,
+      lastSignalType: signalType(),   // what Off returns to
       lofLow:     int("lof-low", "lofLow"),
       lofHigh:    int("lof-high", "lofHigh"),
       lnbMode:    $("lnb-mode").value,
@@ -251,56 +237,24 @@
 
     paintSignal(cfg.inputSignal !== "off"
       ? cfg.inputSignal : (cfg.lastSignalType || "DVB-S/S2/S2X"), cfg.inputSignal === "off");
-    // Off is a fourth signal value now (not a separate enabled flag). Off no
-    // longer hides the Tuner-settings fieldsets — they stay visible, disabled,
-    // showing the tuner's last concrete signal type (cfg.lastSignalType) so
-    // re-enabling doesn't lose context; paintTuner still blanks the live
-    // signal-monitor panel and shows the Programs panel as a "last scan".
-    formLastSignalType = cfg.lastSignalType || "DVB-S/S2/S2X";
-
     $("lof-low").value     = cfg.lofLow;
     $("lof-high").value    = cfg.lofHigh;
     $("lnb-mode").value    = cfg.lnbMode;
-    paintLnbVoltage(cfg.lnbVoltage);
+    setJoin("lnb-voltage", cfg.lnbVoltage);
     $("tp-freq").value     = cfg.freq;
-    paintPol(cfg.pol);
+    setJoin("tp-pol", cfg.pol);
     formSat = cfg.sat || "";
     $("pls-mode").value    = cfg.plsMode;
     $("pls-code").value    = cfg.plsCode;
-    $("pls-code").disabled = cfg.plsMode === "None";
     $("tp-isi").value      = cfg.isi;
     $("tp-plp").value      = cfg.plp != null ? cfg.plp : 0;
 
-    const isOff = cfg.inputSignal === "off";
-    const effectiveType = isOff ? formLastSignalType : cfg.inputSignal;
-    const isSat = effectiveType === "DVB-S/S2/S2X";
-    const isTer = effectiveType === "DVB-T/T2";
-    // Transponder/channel parameters hint switches by input signal; off keeps
-    // Frequency visible (disabled) but hides the hint text itself — nothing
-    // pending to scan for a disabled tuner.
-    show($("tp-hint"), !isOff && !isSat);
-    // Toggle conditional field groups without triggering mark()
-    showField($("lof-field"),         isSat, isOff);
-    showField($("lnb-mode-field"),    isSat, isOff);
-    showField($("lnb-voltage-field"), isSat, isOff);
-    showField($("pls-field"),         isSat, isOff);
-    showField($("isi-field"),         isSat, isOff);
-    showField($("plp-field"),         isTer, isOff);
-    applyEntryMode(isSat, isOff);
-
-    const satCount = satSystemCountForMode(cfg.lnbMode);
-    showField($("diseqc-sat-field"), isSat && satCount > 0, isOff);
-    if (satCount) {
-      populateSatSystem(satCount);
-      $("diseqc-sat").value = cfg.diseqcSat;
-    }
-    const jessVisible = isSat && isScrMode(cfg.lnbMode);
-    showField($("jess-field"), jessVisible, isOff);
-    if (jessVisible) {
-      populateUb(ubCountForMode(cfg.lnbMode));
+    // First the options for the switch type, then the values.
+    syncFields();
+    if (satSystemCountForMode(cfg.lnbMode)) $("diseqc-sat").value = cfg.diseqcSat;
+    if (isScrMode(cfg.lnbMode)) {
       $("jess-ub").value = cfg.jessUb;
       $("jess-freq").value = cfg.jessFreq;
-      $("jess-freq").readOnly = isAxingMode(cfg.lnbMode) || isSkyMode(cfg.lnbMode);
     }
 
     // Refresh frequency range + validation for the loaded input type.
@@ -599,62 +553,17 @@
   }
 
   // === Form event handlers =======================================================
-  // Handles both the type/off switch (was onInputType) and the former
-  // onTunerEnabled — Off is a fourth signal value now, not a separate enabled
-  // flag. Off keeps every fieldset visible (disabled) instead of hiding it,
-  // using formLastSignalType (the last concrete type picked in this form
-  // session) to decide isSat/isTer; only the hint text hides outright.
+  // Off / On or another DVB standard; the values of the fields stay.
   function onInputSignal() {
-    const isOff = signalValue() === "off";
-    paintSignal(signalType(), isOff);
-    formLastSignalType = signalType();
-    const effectiveType = formLastSignalType;
-    const isSat = effectiveType === "DVB-S/S2/S2X";
-    const isTer = effectiveType === "DVB-T/T2";
+    paintSignal(signalType(), signalValue() === "off");
     validateFreq();
-    show($("tp-hint"), !isOff && !isSat);
-    showField($("lof-field"),         isSat, isOff);
-    showField($("lnb-mode-field"),    isSat, isOff);
-    showField($("lnb-voltage-field"), isSat, isOff);
-    showField($("pls-field"),         isSat, isOff);
-    showField($("isi-field"),         isSat, isOff);
-    showField($("plp-field"),         isTer, isOff);
-    applyEntryMode(isSat, isOff);
-    if (!isSat) {
-      showField($("diseqc-sat-field"), false, false);
-      showField($("jess-field"),       false, false);
-    } else if (!isOff) {
-      // Live, real selection — recompute via the normal lnb-mode handler
-      // (populates dropdowns + the jess-freq formula). It only toggles
-      // `hidden`, so clear any stale `disabled` left over from a prior off
-      // state explicitly.
-      onLnbMode();
-      const dEl = $("diseqc-sat-field"); if (dEl) dEl.disabled = false;
-      const jEl = $("jess-field");       if (jEl) jEl.disabled = false;
-    } else {
-      // Off, last type was satellite — mirror loadTunerToForm: show the
-      // LNB-cascade fields disabled with their stored values, no live
-      // formula recompute (nothing changed, just re-displaying).
-      const satCount = satSystemCountForMode($("lnb-mode").value);
-      showField($("diseqc-sat-field"), satCount > 0, true);
-      if (satCount) populateSatSystem(satCount);
-      const jessVisible = isScrMode($("lnb-mode").value);
-      showField($("jess-field"), jessVisible, true);
-      if (jessVisible) populateUb(ubCountForMode($("lnb-mode").value));
-    }
+    syncFields();
+    if ($("jess-freq").readOnly) onJessUb();   // fixed by the UB; an own frequency stays
     mark();
   }
   function onLnbMode() {
-    const v = $("lnb-mode").value;
-    const satCount = satSystemCountForMode(v);
-    show($("diseqc-sat-field"), satCount > 0);
-    if (satCount) populateSatSystem(satCount);
-    const jessVisible = isScrMode(v);
-    show($("jess-field"), jessVisible);
-    if (jessVisible) {
-      populateUb(ubCountForMode(v));
-      onJessUb();
-    }
+    syncFields();
+    if (isScrMode($("lnb-mode").value)) onJessUb();
     mark();
   }
   function onJessUb() {
@@ -664,20 +573,14 @@
     if (isAxingMode(mode)) {
       // AXING variants derive freq from UB index via 975 + (UB-1)*50 MHz
       freq.value = 975 + (ub - 1) * 50;
-      freq.readOnly = true;
     } else if (isSkyMode(mode)) {
       freq.value = SKY_ITALIA_UB_FREQ[ub - 1] || 0;
-      freq.readOnly = true;
     } else {
       // unicable-custom: Inverto's default table pre-fills the value but
       // stays editable — other multiswitches may use a different mapping.
       freq.value = INVERTO_UB_FREQ[ub - 1] || freq.value;
-      freq.readOnly = false;
     }
     mark();
-  }
-  function onPlsMode() {
-    $("pls-code").disabled = $("pls-mode").value === "None";
   }
 
   // === SAT-DB ====================================================================
@@ -819,7 +722,7 @@
     const pol = parts[2].toUpperCase();
 
     $("tp-freq").value = freq;
-    paintPol(pol === "V" ? "V" : "H");
+    setJoin("tp-pol", pol === "V" ? "V" : "H");
     formSat = parts[0];
     // Programmatic .value assignment doesn't fire the input event, so the
     // validator wired to it (validateFreq) doesn't auto-reevaluate. Drive
@@ -1290,14 +1193,14 @@
     $("lnb-voltage-join").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-v]");
       if (!btn || btn.dataset.v === $("lnb-voltage").value) return;
-      paintLnbVoltage(btn.dataset.v);
+      setJoin("lnb-voltage", btn.dataset.v);
       mark();
     });
 
     $("tp-pol-join").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-v]");
       if (!btn || btn.dataset.v === $("tp-pol").value) return;
-      paintPol(btn.dataset.v);
+      setJoin("tp-pol", btn.dataset.v);
       formSat = "";
       mark();
     });
@@ -1325,7 +1228,7 @@
     });
     $("lnb-mode").addEventListener("change", onLnbMode);
     $("jess-ub").addEventListener("change", onJessUb);
-    $("pls-mode").addEventListener("change", () => { onPlsMode(); mark(); });
+    $("pls-mode").addEventListener("change", () => { syncFields(); mark(); });
 
     // SAT-DB search field select
     $("satdb-mode").value = satdbMode;

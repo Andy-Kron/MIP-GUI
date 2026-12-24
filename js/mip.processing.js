@@ -1008,7 +1008,7 @@
   window.filterTuner = function (n) {
     const next = +n || 0;
     // Remux: a program only fits its own tuner's modulator, so a selection from another tuner is dropped.
-    if (next !== currentFilter && !crossMultiplexFor(heFilter || HID)) { clearSelection(); lastPick = null; }
+    if (next !== currentFilter && !crossMultiplexFor(heFilter || HID)) { clearSelection(); picker.reset(); }
     currentFilter = next;
     renderTable();
   };
@@ -1021,16 +1021,12 @@
   const selection = new Set();
   const selKey = (tN, sid) => "T" + tN + "_" + sid;
   const isSelected = (tN, sid) => selection.has(selKey(tN, sid));
-  function toggleSel(tN, sid) {
-    const k = selKey(tN, sid);
-    if (selection.has(k)) selection.delete(k); else selection.add(k);
-  }
   function clearSelection() { selection.clear(); }
   // The whole selection as {tN, sid}, also rows a filter hides (e.g. picked on tuner 1, filter now on tuner 2).
   function selectedRows() {
     return [...selection].map((k) => { const i = k.indexOf("_"); return { tN: +k.slice(1, i), sid: +k.slice(i + 1) }; });
   }
-  let lastPick = null;   // {tN, sid} anchor for shift-range
+  const picker = window.rowPicker(selection, () => progRows().filter((x) => !isRoutedTuner(x.t)).map((x) => selKey(x.t, x.svc.id)));
 
   // Tuner mode (MPTS): "default" = programs are assigned one by one; "all" (Include all) = every program goes to the
   // tuner's own modulator, tables are rebuilt; "transmod" (Transmodulator) = the whole stream goes there unchanged.
@@ -1039,24 +1035,10 @@
   const isRoutedMux = (he, m) => tunerModeOf(he, m) !== "default";
   const isFrozenTuner = (tN) => tunerModeOf(hidOf(tN), numOf(tN)) === "transmod";
 
-  // Flat {tN,sid} list of the filtered rows in table order — shift-range,
-  // select-all and selection actions.
-  function filteredRowOrder() { return progRows().map((x) => ({ tN: x.t, sid: x.svc.id })); }
-
-  function selectRange(tN, sid) {
-    const order = filteredRowOrder();
-    const a = order.findIndex((r) => lastPick && r.tN === lastPick.tN && r.sid === lastPick.sid);
-    const b = order.findIndex((r) => r.tN === tN && r.sid === sid);
-    if (a < 0 || b < 0) { toggleSel(tN, sid); return; }
-    const lo = Math.min(a, b), hi = Math.max(a, b);
-    for (let i = lo; i <= hi; i++) if (!isRoutedTuner(order[i].tN)) selection.add(selKey(order[i].tN, order[i].sid));
-  }
-
   // Row pick. Shift-click extends a range over the visible order.
   window.pickRow = function (tN, sid, ev) {
     if (isRoutedTuner(tN)) return;
-    if (ev && ev.shiftKey && lastPick) selectRange(tN, sid);
-    else { toggleSel(tN, sid); lastPick = { tN, sid }; }
+    picker.pick(selKey(tN, sid), ev);
     renderTable();
     refreshActionBar();
   };
