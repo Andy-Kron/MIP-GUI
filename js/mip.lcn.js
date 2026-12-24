@@ -876,7 +876,7 @@ window.initLcnTab = function (ctx) {
     const counts = lcnStatusCounts();
     let h = "";
     if (MULTI) h += filterRow(t("Device"), lcnDeviceGrid(), "flex flex-col gap-2 w-full max-w-72");
-    h += filterRow(t("LCN"), '<div class="basis-full">' +
+    h += filterRow(t("LCN"), '<div class="max-lg:basis-full lg:me-1">' +
       filterJoin("lcnFilterLcnStatus", lcnLcnFilter, ["all", "with", "without"].map((v) => [v, t(lcnStateLabel(v))])) + "</div>" +
       [["duplicates", counts.dup], ["external", counts.external], ["unassigned", counts.unassigned], ["gone", counts.gone]].map(([v, n]) => {
         const on = lcnLcnFilter === v;
