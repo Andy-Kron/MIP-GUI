@@ -151,8 +151,10 @@
 
   // Typing redraws once it pauses: a full redraw takes long with many programs.
   let searchTimer = null;
+  let searchText = "";   // as typed, for the box in the table head
   window.setNameSearch = function (v) {
-    nameSearch = (v || "").toLowerCase();
+    searchText = v || "";
+    nameSearch = searchText.toLowerCase();
     // Soft warning fill on the search box while it holds a query.
     const box = document.getElementById("tsp-ab-search");
     const label = box && box.closest(".input");
@@ -536,9 +538,22 @@
   };
 
   // Name sorts in SPTS only.
-  function sortTh(col, cls, label) {
-    if (TSTYPE === "mpts") return `<th class="${cls}">${label}</th>`;
-    return `<th class="th-sort ${cls}" onclick="sortSvc('${col}')"><span class="inline-flex items-center gap-1">${label}${window.sortIndicator(svcSort, col)}</span></th>`;
+  function sortTh(col, cls, label, extra = "") {
+    const wrap = (title) => `<span class="flex items-center gap-4">${title}${extra}</span>`;
+    if (TSTYPE === "mpts") return `<th class="${cls}">${wrap(label)}</th>`;
+    return `<th class="th-sort ${cls}" onclick="sortSvc('${col}')">${wrap(`<span class="inline-flex items-center gap-1">${label}${window.sortIndicator(svcSort, col)}</span>`)}</th>`;
+  }
+
+  // Program search, part of the name column's head from md. renderMgrid() patches the head in
+  // place, so the input keeps focus and cursor while typing.
+  function searchBoxHtml() {
+    return `<label class="input input-sm max-md:hidden w-64 font-normal${searchText ? " tsp-search-active" : ""}" onclick="event.stopPropagation()">
+        <span class="ico ico-search ico-16 text-base-content/60"></span>
+        <input type="text" id="tsp-ab-search" placeholder="${t("Search program…")}" aria-label="${t("Search program…")}" value="${escapeHtml(searchText)}" oninput="setNameSearch(this.value)">
+        <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2" onclick="clearNameSearch()" aria-label="${t("Clear")}" title="${t("Clear")}" tabindex="-1">
+          <span class="ico ico-close ico-16 text-base-content/60"></span>
+        </button>
+      </label>`;
   }
 
   function renderMgridHead() {
@@ -547,7 +562,7 @@
       ${MULTI ? `<th class="${COL_SM}">${t("Device")}</th>` : ""}
       <th class="${COL_SM}">${t("Tuner")}</th>
       ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
-      ${sortTh("name", "", t("Program name"))}
+      ${sortTh("name", "", t("Program name"), searchBoxHtml())}
       <th class="${COL_XL}">${t("Type")}</th>
       <th class="${COL_XL}">${t("Encrypt")}</th>
       <th class="${COL_SM}" title="${escapeHtml(t("Descrambling via CI slot"))}">${t("CAM")}</th>
@@ -690,9 +705,9 @@
     paintModeBar();
     paintModalGrid("tsp-tunerbar", tspTunerChips());
     if (!window.mountFilterButton({
-      searchId: "tsp-ab-search", modalId: "tsp-filter-modal", activeCount: tspFilters.count(), textFrom: "sm",
+      searchId: "tsp-bar-start", modalId: "tsp-filter-modal", activeCount: tspFilters.count(), textFrom: "sm",
     })) return;
-    const searchLabel = document.getElementById("tsp-ab-search").closest("label");
+    const searchLabel = document.getElementById("tsp-bar-start");
     // Same thresholds as LCN (the two bars switch together).
     const bp = MULTI ? BAR_BP[66] : BAR_BP[58];
     searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
@@ -740,7 +755,7 @@
     ids: { row: "tsp-chiprow", list: "tsp-chiplist", count: "tsp-chip-count", modalTotal: "tsp-fm-total" },
     filters: [
       { kind: "search", chip: () => nameSearch && '"' + nameSearch + '"', clear: () => {
-        nameSearch = "";
+        nameSearch = searchText = "";
         const el = document.getElementById("tsp-ab-search");
         if (el) { el.value = ""; el.closest(".input")?.classList.remove("tsp-search-active"); }
       } },
