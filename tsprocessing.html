@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=5.03.30"></script>
-  <script src="./js/theme-init.js?v=5.03.30"></script>
+  <script src="./js/mip.init.js?v=5.03.33"></script>
+  <script src="./js/theme-init.js?v=5.03.33"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.30">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.30">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.33">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.33">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -82,63 +82,6 @@
 
     <!-- Services ================================================================== -->
     <section data-sec="services" class="max-w-screen-xl mx-auto">
-      <!-- Filter modal (Programs tab): replaces the Tuner/Type/Scrambled/
-           Output-or-Selection selects with one grouped picker. No Apply/
-           Cancel — every control fires immediately via onchange/onclick,
-           "Close" just closes. Controls are kept in sync by
-           syncTspFilterModal() (mip.processing.js). Twin of
-           #ov-lcn-filter-modal. -->
-      <dialog id="tsp-filter-modal" class="modal">
-        <div class="modal-box max-w-lg">
-          <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
-          <div class="flex flex-col gap-4">
-            <div id="tsp-fm-he-wrap" class="hidden">
-              <div class="fieldset-legend mb-1" aria-hidden="true" data-i18n="Device">Device</div>
-              <div id="tsp-fm-he" class="flex flex-col gap-2" role="group" aria-label="Device" data-i18n-aria-label="Device"></div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" data-i18n="Type">Type</div>
-              <div id="tsp-fm-type" class="join w-full">
-                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-type="all"
-                        onclick="filterType('all')" data-i18n="All">All</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-type="TV"
-                        onclick="filterType('TV')" data-i18n="TV">TV</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-type="Radio"
-                        onclick="filterType('Radio')" data-i18n="Radio">Radio</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-type="Data"
-                        onclick="filterType('Data')" data-i18n="Data">Data</button>
-              </div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" data-i18n="Scrambled">Scrambled</div>
-              <div id="tsp-fm-crypt" class="join w-full">
-                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-crypt="all"
-                        onclick="filterCrypt('all')" data-i18n="All">All</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-crypt="FTA"
-                        onclick="filterCrypt('FTA')" data-i18n="FTA">FTA</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-crypt="CA"
-                        onclick="filterCrypt('CA')" data-i18n="CA">CA</button>
-              </div>
-            </div>
-            <div id="tsp-fm-cam-wrap" class="hidden">
-              <div class="fieldset-legend mb-1" data-i18n="CAM">CAM</div>
-              <div id="tsp-fm-cam"></div>
-            </div>
-            <!-- Mode-dependent 4th block — filled by syncTspFilterModal():
-                 MPTS gets an Output <select> (All/Unassigned/M1…M16), SPTS a
-                 3-button Selection join (All/Active only/Not active). -->
-            <div id="tsp-fm-fourth"></div>
-          </div>
-          <div class="modal-action justify-between items-center">
-            <span id="tsp-fm-total" class="text-sm text-base-content/70"></span>
-            <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-sm" data-i18n="Close">Close</button>
-            </form>
-          </div>
-        </div>
-        <form method="dialog" class="modal-backdrop"><button>close</button></form>
-      </dialog>
-
       <!-- MPTS assignment popover (MPTS mode only): singleton, created and
            appended to <body> at init by ensureMptsAssignPopover() in
            mip.processing.js (not declared here — popover="auto", positioned
@@ -157,29 +100,24 @@
         <section class="@container min-w-0 lg:flex-1">
           <div class="flex flex-col">
 
-            <!-- Tuner filter chips (All + one per tuner), painted by renderTspFilterBar(). -->
-            <div id="tsp-tunerbar" class="px-4 py-3 border-b border-divider"></div>
-
-            <!-- Toolbar = filter row of the table card. renderTspFilterBar() inserts the Filter button and
-                 the filters after #tsp-bar-start; the program search sits in the table head. -->
-            <div id="tsp-toolbar" class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider">
-              <label id="tsp-bar-start" class="hidden"></label>
-            </div>
-
-
-            <!-- Chip row: one badge per active filter + "Reset all" + the
-                 "{visible} of {total}" counter. Hidden entirely while no filter is
-                 active — twin of #ov-lcn-chiprow (S21: display utility on the INNER
-                 div, never on the element carrying [hidden]). -->
-            <div id="tsp-chiprow" hidden>
-              <div class="flex flex-wrap items-center gap-2 px-4 py-1 border-b border-divider bg-info/10">
-                <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
-                <span id="tsp-chiplist" class="flex flex-wrap items-center gap-2"></span>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="resetTsFilters()"
-                        data-i18n="Reset all">Reset all</button>
-                <span id="tsp-chip-count" class="ms-auto badge badge-soft badge-info tabular-nums empty:hidden"></span>
+            <!-- Filter row: button + active chips + "{visible} of {total}". The panel below holds all
+                 filters, painted by renderTspFilterBar(). (S21: no display utility on #tsp-chiprow.) -->
+            <div class="flex flex-wrap items-start gap-2 px-4 py-3 border-b border-divider">
+              <button type="button" id="tsp-filter-btn" class="btn btn-sm" aria-expanded="false" aria-controls="tsp-filterpanel" onclick="toggleTspFilters()">
+                <span data-funnel class="ico ico-filter ico-16"></span>
+                <span data-i18n="Filter">Filter</span>
+                <span data-chevron class="ico ico-chevron-down ico-16"></span>
+              </button>
+              <div id="tsp-chiprow" class="flex-1 min-w-0" hidden>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="tsp-chiplist" class="flex flex-wrap items-center gap-2"></span>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="resetTsFilters()"
+                          data-i18n="Reset all">Reset all</button>
+                  <span id="tsp-chip-count" class="ms-auto badge badge-soft badge-info tabular-nums empty:hidden"></span>
+                </div>
               </div>
             </div>
+            <div id="tsp-filterpanel" class="hidden grid grid-cols-1 sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-y-3 px-4 py-3 border-b border-divider"></div>
 
             <!-- (De)select all visible rows. MPTS: Unassign, "Assign T >> M" and the panel button. -->
             <div id="tsp-selbar" class="hidden flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
@@ -695,7 +633,7 @@
           <!-- Toolbar = first row of the table panel: Filter button and filters (inserted after
                #ov-lcn-bar-start by renderLcnFilterBar()) · Options · total counter. The program search
                sits in the table head. -->
-          <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider">
+          <div class="flex flex-wrap items-start gap-2 px-4 py-3 border-b border-divider">
             <label id="ov-lcn-bar-start" class="hidden"></label>
             <button type="button" id="ov-lcn-gear-btn" class="btn btn-sm btn-square ms-auto"
                     onclick="document.getElementById('ov-lcn-gear-modal').showModal()"
@@ -791,15 +729,15 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.version.js?v=5.03.30" defer></script>
-  <script src="./js/mip.mock.js?v=5.03.30" defer></script>
-  <script src="./js/mip.config.js?v=5.03.30" defer></script>
-  <script src="./js/mip.shell.js?v=5.03.30" defer></script>
-  <script src="./js/theme-switcher.js?v=5.03.30" defer></script>
-  <script src="./js/axing.js?v=5.03.30" defer></script>
+  <script src="./js/mip.version.js?v=5.03.33" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.33" defer></script>
+  <script src="./js/mip.config.js?v=5.03.33" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.33" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.33" defer></script>
+  <script src="./js/axing.js?v=5.03.33" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
-  <script src="./js/sortable.min.js?v=5.03.30" defer></script>
-  <script src="./js/mip.lcn.js?v=5.03.30" defer></script>
-  <script src="./js/mip.processing.js?v=5.03.30" defer></script>
+  <script src="./js/sortable.min.js?v=5.03.33" defer></script>
+  <script src="./js/mip.lcn.js?v=5.03.33" defer></script>
+  <script src="./js/mip.processing.js?v=5.03.33" defer></script>
 </body>
 </html>

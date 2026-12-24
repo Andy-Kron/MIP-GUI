@@ -415,11 +415,9 @@
   };
 
   // === SPTS filter bar ================================================
-  // Type/Output-mode/Destination-status, mirrors TS-Processing's
-  // Programs-tab filter (mip.processing.js renderTspFilterBar/
-  // syncTspFilterModal, tspFilters) — same button+modal+chip-row shape,
-  // Encryption swapped for Output mode (not relevant on this page) and the
-  // 4th block repurposed as a destination-status filter.
+  // Type/Output-mode/Destination-status: toolbar, Filter button + modal and chip row (like the LCN tab).
+  // Encryption is swapped for Output mode (not relevant on this page) and the 4th block is a
+  // destination-status filter.
   window.ovFilterType = function (v) { ovTypeFilter = v || "all"; render(); };
   window.ovFilterMode = function (v) {
     ovModeFilter = v || "all";

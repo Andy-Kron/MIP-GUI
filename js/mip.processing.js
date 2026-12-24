@@ -686,64 +686,33 @@
     }
   }
 
-  // Filter bar — same pattern as the LCN tab (renderLcnFilterBar): the toolbar is always shown; while the
-  // table card is wide enough (container query, BAR_BP) it holds all filter controls, below that the Filter
-  // button (badge = active-filter count) right after the search opens the modal. data-qfilter marks the button
-  // for removal on the next render (no wrapper element — a display:contents wrapper here hits the
-  // flex-wrap/Chromium bug, see the HTML comment). Also keeps the filter modal's controls and the chip row
-  // in sync — all three share one active-filter state, refreshed together on every render.
+  // Filter row: the Filter button opens a panel with every filter inside the card (no modal, no popover),
+  // closed until asked for. Active filters stay visible as chips next to the button.
+  let filtersOpen = false;
+  window.toggleTspFilters = function () { filtersOpen = !filtersOpen; renderTspFilterBar(); };
   function renderTspFilterBar() {
     paintModeBar();
-    paintModalGrid("tsp-tunerbar", tspTunerChips());
-    if (!window.mountFilterButton({
-      searchId: "tsp-bar-start", modalId: "tsp-filter-modal", activeCount: tspFilters.count(), textFrom: "sm",
-    })) return;
-    const searchLabel = document.getElementById("tsp-bar-start");
-    // Same thresholds as LCN (the two bars switch together).
-    const bp = MULTI ? BAR_BP[66] : BAR_BP[58];
-    searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
-    renderTspToolbarSelects(searchLabel, bp);
-    syncTspFilterModal();
+    const btn = document.getElementById("tsp-filter-btn");
+    const panel = document.getElementById("tsp-filterpanel");
+    if (!btn || !panel) return;
+    const on = tspFilters.count() > 0;
+    btn.classList.toggle("btn-info", on);
+    btn.setAttribute("aria-expanded", String(filtersOpen));
+    btn.querySelector("[data-funnel]").className = "ico " + (on ? "ico-filter-solid" : "ico-filter") + " ico-16";
+    btn.querySelector("[data-chevron]").classList.toggle("rotate-180", filtersOpen);
+    panel.classList.toggle("hidden", !filtersOpen);
+    paintFilterPanel(panel);
     tspFilters.renderChips();
   }
 
-  // Toolbar filters of Programs and LCN (shared with Output, see mip.shell.js).
-  const { BAR_BP, barOpt, barHead, renderBarFilters } = window.barFilters;
+  // Shared with the LCN tab (see mip.shell.js).
+  const { BAR_BP, renderBarFilters } = window.barFilters;
 
-  function renderTspToolbarSelects(searchLabel, bp) {
-    const mpts = TSTYPE === "mpts";
-    const defs = [];
-    if (MULTI) {
-      const shown = tspShownDevice();
-      defs.push({ col: "he", name: t("Device"), cls: "w-26", active: heFilter !== 0,
-        label: shown ? window.headendTag(shown) : t("Device"),
-        grid: '<div class="flex flex-col gap-2 w-72">' + tspDeviceGrid() + "</div>" });
-    }
-    if (mpts) {
-      const out = outputFilter === "all" ? "M" : outputFilter === "unassigned" ? t("Unassigned")
-        : outputFilter === "assigned" ? t("Assigned") : "M" + outputFilter;
-      defs.push({ col: "out", name: t("MPTS"), cls: "w-40", hideBar: "max-sm:hidden", active: outputFilter !== "all", label: out,
-        grid: tspOutputGrid("grid-cols-4 w-44") });
-    } else {
-      defs.push({ col: "sel", name: t("Selection"), cls: "w-40", hideBar: "max-sm:hidden", handler: "filterSelection", value: rowFilter, active: rowFilter !== "all",
-        opts: barOpt("all", t("Selection")) + barOpt("active", t("Selected")) + barOpt("inactive", t("Not selected")) });
-    }
-    defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "filterType", value: typeFilter });
-    defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "filterCrypt", value: cryptFilter });
-    if (tspMaxCi()) {
-      const cam = camFilter === "all" ? t("CAM") : camFilter === "any" ? t("With CI")
-        : camFilter === "none" ? t("Without CI") : "CI " + camFilter;
-      defs.push({ col: "cam", name: t("CAM"), cls: "w-26", active: camFilter !== "all", label: cam,
-        tip: t("Descrambling via CI slot"), grid: tspCamGrid("grid-cols-3 w-44") });
-    }
-    renderBarFilters(searchLabel, defs, bp);
-  }
-
-  // Programs-tab filters: count (Filter button badge), chip row, clear one, "Reset all".
+  // Programs-tab filters: count, chip row, clear one, "Reset all".
   const tspFilters = window.filterSet({
     clearFn: "tspClearFilter",
     after: () => renderTable(),
-    ids: { row: "tsp-chiprow", list: "tsp-chiplist", count: "tsp-chip-count", modalTotal: "tsp-fm-total" },
+    ids: { row: "tsp-chiprow", list: "tsp-chiplist", count: "tsp-chip-count" },
     filters: [
       { kind: "search", chip: () => nameSearch && '"' + nameSearch + '"', clear: () => {
         nameSearch = searchText = "";
@@ -764,13 +733,8 @@
   });
   window.resetTsFilters = tspFilters.reset;
 
-  // Syncs the filter modal's controls (Tuner select, Type/Encryption join
-  // buttons, mode-dependent 4th block) to the current filter state. The
-  // modal has no Apply/Cancel — it's pure reflection of the same state the
-  // filter bar/chip row read, refreshed on every render.
-  // Device filter, shared by the toolbar popover and the filter modal. With mixed
-  // output types every headend is offered and the buttons name the type (another
-  // type means another table, see filterHeadend).
+  // Device filter. With mixed output types every headend is offered and the buttons name the type
+  // (another type means another table, see filterHeadend).
   const tspMixed = () => LIST_HES.length < HEADENDS.length;
   // The device the table is narrowed to, 0 = all.
   const tspShownDevice = () => heFilter || (tspMixed() && LIST_HES.length === 1 ? LIST_HES[0] : 0);
@@ -787,39 +751,61 @@
   }
   // CI slots to offer (largest headend); 0 = no CAM hardware, the CAM filter is hidden.
   const tspMaxCi = () => Math.max(...HEADENDS.map(MipConfig.ciSlots));
-  // Number filters as button grids: in the toolbar's popover and in the filter modal.
+  // One toggle button of the filter panel; data-k finds it again after a redraw.
   const gridBtn = (handler, value, label, on, span = "") =>
-    `<button type="button" class="btn btn-sm px-0 ${on ? "btn-info" : ""} ${span}" data-v="${value}" aria-pressed="${on}" onclick="${handler}('${value}')">${label}</button>`;
-  // Tuner filter as its own row above the toolbar: a select-look popover button below sm, from sm on chips — first line
-  // "Tuner" + "All", below it groups of 8 (equal chip width in each, ~3rem min): side by side if both fit, else one group per row.
-  function tspTunerChips() {
+    `<button type="button" class="btn btn-sm px-0 ${on ? "btn-info" : ""} ${span}" data-k="${handler}:${value}" data-v="${value}" aria-pressed="${on}" onclick="${handler}('${value}')">${label}</button>`;
+  // Numbered buttons (tuners, modulators) in groups of 8 with equal width: side by side if both
+  // groups fit, else one group per row.
+  function groupsOf8(count, button) {
+    let h = "";
+    for (let from = 1; from <= count; from += 8) {
+      let g = "";
+      for (let i = from; i < from + 8 && i <= count; i++) g += button(i);
+      h += `<div class="flex gap-1 grow shrink basis-[26rem]">${g}</div>`;
+    }
+    return h;
+  }
+  function tspTunerButtons() {
     const tuners = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
-    const chip = (v, label, extra = "") => gridBtn("filterTuner", v, label, currentFilter === v, "flex-1 min-w-0" + extra);
     // A tuner outside Default mode carries an info pip on the top-right corner of its
-    // chip and of its modulator tile; the base-100 ring keeps it visible on btn-info.
+    // button and of its modulator tile; the base-100 ring keeps it visible on btn-info.
     const modePip = '<span class="pip pip-info absolute -top-1 -end-1 ring-2 ring-base-100" title="' + t("Tuner mode") + '"></span>';
     const anyRouted = (i) => TSTYPE === "mpts" && (heFilter ? [heFilter] : LIST_HES).some((h) => tunerModeOf(h, i) !== "default");
-    const tChip = (i) => anyRouted(i) ? chip(i, "T" + i + modePip, " relative") : chip(i, "T" + i);
-    let groups = "";
-    for (let from = 1; from <= tuners; from += 8) {
-      let g = "";
-      for (let i = from; i < from + 8 && i <= tuners; i++) g += tChip(i);
-      groups += `<div class="flex gap-1 grow shrink basis-[26rem]">${g}</div>`;
-    }
-    let pop = gridBtn("filterTuner", 0, t("All tuners"), currentFilter === 0, "col-span-full");
-    for (let i = 1; i <= tuners; i++) pop += gridBtn("filterTuner", i, i, currentFilter === i);
-    const label = currentFilter ? t("Tuner") + " " + currentFilter : t("Tuner");
-    // Row 1: tuner label + "All" (from sm; below, the popover button); row 2: the chips.
-    return `<div class="flex items-center gap-1">` +
-      `<button type="button" class="select select-sm w-26 sm:hidden${currentFilter ? " select-info" : ""}" popovertarget="tsp-pop-tunerbar"` +
-      ` style="anchor-name:--tsp-pop-tunerbar" aria-haspopup="menu" title="${t("Tuner")}">${label}</button>` +
-      `<div popover id="tsp-pop-tunerbar" class="dropdown menu shadow-xl bg-base-100 rounded-box p-4" style="position-anchor:--tsp-pop-tunerbar">` +
-      `<div class="grid gap-2 grid-cols-4 w-44">${pop}</div></div>` +
-      `<span class="hidden sm:inline pe-1 text-sm text-base-content/70">${t("Tuner")}</span>` +
-      gridBtn("filterTuner", 0, t("All"), currentFilter === 0, "hidden sm:inline-flex").replace("px-0 ", "") +
-      `</div>` +
-      `<div class="hidden sm:flex flex-wrap gap-1 mt-2" role="group" aria-label="${t("Tuner")}">${groups}</div>`;
+    return '<div class="flex gap-1">' + gridBtn("filterTuner", 0, t("All"), currentFilter === 0, "px-3!") + "</div>" +
+      groupsOf8(tuners, (i) => gridBtn("filterTuner", i, "T" + i + (anyRouted(i) ? modePip : ""), currentFilter === i,
+        "flex-1 min-w-0" + (anyRouted(i) ? " relative" : "")));
   }
+
+  // The panel's rows: caption + controls. A click on a pressed Type, Encrypt, CAM or Selection button clears it.
+  function paintFilterPanel(panel) {
+    if (!filtersOpen) { panel.innerHTML = ""; return; }
+    const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.k?.split(":") : null;
+    const row = (name, html, cls = "flex flex-wrap gap-1") =>
+      `<span class="text-sm text-base-content/70 sm:pt-1.5 max-sm:mt-2">${name}</span>` +
+      `<div class="${cls}" role="group" aria-label="${name}">${html}</div>`;
+    const join = (handler, current, values) => '<div class="join">' + values.map(([v, label]) =>
+      `<button type="button" class="btn btn-sm join-item${current === v ? " btn-info" : ""}" data-k="${handler}:${v}"` +
+      ` aria-pressed="${current === v}" onclick="${handler}('${current === v ? "all" : v}')">${escapeHtml(label)}</button>`).join("") + "</div>";
+    let h = "";
+    if (MULTI) h += row(t("Device"), tspDeviceGrid(), "flex flex-col gap-2 w-full max-w-72");
+    h += row(t("Tuner"), tspTunerButtons());
+    if (TSTYPE === "mpts") h += row(t("MPTS"), tspOutputButtons());
+    else h += row(t("Selection"), join("filterSelection", rowFilter, [["active", t("Selected")], ["inactive", t("Not selected")]]));
+    h += row(t("Type"), join("filterType", typeFilter, ["TV", "Radio", "Data"].map((v) => [v, t(v)])));
+    h += row(t("Encrypt"), join("filterCrypt", cryptFilter, ["FTA", "CA"].map((v) => [v, t(v)])));
+    if (tspMaxCi()) {
+      const slots = [["any", t("With CI")], ["none", t("Without CI")]];
+      for (let i = 1; i <= tspMaxCi(); i++) slots.push([String(i), "CI " + i]);
+      h += row(t("CAM"), slots.map(([v, label]) => {
+        const on = String(camFilter) === v;
+        return `<button type="button" class="btn btn-sm${on ? " btn-info" : ""}" data-k="filterCam:${v}" aria-pressed="${on}"` +
+          ` onclick="filterCam('${on ? "all" : v}')">${escapeHtml(label)}</button>`;
+      }).join(""));
+    }
+    panel.innerHTML = h;
+    if (focused) panel.querySelector(`[data-k="${focused.join(":")}"]`)?.focus({ preventScroll: true });
+  }
+
   // Processing mode per tuner, in its own collapse card above the tabs (MPTS only): "T1 | Default | Include all | Transmodulator".
   // Include all = every program goes to the tuner's own modulator, tables are rebuilt.
   // Transmodulator = the whole transport stream (SDT, EIT, PIDs, SSU) goes unchanged to the tuner's own modulator.
@@ -918,28 +904,19 @@
     }
   }
 
-  function tspCamGrid(cols) {
-    const btn = (v, label, span) => gridBtn("filterCam", v, label, String(camFilter) === String(v), span);
-    let h = btn("all", t("All"), "col-span-full") + btn("any", t("With CI"), "col-span-full") +
-      btn("none", t("Without CI"), "col-span-full");
-    for (let i = 1; i <= tspMaxCi(); i++) h += btn(i, "CI " + i);
-    return `<div class="grid gap-2 ${cols}">${h}</div>`;
-  }
   // Modulators keep their colour, as in the assign popover.
-  function tspOutputGrid(cols) {
+  function tspOutputButtons() {
     const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
     const is = (v) => String(outputFilter) === String(v);
-    let h = gridBtn("filterOutput", "all", t("All outputs"), is("all"), "col-span-full") +
-      gridBtn("filterOutput", "unassigned", t("Unassigned"), is("unassigned"), "col-span-full") +
-      gridBtn("filterOutput", "assigned", t("Assigned"), is("assigned"), "col-span-full");
-    for (let m = 1; m <= mc; m++) {
-      h += `<button type="button" class="btn btn-sm px-0 border-none tsp-mpts-swatch ${is(m) ? "tsp-mpts-pressed outline-2 outline-offset-2 outline-warning" : "tsp-mpts-raised"}"` +
-        ` data-mpts="${m}" data-v="${m}" aria-pressed="${is(m)}" onclick="filterOutput('${m}')">M${m}</button>`;
-    }
-    return `<div class="grid gap-2 ${cols}">${h}</div>`;
+    const state = (v, label) => gridBtn("filterOutput", v, label, is(v), "px-3!");
+    return '<div class="flex flex-wrap gap-1">' + state("all", t("All")) + state("unassigned", t("Unassigned")) +
+      state("assigned", t("Assigned")) + "</div>" +
+      groupsOf8(mc, (m) =>
+        `<button type="button" class="btn btn-sm px-0 flex-1 min-w-0 border-none tsp-mpts-swatch ${is(m) ? "tsp-mpts-pressed outline-2 outline-offset-2 outline-warning" : "tsp-mpts-raised"}"` +
+        ` data-mpts="${m}" data-k="filterOutput:${m}" aria-pressed="${is(m)}" onclick="filterOutput('${m}')">M${m}</button>`);
   }
 
-  // Redraws a grid in the filter modal; a pick keeps the focus on its button.
+  // Redraws a block of controls; the focus stays on the control with the same data-v.
   function paintModalGrid(id, html) {
     const host = document.getElementById(id);
     if (!host) return;
@@ -947,50 +924,6 @@
     host.innerHTML = html;
     if (v !== null) host.querySelector(`[data-v="${v}"]`)?.focus({ preventScroll: true });
   }
-
-  function syncTspFilterModal() {
-    const heWrap = document.getElementById("tsp-fm-he-wrap");
-    if (heWrap) {
-      heWrap.classList.toggle("hidden", !MULTI);
-      document.getElementById("tsp-fm-he").innerHTML = tspDeviceGrid();
-    }
-
-    const camWrap = document.getElementById("tsp-fm-cam-wrap");
-    if (camWrap) {
-      camWrap.classList.toggle("hidden", tspMaxCi() === 0);
-      paintModalGrid("tsp-fm-cam", tspCamGrid("grid-cols-3 w-full"));
-    }
-
-    const syncJoin = window.syncFilterJoin;
-    syncJoin("tsp-fm-type", "data-tsp-type", typeFilter);
-    syncJoin("tsp-fm-crypt", "data-tsp-crypt", cryptFilter);
-
-    // Mode-dependent 4th block: MPTS gets an Output <select> (All/Unassigned/
-    // M1…N), SPTS a 3-button Selection join (All/Selected/Not selected).
-    const fourthHost = document.getElementById("tsp-fm-fourth");
-    if (fourthHost) {
-      if (TSTYPE === "mpts") {
-        if (!document.getElementById("tsp-fm-output")) {
-          fourthHost.innerHTML = `<div><div class="fieldset-legend mb-1">${t("MPTS")}</div><div id="tsp-fm-output"></div></div>`;
-        }
-        paintModalGrid("tsp-fm-output", tspOutputGrid("grid-cols-8 w-full"));
-      } else {
-        fourthHost.innerHTML = `<div>
-            <div class="fieldset-legend mb-1">${t("Selection")}</div>
-            <div id="tsp-fm-selection" class="join w-full">
-              <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-sel="all"
-                      onclick="filterSelection('all')">${t("All")}</button>
-              <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-sel="active"
-                      onclick="filterSelection('active')">${t("Selected")}</button>
-              <button type="button" class="btn btn-sm flex-1 join-item" data-tsp-sel="inactive"
-                      onclick="filterSelection('inactive')">${t("Not selected")}</button>
-            </div>
-          </div>`;
-        syncJoin("tsp-fm-selection", "data-tsp-sel", rowFilter);
-      }
-    }
-  }
-
 
   // === Table interactions ============================================================
   // A headend of the other output type needs the other table: switch the page to
@@ -1002,7 +935,7 @@
       renderTable();
       return;
     }
-    if (window.MIP_DIRTY && !(await window.confirmDiscard("Discard unsaved changes and switch the device?"))) { syncTspFilterModal(); return; }
+    if (window.MIP_DIRTY && !(await window.confirmDiscard("Discard unsaved changes and switch the device?"))) { renderTspFilterBar(); return; }
     window.MIP_DIRTY = false;
     const url = new URL(window.location.href);
     url.searchParams.set("he", h);
