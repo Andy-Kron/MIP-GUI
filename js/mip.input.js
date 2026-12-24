@@ -68,6 +68,7 @@
   // part of tunerConfigs: that object is the last-SAVED state (Discard reads
   // it), this is transient form state.
   let formLastSignalType = "DVB-S/S2/S2X";
+  let formSat = "";   // satellite (SATPrefix) of the SAT-DB pick; "" = typed by hand, unknown
 
   // SAT-DB lazy cache + lookup-dropdown state
   let satDb = null;
@@ -234,8 +235,9 @@
       jessUb:     parseInt($("jess-ub").value, 10) || 1,
       jessFreq:   int("jess-freq", "jessFreq"),
       lnbVoltage: $("lnb-voltage").value,
-      freq:       parseInt($("tp-freq").value, 10) || 0,
+      freq:       +$("tp-freq").value || 0,
       pol:        $("tp-pol").value,
+      sat:        formSat,
       plsMode:    $("pls-mode").value,
       plsCode:    int("pls-code", "plsCode"),
       isi:        int("tp-isi", "isi"),
@@ -262,6 +264,7 @@
     paintLnbVoltage(cfg.lnbVoltage);
     $("tp-freq").value     = cfg.freq;
     paintPol(cfg.pol);
+    formSat = cfg.sat || "";
     $("pls-mode").value    = cfg.plsMode;
     $("pls-code").value    = cfg.plsCode;
     $("pls-code").disabled = cfg.plsMode === "None";
@@ -310,7 +313,8 @@
   }
 
   function saveFormToTuner(tunerNum) {
-    const cfg = readFormConfig(tunerConfigs[tunerNum]);
+    // Merge: the tuner also holds values without a field here (mode, stream ids).
+    const cfg = { ...tunerConfigs[tunerNum], ...readFormConfig(tunerConfigs[tunerNum]) };
     tunerConfigs[tunerNum] = cfg;
     cfgOf(tunerNum).tuners[String(numOf(tunerNum))] = JSON.parse(JSON.stringify(cfg));
     return window.MipConfig.save(cfgOf(tunerNum));
@@ -488,7 +492,7 @@
       .map((from) => `<div class="flex gap-1">${nums.slice(from, from + 8).map(btn).join("")}</div>`).join("");
 
     $("f-freq").addEventListener("input", (e) => {
-      colFilter.freq = e.target.value = e.target.value.replace(/\D/g, "");
+      colFilter.freq = e.target.value = e.target.value.replace(/[^\d.]/g, "");
       applyFilters();
     });
     // Toggle groups: a click on the pressed button clears the filter.
@@ -816,6 +820,7 @@
 
     $("tp-freq").value = freq;
     paintPol(pol === "V" ? "V" : "H");
+    formSat = parts[0];
     // Programmatic .value assignment doesn't fire the input event, so the
     // validator wired to it (validateFreq) doesn't auto-reevaluate. Drive
     // it manually so a stale aria-invalid="true" (from a previous invalid
@@ -832,19 +837,22 @@
     mark();
   }
 
-  // Find transponder matching freq (MHz) + pol with ±3 MHz tolerance
-  function findTransponder(freq, pol) {
+  // Nearest transponder within ±3 MHz of freq (MHz) + pol. Satellites share
+  // frequencies: a known satellite (SATPrefix) is the only one searched.
+  function findTransponder(freq, pol, satPrefix) {
     if (!satDb || !satDb.Satellites) return null;
     const polLower = pol.toLowerCase();
-    for (let s = 0; s < satDb.Satellites.length; s++) {
-      const tps = satDb.Satellites[s].Transponders;
-      for (let i = 0; i < tps.length; i++) {
-        if (Math.abs(tps[i].Frequency - freq) <= 3 && tps[i].Pol.toLowerCase() === polLower) {
-          return { sat: satDb.Satellites[s], tp: tps[i] };
-        }
-      }
-    }
-    return null;
+    let best = null, bestDiff = 3;
+    satDb.Satellites.forEach((sat) => {
+      if (satPrefix && sat.SATPrefix !== satPrefix) return;
+      sat.Transponders.forEach((tp) => {
+        const diff = Math.abs(tp.Frequency - freq);
+        if (tp.Pol.toLowerCase() !== polLower || diff > bestDiff || (best && diff === bestDiff)) return;
+        best = { sat, tp };
+        bestDiff = diff;
+      });
+    });
+    return best;
   }
 
   // === Drawer-right: signal monitor + services ===================================
@@ -852,6 +860,7 @@
   const TXT = { ok: "text-success", warn: "text-warning", err: "text-error" };
 
   function berSeverity(berExp, berMant) {
+    if (!berExp) return null;
     const e = parseInt(berExp, 10);
     const m = parseFloat(berMant);
     if (e >= 8) return "ok";
@@ -927,14 +936,16 @@
     const sig = scan.signal || {};
     const inputSignal = $("input-signal") ? signalType() : "DVB-S/S2/S2X";
     const sat = /^DVB-S/.test(scan.std || "");
-    const lSev = window.levelColor(sig.level, inputSignal);
-    const cSev = window.merColor(sig.mer);
+    // A value the device does not report shows as "—" with an empty bar.
+    const hasLevel = Number.isFinite(sig.level), hasMer = Number.isFinite(sig.mer);
+    const lSev = hasLevel ? window.levelColor(sig.level, inputSignal) : null;
+    const cSev = hasMer ? window.merColor(sig.mer, inputSignal) : null;
     const bSev = berSeverity(sig.berExp, sig.berMant);
-    const levelPct = pct((sig.level - 30) / 50 * 100);
-    const merPct = pct(sat ? sig.mer / 20 * 100 : (sig.mer - 20) / 25 * 100);
+    const levelPct = hasLevel ? pct((sig.level - 30) / 50 * 100) : 0;
+    const merPct = !hasMer ? 0 : pct(sat ? sig.mer / 20 * 100 : (sig.mer - 20) / 25 * 100);
     const berPct = sig.berExp ? Math.max(5, 100 - sig.berExp * 12) : 0;
 
-    const lCls = TXT[lSev], cCls = TXT[cSev], bCls = TXT[bSev];
+    const [lCls, cCls, bCls] = [lSev, cSev, bSev].map((sev) => TXT[sev] || "text-base-content/70");
 
     const barRow = (label, pct, severity, valCls, valText) => `
       <tr>
@@ -952,11 +963,11 @@
     `;
 
     return signalTables(`
-      ${barRow(t("Level"), levelPct, lSev, lCls, Math.round(sig.level) + " dBµV")}
-      ${barRow(t("MER"),   merPct,   cSev, cCls, Math.round(sig.mer) + " dB")}
+      ${barRow(t("Level"), levelPct, lSev, lCls, (hasLevel ? Math.round(sig.level) : "—") + " dBµV")}
+      ${barRow(t("MER"),   merPct,   cSev, cCls, (hasMer ? Math.round(sig.mer) : "—") + " dB")}
       ${barRow(t("BER"),   berPct,   bSev, bCls, sig.berExp ? sig.berMant + "e-" + sig.berExp : "—")}
     `, `
-      ${row(t("Freq"),     "", Math.round(sig.lockedFreq || scan.freq || 0) + " MHz")}
+      ${row(t("Freq"),     "", (sat ? Math.round(sig.lockedFreq || scan.freq || 0) : sig.lockedFreq || scan.freq || 0) + " MHz")}
       ${row(t("SR"),       "", (scan.sr || 0) + " kS/s")}
       ${row(t("Modulation"), "", scan.modulation || "—")}
       ${row(t("TSID"),    "", scan.tsId || 0)}
@@ -1100,7 +1111,7 @@
   // stored shape of mip-tuner-<h>-<n>, or null if nothing locks; rejects if the
   // SAT-DB cannot be loaded. Demo: SAT-DB lookup + simulated signal (mip.mock.js).
   // The device API replaces this function only.
-  async function scanTuner(tunerNum, { freq, pol, inputSignal }) {
+  async function scanTuner(tunerNum, { freq, pol, sat, inputSignal }) {
     const base = { tuner: numOf(tunerNum), scannedAt: new Date().toISOString() };
     if (inputSignal !== "DVB-S/S2/S2X") {
       // SAT-DB only carries satellite transponders: no program list here.
@@ -1109,7 +1120,7 @@
         onId: lock.onId, br: lock.br, modulation: lock.modulation, signal: lock.signal, services: [] } };
     }
     await loadSatDb();
-    const result = findTransponder(freq, pol);
+    const result = findTransponder(freq, pol, sat);
     if (!result) return null;
     const tp = result.tp;
     // The SAT-DB occasionally lists a SID twice within one transponder: keep the first.
@@ -1169,7 +1180,7 @@
   // Reads the saved config, not the form: the detail may be closed or show
   // another tuner by the time the scan finishes.
   function doScan(tunerNum) {
-    const { freq, pol, inputSignal } = tunerConfigs[tunerNum];
+    const { freq, pol, sat, inputSignal } = tunerConfigs[tunerNum];
 
     const run = scanRuns[tunerNum] = {};
     const cancelled = () => scanRuns[tunerNum] !== run;
@@ -1201,7 +1212,7 @@
         setScanStep(tunerNum, t("Matching transponder…"));
         setTimeout(() => {
           if (cancelled()) return resolve();
-          scanTuner(tunerNum, { freq, pol, inputSignal }).then((res) => {
+          scanTuner(tunerNum, { freq, pol, sat, inputSignal }).then((res) => {
             if (!cancelled()) finishScan(tunerNum, res, freq, pol);
             resolve();
           }, () => {
@@ -1244,7 +1255,8 @@
     window.addLog("info", tag + " " + t("locked") + " – " + scan.std + " " + scan.freq + " MHz"
       + (sat && scan.pol ? " " + scan.pol : "") + (scan.sr ? " SR " + scan.sr : ""));
     if (sat) window.addLog("info", tag + " – " + scan.services.length + " " + t("programs found"));
-    if (scan.signal.mer < 12) window.addLog("warn", tag + " " + t("signal weak") + " – " + t("MER") + " " + scan.signal.mer + " dB");
+    const mer = scan.signal?.mer;
+    if (Number.isFinite(mer) && window.merColor(mer, tunerConfigs[tunerNum].inputSignal) !== "ok") window.addLog("warn", tag + " " + t("signal weak") + " – " + t("MER") + " " + mer + " dB");
 
     if (dupSkipped.length) {
       const names = dupSkipped.map((d) => d.name + " (SID " + d.sid + ")").join(", ");
@@ -1286,13 +1298,14 @@
       const btn = e.target.closest("button[data-v]");
       if (!btn || btn.dataset.v === $("tp-pol").value) return;
       paintPol(btn.dataset.v);
+      formSat = "";
       mark();
     });
 
     // Live frequency validation — re-check on every keystroke so the
     // input-error border shows up immediately when the user types an
     // out-of-range value.
-    $("tp-freq").addEventListener("input", () => validateFreq(true));
+    $("tp-freq").addEventListener("input", () => { formSat = ""; validateFreq(true); });
     $("manual-tp").addEventListener("change", (e) => {
       localStorage.setItem(MANUAL_KEY, e.target.checked ? "1" : "0");
       applyEntryMode(signalType() === "DVB-S/S2/S2X", false);

@@ -63,11 +63,6 @@ var MipConfig = (function() {
   var DEFAULT_MODEL = 'MIP 16-06';
   var TUNER_COUNT = 16;
 
-  /* Two-tab race detection: track the mtime this tab last loaded/saved, per
-     headend. If another tab writes in between, save() warns but proceeds —
-     user's current edit is preserved, they can reload to reconcile. */
-  var _seenMtime = {};
-
   /* Default tuner config (all 16 identical) */
   var TUNER_EMPTY = {
     inputSignal: 'off',
@@ -78,7 +73,7 @@ var MipConfig = (function() {
     lofLow: 9750, lofHigh: 10600,
     lnbMode: 'legacy', diseqcSat: '1',
     jessUb: 1, jessFreq: 975, lnbVoltage: 'On',
-    freq: 0, pol: 'H', plsMode: 'None', plsCode: 0, isi: 0, plp: 0,
+    freq: 0, pol: 'H', sat: '', plsMode: 'None', plsCode: 0, isi: 0, plp: 0,
     // Tuner mode (MPTS): "default" | "all" (Include all: every program to modulator M<n>, tables rebuilt) | "transmod" (Transmodulator: whole stream unchanged to M<n>)
     mode: "default"
   };
@@ -439,7 +434,6 @@ var MipConfig = (function() {
   function load(h) {
     h = h || HOST;
     var cfg = complete(readJson(cfgKey(h)), h);
-    _seenMtime[h] = cfg.mtime || 0;
     ensureCamSeed(h);
     return cfg;
   }
@@ -492,19 +486,19 @@ var MipConfig = (function() {
   /* Save one headend's config (cfg.hid).
      Returns true on success, false if the write failed (e.g. quota exceeded).
      Detects concurrent writes from another tab: saves anyway (user's intent wins)
-     but surfaces a warn toast + log entry so the user knows to reload. */
+     but surfaces a warn toast + log entry so the user knows to reload. cfg.mtime is
+     the state this object was loaded from; other loads on the page don't matter. */
   function save(cfg) {
     var h = cfg.hid || HOST;
-    // Stale-write detection: compare stored mtime against what we loaded
     var existing = readJson(cfgKey(h));
-    var stale = _seenMtime[h] !== undefined && ((existing && existing.mtime) || 0) > _seenMtime[h];
+    var loaded = cfg.mtime;
+    var stale = ((existing && existing.mtime) || 0) !== (loaded || 0);
 
     cfg.mtime = Date.now();
     var ok = write(cfgKey(h), toStored(cfg), 'device config');
 
     if (ok) {
       if (window.MipSession) window.MipSession.touch();   // a save counts as activity for the session timer
-      _seenMtime[h] = cfg.mtime;
       if (stale) {
         var tr = window.t || function(k) { return k; };
         var msg = tr('Another session saved changes meanwhile — reload other tabs to reconcile.');
@@ -512,6 +506,7 @@ var MipConfig = (function() {
         if (window.addLog) window.addLog('warn', 'Overwrote concurrent changes from another tab/session');
       }
     }
+    else cfg.mtime = loaded;
     return ok;
   }
 
@@ -530,19 +525,23 @@ var MipConfig = (function() {
    *   - strips angle-brackets + control chars from all strings — no legit
    *     config string (IP, name, alias, community, SID) needs them, and it
    *     neutralizes HTML injection at the data layer on top of escape-on-render
+   *   - addresses and numbers sent as text may hold digits, dots and a minus only:
+   *     the pages put them into attributes
    * Throws on limit violation → importJson catches → import fails as a whole. */
   var MAX_IMPORT_DEPTH = 12;
   var MAX_ARRAY_LEN = 5000;
   var MAX_OBJECT_KEYS = 5000;
-  function sanitizeImport(value, depth) {
+  var NUMERIC_KEYS = /^(ip|destIp|(src|dest|trap)?port|uid|id|sid|sidOv|tsId|onId|lcn|sigLcn|br|cbr|mpts|select|decrypt|tuner|he|pid|out|freq)$/i;
+  function sanitizeImport(value, depth, key) {
     if (depth > MAX_IMPORT_DEPTH) throw new Error('import nesting too deep');
     if (typeof value === 'string') {
+      if (NUMERIC_KEYS.test(key) && !/^-?[\d.]*$/.test(value)) throw new Error('import: invalid ' + key);
       // strip < > and ASCII control chars (keep \t \n)
       return value.replace(/[<>]/g, '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
     }
     if (Array.isArray(value)) {
       if (value.length > MAX_ARRAY_LEN) throw new Error('import array too large');
-      return value.map(function (v) { return sanitizeImport(v, depth + 1); });
+      return value.map(function (v) { return sanitizeImport(v, depth + 1, key); });
     }
     if (value && typeof value === 'object') {
       var keys = Object.keys(value);
@@ -551,7 +550,7 @@ var MipConfig = (function() {
       for (var i = 0; i < keys.length; i++) {
         var k = keys[i];
         if (FORBIDDEN_KEYS.indexOf(k) !== -1) continue;
-        clean[k] = sanitizeImport(value[k], depth + 1);
+        clean[k] = sanitizeImport(value[k], depth + 1, k);
       }
       return clean;
     }
@@ -570,7 +569,7 @@ var MipConfig = (function() {
     }
   }
 
-  /* Parse an exported installation; returns {site, headends:{h: cfg}} or
+  /* Parse an exported installation; returns {site, headends:{h: stored config}} or
      null if the file is not usable. Nothing is written — see applyImport. */
   function importJson(jsonStr) {
     try {
@@ -581,7 +580,7 @@ var MipConfig = (function() {
       for (var i = 0; i < site.headends.length; i++) {
         var h = site.headends[i];
         if (!clean.headends[h] || typeof clean.headends[h] !== 'object') return null;
-        list[h] = complete(clean.headends[h], h);
+        list[h] = toStored(complete(clean.headends[h], h));   // throws on a broken shape
       }
       return { site: site, headends: list };
     } catch (e) {
@@ -590,14 +589,21 @@ var MipConfig = (function() {
   }
 
   /* Replace the installation with an imported one. Scan data is dropped — the
-     caller rescans. Returns false if a write failed. */
+     caller rescans. Returns false if a write failed; the old one is back then. */
   function applyImport(bundle) {
+    var old = {};
+    Object.keys(localStorage).forEach(function(k) {
+      if (/^mip-(site$|config-|tuner-|cam-)/.test(k)) old[k] = localStorage.getItem(k);
+    });
     for (var h = 1; h <= MAX_HEADENDS; h++) purge(h);
     var ok = bundle.site.headends.every(function(id) {
-      return write(cfgKey(id), toStored(bundle.headends[id]), 'device config');
-    });
-    _seenMtime = {};
-    return ok && saveSite(bundle.site);
+      return write(cfgKey(id), bundle.headends[id], 'device config');
+    }) && saveSite(bundle.site);
+    if (!ok) {
+      for (h = 1; h <= MAX_HEADENDS; h++) purge(h);
+      Object.keys(old).forEach(function(k) { localStorage.setItem(k, old[k]); });
+    }
+    return ok;
   }
 
   /* Build services from scan data */

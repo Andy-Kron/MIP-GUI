@@ -146,6 +146,8 @@
     const n = +v;
     el.classList.toggle("input-error", v !== "" && (!Number.isInteger(n) || n < 1000 || n > 65535));
   };
+  // Constant rate of a modulator, in Mbps.
+  const isValidRate = (v) => String(v).trim() !== "" && isFinite(v) && +v > 0;
   // Destinations share one network, so every headend counts, visible or not.
   const destCounts = (skip) => window.destCounts(Object.values(CFGS), skip);
   function checkDestDuplicates() {
@@ -253,6 +255,10 @@
       const n = +trimmed;
       if (!Number.isInteger(n) || n < 1000 || n > 65535) return;  // invalid: keep model, border-tint stays
       v = n;
+    }
+    if (k === "cbr") {
+      if (!isValidRate(v)) return;
+      v = +v;
     }
     m[k] = v;
     // Repaints in place: row text, fill-rate bar, warnings and the foot.
@@ -950,6 +956,7 @@
     // Leave a focused field first, so the paint may show the normalized value.
     if (detail.contains(document.activeElement)) document.activeElement.blur();
     const m = openMpts();
+    if (m.rate === "CBR" && !isValidRate(m.cbr)) detail.querySelector('[data-f="cbr"]').classList.add("input-error");
     if (detail.querySelector(".input-error") || computeMptsBad().has(m.uid)) {
       window.showToast?.(t("Fix invalid values before applying"), { variant: "warning", duration: 5000 });
       window.addLog?.("warn", t("Output apply blocked") + " — " + mptsName(m.uid));
@@ -1091,8 +1098,12 @@
     f("port").addEventListener("change", set("port"));
     f("srcPort").addEventListener("input", (e) => window.ovValidateSrcPort(e.target));
     f("srcPort").addEventListener("change", set("srcPort"));
-    f("rate").addEventListener("change", set("rate"));
-    f("cbr").addEventListener("change", (e) => window.setMptsProp(mptsSelected, "cbr", +e.target.value));
+    f("rate").addEventListener("change", (e) => {
+      f("cbr").classList.remove("input-error");   // a rejected rate goes, the saved one is shown
+      set("rate")(e);
+    });
+    f("cbr").addEventListener("input", (e) => e.target.classList.toggle("input-error", !isValidRate(e.target.value)));
+    f("cbr").addEventListener("change", set("cbr"));
     node.querySelector(".detail-close").addEventListener("click", requestCloseMpts);
     node.querySelector('[data-action="apply"]').addEventListener("click", applyMpts);
     // Discard only restores the saved values, the output stays open. Without changes
@@ -1157,7 +1168,7 @@
     paintField(f("port"), m.port || "");
     paintField(f("srcPort"), m.srcPort != null ? m.srcPort : 1000);
     f("rate").value = m.rate;
-    f("cbr").value = whole !== null && m.rate !== "CBR" ? whole.toFixed(1) : window.mptsOutputBitrate(m, totalBr);
+    paintField(f("cbr"), whole !== null && m.rate !== "CBR" ? whole.toFixed(1) : window.mptsOutputBitrate(m, totalBr));
     f("cbr").disabled = m.rate !== "CBR";
 
     // Programs — same table styling as the Tuner detail's Programs panel

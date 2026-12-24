@@ -220,8 +220,10 @@
       if (el) el.classList.remove("input-error");
     }
 
-    function doFwUpload()  { /* placeholder — real device handles install server-side */ }
-    function doLicUpload() { /* placeholder */ }
+    // Placeholder for the firmware and license upload: the device handles both.
+    function uploadUnavailable() {
+      window.showToast(t("Upload is not available in this demo"), { variant: "info" });
+    }
 
     // Licenses card: every device feature from MIP_FEATURES (mip.shell.js),
     // software license or hardware-bound alike, with its status badge.
@@ -283,10 +285,10 @@
       });
 
       window.bindFilePicker("fw-file", "btn-fw-upload");
-      const fwUp = $("btn-fw-upload"); if (fwUp) fwUp.addEventListener("click", doFwUpload);
+      const fwUp = $("btn-fw-upload"); if (fwUp) fwUp.addEventListener("click", uploadUnavailable);
 
       window.bindFilePicker("lic-file", "btn-lic-upload");
-      const licUp = $("btn-lic-upload"); if (licUp) licUp.addEventListener("click", doLicUpload);
+      const licUp = $("btn-lic-upload"); if (licUp) licUp.addEventListener("click", uploadUnavailable);
     }
 
     loadForm();
@@ -704,7 +706,7 @@
           variant: "warning",
         });
         if (!ok) return;
-        MipConfig.applyImport(imported);
+        if (!MipConfig.applyImport(imported)) return;   // quota toast already shown, old config kept
         if (window.showToast) window.showToast(t("Configuration imported from") + " " + file.name, { variant: "success" });
         if (window.addLog)    window.addLog("warn", "Config imported from " + file.name + " — all settings overwritten");
         setTimeout(() => { window.MIP_DIRTY = false; window.location.href = "inputrf.html?autoscan=1"; }, 500);
@@ -868,7 +870,7 @@
 
     let CI_MENUS = null;
     const ciMenusOnce = () => CI_MENUS || (CI_MENUS = window.MIP_MOCK.ciMenus(t));
-    const CAM_LOG_FULL = window.MIP_MOCK.camLog;
+    let camLog = window.MIP_MOCK.camLog;
 
     // Demo PIDs per service type, labels translated.
     function samplePids() {
@@ -1118,13 +1120,13 @@
 
     function renderCamLog() {
       const area = $("cam-log-area");
-      if (area) area.value = CAM_LOG_FULL;
+      if (area) area.value = camLog;
       filterCamLog();
     }
     function filterCamLog() {
       const slotVal  = $("cam-log-slot")?.value  || "all";
       const levelVal = $("cam-log-level")?.value || "all";
-      const filtered = CAM_LOG_FULL.split("\n").filter((line) => {
+      const filtered = camLog.split("\n").filter((line) => {
         if (!line.trim()) return false;
         if (slotVal !== "all" && line.indexOf("CI " + slotVal + " ") === -1) return false;
         if (levelVal === "err")  return line.indexOf("[ERR  ]")  !== -1;
@@ -1143,8 +1145,8 @@
         variant:     "error",
       });
       if (!ok) return;
-      const area = $("cam-log-area");
-      if (area) area.value = "";
+      camLog = "";
+      filterCamLog();
     }
     function downloadCamLog() {
       const area = $("cam-log-area");
@@ -1244,7 +1246,7 @@
   // === Logs area ======================================================================
   // Single article — demo system log (mip.mock.js), merged with
   // live entries from mip-log (localStorage) via window.getLiveLogs, filtered
-  // by level; clear is local only, download grabs the merged buffer.
+  // by level; clear empties both (the demo log is back after a reload), download grabs the merged buffer.
   function initLogs() {
     let staticLog = "";
     let fullLog = "";
@@ -1287,10 +1289,9 @@
         variant:     "error",
       });
       if (!ok) return;
-      const area = $("log-area");
-      if (area) area.value = "";
-      fullLog = "";
-      staticLog = "";  // suppress the demo log too — user-intent is "clear the visible buffer"
+      localStorage.removeItem("mip-log");
+      staticLog = "";
+      refreshLog();
     }
 
     function downloadLog() {

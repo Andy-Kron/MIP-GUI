@@ -1330,6 +1330,18 @@
     return [...bad];
   }
 
+  // SID override out of range, or already the output SID of another program on the same modulator.
+  function sidOvBad(d) {
+    const sid = +d.sidOv;
+    if (!sid) return false;
+    if (sid < 1 || sid > 65535) return true;
+    const mux = TSTYPE === "mpts" ? +getService(d.tN, d.sid)?.mpts || 0 : 0;
+    if (!mux) return false;
+    const services = CFGS[hidOf(+d.tN)].services;
+    return Object.keys(services).some((tk) => (services[tk] || []).some((s) =>
+      !(+tk === numOf(+d.tN) && s.id === +d.sid) && +s.mpts === mux && +window.svcSid(s) === sid));
+  }
+
   // Automatic remapping of one program (MPTS): a PID already taken on its modulator gets a free one. Fixed and
   // manually entered PIDs keep their value; earlier programs (tuner, list order) keep theirs. Result: index → new PID.
   function pidRemaps(tN, sid, draft) {
@@ -1375,11 +1387,18 @@
       const rangeBad = v > 0 && (v < 32 || v > 8190);
       inp.classList.toggle("input-error", rangeBad || (v > 0 && bad.has(v)));
     });
+    const sidInp = document.querySelector("#tsp-svc-modal-box [data-sid-ov]");
+    const sidBad = sidOvBad(_svcDraft);
+    sidInp.classList.toggle("input-error", sidBad);
+    sidInp.title = sidBad ? t("SID out of range or already used on this modulator") : "";
     document.querySelector("#tsp-svc-modal-box [data-pid-remap-note]")?.classList.toggle("hidden", !remaps.size);
   };
 
   // Draft field writers — edit only the draft, never the model (Cancel discards).
-  window.svcDraftSet = function (k, v) { if (_svcDraft) _svcDraft[k] = v; };
+  window.svcDraftSet = function (k, v) {
+    if (_svcDraft) _svcDraft[k] = v;
+    window.refreshPidConflicts();
+  };
   window.svcDraftPid = function (idx, k, v) {
     if (_svcDraft && _svcDraft.pids[idx]) _svcDraft.pids[idx][k] = v;
     window.refreshPidConflicts();
@@ -1423,7 +1442,7 @@
             <div class="join w-full">
               <input type="number" class="input input-sm join-item flex-1 min-w-0"
                      value="${svc.id}" readonly aria-label="${t("SID")}">
-              <input type="number" class="input input-sm join-item flex-1 min-w-0" placeholder="${svc.id}"
+              <input type="number" class="input input-sm join-item flex-1 min-w-0" placeholder="${svc.id}" data-sid-ov
                      value="${d.sidOv || ""}" min="1" max="65535" aria-label="${t("SID override")}"
                      onchange="svcDraftSet('sidOv',+this.value||0)">
             </div>
@@ -1505,15 +1524,14 @@
   };
 
   // Apply from inside the modal → validate, then commit the draft to the model as
-  // a pending change (the sticky action bar persists). Invalid (SID out of range,
+  // a pending change (the sticky action bar persists). Invalid (SID out of range or taken,
   // PID-out out of range, or a mux PID-out collision) keeps the dialog open.
   window.applyServiceDetail = function () {
     if (!_svcDraft) { document.getElementById("tsp-svc-modal")?.close(); return; }
     const d = _svcDraft;
     const collide = pidOutConflicts(d.tN, d.sid, d.pids).length > 0;
     const rangeBad = d.pids.some((p) => !p.block && +p.out > 0 && (+p.out < 32 || +p.out > 8190));
-    const sidBad = d.sidOv && (+d.sidOv < 1 || +d.sidOv > 65535);
-    if (collide || rangeBad || sidBad) {
+    if (collide || rangeBad || sidOvBad(d)) {
       window.refreshPidConflicts();
       window.showToast(t("Fix invalid values before applying"), { variant: "warning" });
       return;
@@ -1739,7 +1757,7 @@
   function tunerPidJoinsHtml(idPrefix, pidsMap, defaultPid) {
     let html = "";
     ALL_TUNERS.forEach((tn) => {
-      const val = (pidsMap && pidsMap[String(tn.n)]) || defaultPid;
+      const val = pidsMap?.[String(tn.n)] ?? defaultPid;   // 0 is a valid entry
       html +=
         '<div class="join" aria-label="' + t("Tuner") + ' ' + tn.n + '">' +
         '<span class="join-item w-20 flex-none px-1 flex items-center justify-center border border-base-300 bg-base-200 text-base-content text-sm font-semibold whitespace-nowrap">' + t("Tuner") + ' ' + tn.n + "</span>" +
@@ -1852,7 +1870,7 @@
     if (src) src.value = (v && v.source) || "default";
     ALL_TUNERS.forEach((tn) => {
       const el = document.getElementById("eit-pid-" + tn.n);
-      if (el) el.value = (v && v.tunerPids && v.tunerPids[String(tn.n)]) || 18;
+      if (el) el.value = v?.tunerPids?.[String(tn.n)] ?? 18;
     });
     const modOv = document.getElementById("eit-mod-override");
     if (modOv) modOv.value = (v && v.modOverride) || "default";
@@ -1903,7 +1921,7 @@
   function applySdtValues(v) {
     ALL_TUNERS.forEach((tn) => {
       const el = document.getElementById("sdt-pid-" + tn.n);
-      if (el) el.value = (v && v.tunerPids && v.tunerPids[String(tn.n)]) || 17;
+      if (el) el.value = v?.tunerPids?.[String(tn.n)] ?? 17;
     });
   }
 

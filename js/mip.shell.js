@@ -650,10 +650,12 @@
     return "ok";
   };
 
-  // MER color (dB): <9 err, 9–12 warn, >12 ok.
-  window.merColor = function (mer) {
-    if (mer < 9) return "err";
-    if (mer <= 12) return "warn";
+  // MER color (dB) by DVB standard. Satellite: <9 err, 9–12 warn. Cable and terrestrial
+  // use denser modulation and need more; their limits are assumed for 256-QAM.
+  window.merColor = function (mer, inputType) {
+    const [err, warn] = inputType === "DVB-C" ? [28, 32] : inputType === "DVB-T/T2" ? [20, 24] : [9, 12];
+    if (mer < err) return "err";
+    if (mer <= warn) return "warn";
     return "ok";
   };
 

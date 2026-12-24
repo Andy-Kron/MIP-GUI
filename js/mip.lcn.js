@@ -154,6 +154,14 @@ window.initLcnTab = function (ctx) {
   // Tuner in Include all / Transmodulator mode: the LCN comes from the signal and cannot be changed.
   const lcnLockedTuner = (id) => modeOf(id) === "mpts" && (lcnCfg(id).tuners[String(numOf(id))]?.mode || "default") !== "default";
   const lcnLocked = (entry) => entry.kind === "int" && lcnLockedTuner(entry.tN);
+  // Numbers taken by locked programs; shifting steps over them.
+  const lcnFixedNumbers = () => new Set(LCN_TUNERS.filter((tn) => lcnLockedTuner(tn.n))
+    .flatMap((tn) => lcnSvcs(tn.n)).map((s) => +s.lcn || 0));
+  // Next number from n in direction dir (+1 / -1) that is not a locked one.
+  function lcnStep(n, dir, fixed) {
+    do n += dir; while (fixed.has(n) && n > 0);
+    return n;
+  }
   const lcnEditableSelection = () => lcnVisibleOrder().filter((e) => lcnSelection.has(e.key) && !lcnLocked(e));
   function lcnUsedExcludingSelection() {
     const used = [];
@@ -403,15 +411,11 @@ window.initLcnTab = function (ctx) {
   }
 
   // A shared LCN is allowed — the field is only marked as a warning, not as an error.
+  // Counted over the whole list: the other row may be filtered out.
   function markAllLcnDups() {
-    const counts = {};
+    const dups = lcnDuplicateSet();
     document.querySelectorAll(".ov-lcn-in").forEach((inp) => {
-      const v = parseInt(inp.value, 10);
-      if (v) counts[v] = (counts[v] || 0) + 1;
-    });
-    document.querySelectorAll(".ov-lcn-in").forEach((inp) => {
-      const v = parseInt(inp.value, 10);
-      inp.classList.toggle("input-warning", !!v && counts[v] > 1);
+      inp.classList.toggle("input-warning", dups.has(parseInt(inp.value, 10)));
     });
   }
 
@@ -481,9 +485,9 @@ window.initLcnTab = function (ctx) {
       return;
     }
     if (action === "shift") {
-      // Push every other service with lcn >= val up by one until a free slot
-      // opens. Non-trivial, preserve as-is. Includes external services so
-      // cross-kind LCN conflicts shift cleanly.
+      // Push every other service with lcn >= val up to the next number until a
+      // free slot opens. Includes external services so cross-kind LCN conflicts
+      // shift cleanly. Numbers from the signal stay where they are and are skipped.
       const val = ctx.val;
       const others = [];
       LCN_TUNERS.forEach((tn) => {
@@ -499,26 +503,22 @@ window.initLcnTab = function (ctx) {
         others.push(e);
       });
       SITE.lcnKept.forEach((k) => { if (k.lcn && k.key !== ctx.key) others.push(k); });
-      others.sort((a, b) => a.lcn - b.lcn);
-      const occupied = {};
-      others.forEach((s) => { occupied[s.lcn] = true; });
-      // Numbers from the signal stay where they are.
-      const fixed = new Set(LCN_TUNERS.filter((tn) => lcnLockedTuner(tn.n)).flatMap((tn) => lcnSvcs(tn.n)));
-      let gap = val;
-      while (occupied[gap]) gap++;
+      const occupied = new Set(others.map((s) => +s.lcn));
+      const fixed = lcnFixedNumbers();
+      const start = fixed.has(val) ? lcnStep(val, 1, fixed) : val;
+      let gap = start;
+      while (occupied.has(gap)) gap = lcnStep(gap, 1, fixed);
       if (gap > LCN_MAX) {
         // Stay in the dialog: the other choices are still open.
         document.getElementById("lcn-msg").textContent = t("Not possible: no free LCN above") + " " + val + ".";
         return;
       }
-      const toShift = others.filter((s) => s.lcn >= val && !fixed.has(s));
-      for (let i = 0; i < toShift.length; i++) {
-        const cur = toShift[i].lcn;
-        if (!occupied[cur + 1]) { toShift[i].lcn = cur + 1; break; }
-        toShift[i].lcn = cur + 1;
-      }
+      others.forEach((s) => {
+        if (s.lcn >= start && s.lcn < gap && !fixed.has(+s.lcn)) s.lcn = lcnStep(+s.lcn, 1, fixed);
+      });
       const svc = getPendingSvc(ctx);
-      if (svc) svc.lcn = val;
+      if (svc) svc.lcn = start;
+      if (start !== val) window.showToast(t("LCN from the incoming signal") + ": " + val + " → " + start, { variant: "info" });
       lcnPending = null;
       lcnDlg?.close();
       renderLcn();
@@ -1396,7 +1396,7 @@ window.initLcnTab = function (ctx) {
 
     // Insert-and-shift LCN values: the moved entry takes the LCN of the row
     // it was dropped on, entries between source and target shift by ±1 to
-    // fill the gap. Only applies when BOTH the moved entry and the drop
+    // fill the gap; locked entries keep their number and are stepped over. Only applies when BOTH the moved entry and the drop
     // target had LCN > 0 — LCN=0 entries are "unsorted" placeholders that
     // don't participate in the shift (matches the "sort first, assign LCN
     // afterwards" workflow from the original spec).
@@ -1417,22 +1417,25 @@ window.initLcnTab = function (ctx) {
       // for moved). Direction tells us which.
       const targetIdx = ev.newIndex > ev.oldIndex ? ev.newIndex - 1 : ev.newIndex + 1;
       const target = visible[targetIdx];
-      const targetLcn = target ? (+target.svc.lcn || 0) : 0;
-      if (targetLcn > 0) {
-        if (ev.newIndex > ev.oldIndex) {
+      const fixed = lcnFixedNumbers();
+      const down = ev.newIndex > ev.oldIndex;
+      let targetLcn = target ? (+target.svc.lcn || 0) : 0;
+      // Dropped on a locked number: take the next one on the side it came from.
+      if (fixed.has(targetLcn)) targetLcn = lcnStep(targetLcn, down ? -1 : 1, fixed);
+      const shift = (s, dir) => {
+        const lcn = +s.lcn || 0;
+        const next = lcnStep(lcn, dir, fixed);
+        if (lcn > 0 && !fixed.has(lcn) && next > 0 && next <= LCN_MAX) s.lcn = next;
+      };
+      if (targetLcn > 0 && targetLcn <= LCN_MAX) {
+        if (down) {
           // Moved down: entries at new positions [oldIndex .. newIndex-1]
           // shift -1 (they filled the gap left by moved as it passed them).
-          for (let i = ev.oldIndex; i <= ev.newIndex - 1; i++) {
-            const s = visible[i].svc;
-            if (+s.lcn > 1) s.lcn = +s.lcn - 1;
-          }
+          for (let i = ev.oldIndex; i <= ev.newIndex - 1; i++) shift(visible[i].svc, -1);
         } else {
           // Moved up: entries at new positions [newIndex+1 .. oldIndex]
           // shift +1.
-          for (let i = ev.newIndex + 1; i <= ev.oldIndex; i++) {
-            const s = visible[i].svc;
-            if (+s.lcn > 0 && +s.lcn < LCN_MAX) s.lcn = +s.lcn + 1;
-          }
+          for (let i = ev.newIndex + 1; i <= ev.oldIndex; i++) shift(visible[i].svc, 1);
         }
         moved.svc.lcn = targetLcn;
       }
@@ -1440,13 +1443,13 @@ window.initLcnTab = function (ctx) {
       // Swap-plugin: rows at oldIndex and newIndex have exchanged positions.
       // The "moved" row (now at newIndex) was previously at oldIndex; the
       // partner that was at newIndex is now at oldIndex. If both have an
-      // LCN > 0, exchange the LCN values too — otherwise leave LCNs alone
+      // LCN > 0 and neither is locked, exchange the LCN values too — otherwise leave LCNs alone
       // (position-only swap, matches the "sort first, assign LCN afterwards"
       // workflow).
       const partner = visible[ev.oldIndex];
       const movedLcn = +moved.svc.lcn || 0;
       const partnerLcn = partner ? (+partner.svc.lcn || 0) : 0;
-      if (movedLcn > 0 && partnerLcn > 0) {
+      if (movedLcn > 0 && partnerLcn > 0 && !lcnLocked(moved) && !lcnLocked(partner)) {
         moved.svc.lcn = partnerLcn;
         partner.svc.lcn = movedLcn;
       }
