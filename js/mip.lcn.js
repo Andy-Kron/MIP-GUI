@@ -874,13 +874,15 @@ window.initLcnTab = function (ctx) {
     if (!lcnFiltersOpen) { panel.innerHTML = ""; return; }
     const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     const counts = lcnStatusCounts();
-    const state = (v, n) => [v, t(lcnStateLabel(v)) + `<span class="font-mono opacity-60">${n}</span>`];
     let h = "";
     if (MULTI) h += filterRow(t("Device"), lcnDeviceGrid(), "flex flex-col gap-2 w-full max-w-72");
     h += filterRow(t("LCN"), '<div class="basis-full">' +
       filterJoin("lcnFilterLcnStatus", lcnLcnFilter, ["all", "with", "without"].map((v) => [v, t(lcnStateLabel(v))])) + "</div>" +
-      filterJoin("lcnFilterLcnStatus", lcnLcnFilter, [state("duplicates", counts.dup), state("external", counts.external),
-        state("unassigned", counts.unassigned), state("gone", counts.gone)], "max-md:join-vertical"));
+      [["duplicates", counts.dup], ["external", counts.external], ["unassigned", counts.unassigned], ["gone", counts.gone]].map(([v, n]) => {
+        const on = lcnLcnFilter === v;
+        return `<button type="button" class="btn btn-sm${on ? " btn-info" : ""}" data-k="lcnFilterLcnStatus:${v}" aria-pressed="${on}"` +
+          ` onclick="lcnFilterLcnStatus('${on ? "all" : v}')">${t(lcnStateLabel(v))}<span class="font-mono opacity-60">${n}</span></button>`;
+      }).join(""));
     h += filterRow(t("Type"), filterJoin("lcnFilterType", lcnTypeFilter, ["TV", "Radio", "Data"].map((v) => [v, t(v)])));
     h += filterRow(t("Encrypt"), filterJoin("lcnFilterCrypt", lcnCryptFilter, ["FTA", "CA"].map((v) => [v, t(v)])));
     panel.innerHTML = h;
