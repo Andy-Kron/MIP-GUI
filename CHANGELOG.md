@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-24** Processing (MPTS): ab `lg` erklärt ein gedämpfter Hinweis neben „Select all visible“ das Anklicken, solange nichts gewählt ist (`tsprocessing.html`, `mip.processing.js`).
 - **12-24** UI-Kit 3.3.1: die aktive Config-Phase hat das reine Primary wie die Hauptnavigation, nicht mehr abgedunkelt (`css/axing-ui-kit.css`).
 - **12-24** Discard / Apply in den klebenden Füßen ab `md` als `btn-lg`, damit die Haupt-Aktionen hervortreten (`inputrf.html`, `outputip.html`, `tsprocessing.html`).
 - **12-23** Eine Version für die ganze Oberfläche (`v5.03.01`): angezeigte Firmware und `?v=` aller Assets, hochgezählt mit `npm run bump`, damit der geladene Stand erkennbar ist (`mip.version.js`, `tools/bump.mjs`).

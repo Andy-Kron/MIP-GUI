@@ -615,6 +615,7 @@
       count.classList.remove("cursor-pointer", "gap-1");
     }
     count.classList.toggle("hidden", !shown);
+    document.getElementById("tsp-sel-hint").hidden = !mpts || !!shown;
     document.getElementById("tsp-own-mux").disabled = !picked;
     document.getElementById("tsp-unassign").disabled = !selection.size;
   }
