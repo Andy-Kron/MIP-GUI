@@ -7,10 +7,10 @@
 <title>AXING MIP 16-06 | Help</title>
 <link rel="icon" href="logos/axing-favicon.svg" type="image/svg+xml">
 <!-- Before any CSS link, sync: the kit theme (no FOUC) -->
-<script src="js/theme-init.js?v=5.03.24"></script>
+<script src="js/theme-init.js?v=5.03.25"></script>
 <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/axing.min.css?v=5.03.24">
-<link rel="stylesheet" href="css/axing-icons.css?v=5.03.24">
+<link rel="stylesheet" href="css/axing.min.css?v=5.03.25">
+<link rel="stylesheet" href="css/axing-icons.css?v=5.03.25">
 <style>
 /* Local aliases onto the compiled DaisyUI tokens from axing.min.css — kept
  * so the layout/typography rules below don't need touching yet; theme
@@ -235,6 +235,7 @@ code {
   <li><strong>Default:</strong> you assign programs one by one. The device rebuilds the tables (SDT, EIT, PIDs).</li>
   <li><strong>Include all:</strong> all programs of the tuner go to its own modulator, you do not assign them. The device rebuilds the tables. Name, SID, CAM and PIDs stay editable. The LCN comes from the incoming signal (if it has one) and cannot be changed.</li>
   <li><strong>Transmodulator:</strong> the whole tuner goes unchanged to its own modulator, including SDT, EIT, PIDs and software updates. You cannot assign or edit its programs, neither their LCN nor CAM. TSID, ONID and NIT stay editable.</li>
+  <li><em>Apply</em> saves a changed mode together with all other open changes on the Programs tab; <em>Discard</em> reverts them.</li>
 </ul>
 
 <h3>Search and filter</h3>
