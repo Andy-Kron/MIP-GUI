@@ -2072,7 +2072,7 @@
   // === LCN tab (js/mip.lcn.js) =====================================================
   const { renderLcn, renderLcnFilterBar, clearLcnSelection, prunedRemoved, keptForSave, reconcileKept } = window.initLcnTab({
     COL_MD, COL_XL, HEADENDS, LCN_TUNERS, MULTI, SITE, camSlotsOf, gridBtn, hidOf, lcnCfg, lcnService, lcnSvcs,
-    mark, modeOf, numOf, refreshActionBar, filterJoin, filterRow, paintFilterButton, renderLockIcon, tunerTag,
+    mark, modeOf, numOf, refreshActionBar, filterRow, paintFilterButton, renderLockIcon, tunerTag,
   });
 
   // === Apply / Discard (per scope) ==================================================

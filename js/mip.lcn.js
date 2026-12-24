@@ -12,7 +12,7 @@ window.initLcnTab = function (ctx) {
 
   const {
     COL_MD, HEADENDS, LCN_TUNERS, MULTI, SITE, camSlotsOf, gridBtn, hidOf, lcnCfg, lcnService, lcnSvcs,
-    mark, modeOf, numOf, refreshActionBar, filterJoin, filterRow, paintFilterButton, renderLockIcon, tunerTag,
+    mark, modeOf, numOf, refreshActionBar, filterRow, paintFilterButton, renderLockIcon, tunerTag,
   } = ctx;
 
   // LCN program-search clear — mirrors ovClearNameSearch (refocus after clear).
@@ -876,15 +876,17 @@ window.initLcnTab = function (ctx) {
     const counts = lcnStatusCounts();
     let h = "";
     if (MULTI) h += filterRow(t("Device"), lcnDeviceGrid(), "flex flex-col gap-2 w-full max-w-72");
-    h += filterRow(t("LCN"), '<div class="max-lg:basis-full lg:me-1">' +
-      filterJoin("lcnFilterLcnStatus", lcnLcnFilter, ["all", "with", "without"].map((v) => [v, t(lcnStateLabel(v))])) + "</div>" +
-      [["duplicates", counts.dup], ["external", counts.external], ["unassigned", counts.unassigned], ["gone", counts.gone]].map(([v, n]) => {
-        const on = lcnLcnFilter === v;
-        return `<button type="button" class="btn btn-sm${on ? " btn-info" : ""}" data-k="lcnFilterLcnStatus:${v}" aria-pressed="${on}"` +
-          ` onclick="lcnFilterLcnStatus('${on ? "all" : v}')">${t(lcnStateLabel(v))}<span class="font-mono opacity-60">${n}</span></button>`;
-      }).join(""));
-    h += filterRow(t("Type"), filterJoin("lcnFilterType", lcnTypeFilter, ["TV", "Radio", "Data"].map((v) => [v, t(v)])));
-    h += filterRow(t("Encrypt"), filterJoin("lcnFilterCrypt", lcnCryptFilter, ["FTA", "CA"].map((v) => [v, t(v)])));
+    // Separate toggle buttons; a second click on the pressed one clears the filter.
+    const toggles = (handler, current, values) => values.map(([v, label]) => {
+      const on = current === v;
+      return `<button type="button" class="btn btn-sm${on ? " btn-info" : ""}" data-k="${handler}:${v}" aria-pressed="${on}"` +
+        ` onclick="${handler}('${on ? "all" : v}')">${label}</button>`;
+    }).join("");
+    const state = (v, n) => [v, t(lcnStateLabel(v)) + (n === undefined ? "" : `<span class="font-mono opacity-60">${n}</span>`)];
+    h += filterRow(t("LCN"), toggles("lcnFilterLcnStatus", lcnLcnFilter, [state("all"), state("with"), state("without"),
+      state("duplicates", counts.dup), state("external", counts.external), state("unassigned", counts.unassigned), state("gone", counts.gone)]));
+    h += filterRow(t("Type"), toggles("lcnFilterType", lcnTypeFilter, ["TV", "Radio", "Data"].map((v) => [v, t(v)])));
+    h += filterRow(t("Encrypt"), toggles("lcnFilterCrypt", lcnCryptFilter, ["FTA", "CA"].map((v) => [v, t(v)])));
     panel.innerHTML = h;
     if (focused) panel.querySelector(`[data-k="${focused}"]`)?.focus({ preventScroll: true });
   }
