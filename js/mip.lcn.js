@@ -11,8 +11,8 @@ window.initLcnTab = function (ctx) {
   "use strict";
 
   const {
-    BAR_BP, COL_MD, HEADENDS, LCN_TUNERS, MULTI, SITE, camSlotsOf, gridBtn, hidOf, lcnCfg, lcnService, lcnSvcs,
-    mark, modeOf, numOf, refreshActionBar, renderBarFilters, renderLockIcon, tunerTag,
+    COL_MD, HEADENDS, LCN_TUNERS, MULTI, SITE, camSlotsOf, gridBtn, hidOf, lcnCfg, lcnService, lcnSvcs,
+    mark, modeOf, numOf, refreshActionBar, filterJoin, filterRow, paintFilterButton, renderLockIcon, tunerTag,
   } = ctx;
 
   // LCN program-search clear — mirrors ovClearNameSearch (refocus after clear).
@@ -606,19 +606,7 @@ window.initLcnTab = function (ctx) {
     saveLcnView();
     renderLcn();
   };
-  // LCN-status checkboxes (filter modal): checking one sets its value,
-  // unchecking falls back to 'all'. The three checkboxes are mutually
-  // exclusive but stay checkboxes (not radios) so any one of them can be
-  // individually cleared — lcnSyncFilterModal() re-applies the resulting
-  // state to all of them on the next render.
-  window.lcnToggleLcnStatus = function (v, checked) {
-    lcnLcnFilter = checked && VALID_LCN_FILTERS.indexOf(v) !== -1 ? v : "all";
-    saveLcnView();
-    renderLcn();
-  };
-  // LCN join (All/With LCN/Without LCN): single-select like Type/Crypt,
-  // shares lcnLcnFilter with the LCN-status checkboxes below it — "with"/
-  // "without" are just two more mutually-exclusive values of that state.
+  // LCN status: one state for "with / without LCN" and the four special cases.
   window.lcnFilterLcnStatus = function (v) {
     lcnLcnFilter = VALID_LCN_FILTERS.indexOf(v) !== -1 ? v : "all";
     saveLcnView();
@@ -866,42 +854,37 @@ window.initLcnTab = function (ctx) {
     document.getElementById("ov-lcn-details-modal")?.showModal();
   };
 
-  // Filter bar above the LCN table: Search (static markup) · single Filter
-  // button (badge = active-filter count, opens ov-lcn-filter-modal). Same
-  // data-qfilter rebuild-on-render approach the old per-attribute selects
-  // used. Also keeps the chip row and the filter modal's controls in sync —
-  // all three share one active-filter state, so they're refreshed together
-  // on every renderLcn().
+  // Filter row above the LCN table, like Programs: the Filter button opens a panel with every filter
+  // inside the card, closed until asked for. Active filters stay visible as chips.
+  let lcnFiltersOpen = false;
+  window.toggleLcnFilters = function () { lcnFiltersOpen = !lcnFiltersOpen; renderLcnFilterBar(); };
   function renderLcnFilterBar() {
-    if (!window.mountFilterButton({
-      searchId: "ov-lcn-bar-start", modalId: "ov-lcn-filter-modal", activeCount: lcnFilters.count(), textFrom: "sm",
-    })) return;
-    const searchLabel = document.getElementById("ov-lcn-bar-start");
-    // Same thresholds as Programs (LCN needs a little less, but the two bars switch together); see renderTspFilterBar.
-    const bp = MULTI ? BAR_BP[66] : BAR_BP[58];
-    searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
-    renderLcnToolbarFilters(searchLabel, bp);
-    lcnSyncFilterModal(lcnStatusCounts());
+    const btn = document.getElementById("ov-lcn-filter-btn");
+    const panel = document.getElementById("ov-lcn-filterpanel");
+    if (!btn || !panel) return;
+    paintFilterButton(btn, panel, lcnFilters.count() > 0, lcnFiltersOpen);
+    paintLcnPanel(panel);
     lcnFilters.renderChips();
+    // The chip row carries "{visible} of {total}", the plain total would repeat it.
+    const total = document.getElementById("ov-lcn-total");
+    if (total) total.hidden = lcnFilters.count() > 0;
   }
 
-  // LCN toolbar filters from 64rem (see renderBarFilters): Device (several devices), one LCN-status select
-  // (with / without LCN, duplicates, external, unassigned — one shared state), Type and Encrypt.
-  function renderLcnToolbarFilters(searchLabel, bp) {
-    const defs = [];
-    if (MULTI) {
-      // Own column id: the Programs toolbar already owns the popover "tsp-pop-he".
-      defs.push({ col: "lcnhe", name: t("Device"), cls: "w-26", active: lcnHeFilter !== 0,
-        label: lcnHeFilter ? window.headendTag(lcnHeFilter) : t("Device"),
-        grid: '<div class="flex flex-col gap-2 w-72">' + lcnDeviceGrid() + "</div>" });
-    }
-    const items = LCN_STATES.map(([v, label]) => gridBtn("lcnFilterLcnStatus", v, t(label), lcnLcnFilter === v)).join("");
-    defs.push({ col: "lf", name: t("LCN status"), cls: "w-40", hideBar: "max-md:hidden", active: lcnLcnFilter !== "all",
-      label: lcnLcnFilter === "all" ? t("LCN") : t(lcnStateLabel(lcnLcnFilter)),
-      grid: `<div class="grid gap-2 w-44">${items}</div>` });
-    defs.push({ col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "lcnFilterType", value: lcnTypeFilter });
-    defs.push({ col: "crypt", name: t("Encrypt"), join: ["FTA", "CA"], handler: "lcnFilterCrypt", value: lcnCryptFilter });
-    renderBarFilters(searchLabel, defs, bp);
+  function paintLcnPanel(panel) {
+    if (!lcnFiltersOpen) { panel.innerHTML = ""; return; }
+    const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    const counts = lcnStatusCounts();
+    const state = (v, n) => [v, t(lcnStateLabel(v)) + `<span class="font-mono opacity-60">${n}</span>`];
+    let h = "";
+    if (MULTI) h += filterRow(t("Device"), lcnDeviceGrid(), "flex flex-col gap-2 w-full max-w-72");
+    h += filterRow(t("LCN"), '<div class="basis-full">' +
+      filterJoin("lcnFilterLcnStatus", lcnLcnFilter, ["all", "with", "without"].map((v) => [v, t(lcnStateLabel(v))])) + "</div>" +
+      filterJoin("lcnFilterLcnStatus", lcnLcnFilter, [state("duplicates", counts.dup), state("external", counts.external),
+        state("unassigned", counts.unassigned), state("gone", counts.gone)], "max-md:join-vertical"));
+    h += filterRow(t("Type"), filterJoin("lcnFilterType", lcnTypeFilter, ["TV", "Radio", "Data"].map((v) => [v, t(v)])));
+    h += filterRow(t("Encrypt"), filterJoin("lcnFilterCrypt", lcnCryptFilter, ["FTA", "CA"].map((v) => [v, t(v)])));
+    panel.innerHTML = h;
+    if (focused) panel.querySelector(`[data-k="${focused}"]`)?.focus({ preventScroll: true });
   }
 
   const LCN_STATES = [["all", "All"], ["with", "With LCN"], ["without", "Without LCN"], ["duplicates", "Duplicates"],
@@ -912,7 +895,7 @@ window.initLcnTab = function (ctx) {
   const lcnFilters = window.filterSet({
     clearFn: "lcnClearFilter",
     after: () => { saveLcnView(); renderLcn(); },
-    ids: { row: "ov-lcn-chiprow", list: "ov-lcn-chiplist", count: "ov-lcn-chip-count", modalTotal: "ov-lcn-fm-total", total: "ov-lcn-total" },
+    ids: { row: "ov-lcn-chiprow", list: "ov-lcn-chiplist", count: "ov-lcn-chip-count", total: "ov-lcn-total" },
     filters: [
       { kind: "search", chip: () => lcnNameSearch && '"' + lcnNameSearch + '"', clear: () => {
         lcnNameSearch = lcnSearchText = "";
@@ -927,10 +910,8 @@ window.initLcnTab = function (ctx) {
   });
   window.lcnResetFilters = lcnFilters.reset;
 
-  // Whole-bestand counts for the LCN-status checkboxes and the toolbar hint
-  // badges — always computed over the full unfiltered entry set, independent
-  // of Type/Crypt/search, so a count never drops to 0 just because its
-  // own filter got switched on.
+  // Counts shown on the LCN-status buttons — always over the full unfiltered entry set, so a
+  // count never drops to 0 just because its own filter got switched on.
   function lcnStatusCounts() {
     const all = collectLcnEntries();
     const dupLcns = lcnDuplicateSet();
@@ -944,38 +925,6 @@ window.initLcnTab = function (ctx) {
       if (x.kind === "gone") gone++;
     });
     return { dup, missing, external, unassigned, gone };
-  }
-
-
-  // Syncs the filter modal's controls (Type/Encryption join buttons,
-  // LCN-status/Channel-list checkboxes, live counts) to the current
-  // filter state. The modal has no Apply/Cancel — it's pure reflection of the
-  // same state the filter bar/chip row read, refreshed on every render.
-  function lcnSyncFilterModal(counts) {
-    const heWrap = document.getElementById("ov-lcn-fm-he-wrap");
-    if (heWrap) {
-      heWrap.classList.toggle("hidden", !MULTI);
-      document.getElementById("ov-lcn-fm-he").innerHTML = lcnDeviceGrid();
-    }
-    const syncJoin = window.syncFilterJoin;
-    syncJoin("ov-lcn-fm-type", "data-lcn-type", lcnTypeFilter);
-    syncJoin("ov-lcn-fm-crypt", "data-lcn-crypt", lcnCryptFilter);
-    syncJoin("ov-lcn-fm-has", "data-lcn-has", lcnLcnFilter);
-
-    const syncCheckbox = (id, value, current) => {
-      const cb = document.getElementById(id);
-      if (cb) cb.checked = current === value;
-    };
-    syncCheckbox("ov-lcn-fm-dup", "duplicates", lcnLcnFilter);
-    syncCheckbox("ov-lcn-fm-external", "external", lcnLcnFilter);
-    syncCheckbox("ov-lcn-fm-unassigned", "unassigned", lcnLcnFilter);
-    syncCheckbox("ov-lcn-fm-gone", "gone", lcnLcnFilter);
-
-    const setCount = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
-    setCount("ov-lcn-fm-dup-count", counts.dup);
-    setCount("ov-lcn-fm-external-count", counts.external);
-    setCount("ov-lcn-fm-unassigned-count", counts.unassigned);
-    setCount("ov-lcn-fm-gone-count", counts.gone);
   }
 
 

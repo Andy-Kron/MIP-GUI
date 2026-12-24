@@ -695,18 +695,29 @@
     const btn = document.getElementById("tsp-filter-btn");
     const panel = document.getElementById("tsp-filterpanel");
     if (!btn || !panel) return;
-    const on = tspFilters.count() > 0;
-    btn.classList.toggle("btn-info", on);
-    btn.setAttribute("aria-expanded", String(filtersOpen));
-    btn.querySelector("[data-funnel]").className = "ico " + (on ? "ico-filter-solid" : "ico-filter") + " ico-16";
-    btn.querySelector("[data-chevron]").classList.toggle("rotate-180", filtersOpen);
-    panel.classList.toggle("hidden", !filtersOpen);
+    paintFilterButton(btn, panel, tspFilters.count() > 0, filtersOpen);
     paintFilterPanel(panel);
     tspFilters.renderChips();
   }
 
-  // Shared with the LCN tab (see mip.shell.js).
-  const { BAR_BP, renderBarFilters } = window.barFilters;
+  // Filter button and panel, shared with the LCN tab.
+  function paintFilterButton(btn, panel, active, open) {
+    btn.classList.toggle("btn-info", active);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.querySelector("[data-funnel]").className = "ico " + (active ? "ico-filter-solid" : "ico-filter") + " ico-16";
+    btn.querySelector("[data-chevron]").classList.toggle("rotate-180", open);
+    panel.classList.toggle("hidden", !open);
+  }
+  // One row of the panel: caption + controls.
+  const filterRow = (name, html, cls = "flex flex-wrap gap-1") =>
+    `<span class="text-sm text-base-content/70 sm:pt-1.5 max-sm:mt-2">${name}</span>` +
+    `<div class="${cls}" role="group" aria-label="${name}">${html}</div>`;
+  // Toggle buttons as a join; a second click on the pressed one clears the filter.
+  const filterJoin = (handler, current, values, cls = "") => `<div class="join ${cls}">` + values.map(([v, label]) => {
+    const on = String(current) === v;
+    return `<button type="button" class="btn btn-sm join-item${on ? " btn-info" : ""}" data-k="${handler}:${v}"` +
+      ` aria-pressed="${on}" onclick="${handler}('${on ? "all" : v}')">${label}</button>`;
+  }).join("") + "</div>";
 
   // Programs-tab filters: count, chip row, clear one, "Reset all".
   const tspFilters = window.filterSet({
@@ -776,35 +787,24 @@
         "flex-1 min-w-0" + (anyRouted(i) ? " relative" : "")));
   }
 
-  // The panel's rows: caption + controls. A click on a pressed Type, Encrypt, CAM or Selection button clears it.
   function paintFilterPanel(panel) {
     if (!filtersOpen) { panel.innerHTML = ""; return; }
-    const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.k?.split(":") : null;
-    const row = (name, html, cls = "flex flex-wrap gap-1") =>
-      `<span class="text-sm text-base-content/70 sm:pt-1.5 max-sm:mt-2">${name}</span>` +
-      `<div class="${cls}" role="group" aria-label="${name}">${html}</div>`;
-    const join = (handler, current, values) => '<div class="join">' + values.map(([v, label]) =>
-      `<button type="button" class="btn btn-sm join-item${current === v ? " btn-info" : ""}" data-k="${handler}:${v}"` +
-      ` aria-pressed="${current === v}" onclick="${handler}('${current === v ? "all" : v}')">${escapeHtml(label)}</button>`).join("") + "</div>";
+    const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     let h = "";
-    if (MULTI) h += row(t("Device"), tspDeviceGrid(), "flex flex-col gap-2 w-full max-w-72");
-    h += row(t("Tuner"), tspTunerButtons());
-    if (TSTYPE === "mpts") h += row(t("MPTS"), tspOutputButtons());
-    else h += row(t("Selection"), join("filterSelection", rowFilter, [["active", t("Selected")], ["inactive", t("Not selected")]]));
-    h += row(t("Type"), join("filterType", typeFilter, ["TV", "Radio", "Data"].map((v) => [v, t(v)])));
-    h += row(t("Encrypt"), join("filterCrypt", cryptFilter, ["FTA", "CA"].map((v) => [v, t(v)])));
+    if (MULTI) h += filterRow(t("Device"), tspDeviceGrid(), "flex flex-col gap-2 w-full max-w-72");
+    h += filterRow(t("Tuner"), tspTunerButtons());
+    if (TSTYPE === "mpts") h += filterRow(t("MPTS"), tspOutputButtons());
+    else h += filterRow(t("Selection"), filterJoin("filterSelection", rowFilter, [["active", t("Selected")], ["inactive", t("Not selected")]]));
+    h += filterRow(t("Type"), filterJoin("filterType", typeFilter, ["TV", "Radio", "Data"].map((v) => [v, t(v)])));
+    h += filterRow(t("Encrypt"), filterJoin("filterCrypt", cryptFilter, ["FTA", "CA"].map((v) => [v, t(v)])));
     if (tspMaxCi()) {
       const slots = [["any", t("With CI")], ["none", t("Without CI")]];
       for (let i = 1; i <= tspMaxCi(); i++) slots.push([String(i), "CI " + i]);
-      const camJoin = (list) => '<div class="join">' + list.map(([v, label]) => {
-        const on = String(camFilter) === v;
-        return `<button type="button" class="btn btn-sm join-item${on ? " btn-info" : ""}" data-k="filterCam:${v}" aria-pressed="${on}"` +
-          ` onclick="filterCam('${on ? "all" : v}')">${escapeHtml(label)}</button>`;
-      }).join("") + "</div>";
-      h += row(t("CAM"), camJoin(slots.slice(0, 2)) + camJoin(slots.slice(2)), "flex flex-wrap gap-2");
+      h += filterRow(t("CAM"), filterJoin("filterCam", camFilter, slots.slice(0, 2)) +
+        filterJoin("filterCam", camFilter, slots.slice(2)), "flex flex-wrap gap-2");
     }
     panel.innerHTML = h;
-    if (focused) panel.querySelector(`[data-k="${focused.join(":")}"]`)?.focus({ preventScroll: true });
+    if (focused) panel.querySelector(`[data-k="${focused}"]`)?.focus({ preventScroll: true });
   }
 
   // Processing mode per tuner, in its own collapse card above the tabs (MPTS only): "T1 | Default | Include all | Transmodulator".
@@ -2071,8 +2071,8 @@
 
   // === LCN tab (js/mip.lcn.js) =====================================================
   const { renderLcn, renderLcnFilterBar, clearLcnSelection, prunedRemoved, keptForSave, reconcileKept } = window.initLcnTab({
-    BAR_BP, COL_MD, COL_XL, HEADENDS, LCN_TUNERS, MULTI, SITE, camSlotsOf, gridBtn, hidOf, lcnCfg, lcnService, lcnSvcs,
-    mark, modeOf, numOf, refreshActionBar, renderBarFilters, renderLockIcon, tunerTag,
+    COL_MD, COL_XL, HEADENDS, LCN_TUNERS, MULTI, SITE, camSlotsOf, gridBtn, hidOf, lcnCfg, lcnService, lcnSvcs,
+    mark, modeOf, numOf, refreshActionBar, filterJoin, filterRow, paintFilterButton, renderLockIcon, tunerTag,
   });
 
   // === Apply / Discard (per scope) ==================================================

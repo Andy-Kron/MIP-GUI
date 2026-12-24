@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=5.03.36"></script>
-  <script src="./js/theme-init.js?v=5.03.36"></script>
+  <script src="./js/mip.init.js?v=5.03.38"></script>
+  <script src="./js/theme-init.js?v=5.03.38"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.36">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.36">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.38">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.38">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -364,100 +364,6 @@
         <form method="dialog" class="modal-backdrop"><button>close</button></form>
       </dialog>
 
-      <!-- Filter modal (LCN tab): replaces the Tuner/Type/Scrambled/LCN-status
-           selects with one grouped picker. No Apply/Cancel — every control
-           fires immediately via onchange, "Close" just closes. Controls are
-           kept in sync by lcnSyncFilterModal() (see mip.lcn.js). -->
-      <dialog id="ov-lcn-filter-modal" class="modal">
-        <div class="modal-box max-w-lg">
-          <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
-          <div class="flex flex-col gap-4">
-            <div id="ov-lcn-fm-he-wrap" class="hidden">
-              <div class="fieldset-legend mb-1" aria-hidden="true" data-i18n="Device">Device</div>
-              <div id="ov-lcn-fm-he" class="flex flex-col gap-2" role="group" aria-label="Device" data-i18n-aria-label="Device"></div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" data-i18n="Type">Type</div>
-              <div id="ov-lcn-fm-type" class="join w-full">
-                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-type="all"
-                        onclick="lcnFilterType('all')" data-i18n="All">All</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-type="TV"
-                        onclick="lcnFilterType('TV')" data-i18n="TV">TV</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-type="Radio"
-                        onclick="lcnFilterType('Radio')" data-i18n="Radio">Radio</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-type="Data"
-                        onclick="lcnFilterType('Data')" data-i18n="Data">Data</button>
-              </div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" data-i18n="Scrambled">Scrambled</div>
-              <div id="ov-lcn-fm-crypt" class="join w-full">
-                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-crypt="all"
-                        onclick="lcnFilterCrypt('all')" data-i18n="All">All</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-crypt="FTA"
-                        onclick="lcnFilterCrypt('FTA')" data-i18n="FTA">FTA</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-crypt="CA"
-                        onclick="lcnFilterCrypt('CA')" data-i18n="CA">CA</button>
-              </div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" data-i18n="LCN">LCN</div>
-              <div id="ov-lcn-fm-has" class="join w-full">
-                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-has="all"
-                        onclick="lcnFilterLcnStatus('all')" data-i18n="All">All</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-has="with"
-                        onclick="lcnFilterLcnStatus('with')" data-i18n="With LCN">With LCN</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-lcn-has="without"
-                        onclick="lcnFilterLcnStatus('without')" data-i18n="Without LCN">Without LCN</button>
-              </div>
-            </div>
-            <div class="divider my-0"></div>
-            <div class="flex flex-col gap-2">
-              <div class="fieldset-legend" data-i18n="LCN status">LCN status</div>
-              <label class="flex items-center justify-between gap-2 cursor-pointer">
-                <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-dup"
-                         onchange="lcnToggleLcnStatus('duplicates', this.checked)">
-                  <span data-i18n="Duplicates">Duplicates</span>
-                </span>
-                <span id="ov-lcn-fm-dup-count" class="font-mono text-base-content/60"></span>
-              </label>
-              <label class="flex items-center justify-between gap-2 cursor-pointer">
-                <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-external"
-                         onchange="lcnToggleLcnStatus('external', this.checked)">
-                  <span data-i18n="External">External</span>
-                </span>
-                <span id="ov-lcn-fm-external-count" class="font-mono text-base-content/60"></span>
-              </label>
-              <label class="flex items-center justify-between gap-2 cursor-pointer">
-                <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-unassigned"
-                         onchange="lcnToggleLcnStatus('unassigned', this.checked)">
-                  <span data-i18n="Not in output">Not in output</span>
-                </span>
-                <span id="ov-lcn-fm-unassigned-count" class="font-mono text-base-content/60"></span>
-              </label>
-              <label class="flex items-center justify-between gap-2 cursor-pointer">
-                <span class="flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="ov-lcn-fm-gone"
-                         onchange="lcnToggleLcnStatus('gone', this.checked)">
-                  <span data-i18n="Not available">Not available</span>
-                </span>
-                <span id="ov-lcn-fm-gone-count" class="font-mono text-base-content/60"></span>
-              </label>
-            </div>
-          </div>
-          <div class="modal-action justify-between items-center">
-            <span id="ov-lcn-fm-total" class="text-sm text-base-content/70"></span>
-            <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-sm" data-i18n="Close">Close</button>
-            </form>
-          </div>
-        </div>
-        <form method="dialog" class="modal-backdrop"><button>close</button></form>
-      </dialog>
-
       <!-- Number selected…: bulk-assigns sequential LCNs to the current row
            selection (lcnSelection in mip.lcn.js), in the table's
            visible order. "Select all" in the action bar (respects the
@@ -630,12 +536,26 @@
 
       <section class="@container bg-base-100 border border-divider rounded-box overflow-clip">
         <div class="flex flex-col">
-          <!-- Toolbar = first row of the table panel: Filter button and filters (inserted after
-               #ov-lcn-bar-start by renderLcnFilterBar()) · Options · total counter. The program search
-               sits in the table head. -->
+          <!-- Toolbar = first row of the table panel: Filter button, active chips, Options, Add, total
+               counter. The panel below holds all filters, painted by renderLcnFilterBar(). The program
+               search sits in the table head. (S21: no display utility on #ov-lcn-chiprow.) -->
           <div class="flex flex-wrap items-start gap-2 px-4 py-3 border-b border-divider">
-            <label id="ov-lcn-bar-start" class="hidden"></label>
-            <button type="button" id="ov-lcn-gear-btn" class="btn btn-sm btn-square ms-auto"
+            <button type="button" id="ov-lcn-filter-btn" class="btn btn-sm" aria-expanded="false" aria-controls="ov-lcn-filterpanel" onclick="toggleLcnFilters()">
+              <span data-funnel class="ico ico-filter ico-16"></span>
+              <span data-i18n="Filter">Filter</span>
+              <span data-chevron class="ico ico-chevron-down ico-16"></span>
+            </button>
+            <div class="flex-1 min-w-0 max-sm:order-last max-sm:basis-full">
+              <div id="ov-lcn-chiprow" hidden>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="ov-lcn-chiplist" class="flex flex-wrap items-center gap-2"></span>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="lcnResetFilters()"
+                          data-i18n="Reset all">Reset all</button>
+                  <span id="ov-lcn-chip-count" class="ms-auto badge badge-soft badge-info tabular-nums empty:hidden"></span>
+                </div>
+              </div>
+            </div>
+            <button type="button" id="ov-lcn-gear-btn" class="btn btn-sm btn-square max-sm:ms-auto"
                     onclick="document.getElementById('ov-lcn-gear-modal').showModal()"
                     data-i18n-aria-label="Options" aria-label="Options"
                     data-i18n-title="Options" title="Options">
@@ -653,27 +573,12 @@
               <span class="ico ico-plus ico-16"></span>
             </button>
 
-            <!-- Persistent total-program counter — always visible, independent of
-                 any filter (the chip row below covers "{visible} of {total}"
-                 once a filter is active). Updated by lcnFilters.counts() (mip.lcn.js). -->
-            <span id="ov-lcn-total" class="ms-auto badge badge-soft tabular-nums whitespace-nowrap empty:hidden"></span>
+            <!-- Total-program counter, shown while no filter is active. Updated by lcnFilters.counts(). -->
+            <span id="ov-lcn-total" class="self-center badge badge-soft tabular-nums whitespace-nowrap empty:hidden"></span>
           </div>
 
 
-          <!-- Chip row: one badge per active filter + "Reset all" + the
-               "{visible} of {total}" counter. Hidden entirely while no filter is
-               active (lcnFilters.renderChips() toggles [hidden] on this wrapper —
-               S21: the display utility lives on the INNER div, never on the
-               element carrying [hidden]). -->
-          <div id="ov-lcn-chiprow" hidden>
-            <div class="flex flex-wrap items-center gap-2 px-4 py-1 border-b border-divider bg-info/10">
-              <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
-              <span id="ov-lcn-chiplist" class="flex flex-wrap items-center gap-2"></span>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="lcnResetFilters()"
-                      data-i18n="Reset all">Reset all</button>
-              <span id="ov-lcn-chip-count" class="ms-auto badge badge-soft badge-info tabular-nums empty:hidden"></span>
-            </div>
-          </div>
+          <div id="ov-lcn-filterpanel" class="hidden grid grid-cols-1 sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-y-3 px-4 py-3 border-b border-divider"></div>
 
           <!-- (De)select all visible rows · selection count or hint · Number selected… -->
           <div id="ov-lcn-selbar" class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
@@ -729,15 +634,15 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.version.js?v=5.03.36" defer></script>
-  <script src="./js/mip.mock.js?v=5.03.36" defer></script>
-  <script src="./js/mip.config.js?v=5.03.36" defer></script>
-  <script src="./js/mip.shell.js?v=5.03.36" defer></script>
-  <script src="./js/theme-switcher.js?v=5.03.36" defer></script>
-  <script src="./js/axing.js?v=5.03.36" defer></script>
+  <script src="./js/mip.version.js?v=5.03.38" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.38" defer></script>
+  <script src="./js/mip.config.js?v=5.03.38" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.38" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.38" defer></script>
+  <script src="./js/axing.js?v=5.03.38" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
-  <script src="./js/sortable.min.js?v=5.03.36" defer></script>
-  <script src="./js/mip.lcn.js?v=5.03.36" defer></script>
-  <script src="./js/mip.processing.js?v=5.03.36" defer></script>
+  <script src="./js/sortable.min.js?v=5.03.38" defer></script>
+  <script src="./js/mip.lcn.js?v=5.03.38" defer></script>
+  <script src="./js/mip.processing.js?v=5.03.38" defer></script>
 </body>
 </html>
