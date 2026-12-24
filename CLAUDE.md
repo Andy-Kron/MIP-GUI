@@ -399,7 +399,7 @@ Identität.
    `mt-[64px]`-Arbitraries wo ein Token existiert. Im Zweifel fragen, nicht raten.
 9. **Größen:** Alle Controls (Buttons, Eingabefelder, Selects, Checkboxen, File-Inputs, Menüs) sind `-sm` (32 px, 14 px Schrift),
    auch in Tabellen und Dialogen; Tabellenköpfe sind 2.5 rem. Normalgröße (daisyUI, 40 px) nur für Navigation (Header, Hauptnav,
-   Config-Phasen, Step-Nav) und die Haupt-Aktionen Discard/Apply im klebenden Fuß, die ab `sm` `btn-lg` (48 px) sind; Icon-Buttons in Zeilen `btn-xs`. Einzelne Felder und gestapelte Formulare in
+   Config-Phasen, Step-Nav) und die Haupt-Aktionen Discard/Apply im klebenden Fuß, die ab `md` `btn-lg` (48 px) sind; Icon-Buttons in Zeilen `btn-xs`. Einzelne Felder und gestapelte Formulare in
    Cards höchstens `max-w-md`.
 10. **Inline-Detail-Row für Edits am Tabellen-Item, Drawer für Aggregat-Reads.**
 11. **Discard / Apply im klebenden Fuß der Detail- bzw. Tabellenkarte** (`.detail-actions`), nur wo
