@@ -8,6 +8,7 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-24** Discard / Apply in den klebenden Füßen ab `sm` als `btn-lg`, damit die Haupt-Aktionen hervortreten (`inputrf.html`, `outputip.html`, `tsprocessing.html`).
 - **12-23** Eine Version für die ganze Oberfläche (`v5.03.01`): angezeigte Firmware und `?v=` aller Assets, hochgezählt mit `npm run bump`, damit der geladene Stand erkennbar ist (`mip.version.js`, `tools/bump.mjs`).
 - **12-23** Ausgang: MPTS steht über SPTS; SPTS-Detail als Badge-Reihe mit Processing-Link; Ausgabemodus in Quick settings und MPTS-Detail als Primary-Join (`outputip.html`, `mip.output.js`).
 - **12-23** Overview: in „Output streams“ Device als erste Spalte, SID entfernt; „Devices“ mit Ausgangstyp als Badge, SPTS-Ausgänge und Stream-Zähler nur als Anzahl (keine feste Obergrenze), ohne Summenzeile (`mip.overview.js`).
