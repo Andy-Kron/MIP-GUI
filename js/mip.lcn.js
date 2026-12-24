@@ -1010,7 +1010,7 @@ window.initLcnTab = function (ctx) {
             <span class="th-sort inline-flex items-center gap-1" onclick="lcnSortBy('name')">
               ${t("Program name")}${window.sortIndicator(lcnSort, "name")}
             </span>
-            ${window.headSearchHtml({ id: "ov-lcn-search", value: lcnSearchText, oninput: "lcnSearch", onclear: "lcnClearSearch" })}
+            ${window.headSearchHtml({ id: "ov-lcn-search", value: lcnSearchText, oninput: "lcnSearch", onclear: "lcnClearSearch", cls: "max-sm:hidden" })}
           </span>
         </th>
         <th class="th-sort ${COL_MD}" onclick="lcnSortBy('type')">
