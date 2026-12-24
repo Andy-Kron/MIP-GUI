@@ -31,10 +31,8 @@
   const MipConfig = window.MipConfig;
   const HID = MipConfig.current();
 
-  // The IP output interface is a fixed 1000 Mbps (1 Gbps) link — IP output
-  // utilization is the IPTV output bitrate as a percentage of that capacity.
-  // Shared by the Device area's live status row and Backup's snapshot export.
-  const IP_OUTPUT_CAPACITY_MBPS = 1000;
+  // IP output utilization = output bitrate as a percentage of the device's limit.
+  const IP_OUTPUT_CAPACITY_MBPS = MipConfig.MODELS[MipConfig.model(HID)].maxMbps;
 
   // Device identity and telemetry as display strings (demo values, mip.mock.js).
   function deviceInfo() {

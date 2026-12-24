@@ -57,7 +57,7 @@ var MipConfig = (function() {
      default shape. Loops over one headend use tunerCount(h) / mptsCount(h);
      CI/CAM exists only where ciSlots(h) > 0. */
   var MODELS = {
-    'MIP 16-06': { tuners: 16, mpts: 16, ci: 6, maxMbps: 900 },   // maxMbps: IP output limit (assumed, Gigabit port)
+    'MIP 16-06': { tuners: 16, mpts: 16, ci: 6, maxMbps: 900 },   // maxMbps: IP output limit
     'MIP 8-00':  { tuners: 8,  mpts: 8,  ci: 0, maxMbps: 900 }
   };
   var DEFAULT_MODEL = 'MIP 16-06';
@@ -644,7 +644,7 @@ var MipConfig = (function() {
       if (scans[ti]) scanIds[ti] = {tsId: scans[ti].tsId || 0, onId: scans[ti].onId || 0};
     }
 
-    // No auto IP/port assignment — services come in with empty ip + port=0.
+    // No auto IP/port assignment — services come in with empty ip + port=1234.
     // User assigns stream destinations explicitly in Output (per-row or
     // via the Batch Assignment modal). Existing services keep whatever was
     // previously stored (ip/port preserved across re-scans).
@@ -691,8 +691,8 @@ var MipConfig = (function() {
           prev.onId = tIds.onId;
           prev.br = newBr;
           prev.sigLcn = s.lcn || 0;
-          // Preserve previously-stored output fields; default empty when
-          // first encountered. proto stays 'UDP' as the protocol default.
+          // Preserve previously-stored output fields; a new program starts
+          // without an IP, on port 1234 and with UDP.
           if (prev.ip === undefined) prev.ip = '';
           if (prev.port === undefined) prev.port = 1234;
           if (prev.proto === undefined) prev.proto = 'UDP';
