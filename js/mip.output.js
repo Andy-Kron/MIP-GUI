@@ -417,7 +417,7 @@
   // === SPTS filters ===================================================
   // Like Programs on Processing: the Filter button opens a panel with every filter inside the card,
   // closed until asked for. Output mode and destination status replace Encryption; the program search
-  // stays in the filter row.
+  // is the panel's first row.
   window.ovFilterType = function (v) { ovTypeFilter = v || "all"; render(); };
   window.ovFilterMode = function (v) {
     ovModeFilter = v || "all";
@@ -470,14 +470,14 @@
     const panel = document.getElementById("ov-filterpanel");
     if (!btn || !panel) return;
     window.filterPanel.paintButton(btn, panel, ovFilters.count() > 0, ovFiltersOpen);
-    paintOvPanel(panel);
+    paintOvPanel(document.getElementById("ov-filterrows"));
     ovFilters.renderChips();
     // The chip row carries "{visible} of {total}", the plain total would repeat it.
     const total = document.getElementById("ov-spts-total");
     if (total) total.hidden = ovFilters.count() > 0;
   }
 
-  // The device filter stays above the card, it applies to the MPTS outputs too.
+  // The rows below the program search. The device filter stays above the card, it applies to the MPTS outputs too.
   function paintOvPanel(panel) {
     if (!ovFiltersOpen) { panel.innerHTML = ""; return; }
     const { row, join } = window.filterPanel;

@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=5.03.48"></script>
-  <script src="./js/theme-init.js?v=5.03.48"></script>
+  <script src="./js/mip.init.js?v=5.03.49"></script>
+  <script src="./js/theme-init.js?v=5.03.49"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.48">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.48">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.49">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.49">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -171,25 +171,14 @@
            table backgrounds without establishing a scroll container. -->
       <section id="ov-spts-card" class="card bg-base-100 overflow-clip">
         <div class="card-body p-0 gap-0 @container">
-          <!-- Toolbar = first row of the SPTS table card: Filter button · program search · active chips ·
-               total counter. The panel below holds all filters, painted by renderOvFilterBar(). Static markup
-               so typing focus survives table re-renders. (S21: no display utility on #ov-chiprow.) -->
+          <!-- Toolbar = first row of the SPTS table card: Filter button · active chips ·
+               total counter. The panel below holds the program search and all filters. (S21: no display utility on #ov-chiprow.) -->
           <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider">
             <button type="button" id="ov-filter-btn" class="btn btn-sm" aria-expanded="false" aria-controls="ov-filterpanel" onclick="toggleOvFilters()">
               <span data-funnel class="ico ico-filter ico-16"></span>
               <span data-i18n="Filter">Filter</span>
               <span data-chevron class="ico ico-chevron-down ico-16"></span>
             </button>
-            <label class="input input-sm flex-1 min-w-32 max-w-64">
-              <span class="ico ico-search ico-16 text-base-content/60"></span>
-              <input type="text" id="ov-ab-search" placeholder="Search program…"
-                     data-i18n-placeholder="Search program…" oninput="ovSetNameSearch(this.value)">
-              <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
-                      onclick="ovClearNameSearch()" data-i18n-aria-label="Clear" aria-label="Clear"
-                      data-i18n-title="Clear" title="Clear" tabindex="-1">
-                <span class="ico ico-close ico-16 text-base-content/60"></span>
-              </button>
-            </label>
             <div class="flex-1 min-w-0 max-md:order-last max-md:basis-full max-md:empty:hidden">
               <div id="ov-chiprow" hidden>
                 <div class="flex flex-wrap items-center gap-2">
@@ -203,7 +192,21 @@
             <!-- Total-program counter, shown while no filter is active. Updated by ovFilters.counts(). -->
             <span id="ov-spts-total" class="ms-auto badge badge-soft tabular-nums whitespace-nowrap empty:hidden"></span>
           </div>
-          <div id="ov-filterpanel" class="hidden grid grid-cols-1 sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-y-3 px-4 py-3 border-b border-divider"></div>
+          <div id="ov-filterpanel" class="hidden grid grid-cols-1 sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-y-3 px-4 py-3 border-b border-divider">
+            <span class="text-sm text-base-content/70 sm:pt-1.5" data-i18n="Search">Search</span>
+            <label class="input input-sm w-full max-w-64">
+              <span class="ico ico-search ico-16 text-base-content/60"></span>
+              <input type="text" id="ov-ab-search" placeholder="Search program…"
+                     data-i18n-placeholder="Search program…" oninput="ovSetNameSearch(this.value)">
+              <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
+                      onclick="ovClearNameSearch()" data-i18n-aria-label="Clear" aria-label="Clear"
+                      data-i18n-title="Clear" title="Clear" tabindex="-1">
+                <span class="ico ico-close ico-16 text-base-content/60"></span>
+              </button>
+            </label>
+            <!-- Painted by renderOvFilterBar(); the search above is static so typing keeps the focus. -->
+            <div id="ov-filterrows" class="contents"></div>
+          </div>
 
           <!-- (De)select all visible rows · selection count · Quick settings (acts on the selection) -->
           <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
@@ -371,12 +374,12 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.version.js?v=5.03.48" defer></script>
-  <script src="./js/mip.mock.js?v=5.03.48" defer></script>
-  <script src="./js/mip.config.js?v=5.03.48" defer></script>
-  <script src="./js/mip.shell.js?v=5.03.48" defer></script>
-  <script src="./js/theme-switcher.js?v=5.03.48" defer></script>
-  <script src="./js/axing.js?v=5.03.48" defer></script>
-  <script src="./js/mip.output.js?v=5.03.48" defer></script>
+  <script src="./js/mip.version.js?v=5.03.49" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.49" defer></script>
+  <script src="./js/mip.config.js?v=5.03.49" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.49" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.49" defer></script>
+  <script src="./js/axing.js?v=5.03.49" defer></script>
+  <script src="./js/mip.output.js?v=5.03.49" defer></script>
 </body>
 </html>
