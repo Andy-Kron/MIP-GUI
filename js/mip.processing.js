@@ -1200,6 +1200,7 @@
     document.getElementById("tsp-sipsi-dirty")?.toggleAttribute("hidden", !dirtySipsi);
     const dirtyLcn = lcnChanged();
     document.getElementById("tsp-foot-services")?.classList.toggle("is-dirty", dirtyServices);
+    document.getElementById("tsp-foot-mode")?.classList.toggle("is-dirty", dirtyServices);
     document.getElementById("tsp-foot-lcn")?.classList.toggle("is-dirty", dirtyLcn);
     window.MIP_DIRTY = dirtyServices || dirtyLcn || dirtySipsi;
     syncSubtabDirtyPips();
@@ -2259,8 +2260,9 @@
     }
   })();
 
-  // Discard / Apply sit in the foot of each table card (#tsp-foot-services / #tsp-foot-lcn).
-  [["services", resetServices, applyServices], ["lcn", resetLcn, applyLcn]].forEach(([id, onDiscard, onApply]) => {
+  // Discard / Apply sit in the foot of each table card (#tsp-foot-services / #tsp-foot-lcn) and of the
+  // processing mode card (#tsp-foot-mode).
+  [["services", resetServices, applyServices], ["mode", resetServices, applyServices], ["lcn", resetLcn, applyLcn]].forEach(([id, onDiscard, onApply]) => {
     const foot = document.getElementById("tsp-foot-" + id);
     foot.querySelector('[data-action="discard"]').addEventListener("click", onDiscard);
     foot.querySelector('[data-action="apply"]').addEventListener("click", onApply);
