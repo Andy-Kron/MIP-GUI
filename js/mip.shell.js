@@ -1645,90 +1645,27 @@
     window[clearFn] = api.clear;
     return api;
   };
-  // Reflect `current` onto a join of [attr]-tagged toggle buttons under hostId.
-  window.syncFilterJoin = function (hostId, attr, current) {
-    const host = document.getElementById(hostId);
-    if (!host) return;
-    host.querySelectorAll("[" + attr + "]").forEach((btn) => {
-      const active = btn.getAttribute(attr) === current;
-      btn.className = "btn btn-sm flex-1 join-item" + (active ? " btn-info" : "");
-    });
+  // Filter panel of a table card (Programs, LCN, SPTS output): a button shows or hides a block with every
+  // filter. data-k on each control finds it again after a redraw.
+  window.filterPanel = {
+    paintButton(btn, panel, active, open) {
+      btn.classList.toggle("btn-info", active);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.querySelector("[data-funnel]").className = "ico " + (active ? "ico-filter-solid" : "ico-filter") + " ico-16";
+      btn.querySelector("[data-chevron]").classList.toggle("rotate-180", open);
+      panel.classList.toggle("hidden", !open);
+    },
+    // One row of the panel: caption + controls.
+    row: (name, html, cls = "flex flex-wrap gap-1") =>
+      `<span class="text-sm text-base-content/70 sm:pt-1.5 max-sm:mt-2">${name}</span>` +
+      `<div class="${cls}" role="group" aria-label="${name}">${html}</div>`,
+    // Toggle buttons as a join; a second click on the pressed one clears the filter.
+    join: (handler, current, values) => '<div class="join">' + values.map(([v, label]) => {
+      const on = String(current) === v;
+      return `<button type="button" class="btn btn-sm join-item${on ? " btn-info" : ""}" data-k="${handler}:${v}"` +
+        ` aria-pressed="${on}" onclick="${handler}('${on ? "all" : v}')">${label}</button>`;
+    }).join("") + "</div>",
   };
-  // Mount the standardized Filter button right after a
-  // filter bar's search input, replacing any previous one. Returns false when
-  // the search input isn't on the page so callers can short-circuit their
-  // modal-sync/chip-row work exactly as before.
-  window.mountFilterButton = function ({ searchId, modalId, activeCount, textFrom }) {
-    const search = document.getElementById(searchId);
-    const searchLabel = search && search.closest("label");
-    if (!searchLabel) return false;
-    searchLabel.parentElement.querySelectorAll("[data-qfilter]").forEach((el) => el.remove());
-    // Icon-only square button below md (textFrom "sm": below sm), icon + label above; active filters show as btn-info + solid icon.
-    const sm = textFrom === "sm";
-    const label = window.escapeHtml(window.t("Filter"));
-    searchLabel.insertAdjacentHTML("afterend",
-      `<button type="button" data-qfilter class="btn btn-sm ${sm ? "max-sm:btn-square" : "max-md:btn-square"}${activeCount ? " btn-info" : ""}"
-          title="${label}" aria-label="${label}"
-          onclick="document.getElementById('${modalId}').showModal(); document.activeElement?.blur()">
-        <span class="ico ${activeCount ? "ico-filter-solid" : "ico-filter"} ico-16"></span>
-        <span class="${sm ? "max-sm:hidden" : "max-md:hidden"}" data-i18n="Filter">${label}</span>
-      </button>`);
-    return true;
-  };
-
-  // Toolbar filters (Programs, LCN, Streams), after the search, while the table card is wide enough (container
-  // query on the card, thresholds in BAR_BP); below that the Filter button and its modal do the job. No labels:
-  // the "all" entry carries the filter's name ("Tuner"), so the closed select always says which filter it is.
-  // defs: { col, name, handler, value, active, cls, opts, tip } for a select, or { ..., join: [values or
-  // [value, label]] } for toggle buttons (a click on the pressed one clears the filter). { group: [join defs],
-  // label } puts several of them into one join, with an optional visible caption in front.
-  // A def may carry its own hideBar (e.g. "max-sm:hidden") to stay visible longer than the rest of the bar.
-  // { grid: html, label } is a select look-alike that opens the grid in a popover (number filters). A pick
-  // re-renders the bar, which drops the popover with it.
-  // Container-query breakpoints per card width (rem): hideBar hides the controls below it, showButton hides the
-  // Filter button from it on. Literal class names, so Tailwind generates them.
-  const BAR_BP = {
-    50: { hideBar: "@max-[50rem]:hidden", showButton: "@min-[50rem]:hidden" },
-    58: { hideBar: "@max-[58rem]:hidden", showButton: "@min-[58rem]:hidden" },
-    61: { hideBar: "@max-[61rem]:hidden", showButton: "@min-[61rem]:hidden" },
-    66: { hideBar: "@max-[66rem]:hidden", showButton: "@min-[66rem]:hidden" },
-    69: { hideBar: "@max-[69rem]:hidden", showButton: "@min-[69rem]:hidden" },
-  };
-  const barOpt = (v, text) => `<option value="${v}">${window.escapeHtml(text)}</option>`;
-  // First entry = no filter (named after the column), followed by a disabled "No filter" hint and a rule,
-  // so the default is recognisable in the open list.
-  const barHead = (v, name) => barOpt(v, name) + `<option disabled>${window.escapeHtml(window.t("No filter"))}</option><hr>`;
-  function renderBarFilters(searchLabel, defs, bp) {
-    const esc = window.escapeHtml;
-    const bar = searchLabel.parentElement;
-    const ae = document.activeElement;
-    const focused = ae?.matches?.("[data-tsp-bar]") ? ae.dataset.fcol : null;
-    const focusedBtn = ae?.matches?.("[data-tsp-btn]") ? ae.dataset.fcol + ":" + ae.dataset.v : null;
-    const focusedGrid = ae?.matches?.("[data-tsp-bar] button, button[data-tsp-grid]")
-      ? ae.closest("[data-tsp-bar]").dataset.fcol : null;
-    bar.querySelectorAll("[data-tsp-bar]").forEach((el) => el.remove());
-    const buttons = (x) => x.join.map((e) => {
-      const [v, text] = Array.isArray(e) ? e : [e, window.t(e)];
-      return `<button type="button" class="btn btn-sm join-item${x.value === v ? " btn-info" : ""}" data-tsp-btn data-fcol="${x.col}" data-v="${v}"` +
-        ` aria-pressed="${x.value === v}"${x.tip ? ` title="${esc(x.tip)}"` : ""} onclick="${x.handler}('${x.value === v ? "all" : v}')">${esc(text)}</button>`;
-    }).join("");
-    const joinHtml = (x) => {
-      // The caption is the first, non-clickable segment, so one outline holds the whole filter.
-      const label = x.label ? `<span class="btn btn-sm join-item pointer-events-none bg-transparent shadow-none font-normal text-base-content/70" aria-hidden="true">${esc(x.label)}</span>` : "";
-      return `<div class="join ${x.hideBar ?? bp.hideBar}" data-tsp-bar role="group" aria-label="${esc(x.name)}" title="${esc(x.name)}">${label}${(x.group || [x]).map(buttons).join("")}</div>`;
-    };
-    const gridHtml = (x) => `<button type="button" class="select select-sm ${x.hideBar ?? bp.hideBar} ${x.cls}${x.active ? " select-info" : ""}" data-tsp-bar data-tsp-grid data-fcol="${x.col}"` +
-      ` popovertarget="tsp-pop-${x.col}" style="anchor-name:--tsp-pop-${x.col}" aria-haspopup="menu" title="${esc(x.tip || x.name)}">${esc(x.label)}</button>` +
-      `<div popover id="tsp-pop-${x.col}" class="dropdown menu shadow-xl bg-base-100 rounded-box p-4" style="position-anchor:--tsp-pop-${x.col}" data-tsp-bar data-fcol="${x.col}">${x.grid}</div>`;
-    searchLabel.insertAdjacentHTML("afterend", defs.map((x) => x.grid ? gridHtml(x) : x.join || x.group ? joinHtml(x) :
-      `<select class="select select-sm ${x.hideBar ?? bp.hideBar} ${x.cls}${x.active ? " select-info" : ""}" data-tsp-bar data-fcol="${x.col}"` +
-      ` aria-label="${esc(x.name)}" title="${esc(x.tip || x.name)}" onchange="${x.handler}(this.value)">${x.opts}</select>`).join(""));
-    defs.filter((x) => !x.join && !x.group && !x.grid).forEach((x) => { bar.querySelector(`select[data-tsp-bar][data-fcol="${x.col}"]`).value = String(x.value); });
-    if (focused) bar.querySelector(`select[data-tsp-bar][data-fcol="${focused}"]`)?.focus({ preventScroll: true });
-    if (focusedGrid) bar.querySelector(`button[data-tsp-grid][data-fcol="${focusedGrid}"]`)?.focus({ preventScroll: true });
-    if (focusedBtn) { const [c, v] = focusedBtn.split(":"); bar.querySelector(`[data-tsp-btn][data-fcol="${c}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
-  }
-  window.barFilters = { BAR_BP, barOpt, barHead, renderBarFilters };
 
   // Canonical sub-section switcher. Each page with sub-sections (CAM, Network,
   // System, Device, Processing, Output) used to hand-roll this — same shape,

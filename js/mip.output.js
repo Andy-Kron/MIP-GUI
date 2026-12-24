@@ -414,10 +414,10 @@
     render();
   };
 
-  // === SPTS filter bar ================================================
-  // Type/Output-mode/Destination-status: toolbar, Filter button + modal and chip row (like the LCN tab).
-  // Encryption is swapped for Output mode (not relevant on this page) and the 4th block is a
-  // destination-status filter.
+  // === SPTS filters ===================================================
+  // Like Programs on Processing: the Filter button opens a panel with every filter inside the card,
+  // closed until asked for. Output mode and destination status replace Encryption; the program search
+  // stays in the filter row.
   window.ovFilterType = function (v) { ovTypeFilter = v || "all"; render(); };
   window.ovFilterMode = function (v) {
     ovModeFilter = v || "all";
@@ -436,17 +436,17 @@
     if (ovNameFilter === "duplicate" && ovDestFilter === "duplicate") ovDestFilter = "all";
     render();
   };
-  // Filter modal: toggle buttons, a second click clears.
+  // Panel toggle buttons: a second click clears.
   window.ovToggleName = function () { window.ovFilterName(ovNameFilter === "duplicate" ? "all" : "duplicate"); };
   window.ovToggleDest = function (v) { window.ovFilterDest(ovDestFilter === v ? "all" : v); };
   window.ovToggleMode = function (v) { window.ovFilterMode(ovModeFilter === v ? "all" : v); };
 
-  // Streams filters: count (Filter button badge, empty state), chip row, clear one, "Reset all".
+  // Streams filters: count (Filter button, empty state), chip row, clear one, "Reset all".
   // Destination has two chips ("No address", "Duplicate address") on one state.
   const ovFilters = window.filterSet({
     clearFn: "ovClearFilter",
     after: () => render(),
-    ids: { row: "ov-chiprow", list: "ov-chiplist", count: "ov-chip-count", modalTotal: "ov-fm-total", total: "ov-spts-total" },
+    ids: { row: "ov-chiprow", list: "ov-chiplist", count: "ov-chip-count", total: "ov-spts-total" },
     filters: [
       { kind: "search", chip: () => ovNameSearch && '"' + ovNameSearch + '"', clear: () => {
         ovNameSearch = "";
@@ -463,68 +463,36 @@
   });
   window.resetOvFilters = ovFilters.reset;
 
-  // Inserts/refreshes the toolbar filters and the Filter button right
-  // after the search label, same data-qfilter insertion trick as
-  // renderTspFilterBar (no wrapper element — display:contents breaks
-  // flex-wrap in Chromium/WebKit, S37). Also keeps the modal + chip row in
-  // sync — all three share one active-filter state, refreshed together.
+  let ovFiltersOpen = false;
+  window.toggleOvFilters = function () { ovFiltersOpen = !ovFiltersOpen; renderOvFilterBar(); };
   function renderOvFilterBar() {
-    if (!window.mountFilterButton({
-      searchId: "ov-ab-search", modalId: "ov-filter-modal", activeCount: ovFilters.count(), textFrom: "sm",
-    })) return;
-    renderOvToolbarFilters();
-    syncOvFilterModal();
+    const btn = document.getElementById("ov-filter-btn");
+    const panel = document.getElementById("ov-filterpanel");
+    if (!btn || !panel) return;
+    window.filterPanel.paintButton(btn, panel, ovFilters.count() > 0, ovFiltersOpen);
+    paintOvPanel(panel);
     ovFilters.renderChips();
+    // The chip row carries "{visible} of {total}", the plain total would repeat it.
+    const total = document.getElementById("ov-spts-total");
+    if (total) total.hidden = ovFilters.count() > 0;
   }
 
-  // Filters directly in the toolbar while the table card is wide enough, the Filter button and its modal below
-  // that (container query, same pattern as Programs/LCN on Processing). The Device filter stays above the card,
-  // it applies to the MPTS outputs too.
-  function renderOvToolbarFilters() {
-    const { BAR_BP, renderBarFilters } = window.barFilters;
-    const searchLabel = document.getElementById("ov-ab-search").closest("label");
-    const bp = BAR_BP[50]; // needs ~47.5rem (search at its 12rem minimum, two select look-alikes, Type join, count badge)
-    searchLabel.nextElementSibling.classList.add(bp.showButton, "btn-sm"); // the Filter button
-    // Select look-alike with a popover grid of toggle buttons (a click on the pressed one clears that filter).
-    // Closed it shows the active choice, else the filter's name.
-    const popGrid = (col, name, options, cols) => {
-      const on = options.filter((o) => o.on);
-      const btns = options.map((o) =>
-        `<button type="button" class="btn btn-sm px-2${o.on ? " btn-info" : ""}" data-v="${o.v}" aria-pressed="${o.on}"` +
-        `${o.tip ? ` title="${window.escapeHtml(o.tip)}"` : ""} onclick="${o.handler}('${o.on ? "all" : o.v}')">${window.escapeHtml(o.text)}</button>`).join("");
-      return { col, name, cls: "w-36", active: on.length > 0, label: on.length ? on.map((o) => o.text).join(" + ") : name,
-        grid: `<div class="grid ${cols} gap-2">${btns}</div>` };
-    };
-    renderBarFilters(searchLabel, [
-      // "No address" and the output modes are one choice; it excludes "Duplicate address" the same way.
-      popGrid("ovout", t("Output"), [
-        { v: "missing", text: t("No address"), handler: "ovFilterDest", on: ovDestFilter === "missing", tip: t("Destination IP or port missing") },
-        { v: "off", text: t("Off"), handler: "ovFilterMode", on: ovModeFilter === "off" },
-        { v: "UDP", text: "UDP", handler: "ovFilterMode", on: ovModeFilter === "UDP" },
-        { v: "RTP", text: "RTP", handler: "ovFilterMode", on: ovModeFilter === "RTP" },
-      ], "grid-cols-1 w-44"),
-      popGrid("ovdup", t("Duplicates"), [
-        { v: "duplicate", text: t("Name"), handler: "ovFilterName", on: ovNameFilter === "duplicate", tip: t("Duplicate program name") },
-        { v: "duplicate", text: t("Address"), handler: "ovFilterDest", on: ovDestFilter === "duplicate", tip: t("Duplicate address and port") },
-      ], "grid-cols-1 w-44"),
-      { col: "type", name: t("Type"), join: ["TV", "Radio", "Data"], handler: "ovFilterType", value: ovTypeFilter },
-    ], bp);
-  }
-
-  // Reflects the current filter state into the modal's controls. No Apply/
-  // Cancel — every control fires immediately via onchange/onclick, "Close"
-  // just closes.
-  function syncOvFilterModal() {
-    const syncJoin = window.syncFilterJoin;
-    syncJoin("ov-fm-type", "data-ov-type", ovTypeFilter);
-    // Toggle buttons without an "All" entry.
-    document.querySelectorAll("#ov-filter-modal [data-ov-name], #ov-filter-modal [data-ov-dest], #ov-filter-modal [data-ov-mode]").forEach((btn) => {
-      const d = btn.dataset;
-      const on = d.ovName ? ovNameFilter === d.ovName : d.ovDest ? ovDestFilter === d.ovDest : ovModeFilter === d.ovMode;
-      // Same active look as window.syncFilterJoin.
-      btn.classList.toggle("btn-info", on);
-      btn.setAttribute("aria-pressed", on);
-    });
+  // The device filter stays above the card, it applies to the MPTS outputs too.
+  function paintOvPanel(panel) {
+    if (!ovFiltersOpen) { panel.innerHTML = ""; return; }
+    const { row, join } = window.filterPanel;
+    const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    const toggle = (handler, v, on, text, tip) =>
+      `<button type="button" class="btn btn-sm${on ? " btn-info" : ""}" data-k="${handler}:${v}" aria-pressed="${on}"` +
+      `${tip ? ` title="${window.escapeHtml(tip)}"` : ""} onclick="${handler}(${v ? `'${v}'` : ""})">${window.escapeHtml(text)}</button>`;
+    // "No address" and the output modes are one choice; it excludes "Duplicate address" the same way.
+    panel.innerHTML =
+      row(t("Output"), toggle("ovToggleDest", "missing", ovDestFilter === "missing", t("No address"), t("Destination IP or port missing")) +
+        [["off", t("Off")], ["UDP", "UDP"], ["RTP", "RTP"]].map(([v, text]) => toggle("ovToggleMode", v, ovModeFilter === v, text)).join("")) +
+      row(t("Duplicates"), toggle("ovToggleName", "", ovNameFilter === "duplicate", t("Name"), t("Duplicate program name")) +
+        toggle("ovToggleDest", "duplicate", ovDestFilter === "duplicate", t("Address"), t("Duplicate address and port"))) +
+      row(t("Type"), join("ovFilterType", ovTypeFilter, ["TV", "Radio", "Data"].map((v) => [v, t(v)])));
+    if (focused) panel.querySelector(`[data-k="${focused}"]`)?.focus({ preventScroll: true });
   }
 
 

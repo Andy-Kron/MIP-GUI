@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=5.03.46"></script>
-  <script src="./js/theme-init.js?v=5.03.46"></script>
+  <script src="./js/mip.init.js?v=5.03.48"></script>
+  <script src="./js/theme-init.js?v=5.03.48"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.46">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.46">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.48">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.48">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -45,60 +45,6 @@
 
       <!-- Headend filter, filled only with more than one headend. -->
       <div id="he-filter-host" class="mb-8 empty:hidden"></div>
-
-      <!-- Filter modal (SPTS Output): Output toggles (No address/Off/UDP/RTP), Duplicates toggles (Name/Address),
-           Type join; same order as the toolbar filters.
-           No Apply/Cancel — every control fires immediately, "Close" just
-           closes. Controls kept in sync by syncOvFilterModal(). -->
-      <dialog id="ov-filter-modal" class="modal">
-        <div class="modal-box max-w-sm">
-          <h3 class="card-title mb-4" data-i18n="Filter">Filter</h3>
-          <div class="flex flex-col gap-4">
-            <div>
-              <div class="fieldset-legend mb-1" data-i18n="Output">Output</div>
-              <div class="join w-full">
-                <button type="button" class="btn btn-sm flex-[2] whitespace-nowrap join-item" data-ov-dest="missing"
-                        onclick="ovToggleDest('missing')" data-i18n="No address">No address</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="off"
-                        onclick="ovToggleMode('off')" data-i18n="Off">Off</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="UDP"
-                        onclick="ovToggleMode('UDP')">UDP</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-mode="RTP"
-                        onclick="ovToggleMode('RTP')">RTP</button>
-              </div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" data-i18n="Duplicates">Duplicates</div>
-              <div class="join w-full">
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-name="duplicate"
-                        onclick="ovToggleName()" data-i18n="Name">Name</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-dest="duplicate"
-                        onclick="ovToggleDest('duplicate')" data-i18n="Address">Address</button>
-              </div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" data-i18n="Type">Type</div>
-              <div id="ov-fm-type" class="join w-full">
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-type="all"
-                        onclick="ovFilterType('all')" data-i18n="All">All</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-type="TV"
-                        onclick="ovFilterType('TV')" data-i18n="TV">TV</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-type="Radio"
-                        onclick="ovFilterType('Radio')" data-i18n="Radio">Radio</button>
-                <button type="button" class="btn btn-sm flex-1 join-item" data-ov-type="Data"
-                        onclick="ovFilterType('Data')" data-i18n="Data">Data</button>
-              </div>
-            </div>
-          </div>
-          <div class="modal-action justify-between items-center">
-            <span id="ov-fm-total" class="tabular-nums text-sm text-base-content/70"></span>
-            <form method="dialog" class="contents">
-              <button type="submit" class="btn btn-sm" data-i18n="Close">Close</button>
-            </form>
-          </div>
-        </div>
-        <form method="dialog" class="modal-backdrop"><button>close</button></form>
-      </dialog>
 
       <!-- Quick settings: one dialog for MPTS and SPTS; openBatch() fills scope and preview. -->
       <dialog id="ov-batch-modal" class="modal">
@@ -225,11 +171,16 @@
            table backgrounds without establishing a scroll container. -->
       <section id="ov-spts-card" class="card bg-base-100 overflow-clip">
         <div class="card-body p-0 gap-0 @container">
-          <!-- Toolbar = first row of the SPTS table card: search · filters or Filter button
-               (inserted by renderOvFilterBar()) · total counter. Static markup so
-               typing focus survives table re-renders. -->
-          <div class="flex flex-wrap items-center gap-2 py-3 ps-1 pe-4 border-b border-divider">
-            <label class="input input-ghost input-sm flex-1 min-w-[12rem]">
+          <!-- Toolbar = first row of the SPTS table card: Filter button · program search · active chips ·
+               total counter. The panel below holds all filters, painted by renderOvFilterBar(). Static markup
+               so typing focus survives table re-renders. (S21: no display utility on #ov-chiprow.) -->
+          <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider">
+            <button type="button" id="ov-filter-btn" class="btn btn-sm" aria-expanded="false" aria-controls="ov-filterpanel" onclick="toggleOvFilters()">
+              <span data-funnel class="ico ico-filter ico-16"></span>
+              <span data-i18n="Filter">Filter</span>
+              <span data-chevron class="ico ico-chevron-down ico-16"></span>
+            </button>
+            <label class="input input-sm flex-1 min-w-32 max-w-64">
               <span class="ico ico-search ico-16 text-base-content/60"></span>
               <input type="text" id="ov-ab-search" placeholder="Search program…"
                      data-i18n-placeholder="Search program…" oninput="ovSetNameSearch(this.value)">
@@ -239,26 +190,20 @@
                 <span class="ico ico-close ico-16 text-base-content/60"></span>
               </button>
             </label>
-            <!-- Persistent total-program counter — always visible, independent of
-                 any filter (the chip row below covers "{visible} of {total}"
-                 once a filter is active). Updated by ovFilters.counts() (mip.output.js).
-                 Twin of TS-Processing's LCN tab (#ov-lcn-total). -->
+            <div class="flex-1 min-w-0 max-md:order-last max-md:basis-full max-md:empty:hidden">
+              <div id="ov-chiprow" hidden>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="ov-chiplist" class="flex flex-wrap items-center gap-2"></span>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="resetOvFilters()"
+                          data-i18n="Reset all">Reset all</button>
+                  <span id="ov-chip-count" class="ms-auto badge badge-soft badge-info tabular-nums empty:hidden"></span>
+                </div>
+              </div>
+            </div>
+            <!-- Total-program counter, shown while no filter is active. Updated by ovFilters.counts(). -->
             <span id="ov-spts-total" class="ms-auto badge badge-soft tabular-nums whitespace-nowrap empty:hidden"></span>
           </div>
-
-          <!-- Chip row: one badge per active filter + "Reset all" + the
-               "{visible} of {total}" counter. Hidden entirely while no filter is
-               active (S21: display utility on the INNER div, never on the
-               element carrying [hidden]). -->
-          <div id="ov-chiprow" hidden>
-            <div class="flex flex-wrap items-center gap-2 px-4 py-1 border-b border-divider bg-info/10">
-              <span class="text-sm text-base-content/70" data-i18n="Active:">Active:</span>
-              <span id="ov-chiplist" class="flex flex-wrap items-center gap-2"></span>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="resetOvFilters()"
-                      data-i18n="Reset all">Reset all</button>
-              <span id="ov-chip-count" class="ms-auto badge badge-soft badge-info tabular-nums empty:hidden"></span>
-            </div>
-          </div>
+          <div id="ov-filterpanel" class="hidden grid grid-cols-1 sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-y-3 px-4 py-3 border-b border-divider"></div>
 
           <!-- (De)select all visible rows · selection count · Quick settings (acts on the selection) -->
           <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider sticky top-0 z-10 bg-base-100">
@@ -426,12 +371,12 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.version.js?v=5.03.46" defer></script>
-  <script src="./js/mip.mock.js?v=5.03.46" defer></script>
-  <script src="./js/mip.config.js?v=5.03.46" defer></script>
-  <script src="./js/mip.shell.js?v=5.03.46" defer></script>
-  <script src="./js/theme-switcher.js?v=5.03.46" defer></script>
-  <script src="./js/axing.js?v=5.03.46" defer></script>
-  <script src="./js/mip.output.js?v=5.03.46" defer></script>
+  <script src="./js/mip.version.js?v=5.03.48" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.48" defer></script>
+  <script src="./js/mip.config.js?v=5.03.48" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.48" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.48" defer></script>
+  <script src="./js/axing.js?v=5.03.48" defer></script>
+  <script src="./js/mip.output.js?v=5.03.48" defer></script>
 </body>
 </html>

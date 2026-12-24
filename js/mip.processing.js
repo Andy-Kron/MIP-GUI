@@ -700,24 +700,8 @@
     tspFilters.renderChips();
   }
 
-  // Filter button and panel, shared with the LCN tab.
-  function paintFilterButton(btn, panel, active, open) {
-    btn.classList.toggle("btn-info", active);
-    btn.setAttribute("aria-expanded", String(open));
-    btn.querySelector("[data-funnel]").className = "ico " + (active ? "ico-filter-solid" : "ico-filter") + " ico-16";
-    btn.querySelector("[data-chevron]").classList.toggle("rotate-180", open);
-    panel.classList.toggle("hidden", !open);
-  }
-  // One row of the panel: caption + controls.
-  const filterRow = (name, html, cls = "flex flex-wrap gap-1") =>
-    `<span class="text-sm text-base-content/70 sm:pt-1.5 max-sm:mt-2">${name}</span>` +
-    `<div class="${cls}" role="group" aria-label="${name}">${html}</div>`;
-  // Toggle buttons as a join; a second click on the pressed one clears the filter.
-  const filterJoin = (handler, current, values, cls = "") => `<div class="join ${cls}">` + values.map(([v, label]) => {
-    const on = String(current) === v;
-    return `<button type="button" class="btn btn-sm join-item${on ? " btn-info" : ""}" data-k="${handler}:${v}"` +
-      ` aria-pressed="${on}" onclick="${handler}('${on ? "all" : v}')">${label}</button>`;
-  }).join("") + "</div>";
+  // Filter button and panel helpers, shared with the LCN tab (see mip.shell.js).
+  const { paintButton: paintFilterButton, row: filterRow, join: filterJoin } = window.filterPanel;
 
   // Programs-tab filters: count, chip row, clear one, "Reset all".
   const tspFilters = window.filterSet({
