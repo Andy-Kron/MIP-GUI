@@ -908,9 +908,9 @@
   function tspOutputButtons() {
     const mc = heFilter ? MipConfig.mptsCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.mptsCount));
     const is = (v) => String(outputFilter) === String(v);
-    const state = (v, label) => gridBtn("filterOutput", v, label, is(v), "px-3!");
-    return '<div class="flex flex-wrap gap-1 basis-full">' + state("all", t("All")) + state("unassigned", t("Unassigned")) +
-      state("assigned", t("Assigned")) + "</div>" +
+    const state = (v, label) => gridBtn("filterOutput", v, label, is(v), "join-item px-3!");
+    return '<div class="basis-full"><div class="join">' + state("all", t("All")) + state("unassigned", t("Unassigned")) +
+      state("assigned", t("Assigned")) + "</div></div>" +
       groupsOf8(mc, (m) =>
         `<button type="button" class="btn btn-sm px-0 flex-1 min-w-0 border-none tsp-mpts-swatch ${is(m) ? "tsp-mpts-pressed outline-2 outline-offset-2 outline-warning" : "tsp-mpts-raised"}"` +
         ` data-mpts="${m}" data-k="filterOutput:${m}" aria-pressed="${is(m)}" onclick="filterOutput('${m}')">M${m}</button>`);
