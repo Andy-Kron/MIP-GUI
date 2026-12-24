@@ -1,7 +1,7 @@
 # Offene Punkte aus dem Code-Review
 
-Stand: 2026-12-24, Version 5.03.12. Die Fehler aus dem Review vom Dezember (Schritte 1 und 2, LCN-Verschieben,
-kleinere Fehler) sind behoben, siehe [CHANGELOG.md](../CHANGELOG.md). Offen sind die Umbauten der Schritte 3–7 und kleinere Punkte.
+Stand: 2026-12-24, Version 5.03.14. Die Fehler aus dem Review vom Dezember (Schritte 1 und 2, LCN-Verschieben,
+kleinere Fehler) sind behoben, siehe [CHANGELOG.md](../CHANGELOG.md). Offen sind die Umbauten der Schritte 3–6 und kleinere Punkte.
 Erledigtes löschen; ist alles erledigt, die Datei löschen.
 
 Leitlinie: immer die einfachste Lösung, keine neuen Frameworks.
@@ -14,8 +14,7 @@ Daten beim Start einmal laden und im Speicher halten. Nur Speichern, Suchlauf un
 
 ## Umbau-Schritte
 
-Kein akuter Fehler, die Schritte sind einzeln machbar. Schritte 3 und 4 spätestens vor der Geräteanbindung;
-Schritt 7 ist der kleinste und eignet sich zum Einstieg.
+Kein akuter Fehler, die Schritte sind einzeln machbar. Schritte 3 und 4 spätestens vor der Geräteanbindung.
 
 ### Schritt 3 — Ladephase beim Start
 
@@ -47,15 +46,6 @@ Schritt 7 ist der kleinste und eignet sich zum Einstieg.
       eine Funktion `syncFields(typ, aus)`; dazu die zwei fast gleichen Paare für Select-Füllen und Button-Gruppen.
 - [ ] Quellport-Prüfung (`mip.output.js`): dreimal, ein `isValidSrcPort()`.
 - [ ] Combined-EIT-Zeile: in `mip.output.js` und `mip.overview.js` getrennt gebaut, Daten einmal aus der Shell.
-
-### Schritt 7 — Toter Code und Tempo
-
-- [ ] Suche in Processing um 150 ms verzögern; jeder Tastendruck zeichnet alles neu (rund 160 ms bei 768 Programmen).
-- [ ] `renderConfigTabs` (`mip.shell.js`): Umschalten innerhalb der Seite entfernen, jede Seite hat nur einen Tab.
-- [ ] Sektions-Umschaltung in `mip.output.js` für die einzige Sektion entfernen.
-- [ ] `lcnResetFilters` (`mip.lcn.js`) ist doppelt definiert, eine Definition löschen.
-- [ ] LCN-Sortierung nach SID/TSID/ONID ohne passende Spalten löschen, auch in `VALID_COLS`.
-- [ ] Sortable (`mip.lcn.js`) einmal erzeugen statt bei jedem Zeichnen.
 
 ## Ohne Schritt
 

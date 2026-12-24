@@ -62,7 +62,7 @@ window.initLcnTab = function (ctx) {
   // user's "no sort" choice would be lost on every reload.
   let lcnSort;
   if (_lcnView.sort && typeof _lcnView.sort === "object") {
-    const VALID_COLS = ["lcn", "name", "type", "sid", "tsid", "onid", "source"];
+    const VALID_COLS = ["lcn", "name", "type"];
     const c = VALID_COLS.indexOf(_lcnView.sort.col) !== -1 ? _lcnView.sort.col : null;
     const d = _lcnView.sort.dir === "asc" || _lcnView.sort.dir === "desc" ? _lcnView.sort.dir : null;
     // col+dir must agree (both set or both null) — cycleSort always produces
@@ -1033,16 +1033,6 @@ window.initLcnTab = function (ctx) {
   }
 
 
-  // "Reset all" (chip row) — clears search + every LCN-tab filter.
-  window.lcnResetFilters = function () {
-    lcnNameSearch = ""; lcnTypeFilter = "all"; lcnCryptFilter = "all";
-    lcnLcnFilter = "all"; lcnHeFilter = 0;
-    const el = document.getElementById("ov-lcn-search");
-    if (el) el.value = "";
-    saveLcnView();
-    renderLcn();
-  };
-
   // LCNs used more than once across the full unfiltered entry list — computed
   // independently of Tuner/Type/Crypt/search so the Duplicates filter always
   // reflects real collisions, not an artifact of a narrower view.
@@ -1235,23 +1225,13 @@ window.initLcnTab = function (ctx) {
     // (removed via Programs tab or external delete) are silently skipped.
     if (!lcnSort.col) flat = lcnManualOrder(flat);
 
-    // Sort. Empty values get sent to the bottom of asc-order (Infinity / 99999
-    // sentinel) so rows without an LCN/ID/IP cluster below the populated set
-    // instead of cluttering the top. Destination-IP sort uses ipToNum (treats
-    // the dotted-quad as an unsigned 32-bit int) for proper numeric ordering
-    // — string-compare would put 239.0.0.100 before 239.0.0.20.
+    // Rows without an LCN go to the bottom of the ascending order (99999).
     if (lcnSort.col === "lcn") {
       flat.sort(window.compareBy((x) => +x.svc.lcn || 99999, lcnSort.dir));
     } else if (lcnSort.col === "name") {
       flat.sort(window.compareBy((x) => window.svcName(x.svc).toLowerCase(), lcnSort.dir));
     } else if (lcnSort.col === "type") {
       flat.sort(window.compareBy((x) => String(x.svc.type || "").toLowerCase(), lcnSort.dir));
-    } else if (lcnSort.col === "sid") {
-      flat.sort(window.compareBy((x) => +window.svcSid(x.svc) || 99999, lcnSort.dir));
-    } else if (lcnSort.col === "tsid") {
-      flat.sort(window.compareBy((x) => +x.svc.tsId || 99999, lcnSort.dir));
-    } else if (lcnSort.col === "onid") {
-      flat.sort(window.compareBy((x) => +x.svc.onId || 99999, lcnSort.dir));
     }
 
     let html = "";
@@ -1309,9 +1289,8 @@ window.initLcnTab = function (ctx) {
   // cfg.lcnOrder (array of row-keys). Column sort overrides the manual order
   // for the duration of the sort; dragging while sorted auto-clears the sort
   // so the visual order matches the intent. Touch is handled natively by
-  // SortableJS (no polyfill needed). One-time init guarded by null-check —
-  // renderLcn() rebuilds tbody.innerHTML on every update, so the Sortable
-  // instance must be destroyed and re-created against the fresh DOM.
+  // SortableJS (no polyfill needed). The instance lives on the static tbody and is
+  // only re-created when the drag mode changes (the swap plugin is set at creation).
   let lcnSortable = null;
   function initLcnSortable() {
     const tbody = document.getElementById("ov-lcn-tbody");
@@ -1321,10 +1300,13 @@ window.initLcnTab = function (ctx) {
     // Sortable namespace in the UMD wrapper (only via ESM), so a manual
     // Sortable.mount(new Sortable.MultiDrag()) wouldn't work — but it's
     // also unnecessary because the bundle pre-mounts everything.
-    if (lcnSortable) lcnSortable.destroy();
+    if (lcnSortable) {
+      lcnSortable.option("disabled", lcnDragBlocked());
+      return;
+    }
     const opts = {
       handle: ".ov-lcn-handle",
-      disabled: lcnDragBlocked(),   // re-evaluated every render
+      disabled: lcnDragBlocked(),
       animation: 150,
       ghostClass: "ov-lcn-ghost",
       chosenClass: "ov-lcn-chosen",
@@ -1366,7 +1348,9 @@ window.initLcnTab = function (ctx) {
     if (mode === lcnDragMode) return;
     lcnDragMode = mode;
     saveLcnView();
-    initLcnSortable();   // re-create with new plugin options
+    lcnSortable?.destroy();
+    lcnSortable = null;
+    initLcnSortable();
   };
 
   function handleLcnDragStart() {

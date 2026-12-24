@@ -67,9 +67,6 @@
   // rowDirty() (mip.processing.js). Taken at init and after each Apply.
   let _sptsSnap = null;
   let _sptsSaved = null;  // the same fields as stored, for Discard
-  // Active sub-section. LCN moved to Processing — this page only has "streams"
-  // now. Initial value gets overwritten by renderConfigTabs() based on ?sec=.
-  let currentSec = "streams";
   // Transient SPTS row selection — pure UI multi-pick, NOT persisted, untouched
   // by Apply/Discard model state. Keys "T{n}_{sid}". The target set of Quick settings.
   // Mirrors Processing's MPTS/LCN selection pattern (mip.processing.js).
@@ -1558,31 +1555,10 @@
     if (hasSpts()) renderSpts();
   });
 
-  // === Sub-section switching ========================================================
-  // Output now has a single sub-section (streams) — LCN moved to Processing
-  // (tsprocessing.html). This page is MPTS-only (CONFIG_TABS/NAV both gate
-  // "streams" behind mptsOnly), so in SPTS mode it has no reachable tab at all.
-  const { showSec } = window.mountSubSections({
-    onEnter(id) {
-      currentSec = id;
-    },
-  });
-
-  // Shared configuration tab strip (renderConfigTabs owns the tab list;
-  // Output is MPTS-only via its mptsOnly flag). getActive() syncs currentSec
-  // with whichever tab renderConfigTabs resolved from ?sec= (or its own page
-  // default) so the initial showSec() below lands on the right section.
-  const tabsHost = document.querySelector("[data-tabs-host]");
-  if (tabsHost && window.renderConfigTabs) {
-    const tabsCtl = window.renderConfigTabs({ container: tabsHost, onChange: showSec });
-    if (tabsCtl) currentSec = tabsCtl.getActive();
-  }
+  window.renderConfigTabs(document.querySelector("[data-tabs-host]"));
 
   takeSptsSnapshot();
   render();
-  // Sync section visibility with the initial sec (renderConfigTabs picked one
-  // from ?sec= or its page default).
-  showSec(currentSec);
 
   // === URL ?highlight=spts_T_SID | mpts_ID =========================
   // From Overview "active streams" deep-links.

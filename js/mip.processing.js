@@ -149,13 +149,16 @@
     renderTable();
   };
 
+  // Typing redraws once it pauses: a full redraw takes long with many programs.
+  let searchTimer = null;
   window.setNameSearch = function (v) {
     nameSearch = (v || "").toLowerCase();
     // Soft warning fill on the search box while it holds a query.
     const box = document.getElementById("tsp-ab-search");
     const label = box && box.closest(".input");
     if (label) label.classList.toggle("tsp-search-active", !!nameSearch);
-    renderTable();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderTable, 150);
   };
 
   window.clearNameSearch = function () {
@@ -2333,19 +2336,12 @@
     },
   });
 
-  // Shared configuration tab strip (renderConfigTabs — Input · TS Processing ·
-  // Output). TS Processing is a single collapsed entry here (its secAliases
-  // cover lcn so a direct ?sec=lcn link isn't rewritten); onChange
-  // is effectively a no-op on this page since it's the strip's only tab here.
-  const tabsHost = document.querySelector("[data-tabs-host]");
-  if (tabsHost && window.renderConfigTabs) {
-    window.renderConfigTabs({ container: tabsHost, onChange: showSec });
-  }
+  window.renderConfigTabs(document.querySelector("[data-tabs-host]"));
 
   // TS Processing's own sub-nav — Programs / LCN — as a tabs-box bar below the
   // shared strip. SI/PSI is not a sub-tab: its NIT card + EIT/SDT(/Unref)
   // Advanced-settings modal live on the Programs tab. onChange re-uses the same
-  // showSec as above, so both bars drive the same data-sec sections. getActive()
+  // showSec as above. getActive()
   // is the source of truth for the initial currentSec — it resolves
   // ?sec=lcn/services.
   const subtabsHost = document.querySelector("[data-subtabs-host]");

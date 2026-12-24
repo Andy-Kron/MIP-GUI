@@ -138,7 +138,7 @@
 
   // Re-apply the sidebar aria-current marker to the single item matching the
   // current URL (path + ?sec). The sidebar is rendered once at load; an in-page
-  // tab switch (renderConfigTabs pushState, no reload) changes ?sec without
+  // tab switch (renderTabs pushState, no reload) changes ?sec without
   // re-rendering it, so without this the highlight would go stale — e.g. staying
   // on TS Processing after switching to the SI/PSI tab (both on tsprocessing.html).
   function refreshSidebarActive() {
@@ -958,22 +958,13 @@
   });
 
   // === Configuration tab strip ====================================================
-  // One shared tabs-box strip across all three configuration pages (Input,
-  // Processing, Output). Replaces the old 3-step wizard AND the per-page
-  // renderTabs sub-tab bars. Doubles as page-nav (cross-page = full navigation,
-  // caught by the leave-page guard) and sub-section-nav (same page = in-page
-  // pushState + onChange, no reload). All three steps show in both modes —
-  // Output holds modulator destinations in MPTS, per-program stream
-  // destinations in SPTS (desc text switches accordingly below). LCN lives
-  // under TS Processing's own tabs-lift sub-nav (see the [data-subtabs-host]
-  // wiring in mip.processing.js). secAliases lists the sec values that belong
-  // to this tab without being its canonical one, so ?sec=lcn resolves to the
-  // TS Processing tab and is NOT rewritten to ?sec=services — the inner
-  // tabs-lift bar reads the original value itself.
+  // The three configuration pages (Input, Processing, Output) as numbered phases, each a
+  // plain link. All three show in both modes; the SPTS wording differs (descSpts).
+  // secAliases: sec values of a page's own sub-nav (LCN under Processing), left in the URL.
   const CONFIG_TABS = [
-    { id: "input",    label: "Input",      desc: "Configure tuners",             page: "inputrf.html",      sec: null,       def: true },
-    { id: "services", label: "Processing", desc: "Assign programs to modulators", descSpts: "Select programs for output", page: "tsprocessing.html", sec: "services", def: true, secAliases: ["lcn"] },
-    { id: "streams",  label: "Output",     desc: "Set modulator destinations",   descSpts: "Set stream destinations", page: "outputip.html", sec: "streams", def: true },
+    { id: "input",    label: "Input",      desc: "Configure tuners",             page: "inputrf.html" },
+    { id: "services", label: "Processing", desc: "Assign programs to modulators", descSpts: "Select programs for output", page: "tsprocessing.html", sec: "services", secAliases: ["lcn"] },
+    { id: "streams",  label: "Output",     desc: "Set modulator destinations",   descSpts: "Set stream destinations", page: "outputip.html", sec: "streams" },
   ];
 
   function configTstype() {
@@ -981,27 +972,15 @@
     catch (e) { return "spts"; }
   }
 
-  window.renderConfigTabs = function ({ container, onChange } = {}) {
-    if (!container) return null;
+  window.renderConfigTabs = function (container) {
+    if (!container) return;
     const mpts = configTstype() === "mpts";
     const tabs = CONFIG_TABS.map((t) => (!mpts && t.descSpts ? { ...t, desc: t.descSpts } : t));
-    const page = currentPage();
-    const pageTabs = tabs.filter((t) => t.page === page);
+    const active = tabs.find((t) => t.page === currentPage());
 
-    // Resolve the active tab: an explicit ?sec wins (its own sec, or one of its
-    // secAliases — e.g. lcn under TS Processing); otherwise the page default
-    // (the first visible tab of this page). Canonicalize the URL via replaceState
-    // so findActiveNavItem always has a ?sec to match — and so the page's initial
-    // showSec (which reads ?sec) lands on the right section. renderConfigTabs is
-    // mounted BEFORE the page's initial section render for this reason. A sec
-    // that's merely an alias is left untouched — rewriting it to the tab's
-    // canonical sec would erase which sub-nav tab (Programs vs LCN) to land on.
-    const params = new URLSearchParams(window.location.search);
-    const sec = params.get("sec");
-    let active = sec ? pageTabs.find((t) => t.sec === sec || (t.secAliases && t.secAliases.includes(sec))) : null;
-    if (!active) active = pageTabs.find((t) => t.def) || pageTabs[0] || null;
-    const recognized = active && (sec === active.sec || (active.secAliases && active.secAliases.includes(sec)));
-    if (active && active.sec && !recognized) {
+    // Canonicalize ?sec so findActiveNavItem always has one to match.
+    const sec = new URLSearchParams(window.location.search).get("sec");
+    if (active && active.sec && sec !== active.sec && !(active.secAliases || []).includes(sec)) {
       const url = new URL(window.location.href);
       url.searchParams.set("sec", active.sec);
       window.history.replaceState({ sec: active.sec }, "", url);
@@ -1014,64 +993,22 @@
     const line = "absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-primary @xl:inset-x-0 @xl:top-1/2 @xl:bottom-auto @xl:h-0.5 @xl:w-auto @xl:translate-x-0 @xl:-translate-y-1/2";
     const list = "relative flex flex-col gap-4 @xl:flex-row @xl:justify-between [&>li+li]:before:absolute [&>li+li]:before:bottom-full [&>li+li]:before:left-1/2 [&>li+li]:before:size-2.5 [&>li+li]:before:-translate-x-1/2 [&>li+li]:before:bg-primary [&>li+li]:before:[clip-path:polygon(0_0,100%_0,50%_100%)] @xl:[&>li+li]:before:top-1/2 @xl:[&>li+li]:before:right-full @xl:[&>li+li]:before:bottom-auto @xl:[&>li+li]:before:left-auto @xl:[&>li+li]:before:translate-x-0 @xl:[&>li+li]:before:-translate-y-1/2 @xl:[&>li+li]:before:[clip-path:polygon(0_0,100%_50%,0_100%)]";
 
-    function render() {
-      const cards = tabs.map((t, i) => {
-        // Canonical cross-page href: default tab = path-only, others carry ?sec.
-        const href = t.def || !t.sec ? t.page : t.page + "?sec=" + t.sec;
-        const on = active && t.id === active.id;
-        const cls = on ? "btn btn-primary" : "group btn btn-primary btn-outline";
-        const descCls = on ? "" : " text-base-content group-hover:text-inherit group-focus-visible:text-inherit group-active:text-inherit";
-        return `<li class="relative rounded-field bg-base-100 @xl:w-[28%]">
-            <a class="${cls} h-full w-full flex-col justify-start gap-2 p-3 @2xl:p-4" data-config-tab="${t.id}" href="${href}"${on ? ' aria-current="step"' : ""}>
-              <span class="text-sm font-bold uppercase">${i + 1} · <span data-i18n="${t.label}">${t.label}</span></span>
-              <span class="text-sm font-normal${descCls}" data-i18n="${t.desc}">${t.desc}</span>
-            </a>
-          </li>`;
-      }).join("");
-      wrap.innerHTML = `<span class="${line}" aria-hidden="true"></span><ol class="${list}">${cards}</ol>`;
-      if (window.translatePage) window.translatePage(wrap);
-    }
-    render();
+    const cards = tabs.map((t, i) => {
+      const on = t === active;
+      const cls = on ? "btn btn-primary" : "group btn btn-primary btn-outline";
+      const descCls = on ? "" : " text-base-content group-hover:text-inherit group-focus-visible:text-inherit group-active:text-inherit";
+      return `<li class="relative rounded-field bg-base-100 @xl:w-[28%]">
+          <a class="${cls} h-full w-full flex-col justify-start gap-2 p-3 @2xl:p-4" data-config-tab="${t.id}" href="${t.page}"${on ? ' aria-current="step"' : ""}>
+            <span class="text-sm font-bold uppercase">${i + 1} · <span data-i18n="${t.label}">${t.label}</span></span>
+            <span class="text-sm font-normal${descCls}" data-i18n="${t.desc}">${t.desc}</span>
+          </a>
+        </li>`;
+    }).join("");
+    wrap.innerHTML = `<span class="${line}" aria-hidden="true"></span><ol class="${list}">${cards}</ol>`;
+    if (window.translatePage) window.translatePage(wrap);
     container.appendChild(wrap);
-
-    wrap.addEventListener("click", (e) => {
-      const a = e.target.closest("[data-config-tab]");
-      if (!a) return;
-      const tab = tabs.find((t) => t.id === a.dataset.configTab);
-      if (!tab) return;
-      if (tab.page !== page) return;   // cross-page: let the anchor navigate (leave-guard runs on capture)
-      e.preventDefault();
-      if (active && tab.id === active.id) return;
-      if (!tab.sec) return;   // defense-in-depth: never write a literal "?sec=null" (currently unreachable — every non-active in-page tab carries a sec)
-      active = tab;
-      const url = new URL(window.location.href);
-      url.searchParams.set("sec", tab.sec);
-      window.history.pushState({ sec: tab.sec }, "", url);
-      render();
-      if (typeof window.syncNav === "function") window.syncNav();
-      if (typeof onChange === "function") onChange(tab.sec);
-    });
-
-    function onPop() {
-      const ns = new URLSearchParams(window.location.search).get("sec");
-      const nt = pageTabs.find((t) => t.sec === ns) || pageTabs.find((t) => t.def) || pageTabs[0];
-      if (!nt || (active && nt.id === active.id)) return;
-      active = nt;
-      render();
-      if (typeof window.syncNav === "function") window.syncNav();
-      if (typeof onChange === "function") onChange(nt.sec);
-    }
-    window.addEventListener("popstate", onPop);
-
-    return {
-      el: wrap,
-      // Callers (mip.processing.js / mip.output.js) want the sec, not the tab
-      // id — they assign the result straight to currentSec. id === sec for
-      // every in-page tab today so this was harmless, but sec is the correct
-      // contract.
-      getActive: () => (active ? active.sec : null),
-      dispose() { window.removeEventListener("popstate", onPop); wrap.remove(); },
-    };
+    // The current phase stays put instead of reloading the page.
+    wrap.querySelector("[aria-current]")?.addEventListener("click", (e) => e.preventDefault());
   };
 
   // Compact prev/next step tiles for the three Config pages (Input →

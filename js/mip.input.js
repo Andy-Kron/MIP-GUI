@@ -1381,13 +1381,7 @@
       });
     }
 
-    // Shared configuration tab strip. Input has no in-page sub-sections, so no
-    // onChange — every tab click other than "Input" is a cross-page navigation.
-    // variant "box": same tabs-box strip as the bottom quick-nav on TS
-    // Processing, just top-only here (Input has no long-scroll table).
-    if (window.renderConfigTabs) {
-      window.renderConfigTabs({ container: document.querySelector("[data-tabs-host]"), variant: "box" });
-    }
+    window.renderConfigTabs(document.querySelector("[data-tabs-host]"));
 
     allIds().forEach((id) => {
       const tc = cfgOf(id).tuners[String(numOf(id))];

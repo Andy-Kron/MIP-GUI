@@ -8,13 +8,13 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
-- **12-24** Kleinere Fehler: EIT-/SDT-PID nur noch Standardwert oder 32–8190 (0 ist für die PAT reserviert), Frequenzen mit zwei Nachkommastellen (z. B. 306,25 MHz), Firmware- und Lizenz-Upload melden sich in der Demo; IP-Auslastung in der Wartung bezieht sich auf 900 Mbps wie die Warnung (`mip.processing/input/maintenance.js`).
+- **12-24** Kleinere Fehler: EIT-/SDT-PID nur noch Standardwert oder 32–8190 (0 ist für die PAT reserviert), Frequenzen mit zwei Nachkommastellen (z. B. 306,25 MHz), Firmware- und Lizenz-Upload melden sich in der Demo; IP-Auslastung in der Wartung bezieht sich auf 900 Mbps wie die Warnung (`mip.processing/input/maintenance.js`). Toter Code gelöscht (Phasen-Umschaltung, Sektionen im Output, LCN-Sortierungen); die Programmsuche zeichnet erst nach einer Tipp-Pause neu.
 - **12-24** LCN: „Einfügen und verschieben“ und Ziehen überspringen gesperrte Signal-LCNs, statt neue Duplikate zu erzeugen (`mip.lcn.js`).
 - **12-24** Anzeigen korrigiert: doppelte LCN auch bei Filter markiert, doppelte SID am selben Modulator abgelehnt, MER-Schwellen je Standard, fehlende Messwerte als „—“, „Log löschen“ leert die Logs wirklich (`mip.lcn/processing/shell/input/maintenance.js`).
 - **12-24** Datenfehler behoben: „Apply and scan“ behält den Tuner-Modus; die SAT-DB-Auswahl speichert den Satelliten (`sat`), damit der Suchlauf nicht den eines anderen trifft (`mip.input.js`).
 - **12-24** Import prüft die Datei vor dem Löschen und stellt bei Schreibfehlern den alten Stand wieder her; die Warnung vor fremden Änderungen greift wieder; CBR-Rate nur über 0 (`mip.config.js`, `mip.maintenance.js`, `mip.output.js`).
 - **12-24** Header-Navigation: inaktive Buttons mit `base-100`-Fläche, damit sie wie die Config-Phasen aussehen (`mip.shell.js`).
-- **12-24** Processing (MPTS): ab `lg` erklärt ein gedämpfter Hinweis neben „Select all visible“ das Anklicken, solange nichts gewählt ist (`tsprocessing.html`, `mip.processing.js`).
+- **12-24** Processing (MPTS): ab `xl` erklärt ein gedämpfter Hinweis neben „Select all visible“ das Anklicken, solange nichts gewählt ist (`tsprocessing.html`, `mip.processing.js`).
 - **12-24** UI-Kit 3.3.1: die aktive Config-Phase hat das reine Primary wie die Hauptnavigation, nicht mehr abgedunkelt (`css/axing-ui-kit.css`).
 - **12-24** Discard / Apply in den klebenden Füßen ab `md` als `btn-lg`, damit die Haupt-Aktionen hervortreten (`inputrf.html`, `outputip.html`, `tsprocessing.html`).
 - **12-23** Eine Version für die ganze Oberfläche (`v5.03.01`): angezeigte Firmware und `?v=` aller Assets, hochgezählt mit `npm run bump`, damit der geladene Stand erkennbar ist (`mip.version.js`, `tools/bump.mjs`).
