@@ -399,7 +399,7 @@ Identität.
    Halbschritte 0.125/0.375/0.625/0.875). Keine krummen Werte, keine
    `mt-[64px]`-Arbitraries wo ein Token existiert. Im Zweifel fragen, nicht raten.
 9. **Größen:** Alle Controls (Buttons, Eingabefelder, Selects, Checkboxen, File-Inputs, Menüs) sind `-sm` (32 px, 14 px Schrift),
-   auch in Tabellen und Dialogen; Tabellenköpfe sind 2.5 rem (Programs und LCN: Fläche `base-200`, volle Schriftfarbe). Normalgröße (daisyUI, 40 px) nur für Navigation (Header, Hauptnav,
+   auch in Tabellen und Dialogen; Tabellenköpfe sind 2.5 rem (Programs, LCN und Output SPTS: Fläche `base-200`, volle Schriftfarbe). Normalgröße (daisyUI, 40 px) nur für Navigation (Header, Hauptnav,
    Config-Phasen, Step-Nav) und die Haupt-Aktionen Discard/Apply im klebenden Fuß, die ab `md` `btn-lg` (48 px) sind (Ausnahme: die Kartenfüße von Netzwerk und Verarbeitungsmodus auf Processing bleiben `-sm`); Icon-Buttons in Zeilen `btn-xs`. Einzelne Felder und gestapelte Formulare in
    Cards höchstens `max-w-md`.
 10. **Inline-Detail-Row für Edits am Tabellen-Item, Drawer für Aggregat-Reads.**
