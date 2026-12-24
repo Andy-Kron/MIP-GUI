@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=5.03.18"></script>
-  <script src="./js/theme-init.js?v=5.03.18"></script>
+  <script src="./js/mip.init.js?v=5.03.19"></script>
+  <script src="./js/theme-init.js?v=5.03.19"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.18">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.18">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.19">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.19">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -44,10 +44,17 @@
          MPTS and the SPTS view, so it is chosen up front like on Maintenance. -->
     <div id="he-host" class="mb-8 max-w-screen-xl mx-auto empty:hidden"></div>
 
+    <!-- Transport Streams and Network card (MPTS only) — rendered by
+         mip.processing.js (renderSipsiPanel clones #sipsi-nit-template → [data-nit-host]). Sits above the
+         tabs, so it is visible on Programs and LCN alike: the per-modulator
+         TSID/ONID grid derives from the service→modulator assignments. Static
+         host so it survives every table re-render. Empty in SPTS mode. -->
+    <div data-nit-host class="mb-12 max-w-screen-xl mx-auto empty:hidden"></div>
+
     <!-- Processing mode per tuner (MPTS only), body + badge painted by paintModeBar(). Part of the
-         Programs tab's Apply/Discard, so data-sec hides it on LCN. -->
+         Programs tab's Apply/Discard, so data-sec hides it on LCN. -mt-8 leaves 1rem to the card above. -->
     <section data-sec="services" class="max-w-screen-xl mx-auto">
-      <div id="tsp-modebar" class="hidden card bg-base-100 mb-4">
+      <div id="tsp-modebar" class="hidden card bg-base-100 -mt-8 mb-12">
         <div class="collapse collapse-arrow">
           <input type="checkbox" class="peer" aria-label="Processing mode" data-i18n-aria-label="Processing mode">
           <div class="collapse-title flex items-center gap-2 font-semibold pl-4 lg:pl-6">
@@ -58,13 +65,6 @@
         </div>
       </div>
     </section>
-
-    <!-- Transport Streams and Network card (MPTS only) — rendered by
-         mip.processing.js (renderSipsiPanel clones #sipsi-nit-template → [data-nit-host]). Sits above the
-         tabs, so it is visible on Programs and LCN alike: the per-modulator
-         TSID/ONID grid derives from the service→modulator assignments. Static
-         host so it survives every table re-render. Empty in SPTS mode. -->
-    <div data-nit-host class="mb-12 max-w-screen-xl mx-auto empty:hidden"></div>
 
     <!-- TS Processing's own sub-nav: Programs / LCN (renderTabs, variant
          "tabs-lift", wired in mip.processing.js). Below sm the tabs share the
@@ -808,15 +808,15 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.version.js?v=5.03.18" defer></script>
-  <script src="./js/mip.mock.js?v=5.03.18" defer></script>
-  <script src="./js/mip.config.js?v=5.03.18" defer></script>
-  <script src="./js/mip.shell.js?v=5.03.18" defer></script>
-  <script src="./js/theme-switcher.js?v=5.03.18" defer></script>
-  <script src="./js/axing.js?v=5.03.18" defer></script>
+  <script src="./js/mip.version.js?v=5.03.19" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.19" defer></script>
+  <script src="./js/mip.config.js?v=5.03.19" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.19" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.19" defer></script>
+  <script src="./js/axing.js?v=5.03.19" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
-  <script src="./js/sortable.min.js?v=5.03.18" defer></script>
-  <script src="./js/mip.lcn.js?v=5.03.18" defer></script>
-  <script src="./js/mip.processing.js?v=5.03.18" defer></script>
+  <script src="./js/sortable.min.js?v=5.03.19" defer></script>
+  <script src="./js/mip.lcn.js?v=5.03.19" defer></script>
+  <script src="./js/mip.processing.js?v=5.03.19" defer></script>
 </body>
 </html>
