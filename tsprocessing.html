@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=5.03.27"></script>
-  <script src="./js/theme-init.js?v=5.03.27"></script>
+  <script src="./js/mip.init.js?v=5.03.29"></script>
+  <script src="./js/theme-init.js?v=5.03.29"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.27">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.27">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.29">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.29">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -692,22 +692,12 @@
 
       <section class="@container bg-base-100 border border-divider rounded-box overflow-clip">
         <div class="flex flex-col">
-          <!-- Toolbar = first row of the table panel: search · Filter button
-               (inserted by renderLcnFilterBar()) · Options · total counter. -->
-          <div class="flex flex-wrap items-center gap-2 py-3 ps-1 pe-4 border-b border-divider">
-            <!-- Twin of #tsp-ab-search, keep in sync by hand. -->
-            <label class="input input-ghost input-sm flex-1 min-w-[12rem]">
-              <span class="ico ico-search ico-16 text-base-content/60"></span>
-              <input type="text" id="ov-lcn-search" placeholder="Search program…"
-                     data-i18n-placeholder="Search program…" oninput="lcnSearch(this.value)">
-              <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2"
-                      onclick="lcnClearSearch()"
-                      data-i18n-aria-label="Clear" aria-label="Clear"
-                      data-i18n-title="Clear" title="Clear" tabindex="-1">
-                <span class="ico ico-close ico-16 text-base-content/60"></span>
-              </button>
-            </label>
-            <button type="button" id="ov-lcn-gear-btn" class="btn btn-sm btn-square"
+          <!-- Toolbar = first row of the table panel: Filter button and filters (inserted after
+               #ov-lcn-bar-start by renderLcnFilterBar()) · Options · total counter. The program search
+               sits in the table head. -->
+          <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-divider">
+            <label id="ov-lcn-bar-start" class="hidden"></label>
+            <button type="button" id="ov-lcn-gear-btn" class="btn btn-sm btn-square ms-auto"
                     onclick="document.getElementById('ov-lcn-gear-modal').showModal()"
                     data-i18n-aria-label="Options" aria-label="Options"
                     data-i18n-title="Options" title="Options">
@@ -767,7 +757,7 @@
 
           <div class="overflow-x-auto">
             <table id="ov-lcn-table" class="table table-flat">
-              <thead id="ov-lcn-thead" class="bg-base-100"></thead>
+              <thead id="ov-lcn-thead"></thead>
               <tbody id="ov-lcn-tbody"></tbody>
             </table>
           </div>
@@ -801,15 +791,15 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.version.js?v=5.03.27" defer></script>
-  <script src="./js/mip.mock.js?v=5.03.27" defer></script>
-  <script src="./js/mip.config.js?v=5.03.27" defer></script>
-  <script src="./js/mip.shell.js?v=5.03.27" defer></script>
-  <script src="./js/theme-switcher.js?v=5.03.27" defer></script>
-  <script src="./js/axing.js?v=5.03.27" defer></script>
+  <script src="./js/mip.version.js?v=5.03.29" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.29" defer></script>
+  <script src="./js/mip.config.js?v=5.03.29" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.29" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.29" defer></script>
+  <script src="./js/axing.js?v=5.03.29" defer></script>
   <!-- SortableJS for LCN-tab drag-and-drop reorder (touch + mouse). -->
-  <script src="./js/sortable.min.js?v=5.03.27" defer></script>
-  <script src="./js/mip.lcn.js?v=5.03.27" defer></script>
-  <script src="./js/mip.processing.js?v=5.03.27" defer></script>
+  <script src="./js/sortable.min.js?v=5.03.29" defer></script>
+  <script src="./js/mip.lcn.js?v=5.03.29" defer></script>
+  <script src="./js/mip.processing.js?v=5.03.29" defer></script>
 </body>
 </html>

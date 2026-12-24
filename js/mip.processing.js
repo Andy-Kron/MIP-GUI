@@ -539,22 +539,13 @@
 
   // Name sorts in SPTS only.
   function sortTh(col, cls, label, extra = "") {
-    const wrap = (title) => `<span class="flex items-center gap-2 md:gap-4">${title}${extra}</span>`;
+    const wrap = (title) => `<span class="flex flex-wrap items-center gap-x-4 gap-y-1">${title}${extra}</span>`;
     if (TSTYPE === "mpts") return `<th class="${cls}">${wrap(label)}</th>`;
     return `<th class="th-sort ${cls}" onclick="sortSvc('${col}')">${wrap(`<span class="inline-flex items-center gap-1">${label}${window.sortIndicator(svcSort, col)}</span>`)}</th>`;
   }
 
-  // Program search, part of the name column's head. renderMgrid() patches the head in
-  // place, so the input keeps focus and cursor while typing.
-  function searchBoxHtml() {
-    return `<label class="input input-sm flex-1 min-w-0 max-w-64 font-normal${searchText ? " tsp-search-active" : ""}" onclick="event.stopPropagation()">
-        <span class="ico ico-search ico-16 text-base-content/60"></span>
-        <input type="text" class="min-w-0" id="tsp-ab-search" placeholder="${t("Search…")}" aria-label="${t("Search program…")}" value="${escapeHtml(searchText)}" oninput="setNameSearch(this.value)">
-        <button type="button" class="btn btn-ghost btn-xs btn-square -mr-2" onclick="clearNameSearch()" aria-label="${t("Clear")}" title="${t("Clear")}" tabindex="-1">
-          <span class="ico ico-close ico-16 text-base-content/60"></span>
-        </button>
-      </label>`;
-  }
+  const searchBoxHtml = () => window.headSearchHtml({ id: "tsp-ab-search", value: searchText,
+    oninput: "setNameSearch", onclear: "clearNameSearch", cls: searchText ? "tsp-search-active" : "" });
 
   function renderMgridHead() {
     return `<tr>

@@ -72,6 +72,7 @@ window.initLcnTab = function (ctx) {
     lcnSort = { col: null, dir: null };
   }
   let lcnNameSearch = typeof _lcnView.search === "string" ? _lcnView.search : "";
+  let lcnSearchText = lcnNameSearch;   // as typed, for the box in the table head
   // LCN-status filter: 'all' (default) | 'without' (in the channel list but
   // no number yet) | 'duplicates' (LCN shared with another entry, computed
   // across the full unfiltered list so Tuner/Type/Crypt can't hide half of
@@ -577,7 +578,8 @@ window.initLcnTab = function (ctx) {
     renderLcn();
   };
   window.lcnSearch = function (v) {
-    lcnNameSearch = String(v || "").toLowerCase().trim();
+    lcnSearchText = String(v || "");
+    lcnNameSearch = lcnSearchText.toLowerCase().trim();
     saveLcnView();
     renderLcn();
   };
@@ -872,9 +874,9 @@ window.initLcnTab = function (ctx) {
   // on every renderLcn().
   function renderLcnFilterBar() {
     if (!window.mountFilterButton({
-      searchId: "ov-lcn-search", modalId: "ov-lcn-filter-modal", activeCount: lcnFilters.count(), textFrom: "sm",
+      searchId: "ov-lcn-bar-start", modalId: "ov-lcn-filter-modal", activeCount: lcnFilters.count(), textFrom: "sm",
     })) return;
-    const searchLabel = document.getElementById("ov-lcn-search").closest("label");
+    const searchLabel = document.getElementById("ov-lcn-bar-start");
     // Same thresholds as Programs (LCN needs a little less, but the two bars switch together); see renderTspFilterBar.
     const bp = MULTI ? BAR_BP[66] : BAR_BP[58];
     searchLabel.nextElementSibling?.classList.add(bp.showButton, "btn-sm");
@@ -913,7 +915,7 @@ window.initLcnTab = function (ctx) {
     ids: { row: "ov-lcn-chiprow", list: "ov-lcn-chiplist", count: "ov-lcn-chip-count", modalTotal: "ov-lcn-fm-total", total: "ov-lcn-total" },
     filters: [
       { kind: "search", chip: () => lcnNameSearch && '"' + lcnNameSearch + '"', clear: () => {
-        lcnNameSearch = "";
+        lcnNameSearch = lcnSearchText = "";
         const el = document.getElementById("ov-lcn-search");
         if (el) el.value = "";
       } },
@@ -994,7 +996,7 @@ window.initLcnTab = function (ctx) {
   function renderLcnHead() {
     const head = document.getElementById("ov-lcn-thead");
     if (!head) return;
-    window.setInnerHTMLPreservingFocus(head, `
+    window.patchRows(head, `
       <tr>
         ${MULTI ? `<th class="${COL_MD}">${t("Device")}</th>` : ""}
         <th class="w-24">
@@ -1004,9 +1006,11 @@ window.initLcnTab = function (ctx) {
           </span>
         </th>
         <th>
-          <span class="th-sort inline-flex items-center gap-1"
-                onclick="lcnSortBy('name')">
-            ${t("Program name")}${window.sortIndicator(lcnSort, "name")}
+          <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span class="th-sort inline-flex items-center gap-1" onclick="lcnSortBy('name')">
+              ${t("Program name")}${window.sortIndicator(lcnSort, "name")}
+            </span>
+            ${window.headSearchHtml({ id: "ov-lcn-search", value: lcnSearchText, oninput: "lcnSearch", onclear: "lcnClearSearch" })}
           </span>
         </th>
         <th class="th-sort ${COL_MD}" onclick="lcnSortBy('type')">
@@ -1133,8 +1137,8 @@ window.initLcnTab = function (ctx) {
     // the persisted state here, but only when it's not the active element —
     // never clobber an in-progress keystroke.
     const _lcnSearchEl = document.getElementById("ov-lcn-search");
-    if (_lcnSearchEl && document.activeElement !== _lcnSearchEl && _lcnSearchEl.value !== lcnNameSearch) {
-      _lcnSearchEl.value = lcnNameSearch;
+    if (_lcnSearchEl && document.activeElement !== _lcnSearchEl && _lcnSearchEl.value !== lcnSearchText) {
+      _lcnSearchEl.value = lcnSearchText;
     }
 
     // Unified entry set: every internal service with select=1 plus every
