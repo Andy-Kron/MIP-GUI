@@ -590,7 +590,7 @@ window.initLcnTab = function (ctx) {
   };
   // "All devices" or one of them (a second click on it shows all again).
   function lcnDeviceGrid() {
-    return gridBtn("lcnFilterHeadend", 0, t("All devices"), lcnHeFilter === 0, "w-full") +
+    return gridBtn("lcnFilterHeadend", 0, t("All devices"), lcnHeFilter === 0, "px-3! h-auto") +
       window.deviceButtons(HEADENDS, {
         pressed: lcnHeFilter,
         attrs: (h) => `onclick="lcnFilterHeadend(${h === lcnHeFilter ? 0 : h})"`,
@@ -875,7 +875,7 @@ window.initLcnTab = function (ctx) {
     const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     const counts = lcnStatusCounts();
     let h = "";
-    if (MULTI) h += filterRow(t("Device"), lcnDeviceGrid(), "flex flex-col gap-2 w-full max-w-72");
+    if (MULTI) h += filterRow(t("Device"), lcnDeviceGrid());
     // Separate toggle buttons; a second click on the pressed one clears the filter.
     const toggles = (handler, current, values) => values.map(([v, label]) => {
       const on = current === v;

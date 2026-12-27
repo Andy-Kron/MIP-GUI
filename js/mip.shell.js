@@ -1217,13 +1217,13 @@
     return `<span class="whitespace-nowrap" title="${window.escapeHtml(window.headendLabel(h))}">${window.headendTag(h)}</span>`;
   };
 
-  // Device filter as toggle buttons (model + IP), two per row. The caller marks
+  // Device filter as separate toggle buttons (model + IP). The caller marks
   // the pressed one and handles the click on [data-he].
   window.deviceButtons = function (heads, { suffix = () => "", attrs = () => "", pressed = 0 } = {}) {
-    const btn = (h) => `<button type="button" class="btn btn-sm join-item flex-1 flex-col gap-0 h-auto py-1${h === pressed ? " btn-info" : ""}" data-he="${h}" aria-pressed="${h === pressed}" title="${window.escapeHtml(window.headendTag(h))}" ${attrs(h)}>` +
+    const btn = (h) => `<button type="button" class="btn btn-sm flex-col gap-0 h-auto py-1${h === pressed ? " btn-info" : ""}" data-he="${h}" aria-pressed="${h === pressed}" title="${window.escapeHtml(window.headendTag(h))}" ${attrs(h)}>` +
       `<span class="text-sm">${window.escapeHtml(window.MipConfig.model(h) + suffix(h))}</span>` +
       `<span class="text-xs font-mono font-normal">${window.escapeHtml(window.MipConfig.info(h).ip)}</span></button>`;
-    return heads.map((_, i) => i % 2 ? "" : `<div class="join w-full">${heads.slice(i, i + 2).map(btn).join("")}</div>`).join("");
+    return heads.map(btn).join("");
   };
 
   // Headend select; renders nothing while there is only one headend.

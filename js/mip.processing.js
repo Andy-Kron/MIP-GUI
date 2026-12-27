@@ -725,7 +725,7 @@
     const shown = tspShownDevice();
     // With only one headend of this type, "all" would just be that one.
     const all = tspMixed() && LIST_HES.length === 1
-      ? "" : gridBtn("filterHeadend", 0, t("All devices"), shown === 0, "w-full");
+      ? "" : gridBtn("filterHeadend", 0, t("All devices"), shown === 0, "px-3! h-auto");
     return all + window.deviceButtons(HEADENDS, {
       pressed: shown,
       // A second click on the pressed device shows all again.
@@ -763,7 +763,7 @@
     if (!filtersOpen) { panel.innerHTML = ""; return; }
     const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     let h = "";
-    if (MULTI) h += filterRow(t("Device"), tspDeviceGrid(), "flex flex-col gap-2 w-full max-w-72");
+    if (MULTI) h += filterRow(t("Device"), tspDeviceGrid());
     h += filterRow(t("Tuner"), tspTunerButtons());
     if (TSTYPE === "mpts") h += filterRow(t("MPTS"), tspOutputButtons());
     else h += filterRow(t("Selection"), filterJoin("filterSelection", rowFilter, [["active", t("Selected")], ["inactive", t("Not selected")]]));
