@@ -1109,7 +1109,7 @@
     f("cbr").disabled = m.rate !== "CBR";
 
     // Programs — same table styling as the Tuner detail's Programs panel
-    // (table-narrow table-flat, Program name/Type/CA/SID columns), plus a
+    // (table-narrow table-flat, Program name/Type/CA columns), plus a
     // leading link column: these programs come from different tuners, so
     // (unlike the Tuner page) each row needs to jump back to its source.
     let progs;
@@ -1130,7 +1130,6 @@
             <td>${name}</td>
             <td class="${tm.cls}">${tm.label}</td>
             <td>${window.svcCryptCell(s)}</td>
-            <td>${window.svcSid(s)}</td>
           </tr>
         `;
       }).join("");
@@ -1145,7 +1144,6 @@
               <th>${t("Program name")}</th>
               <th>${t("Type")}</th>
               <th>${t("Encrypt")}</th>
-              <th>${t("SID")}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
