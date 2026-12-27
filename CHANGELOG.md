@@ -8,6 +8,11 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-27** UI-Kit 4.0.0 mit Geräteschicht: Breakpoints, Felder, Dialoghöhe, Überschriften, Labels und Flächen kommen aus dem Kit statt aus eigenen Regeln, damit andere Geräte sie mitnutzen; Aussehen unverändert (`input.css`, `axing-ui-kit-device.css`).
+- **12-27** CSS an natives daisyUI angeglichen: Statuspunkte und Balken als `status` / `progress`, überflüssige Overrides entfernt, `select` und `file-input` im dunklen Theme nicht mehr wie Textfelder (`input.css`, JS-Module).
+- **12-27** LNB-Spannung, Polarisation und Netzwerk-ID als normale Buttons, „Keine Zuweisung“ als Outline: kein Secondary mehr (`inputrf.html`, `tsprocessing.html`, `mip.processing.js`).
+- **12-27** Dunkles Theme: grüner und blauer Statustext heller, weil der Kontrast nach APCA zu niedrig war (Kit 3.3.2).
+- **12-27** Passwort ändern: der rote Fehlerrand erscheint wieder, eigene Prüfung statt Browser-Hinweis (`mip.maintenance.js`).
 - **12-24** Output (SPTS): Filter ebenfalls als aufklappbarer Bereich statt Leiste und Modal, Programmsuche im aufgeklappten Bereich; Panel-Helfer `window.filterPanel` in `mip.shell.js`, alte Toolbar-/Modal-Helfer entfernt; Tabellenkopf wie in Programme hinterlegt.
 - **12-24** Programs: ein Button „Filter“ klappt alle Filter in der Karte auf und ersetzt Tuner-Chips, Filterleiste und Filter-Modal; aktive Filter bleiben als Chips sichtbar; LCN ebenso, ohne Filter-Modal; die Programmsuche liegt auf allen drei Tabellen im Filterbereich (`mip.processing.js`, `mip.lcn.js`, `tsprocessing.html`).
 - **12-24** Processing: damit sich die Programmtabelle abhebt, ist ihr Kopf (auch LCN) hinterlegt und der Verarbeitungsmodus eine eigene Karte unter „Transport Streams and Network“; beide Karten haben denselben Fuß (Discard / Apply, Linie bei Änderungen) und dasselbe Feldraster (`tsprocessing.html`, `mip.processing.js`, `input.css`).
