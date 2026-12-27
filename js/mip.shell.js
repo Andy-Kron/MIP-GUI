@@ -337,7 +337,11 @@
          class="btn btn-ghost btn-sm btn-circle"
          data-i18n-aria-label="Device status" aria-label="Device status"
          data-i18n-title="Device status" title="Device status">
-        <span class="pip pip-pulse" data-sys-header-pip></span>
+        <!-- daisyUI "status with ping animation": two stacked dots -->
+        <span class="inline-grid *:[grid-area:1/1]">
+          <span class="status animate-ping motion-reduce:hidden" data-sys-header-pip></span>
+          <span class="status" data-sys-header-pip></span>
+        </span>
       </a>
 
       <button type="button"
@@ -445,7 +449,7 @@
     // (axing.js' setSidebarState owns state sync + persistence).
     sidebar.innerHTML = `
       <div class="sticky top-0 flex flex-col gap-1 min-w-48">
-        <ul class="menu p-2 pt-4 gap-1">${renderSidebarNav()}</ul>
+        <ul class="menu p-2 pt-4">${renderSidebarNav()}</ul>
       </div>`;
     // Tapping a sub-item closes the drawer after the link triggers
     // navigation (browser still follows the href; we just collapse the UI
@@ -510,9 +514,7 @@
           <span class="ico ico-refresh ico-48 countdown-spinner"></span>
           <h2 id="countdown-title"></h2>
           <p id="countdown-message" class="text-sm text-base-content/80"></p>
-          <div class="countdown-progress-track">
-            <div id="countdown-progress-fill" class="countdown-progress-fill"></div>
-          </div>
+          <progress id="countdown-progress" class="progress progress-primary" value="0" max="1" aria-hidden="true"></progress>
           <p class="countdown-timer">
             <span id="countdown-timer">--</span><span class="text-base-content/70" data-i18n=" s remaining"> s remaining</span>
           </p>
@@ -809,12 +811,12 @@
     if (cap != null) {
       const ratio = cap > 0 ? used / cap : (used > 0 ? Infinity : 0);
       pct = Math.min(100, ratio * 100);
-      tone = ratio > 1 ? "error" : ratio > 0.95 ? "warning" : "success";
+      tone = ratio > 1 ? "progress-error" : ratio > 0.95 ? "progress-warning" : "progress-success";
     } else {
       pct = Math.min(100, (used / max) * 100);
-      tone = used <= ref * 0.8 ? "success" : used <= ref * 0.95 ? "warning" : "error";
+      tone = used <= ref * 0.8 ? "progress-success" : used <= ref * 0.95 ? "progress-warning" : "progress-error";
     }
-    return `<div class="mpts-cap-bar"><div class="mpts-cap-fill mpts-cap-${tone}" style="width:${pct.toFixed(1)}%"></div></div>`;
+    return `<progress class="progress ${tone} block" value="${pct.toFixed(1)}" max="100" aria-label="${window.t("Fill rate")}"></progress>`;
   };
 
   // Minimal HTML-escape for string-concat into innerHTML.
@@ -2015,11 +2017,10 @@
     if (!M) return;
     const issues = window.siteIssues(M.headends().map((h) => M.buildServicesFromScan(M.load(h))));
     const status = issues.length ? issues[0].level : "ok";
-    const pip = document.querySelector("[data-sys-header-pip]");
-    if (pip) {
-      pip.classList.remove("pip-success", "pip-warning", "pip-error");
-      pip.classList.add(status === "err" ? "pip-error" : status === "warn" ? "pip-warning" : "pip-success");
-    }
+    document.querySelectorAll("[data-sys-header-pip]").forEach((pip) => {
+      pip.classList.remove("status-success", "status-warning", "status-error");
+      pip.classList.add(status === "err" ? "status-error" : status === "warn" ? "status-warning" : "status-success");
+    });
   };
 
   // Cross-tab sync: any localStorage write that affects status (mip-tuner-N,

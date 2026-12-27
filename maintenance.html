@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=5.03.52"></script>
-  <script src="./js/theme-init.js?v=5.03.52"></script>
+  <script src="./js/mip.init.js?v=5.03.60"></script>
+  <script src="./js/theme-init.js?v=5.03.60"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.52">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.52">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.60">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.60">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -92,7 +92,7 @@
              Long list → lined table (.table-kv); short lists (≤ 6 pairs) use
              dl.kv-fixed. Like dl.kv-fixed: below sm label above value, from sm
              the value column starts at 13rem. -->
-        <article data-sec="info" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="info" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Device info">Device info</h3>
             <div class="overflow-x-auto">
@@ -128,7 +128,7 @@
         <!-- Firmware upload + install. Upload-button is a placeholder until device
              API integration (Phase 6); the version table reads from the static
              identity values for now. -->
-        <article data-sec="update" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="update" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Update">Update</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Upload new firmware to the device.">Upload new firmware to the device.</p>
@@ -158,7 +158,7 @@
         <!-- DEVICE NAME (CUSTOM) ============================================= -->
         <!-- Editable custom name (separate from the read-only Device name in
              Info). Persists to cfg.device.name via applyF. -->
-        <article data-sec="name" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="name" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Device name (custom)">Device name (custom)</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Override the device name shown in the footer and on the network.">Override the device name shown in the footer and on the network.</p>
@@ -174,7 +174,7 @@
         </article>
 
         <!-- COOLING =========================================================== -->
-        <article data-sec="cooling" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="cooling" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Cooling">Cooling</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Set the fan speed mode.">Set the fan speed mode.</p>
@@ -200,7 +200,7 @@
         <!-- Admin password change. Validation is client-side (length ≥ 8, match);
              on submit we toast + log and clear the fields — real device-side
              persistence arrives with the API in Phase 6. -->
-        <article data-sec="password" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="password" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Change password">Change password</h3>
             <p class="text-sm text-base-content/80 mb-4"
@@ -280,7 +280,7 @@
         <!-- REBOOT =========================================================== -->
         <!-- Single danger action — restart the device. Uses showCountdown from
              axing.js for the post-click reload flow. -->
-        <article class="card bg-base-100 border border-divider rounded-box">
+        <article class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Reboot">Reboot</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Reboot the device after confirming — this interrupts all active streams.">Reboot the device after confirming — this interrupts all active streams.</p>
@@ -302,7 +302,7 @@
       <div class="flex flex-col gap-8">
 
         <!-- Ethernet interfaces ============================================= -->
-        <article data-sec="ethernet" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="ethernet" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Ethernet interfaces">Ethernet interfaces</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Configure IP mode and addressing for ETH1 and ETH2 independently.">Configure IP mode and addressing for ETH1 and ETH2 independently.</p>
@@ -387,7 +387,7 @@
         </article>
 
         <!-- SNMP ============================================================== -->
-        <article data-sec="snmp" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="snmp" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="SNMP">SNMP</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Configure SNMP agent settings for network monitoring.">Configure SNMP agent settings for network monitoring.</p>
@@ -432,7 +432,7 @@
         </article>
 
         <!-- Neighbor devices ================================================ -->
-        <article data-sec="neighbors" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="neighbors" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Neighbor devices">Neighbor devices</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Other AXING devices detected in the same subnet — read-only.">Other AXING devices detected in the same subnet — read-only.</p>
@@ -468,7 +468,7 @@
         <!-- TSTYPE + TS-per-IP. TSTYPE change triggers an inline "Apply & reboot"
              path that's distinct from the generic Apply bar (since it requires a
              reboot, not just a save). -->
-        <article class="card bg-base-100 border border-divider rounded-box">
+        <article class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Output type">Output type</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Set the TS type and TS-packets-per-IP — both require a reboot to take effect.">Set the TS type and TS-packets-per-IP — both require a reboot to take effect.</p>
@@ -510,7 +510,7 @@
         <!-- SAP =============================================================== -->
         <!-- Session Announcement Protocol — announces the current SPTS/MPTS streams on
              the local network so receivers can auto-discover them (cfg.output.sap). -->
-        <article data-sec="sap" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="sap" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="SAP (Session Announcement Protocol)">SAP (Session Announcement Protocol)</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Enable SAP announcements for stream discovery on the network.">Enable SAP announcements for stream discovery on the network.</p>
@@ -553,7 +553,7 @@
              rows share one subgrid, so all buttons take the width of the
              widest; below sm button and description stack, and a long label may
              wrap to two lines (h-auto, at least the normal 2.5rem height). -->
-        <article data-sec="docs" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="docs" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Documentation">Documentation</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Export overviews, lists and playlists of the current configuration.">Export overviews, lists and playlists of the current configuration.</p>
@@ -589,7 +589,7 @@
         <!-- SAT DATABASE ====================================================== -->
         <!-- Live-download-from-AXING flow for the SAT transponder DB used by the
              Input page SAT-DB lookup. -->
-        <article data-sec="satdb" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="satdb" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="SAT database">SAT database</h3>
             <p class="text-sm text-base-content/80 mb-4"
@@ -633,7 +633,7 @@
       <div class="flex flex-col gap-8">
 
         <!-- Services — per-slot descrambling table ========================== -->
-        <article data-sec="services" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="services" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Descrambling services">Descrambling services</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Choose Descramble, Pass through or Block per PID, per CI slot.">Choose Descramble, Pass through or Block per PID, per CI slot.</p>
@@ -665,7 +665,7 @@
         </article>
 
         <!-- CI Menu — module MMI navigation ================================= -->
-        <article data-sec="menu" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="menu" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="CI Menu">CI Menu</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Navigate the CAM's on-screen menu remotely.">Navigate the CAM's on-screen menu remotely.</p>
@@ -689,7 +689,7 @@
         </article>
 
         <!-- Log — CAM event log ============================================== -->
-        <article data-sec="log" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="log" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="CAM log">CAM log</h3>
             <p class="text-sm text-base-content/80 mb-4" data-i18n="Filter and review CAM activity by slot and level.">Filter and review CAM activity by slot and level.</p>
@@ -738,7 +738,7 @@
       <!-- Placeholder for future Conditional Access System configuration. Shown
            only while the Simulcrypt feature is active (FEATURES, mip.shell.js);
            no functionality yet. -->
-      <article class="card bg-base-100 border border-divider rounded-box">
+      <article class="card bg-base-100">
         <div class="card-body">
           <h3 class="card-title" data-i18n="CAS">CAS</h3>
           <p class="text-sm text-base-content/80 mb-4"
@@ -755,7 +755,7 @@
 
     <!-- SMARTPORTAL ======================================================= -->
     <section data-area="portal" hidden>
-      <article data-sec="portal" class="card bg-base-100 border border-divider rounded-box">
+      <article data-sec="portal" class="card bg-base-100">
         <div class="card-body">
           <h3 class="card-title" data-i18n="SMARTPortal">SMARTPortal</h3>
           <p class="text-sm text-base-content/80 mb-4" data-i18n="Enable remote support access via the AXING cloud portal.">Enable remote support access via the AXING cloud portal.</p>
@@ -818,7 +818,7 @@
         <!-- Full configuration file (re-importable). Not the same as Data ›
              Documentation's "Config as JSON" (evaluation export); the demo uses
              one export function for both until the real API in Phase 6. -->
-        <article data-sec="export" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="export" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Export device configuration">Export device configuration</h3>
             <p class="text-sm text-base-content/80 mb-4"
@@ -842,7 +842,7 @@
         </article>
 
         <!-- Import -->
-        <article data-sec="import" class="card bg-base-100 border border-divider rounded-box">
+        <article data-sec="import" class="card bg-base-100">
           <div class="card-body">
             <h3 class="card-title" data-i18n="Import device configuration">Import device configuration</h3>
             <p class="text-sm text-base-content/80 mb-4"
@@ -861,7 +861,7 @@
         </article>
 
         <!-- Delete configuration (danger card: border-error + text-error). -->
-        <article data-sec="clear" class="card bg-base-100 border border-error/40 rounded-box h-full col-span-full">
+        <article data-sec="clear" class="card bg-base-100 border-error/40 h-full col-span-full">
           <div class="card-body">
             <h3 class="card-title text-error" data-i18n="Delete device configuration">Delete device configuration</h3>
             <p class="text-sm text-base-content/80 mb-4"
@@ -886,7 +886,7 @@
          (mip.shell.js) by renderLicenses (mip.maintenance.js); plus license
          file upload. -->
     <section data-area="licenses" hidden>
-      <article class="card bg-base-100 border border-divider rounded-box">
+      <article class="card bg-base-100">
         <div class="card-body">
           <h3 class="card-title" data-i18n="Licenses">Licenses</h3>
           <p class="text-sm text-base-content/80 mb-4" data-i18n="View all device features and licenses and apply a license file.">View all device features and licenses and apply a license file.</p>
@@ -911,7 +911,7 @@
            mip-log via getLiveLogs). Level filter; clear is local
            only, download grabs the merged buffer as plain text. Single
            article — no article-tabs. -->
-      <article class="card bg-base-100 border border-divider rounded-box">
+      <article class="card bg-base-100">
         <div class="card-body">
           <h3 class="card-title" data-i18n="Logs">Logs</h3>
           <p class="text-sm text-base-content/80 mb-4" data-i18n="Filter, delete or download the system and status log.">Filter, delete or download the system and status log.</p>
@@ -960,13 +960,13 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.version.js?v=5.03.52" defer></script>
-  <script src="./js/mip.mock.js?v=5.03.52" defer></script>
-  <script src="./js/mip.config.js?v=5.03.52" defer></script>
-  <script src="./js/mip.shell.js?v=5.03.52" defer></script>
-  <script src="./js/theme-switcher.js?v=5.03.52" defer></script>
-  <script src="./js/axing.js?v=5.03.52" defer></script>
-  <script src="./js/mip.export.js?v=5.03.52" defer></script>
-  <script src="./js/mip.maintenance.js?v=5.03.52" defer></script>
+  <script src="./js/mip.version.js?v=5.03.60" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.60" defer></script>
+  <script src="./js/mip.config.js?v=5.03.60" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.60" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.60" defer></script>
+  <script src="./js/axing.js?v=5.03.60" defer></script>
+  <script src="./js/mip.export.js?v=5.03.60" defer></script>
+  <script src="./js/mip.maintenance.js?v=5.03.60" defer></script>
 </body>
 </html>

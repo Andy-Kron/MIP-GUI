@@ -43,9 +43,10 @@
   --depth: 0;
 }
 
-/* Dark only: enabled fields are slightly recessed (base-200); disabled ones sit flat, slightly
- * lighter than the card, without a border, so they don't look like they take input. */
-[data-theme="axing-dark"] :is(.input, .select, .textarea, .file-input):not(.bg-primary) {
+/* Dark only: enabled text fields are slightly recessed (base-200). Selects and file inputs keep daisyUI's
+ * base-100: they are not typed into, and the file button's own base-200 fill would vanish. Disabled ones
+ * (all four) sit flat, slightly lighter than the card, without a border, so they don't look like they take input. */
+[data-theme="axing-dark"] :is(.input, .textarea) {
   background-color: var(--color-base-200);
 }
 [data-theme="axing-dark"] :is(.input, .select, .textarea, .file-input):is(:disabled, [disabled], fieldset:disabled *, :has(> :is(input, select):disabled)) {
@@ -82,9 +83,12 @@
   h6 { font-size: 0.875rem; font-weight: 600; line-height: 1.5;  }
 }
 
-/* Cards carry a divider border everywhere (the kit spells it card-border; MIP builds many cards in JS) */
-.card {
-  border: var(--border) solid var(--color-divider);
+/* Cards carry a divider border everywhere (the kit spells it card-border; MIP builds many cards in JS).
+ * Zero specificity inside the utilities layer, so border-* utilities (e.g. border-error/40) still win. */
+@layer utilities {
+  :where(.card) {
+    border: var(--border) solid var(--color-divider);
+  }
 }
 
 /* Table: .table-tight tightens cell padding to 0.5rem while keeping md row sizing
@@ -170,56 +174,11 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* ============================================================
  * Group A — Foundation primitives
- * Status-Pip, Empty-State, Key-Value-List, Status-tinted Card.
+ * Key-value list.
  * Building blocks reused across engineering dashboards; kept in
  * @layer-less scope so they win against daisyui defaults the same
  * way the rest of this file does.
  * ============================================================ */
-
-/*
- * .pip — small status dot (filled circle) for inline use next to text
- * (table cells, list rows, headers). Single uniform size 0.5rem (8px),
- * matching DaisyUI's .status; no size modifiers.
- *
- * Variants: .pip-success / -warning / -error / -info / -primary.
- * No -neutral — the bare .pip already paints --color-divider for the "idle"
- * tone. Using the divider token (not base-300) keeps the idle pip readable:
- * base-300 is a pale surface (L 95%/L 21%) while divider holds the visible
- * outline values (L 90%/L 32%). .pip-pulse adds a soft expanding glow.
- */
-.pip {
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background-color: var(--color-divider);
-  vertical-align: middle;
-  flex-shrink: 0;
-}
-.pip-success { background-color: var(--color-success); }
-.pip-warning { background-color: var(--color-warning); }
-.pip-error   { background-color: var(--color-error);   }
-.pip-info    { background-color: var(--color-info);    }
-/* .pip-lg — 1rem size variant for pips that need to read as their own table
- * cell content rather than a small inline marker next to text (e.g. the
- * CAM/descrambling-status pip in the Programs and LCN tables). */
-.pip-lg { width: 1rem; height: 1rem; }
-
-.pip-pulse {
-  animation: pip-pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-.pip-success.pip-pulse { --pip-glow: var(--color-success); }
-.pip-warning.pip-pulse { --pip-glow: var(--color-warning); }
-.pip-error.pip-pulse   { --pip-glow: var(--color-error);   }
-
-@keyframes pip-pulse {
-  0%        { box-shadow: 0 0 0 0 color-mix(in oklab, var(--pip-glow, currentColor) 50%, transparent); }
-  70%, 100% { box-shadow: 0 0 0 0.5rem transparent; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pip-pulse { animation: none; }
-}
 
 /*
  * .kv — semantic <dl><dt><dd> as a label/value grid. Default: two-column
@@ -409,39 +368,13 @@ input[type="number"]::-webkit-outer-spin-button {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-.countdown-progress-track {
-  width: 100%;
-  height: 0.5rem;
-  background-color: var(--color-base-200);
-  border-radius: 999px;
-  overflow: hidden;
-}
-.countdown-progress-fill {
-  height: 100%;
-  background-color: var(--color-primary);
-  transition: width 1s linear;
-  width: 0;
-}
 .countdown-timer {
   color: var(--color-base-content);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .countdown-spinner { animation: none; }
-  .countdown-progress-fill { transition: none; }
 }
-
-/*
- * .input.input-{error,warning,success,info} — permanent border tint.
- * DaisyUI's variant rule sets --input-color only inside :focus-within,
- * which means an invalid input only signals during focus. For our
- * mip.output.js validation feedback we want the tint to stay regardless
- * of focus, so we redeclare --input-color at the element itself.
- * Sits outside @layer so it wins over DaisyUI's layered rule.
- */
-.input.input-error   { --input-color: var(--color-error);   }
-.input.input-warning { --input-color: var(--color-warning); }
-.input.input-info    { --input-color: var(--color-info);    }
 
 /* iOS Safari zooms the page when a field below 16px gets focus. daisyUI already lifts .input and
  * .textarea to 1rem on focus (touch devices on iOS only); .select and .file-input lack that rule, so
@@ -453,21 +386,8 @@ input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
-/* Active-filter cue (TS-Processing filter bar): DaisyUI tints .select-info only
- * on focus-within, so redeclare --input-color at the element for a permanent
- * info border while a filter is active. Program-search field gets a soft
- * info fill while it holds a query (kept on focus too). */
-.select.select-info { --input-color: var(--color-info); }
 /* Program-search field: soft info fill (10% info over base-100 — the
  * normal soft tint) while it holds a query; kept on focus too. */
-/* The kit's coloured-text rule for outline/soft/dash buttons does not exempt
- * :disabled, so they would keep the primary text and look enabled. */
-.btn:is(.btn-outline, .btn-soft, .btn-dash):is(:disabled, [disabled], .btn-disabled) { color: color-mix(in oklab, var(--color-base-content) 20%, transparent); }
-
-/* Borderless search in a table card's toolbar (Processing Programs / LCN): the
- * dark-theme field fill above must not apply to it. */
-[data-theme="axing-dark"] .input.input-ghost:not(:focus-within, .tsp-search-active) { background-color: transparent; }
-
 .input.tsp-search-active,
 .input.tsp-search-active:focus-within {
   background-color: color-mix(in oklab, var(--color-info) 10%, var(--color-base-100));
@@ -528,7 +448,8 @@ input[type="number"]::-webkit-outer-spin-button {
   /* Preserve color for status-bearing artifacts — without this, browsers
    * strip backgrounds and the meaning is lost. */
   .badge,
-  .pip,
+  .status,
+  .progress,
   .alert {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -580,12 +501,6 @@ input[type="number"]::-webkit-outer-spin-button {
  *    - mobile-first media queries (min-width / min-height only)
  *    - keep comments English (CLAUDE.md / commits / chat stay German)
  * ============================================================================= */
-
-/* Global text rendering — enable kerning/ligatures for cleaner glyph spacing
- * (negligible perf cost at this DOM size). Note: this shapes glyphs, it does
- * not change antialiasing; -webkit-/-moz-osx-font-smoothing are macOS-only and
- * intentionally not used. */
-body { text-rendering: optimizeLegibility; }
 
 /* Slashed zero on every digit in the UI — both IBM Plex Sans and Mono expose the
  * `zero` OpenType feature. Disambiguates 0 from O in IPs / PIDs / ports / hex.
@@ -971,13 +886,6 @@ body {
   .signal-params-grid { grid-template-columns: 3fr 2fr; gap: 1.5rem; }
 }
 
-/* Mobile-nav burger uses DaisyUI's .swap swap-rotate (hamburger ↔ close X).
- * The hidden checkbox inside #sidebar-toggle drives the visual; axing.js'
- * setSidebarState() syncs checkbox.checked to the sidebar's data-state so
- * external close paths (backdrop tap, nav-link click, viewport crossing)
- * keep the icon in sync. */
-
-
 /* The header is a normal flow item at every viewport width (scrolls away
  * with the page) — no fixed/static breakpoint split. The Config-page step
  * cards ([data-tabs-host]) scroll away normally with the page; Maintenance's
@@ -1143,28 +1051,6 @@ header .join .btn:active {
   user-select: none;
 }
 
-/* MPTS capacity bar inside the drawer-right detail view. Width is set inline
- * (style="width:..."); tone (success/warning/error) is picked at render time. */
-.mpts-cap-bar {
-  position: relative;
-  height: 0.25rem;
-  background-color: var(--color-base-300);
-  border-radius: var(--radius-box);
-  overflow: hidden;
-}
-/* MPTS streams fill-rate bar (Output detail): taller 0.5rem than the shared
- * 0.25rem default. Scoped to .ov-mdetail so the Processing capacity bar keeps
- * the project-wide 0.25rem. */
-.ov-mdetail .mpts-cap-bar { height: 0.5rem; }
-.mpts-cap-fill {
-  height: 100%;
-  border-radius: inherit;
-  transition: width 0.2s ease;
-}
-.mpts-cap-success { background-color: var(--color-success); }
-.mpts-cap-warning { background-color: var(--color-warning); }
-.mpts-cap-error   { background-color: var(--color-error); }
-
 /* MPTS Output detail — alias as a subdued subtitle under the card title
  * instead of a bordered form field; reveals as an editable input on focus. */
 .ov-mdetail-alias {
@@ -1179,25 +1065,6 @@ header .join .btn:active {
 }
 .ov-mdetail-alias::placeholder {
   color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
-}
-
-/* `.text-warning` — pinned to a fixed vivid orange for the warning TEXT
- * utility. DaisyUI's default is just `color: var(--color-warning)`, and our
- * --color-warning token is tuned as a FILL color (badges, pips, progress bars,
- * alert bg-mix) — a light amber (~L 0.80) that only reaches ~1.6:1 as text on
- * white base-100. Rather than derive from the token, this uses a chosen value
- * (L 0.769, hue 70 → a bright orange ≈ #FE9A00). Trade-off: on light base-100
- * the WCAG contrast is ~2.15:1 (below AA 4.5:1), accepted as a design
- * preference for a punchier orange over strict legibility. On dark base-100
- * the full-bright orange glares, so dark mode uses a dampened variant (lower
- * L + chroma, same hue) that still reads clearly (~7:1) without buzzing.
- *
- * Override targets ONLY the .text-warning text utility — badge/pip/bar/alert
- * fills keep the raw amber token. Unlayered so it beats Tailwind's
- * @layer utilities .text-warning rule. */
-.text-warning { color: oklch(76.9% 0.188 70.08); }
-:where([data-theme="axing-dark"], [data-theme="dark"]) .text-warning {
-  color: oklch(71% 0.15 70.08);
 }
 
 /* Service-type text colors (Radio = steelblue, Data = purple). Unlayered so
@@ -1366,11 +1233,6 @@ header .join .btn:active {
 [data-subtabs-host] .tab:not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"]) {
   color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
-/* tabs-lift sub-nav: tab outline in the shared line colour, so the lifted tab
- * joins the divider-bordered panel below it. */
-[data-subtabs-host] .tabs-lift {
-  --tab-border-color: var(--color-divider);
-}
 /* Inactive tabs draw no baseline of their own: the panel's top border (and its
  * rounded corner) is the only line there, otherwise a straight line runs over the curve. */
 [data-subtabs-host] .tabs-lift > .tab:not(.tab-active, [aria-selected="true"]) {
@@ -1431,7 +1293,7 @@ header .join .btn:active {
 /* Fieldset-legend override: DaisyUI's default is .75rem / 600 weight (designed
  * as a compact section-heading). We bump the size to .875rem for readability
  * (matches our previous label-above-input convention) and tighten padding to
- * .25rem (default .5rem visually decoupled label from input too much in dense
+ * .375rem (default .5rem visually decoupled label from input too much in dense
  * forms). Color stays at DaisyUI's default (var(--color-base-content), full
  * opacity). Weight 500 instead of the kit's 600 (deliberate deviation): the many
  * field labels looked heavy; 600 stays with titles and buttons.
@@ -1439,7 +1301,7 @@ header .join .btn:active {
 .fieldset-legend {
   font-size: 0.875rem;
   font-weight: 500;
-  padding-block: 0.25rem;
+  padding-block: 0.375rem;
 }
 
 /* Label of a checkbox, radio or toggle: body text (kit: 0.875rem / 600, deliberate deviation),
@@ -1492,7 +1354,7 @@ label:has(> :is(.checkbox-sm, .radio-sm, .toggle-sm)) { font-size: 0.875rem; }
 #ov-streams-table > thead > tr > th {
   height: 2.5rem;
 }
-/* Below 64rem: fixed columns that may shrink below daisyUI's max-content
+/* Below 64rem: fixed columns that may shrink below our own max-content
    minimum, so long names truncate. */
 #ov-streams-table.table-fixed { min-width: 0; }
 /* Compact SPTS rows (below 48rem): airier cells, room for the 32px chevron button. */

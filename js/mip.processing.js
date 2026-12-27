@@ -171,20 +171,20 @@
   function renderLockIcon(svc, slots) {
     if (svc.crypt !== "CA") {
       if (svc.decrypt) {
-        return '<span class="pip pip-lg" title="' +
+        return '<span class="status status-xl shrink-0" title="' +
           t("Open — routed through CAM, decryption not required") + " (CI " + svc.decrypt + ')"></span>';
       }
       return "";
     }
     if (svc.decrypt && isDescrambling(svc, slots)) {
-      return '<span class="pip pip-lg pip-success" title="' +
+      return '<span class="status status-xl shrink-0 status-success" title="' +
         t("Descrambling") + " (CI " + svc.decrypt + ')"></span>';
     }
     if (svc.decrypt) {
-      return '<span class="pip pip-lg pip-error" title="' +
+      return '<span class="status status-xl shrink-0 status-error" title="' +
         t("Descrambling error") + " (CI " + svc.decrypt + ')"></span>';
     }
-    return '<span class="pip pip-lg pip-warning" title="' +
+    return '<span class="status status-xl shrink-0 status-warning" title="' +
       t("Encrypted — no CAM assigned") + '"></span>';
   }
 
@@ -758,7 +758,7 @@
     const tuners = heFilter ? MipConfig.tunerCount(heFilter) : Math.max(...HEADENDS.map(MipConfig.tunerCount));
     // A tuner outside Default mode carries an info pip on the top-right corner of its
     // button and of its modulator tile; the base-100 ring keeps it visible on btn-info.
-    const modePip = '<span class="pip pip-info absolute -top-1 -end-1 ring-2 ring-base-100" title="' + t("Tuner mode") + '"></span>';
+    const modePip = '<span class="status status-info absolute -top-1 -end-1 ring-2 ring-base-100" title="' + t("Tuner mode") + '"></span>';
     const anyRouted = (i) => TSTYPE === "mpts" && (heFilter ? [heFilter] : LIST_HES).some((h) => tunerModeOf(h, i) !== "default");
     return '<div class="flex gap-1 basis-full">' + gridBtn("filterTuner", 0, t("All"), currentFilter === 0, "px-3!") + "</div>" +
       groupsOf8(tuners, (i) => gridBtn("filterTuner", i, "T" + i + (anyRouted(i) ? modePip : ""), currentFilter === i,
@@ -1102,7 +1102,7 @@
       let pip = a.querySelector(".tsp-subtab-dirty-pip");
       if (want && !pip) {
         pip = document.createElement("span");
-        pip.className = "pip pip-warning tsp-subtab-dirty-pip absolute top-0 end-0 translate-x-1/2 -translate-y-1/2";
+        pip.className = "status status-warning tsp-subtab-dirty-pip absolute top-0 end-0 translate-x-1/2 -translate-y-1/2";
         pip.title = t("Unsaved changes in this section");
         a.appendChild(pip);
       } else if (!want && pip) {
@@ -1384,7 +1384,7 @@
     dlg.id = "tsp-svc-modal";
     dlg.className = "modal";
     dlg.innerHTML =
-      '<div class="modal-box max-w-2xl max-h-[96vh]" id="tsp-svc-modal-box"></div>' +
+      '<div class="modal-box max-w-2xl" id="tsp-svc-modal-box"></div>' +
       '<form method="dialog" class="modal-backdrop"><button>close</button></form>';
     // Any close (backdrop, ESC, Cancel, Apply) drops the draft — Apply nulls it
     // itself after committing, Cancel/backdrop discard it here.
@@ -1545,7 +1545,7 @@
           '" aria-current="' + aria + '" data-mpts="' + m.id + '" title="' + (alias ? escapeHtml(alias) + " — " : "") + clickTitle + modeHint +
           '" onclick="onMuxClick(' + m.id + ", " + he + ')">' +
           // First child: the last span keeps its right-hand padding rule
-          (transp ? '<span class="pip pip-info absolute -top-1 -end-1 ring-2 ring-base-100"></span>' : "") +
+          (transp ? '<span class="status status-info absolute -top-1 -end-1 ring-2 ring-base-100"></span>' : "") +
           '<span class="tsp-chip-id">M' + m.id + "</span>" + cells +
           "</button>";
       });
@@ -1853,8 +1853,8 @@
     const manual = netIdManualMode();
     const val = document.getElementById("netid-val");
     const badge = document.getElementById("netid-mode-badge");
-    document.getElementById("netid-mode-auto")?.classList.toggle("btn-secondary", !manual);
-    document.getElementById("netid-mode-manual")?.classList.toggle("btn-secondary", manual);
+    document.getElementById("netid-mode-auto")?.classList.toggle("btn-active", !manual);
+    document.getElementById("netid-mode-manual")?.classList.toggle("btn-active", manual);
     if (val) {
       val.disabled = !manual;
       if (!manual) { val.value = "Auto"; val.classList.remove("input-error"); }

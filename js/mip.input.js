@@ -168,11 +168,13 @@
     $("tuner-on").dataset.on = isOff ? "0" : "1";
     paintJoin("tuner-on", (btn) => btn.dataset.on === $("tuner-on").dataset.on);
   }
-  // Button join: the active button is filled, the others are outlined.
+  // Button join. Primary (Off/On): the active button is filled, the others are outlined.
+  // Default buttons (polarization, LNB voltage): the active one is pressed (btn-active).
   function paintJoin(id, isActive) {
     $(id).querySelectorAll("button").forEach((btn) => {
       const active = isActive(btn);
-      btn.classList.toggle("btn-outline", !active);
+      if (btn.classList.contains("btn-primary")) btn.classList.toggle("btn-outline", !active);
+      else btn.classList.toggle("btn-active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
   }
@@ -772,12 +774,8 @@
   }
 
   function tbar(pct, severity) {
-    const bg = severity ? `var(--color-${severity === "ok" ? "success" : severity === "warn" ? "warning" : "error"})` : "var(--color-base-300)";
-    return `
-      <div class="h-2 rounded-full bg-base-300 overflow-hidden">
-        <div class="h-full transition-[width] duration-300" style="width:${pct}%; background:${bg}"></div>
-      </div>
-    `;
+    const tone = { ok: "progress-success", warn: "progress-warning", err: "progress-error" }[severity] || "";
+    return `<progress class="progress ${tone} block" value="${pct}" max="100" aria-hidden="true"></progress>`;
   }
 
   // Wraps the inner rows in a DaisyUI table with three columns:

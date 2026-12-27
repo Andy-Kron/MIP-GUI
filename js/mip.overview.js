@@ -243,7 +243,7 @@
         + (tunerColFilters.switch ? 2 : 0) + (tunerColFilters.unicable ? 2 : 0);
       return `
         <tr class="row-hover opacity-60">
-          <td><span class="pip" role="img" aria-label="${t("Disabled")}" title="${t("Disabled")}"></span></td>
+          <td><span class="status" role="img" aria-label="${t("Disabled")}" title="${t("Disabled")}"></span></td>
           ${headendCell(tu.hid)}
           <td><a class="link font-mono" href="inputrf.html?he=${tu.hid}&tuner=${tu.n}">T${tu.n}</a></td>
           <td>—</td><td>—</td>
@@ -258,7 +258,7 @@
     // Disabled tuners short-circuited above with an empty pip cell.
     const hasSignal = tu.sig && tu.sig.status;
     const locked = window.isLocked(hasSignal);
-    const pipCls = locked ? "pip-success" : "pip-error";
+    const statusCls = locked ? "status-success" : "status-error";
     const isSat = tu.inputSignal === "DVB-S/S2/S2X";
     const isTer = tu.inputSignal === "DVB-T/T2";
 
@@ -290,7 +290,7 @@
 
     return `
       <tr class="row-hover">
-        <td><span class="pip ${pipCls}" role="img"
+        <td><span class="status ${statusCls}" role="img"
                   aria-label="${hasSignal ? t(locked ? "Locked" : "Not locked") : t("Not scanned")}"
                   title="${hasSignal ? t(locked ? "Locked" : "Not locked") : t("Not scanned")}"></span></td>
         ${headendCell(tu.hid)}

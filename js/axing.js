@@ -193,25 +193,19 @@ function showCountdown({ title = "", message = "", duration = 30, onComplete } =
   if (!overlay) return;
   document.getElementById("countdown-title").textContent = title;
   document.getElementById("countdown-message").textContent = message;
-  const fill = document.getElementById("countdown-progress-fill");
+  const bar = document.getElementById("countdown-progress");
   const timer = document.getElementById("countdown-timer");
 
   overlay.hidden = false;
-  fill.style.transition = "none";
-  fill.style.width = "0%";
+  bar.max = duration;
+  bar.value = 0;
   timer.textContent = duration;
-
-  // Two rAFs: the first lets the browser commit the width=0 + transition=none,
-  // the second re-enables the transition and starts the fill animation.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    fill.style.transition = `width ${duration}s linear`;
-    fill.style.width = "100%";
-  }));
 
   let remaining = duration;
   const interval = setInterval(() => {
     remaining -= 1;
     timer.textContent = Math.max(0, remaining);
+    bar.value = duration - remaining;
     if (remaining <= 0) {
       clearInterval(interval);
       overlay.hidden = true;

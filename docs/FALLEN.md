@@ -88,13 +88,7 @@ IDs bleiben stabil, weil Code-Kommentare darauf verweisen.
   fallen auf. Fix ist `bg-base-300` auf dem `.tabs-box`-Element selbst. Symptom: „Klasse steht im Markup, aber nichts
   sichtbar verändert" — kein Cache-/Build-Problem, keine fehlende Utility-
   Klasse im Minify-Output.
-- **S41** — DaisyUI 5.5.19 kompiliert für `.btn-soft` nur `:hover`/`:active`-
-  `--btn-fg`-Overrides, keinen Idle-State (anders als `.btn-outline`/`.btn-dash`/
-  `.btn-ghost`, die alle einen haben). Ein bloßes `.btn-soft.btn-primary` fällt
-  im Ruhezustand auf `.btn-primary`s Solid-Fill-`--btn-fg`
-  (`--color-primary-content`, nahezu weiß) zurück — unlesbar auf dem
-  Soft-Tint-Hintergrund in Light Mode. Fix: `--btn-fg: var(--btn-color, …)`
-  explizit im projekteigenen `.btn-soft`-Block setzen (input.css).
+- **S41** — entfallen: daisyUI 5.8.3 setzt die Ruhefarbe von `.btn-soft` selbst, kein eigener Block nötig.
 - **S42** — Ein unconditioniertes `col-span-2` auf einem Grid-Item zwingt CSS
   Grid dazu, eine **implizite** 2. Spalte zu erzeugen — selbst wenn der
   Container nur 1 explizite Spalte hat (`grid-template-columns: repeat(1, …)`).
@@ -115,8 +109,9 @@ IDs bleiben stabil, weil Code-Kommentare darauf verweisen.
   durch. Solange nur eine Konfiguration geladen ist, fällt das nicht auf; mit mehreren
   Kopfstellen schreiben Änderungen an `tuners`/`services` in ein gemeinsames Objekt und
   springen auf andere Geräte. Fix: immer gegen eine frische Kopie von `DEFAULTS` mischen.
-- **S45** — daisyUI gibt `.table` ein `min-width: max-content`. `table-fixed` allein macht
-  eine Tabelle deshalb nicht schmaler als ihr längster Inhalt; dazu `min-width: 0` setzen.
+- **S45** — Unsere Regel `.overflow-x-auto > .table` (`input.css`, nicht daisyUI) setzt `min-width: max-content`.
+  `table-fixed` allein macht eine Tabelle dort deshalb nicht schmaler als ihr längster Inhalt; dazu
+  `min-width: 0` setzen.
 - **S46** — iOS Safari springt nach oben, wenn eine große Tabelle per `innerHTML` neu
   gebaut wird: Die Scrollposition wird auf das Ende der Seite **ohne** Tabelle gekürzt,
   auch wenn die Seite danach gleich hoch ist. Am iPhone gemessen; Chromium und

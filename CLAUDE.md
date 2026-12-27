@@ -193,8 +193,8 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
 - `js/mip.init.js` (setzt `<html lang>`) und
   Kit-`js/theme-init.js` laufen **synchron vor allen CSS-Links** im `<head>`; die Hilfe-Seiten laden nur `theme-init.js`.
 - MIP-eigene Farben: `--color-svc-radio`/`--color-svc-data` (je Theme) und ein Light-Override des Kits für
-  `base-200`/`base-300` (stärkere Abstufung, „slate-75“/„slate-150“) in `input.css`. Dark: Eingabe-/Auswahlfelder
-  aktiv `base-200`, gesperrt leicht heller als die Karte und ohne Rand.
+  `base-200`/`base-300` (stärkere Abstufung, „slate-75“/„slate-150“) in `input.css`. Dark: Textfelder (`input`, `textarea`)
+  aktiv `base-200`, `select` und `file-input` wie daisyUI `base-100`; gesperrt alle leicht heller als die Karte und ohne Rand.
 
 ---
 
@@ -295,7 +295,6 @@ DaisyUI 5 und wird hier nicht dokumentiert.**
 | `.sticky-thead-card-lg` | Sticky-`<th>` ab 64 rem (S16a) |
 | `.drawer-right` | Single-Instance-Overlay von rechts |
 | `.shell-row` | Wrapper um `#sidebar` + `#main-content`; trägt den 80rem-Content-Cap + vertikalen Flex-Grow. Ab 110 rem Grid `1fr · 80rem · 1fr`, mit offener Sidebar linke Spur mind. 14,5 rem, rechte mind. 1,5 rem (Sidebar am linken Fensterrand); darunter Block (Sidebar als `fixed`-Overlay) — §4. Auf Maintenance von 64 bis 110 rem `flex` mit voller Breite (S47) |
-| `.pip` / `.pip-pulse` | Status-Punkt, projektweit 0.5 rem (`.pip-lg` = 1 rem, für die CAM-Status-Pips in Programs/LCN); bewusst kein DaisyUI `status` — dezenter Idle-Ton (`--color-divider` statt `status-neutral`s dunklem `--color-neutral`) und die Pulse-Glow-Animation haben dort kein Äquivalent |
 | `.kv` | Label-Wert-Paare (`.kv-fixed` = fixe Label-Spalte von 8 rem, immer zweispaltig). Regel: bis 6 Paare `dl.kv-fixed`, längere Listen als `table.table-kv` mit Zeilenlinien, deren Wert-Spalte ab `sm` bündig mit `.kv-fixed` beginnt |
 | `.table-kv` | Lange Label-Wert-Liste als Tabelle: unter `sm` Label über Wert, ab `sm` zweispaltig mit bündiger Wert-Spalte wie `.kv-fixed`; zusammen mit `.table-flat` |
 | `.expand-chevron` | Chevron der aufklappbaren Programmzeilen |
@@ -308,11 +307,11 @@ DaisyUI 5 und wird hier nicht dokumentiert.**
 | `.maint-detail` | Maintenance-Pendant zu `.rail-detail-panel` — reine Layout-Hülle (Breite/Flex, kein Padding, keine Karten-Optik), da jedes `<article>` dort selbst eine `.card` ist |
 | `.tsp-*` (`-c-name`, `-c-decrypt`) | Zeilen- und Zellen-Helfer der Programmtabellen (SPTS und MPTS sind echte `<table>`s) |
 | `.ov-*` (`-mdetail`, `-lcn-*`) | Streams-Tab im Output (`-mdetail`); LCN-Tab-Markup (`-lcn-*`), Namensraum unverändert seit dem Umzug nach Processing |
-| `.mpts-cap-bar` / `-fill` | Modulator-Kapazitätsbalken |
 | Logo · `.ico` + `ico-*` | Kit-Klassen `axing-logo-on-light`/`-on-dark` (unter `sm` nur das „a“), Kit-Icon-System |
 | `--shadow-around` | symmetrischer, primary-getönter Ambient-Halo (S23) |
 
-`tbar()` ist ein JS-Helper in `mip.input.js` (emittiert Tailwind-Markup), **keine** CSS-Klasse.
+Statuspunkte („Pip“) = daisyUI `status` (CAM-Zustand in Programs/LCN `status-xl`, Header-Pip mit `animate-ping`), Balken = daisyUI `progress`
+(`renderCapacityBar`, Neustart-Countdown, `tbar()` in `mip.input.js` für die Signalwerte); keine eigenen Klassen dafür.
 
 ---
 
@@ -427,7 +426,7 @@ Identität.
 24. **Tabellen-Interaktion — eine Regel je Zweck.** *Master-Detail-Listen* (Tuner-Rail, MPTS-Rail): Zeilenklick öffnet, Hover-Tönung, aktive Zeile = Primary-Balken links (3 px), nie ein Rahmen. *Programmtabelle Verarbeitung:* die Checkbox ist die Zuweisung (SPTS: Ausgabe-Haken, erst mit Apply wirksam, Beschriftung „In den Ausgang“; MPTS wie LCN: Klick auf die Namenszelle wählt aus (Shift = Bereich), Tönung `bg-primary/10`, keine Checkbox-Spalte; sonst Zeilenklick und Hover entfallen. *LCN und Output (Mehrfachauswahl zum schnellen Bearbeiten):* Klick auf die Namenszelle wählt aus (Shift = Bereich), ausgewählte Zeile = `bg-primary/10`, keine Checkbox-Spalte, kein Hover; Details nur per Chevron bzw. „…“-Button. Hover nur, wo ein Klick etwas auslöst. Geändert (erst mit Apply wirksam) = Amber-Akzent links. Toggles gibt es nicht (sie stehen für sofort wirksam).
 25. **Schließen und Abbrechen:** Ein Dialog, der speichert, hat „Abbrechen“ (Ghost) neben der Aktion (Primary). Ein Dialog, der nur anzeigt oder sofort wirkt (Details, Filter, Optionen), hat „Schließen“ als Standard-Button, nie Primary. Text-Buttons ohne Icon. Das ✕ (`btn-ghost btn-sm btn-square`, Icon 16 px) steht nur oben rechts in Detailkarten, Seitenpanel und Fehler-Toast, nie zusätzlich zu „Abbrechen“.
 26. **Nähe (Gestalt):** Abstände innerhalb einer Gruppe sind immer kleiner als der Abstand zur Umgebung. Toolbar-/Filterzeilen einer Karte: `py-3` (12 px) je Zeile, `px-4` (Programs, LCN und Output SPTS gleich; Ausnahme: der Aktiv-Filter-Streifen auf Input bleibt `px-4 py-1`); innerhalb einer Gruppe (Label ↔ Chips, Chip-Reihen, Chip-Listen) `gap-2` (8 px), zwischen Chips einer Reihe `gap-1`. Innenabstand nie gleich oder größer als das Außenpadding (sonst zerfällt die Gruppe). Neue Zeilen und Listen danach ausrichten, nicht neu abwägen.
-27. **Akzent nach Wirkung:** Teal-Outline (`btn-outline btn-primary`) nur für eine Aktion, die Daten ändert, höchstens eine je Bereich (Quick settings, Auswahl nummerieren, Step-Nav); Downloads und das SAT-DB-Update sind `btn-soft btn-primary`, wichtige Einzelaktionen (Gerät hinzufügen, Manage devices) solid `btn-primary`. Anzeige- und Hilfsbuttons (Filter, Zahnrad, Plus) und Bedien-Umschalter sind neutral, aktiv = `btn-active`; gesetzte Filter-Toggles sind `btn-info` (§9.23). Umschalter für einen Gerätezustand sind Button-Joins, gewählt gefüllt, die anderen `btn-outline`: `btn-primary` bei Off/On im Tuner-Detail, TS-Typ (SPTS/MPTS) und Ausgabemodus, `btn-secondary` bei LNB-Spannung und Polarisation. Rot (`btn-error`) bei Aktionen, die viele Zuweisungen oder Daten entfernen; ein Bestätigungsdialog trägt dann dieselbe Farbe.
+27. **Akzent nach Wirkung:** Teal-Outline (`btn-outline btn-primary`) nur für eine Aktion, die Daten ändert, höchstens eine je Bereich (Quick settings, Auswahl nummerieren, Step-Nav); Downloads und das SAT-DB-Update sind `btn-soft btn-primary`, wichtige Einzelaktionen (Gerät hinzufügen, Manage devices) solid `btn-primary`. Anzeige- und Hilfsbuttons (Filter, Zahnrad, Plus) und Bedien-Umschalter sind neutral, aktiv = `btn-active`; gesetzte Filter-Toggles sind `btn-info` (§9.23). Umschalter für einen Gerätezustand sind Button-Joins, gewählt gefüllt, die anderen `btn-outline`: `btn-primary` bei Off/On im Tuner-Detail, TS-Typ (SPTS/MPTS) und Ausgabemodus. LNB-Spannung und Polarisation sind normale Buttons, gewählt = `btn-active`. Rot (`btn-error`) bei Aktionen, die viele Zuweisungen oder Daten entfernen; ein Bestätigungsdialog trägt dann dieselbe Farbe.
 
 **Fallen** — S15–S49, stabile IDs (Code-Kommentare verweisen darauf) → ausgelagert nach
 [docs/FALLEN.md](docs/FALLEN.md).
