@@ -468,26 +468,20 @@
     return flat;
   }
 
-  // Column visibility: below 40rem only checkbox, name and details; Tuner, MPTS,
-  // HE, CAM and Edit from 40rem, without the details column; Type and Encrypt
+  // Column visibility: below 40rem only checkbox (SPTS) or MPTS, name and details;
+  // Tuner, HE, CAM and Edit from 40rem, without the details column; Type and Encrypt
   // from xl (79.5rem, see the breakpoint override in input.css), below that as
   // the second line under the name. What is hidden shows in the detail row.
   const COL_SM = "hidden sm:table-cell";
   const COL_MD = "hidden md:table-cell";
   const COL_XL = "hidden xl:table-cell";
-  // Columns of the detail row (only shown below 40rem).
-  // (MPTS has no checkbox column.)
-  const colCount = () => !window.matchMedia("(min-width: 40rem)").matches ? (TSTYPE === "mpts" ? 2 : 3) : 4;
-
   // Detail row: one clone of #program-detail-template, placed under its program.
-  // MPTS button and CAM select come from the same builders as the table cells.
+  // The CAM select comes from the same builder as the table cell.
   function buildDetailRow(tN, svc) {
     const row = document.getElementById("program-detail-template").content.firstElementChild.cloneNode(true);
     const f = (key) => row.querySelector('[data-f="' + key + '"]');
-    row.cells[0].colSpan = colCount();
+    row.cells[0].colSpan = 3;   // shown below 40rem only: checkbox or MPTS, name, details
     row.dataset.detail = selKey(tN, svc.id);   // tells patchRows() apart rows that look alike
-    if (TSTYPE === "mpts") f("mpts").innerHTML = mgridMptsCell(tN, svc);
-    else f("mpts").parentElement.remove();
     f("cam").innerHTML = renderCamSelect(tN, svc);
     f("camstate").innerHTML = renderLockIcon(svc, camSlotsOf(hidOf(tN)));
     if (MULTI) f("he").innerHTML = window.deviceChip(hidOf(tN));
@@ -516,7 +510,7 @@
         onclick="setState(${tN},${svc.id},this.checked)"></td>`}
       ${MULTI ? `<td class="${COL_SM}">${window.deviceChip(hidOf(tN))}</td>` : ""}
       <td class="${COL_SM}">${numOf(tN)}</td>
-      ${mpts ? `<td class="${COL_SM}"><div class="w-10">${mgridMptsCell(tN, svc)}</div></td>` : ""}
+      ${mpts ? `<td><div class="w-10">${mgridMptsCell(tN, svc)}</div></td>` : ""}
       <td class="tsp-c-name text-sm${mpts ? (isRoutedTuner(tN) ? " cursor-not-allowed" : " cursor-pointer") : ""}"${isRoutedTuner(tN) ? ` data-locked="${tN}" title="${lockHint(tN)}"` : ""}><span class="truncate min-w-0"${isRoutedTuner(tN) ? "" : ` title="${name}"`}>${name}</span>
         <div class="xl:hidden text-xs text-base-content/60"><span class="${tm.cls}">${tm.label}</span> · ${crypt}</div></td>
       <td class="${COL_XL} ${tm.cls}">${tm.label}</td>
@@ -546,7 +540,7 @@
       ${TSTYPE === "mpts" ? "" : `<th><span class="sr-only">${t("Include in TS output")}</span></th>`}
       ${MULTI ? `<th class="${COL_SM}">${t("Device")}</th>` : ""}
       <th class="${COL_SM}">${t("Tuner")}</th>
-      ${TSTYPE === "mpts" ? `<th class="${COL_SM}">${t("MPTS")}</th>` : ""}
+      ${TSTYPE === "mpts" ? `<th>${t("MPTS")}</th>` : ""}
       ${sortTh("name", "", t("Program name"))}
       <th class="${COL_XL}">${t("Type")}</th>
       <th class="${COL_XL}">${t("Encrypt")}</th>
@@ -2344,8 +2338,6 @@
 
   // From 64rem the panel is beside the table, so an open drawer is redundant.
   window.matchMedia("(min-width: 63.5rem)").addEventListener?.("change", (e) => { if (e.matches) closeModDrawer(); });
-  // The column span of the detail rows changes at 40rem.
-  window.matchMedia("(min-width: 40rem)").addEventListener?.("change", () => { if (openRows.size) renderTable(); });
 
   // Highlight + scroll to the row from ?svc= (e.g. arriving from the LCN
   // Source link, which passes ?tuner=&svc=). Generic [data-key] attribute
