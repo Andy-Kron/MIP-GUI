@@ -8,6 +8,11 @@ das steht im `git log`. Der Ist-Zustand steht in [CLAUDE.md](CLAUDE.md), nicht h
 
 ## 2026-12
 
+- **12-28** Input: der Tuner-Filter klappt in der Karte auf statt als Dialog, aktive Filter als Chips, damit er sich wie in Processing bedient (`inputrf.html`, `mip.input.js`).
+- **12-28** Gerätefilter (Programs, LCN) als einzelne Buttons in einer Reihe (`mip.shell.js`).
+- **12-28** Overview: Gerätetabelle mit Seriennummer statt Eingänge, Ausgänge, Bitrate; Ausgangs-Streams Gerät für Gerät (`mip.overview.js`).
+- **12-28** Processing: MPTS-Spalte auch unter `sm`; auf LCN sind Netzwerkkarte und Verarbeitungsmodus ausgeblendet (`mip.processing.js`, `tsprocessing.html`).
+- **12-28** Output: Programmliste des Modulators ohne Spalte SID (`mip.output.js`).
 - **12-27** UI-Kit 4.0.0 mit Geräteschicht: Breakpoints, Felder, Dialoghöhe, Überschriften, Labels und Flächen kommen aus dem Kit statt aus eigenen Regeln, damit andere Geräte sie mitnutzen; Aussehen unverändert (`input.css`, `axing-ui-kit-device.css`).
 - **12-27** CSS an natives daisyUI angeglichen: Statuspunkte und Balken als `status` / `progress`, überflüssige Overrides entfernt, `select` und `file-input` im dunklen Theme nicht mehr wie Textfelder (`input.css`, JS-Module).
 - **12-27** LNB-Spannung, Polarisation und Netzwerk-ID als normale Buttons, „Keine Zuweisung“ als Outline: kein Secondary mehr (`inputrf.html`, `tsprocessing.html`, `mip.processing.js`).
