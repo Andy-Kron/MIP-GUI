@@ -103,10 +103,11 @@
     });
     spts.sort((a, b) => {
       const la = a.lcn || Infinity, lb = b.lcn || Infinity;
-      return la - lb || window.ipToNum(a.ip) - window.ipToNum(b.ip) || a.port - b.port;
+      return a.hid - b.hid || la - lb || window.ipToNum(a.ip) - window.ipToNum(b.ip) || a.port - b.port;
     });
     spts.forEach((s, i) => { s.t = "S" + (i + 1); });
-    const streams = spts.concat(mpts);
+    // Device by device (stable sort, so the order within a device stays).
+    const streams = spts.concat(mpts).sort((a, b) => a.hid - b.hid);
     // Columns follow SPTS as soon as one SPTS headend is in view.
     const mode = cfgs.some((c) => inView(c.hid) && c.output.tstype === "spts") ? "spts" : "mpts";
     return {
