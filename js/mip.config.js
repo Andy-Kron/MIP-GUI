@@ -208,6 +208,14 @@ var MipConfig = (function() {
     return h && h !== HOST && MODELS.hasOwnProperty(m) ? m : DEFAULT_MODEL;
   }
   function model(h) { return info(h).model; }
+  /* Serial number: the host reports its own, further headends the one the
+     neighbor list has for their IP; "" if unknown. */
+  function serial(h) {
+    if (h === HOST) return window.MIP_MOCK.device.serial;
+    var ip = info(h).ip;
+    var found = window.MIP_MOCK.neighbors.filter(function(n) { return n.ip === ip; })[0];
+    return (found && found.serial) || "";
+  }
   function tunerCount(h) { return MODELS[model(h)].tuners; }
   function mptsCount(h) { return MODELS[model(h)].mpts; }
   function ciSlots(h) { return MODELS[model(h)].ci; }
@@ -833,6 +841,7 @@ var MipConfig = (function() {
     TUNER_EMPTY: TUNER_EMPTY,
     MODELS: MODELS,
     model: model,
+    serial: serial,
     tunerCount: tunerCount,
     mptsCount: mptsCount,
     ciSlots: ciSlots,

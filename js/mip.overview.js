@@ -120,39 +120,15 @@
   const HEALTH = { err: ["badge-error", "Error"], warn: ["badge-warning", "Warning"], ok: ["badge-success", "OK"] };
   const healthBadge = (level) => `<span class="badge badge-sm badge-soft ${HEALTH[level][0]}">${t(HEALTH[level][1])}</span>`;
 
-  function deviceStats(cfg) {
-    const h = cfg.hid, spts = cfg.output.tstype === "spts";
-    const s = { total: MipConfig.tunerCount(h), active: 0, bad: 0 };
-    for (let n = 1; n <= s.total; n++) {
-      const tc = cfg.tuners[String(n)];
-      if (!tc || tc.inputSignal === "off") continue;
-      s.active++;
-      if (!window.isLocked(MipConfig.loadScan(h, n)?.signal?.status)) s.bad++;
-    }
-    // Same rows as the Output streams card (SPTS: only with a destination IP).
-    const out = window.outputStreams(cfg).filter(({ src }) => !spts || src.ip);
-    s.outTotal = out.length;
-    s.outActive = out.filter((o) => o.on).length;
-    s.mbps = out.reduce((sum, o) => sum + o.br, 0);
-    s.type = spts ? "SPTS" : "MPTS";
-    return s;
-  }
-
-  // Under sm the status, SW, output type and bitrate columns move into their neighbours.
-  function deviceRow(status, name, sw, s) {
-    const bad = s.bad ? ` <span class="badge badge-sm badge-soft badge-warning" title="${t("Inputs without signal")}">${s.bad}</span>` : "";
+  // Under sm the status, SW and output type columns move into their neighbours.
+  function deviceRow(status, name, sw, type, serial) {
     const sub = (text) => `<div class="sm:hidden text-sm text-base-content/70">${text}</div>`;
-    const mbps = s.mbps.toFixed(1) + " Mbps";
     // Same badge as next to the Output page title.
-    const type = `<span class="badge badge-soft badge-info">${s.type}</span>`;
-    // SPTS has no fixed number of outputs: only the running streams, no "x / y".
-    const outputs = s.type === "SPTS" ? s.outActive : `${s.outActive} / ${s.outTotal}`;
+    const badge = `<span class="badge badge-soft badge-info">${type}</span>`;
     return `<tr><td class="hidden sm:table-cell">${status}</td>
-      <td>${name}${sub(sw + " " + type)}<div class="sm:hidden">${status}</div></td>
-      <td class="hidden sm:table-cell">${sw}</td><td class="hidden sm:table-cell">${type}</td>
-      <td class="whitespace-nowrap">${s.active} / ${s.total}${bad}</td>
-      <td class="whitespace-nowrap">${outputs}${sub(mbps)}</td>
-      <td class="hidden sm:table-cell whitespace-nowrap">${mbps}</td></tr>`;
+      <td>${name}${sub(sw + " " + badge)}<div class="sm:hidden">${status}</div></td>
+      <td class="hidden sm:table-cell">${sw}</td><td class="hidden sm:table-cell">${badge}</td>
+      <td class="whitespace-nowrap">${serial}</td></tr>`;
   }
 
   // Rows follow the device filter; findings stay network-wide.
@@ -160,14 +136,15 @@
     const th = (key, cls) => `<th${cls ? ` class="${cls}"` : ""}>${t(key)}</th>`;
     const wide = "hidden sm:table-cell";
     $("overview-device-thead").innerHTML = "<tr>" + th("Status", wide) + th("Device") + th("SW version", wide)
-      + th("Output type", wide) + th("Inputs") + th("Outputs") + th("Bitrate", wide) + "</tr>";
+      + th("Output type", wide) + th("Serial number") + "</tr>";
     const rows = cfgs.map((cfg) => {
-      const h = cfg.hid, s = deviceStats(cfg);
+      const h = cfg.hid;
       const own = issues.filter((i) => i.hids.includes(h));
       const model = window.escapeHtml(MipConfig.model(h));
       const name = multi() ? `${window.deviceChip(h)} <span class="whitespace-nowrap">${model}</span>` : model;
       return deviceRow(healthBadge(own.length ? own[0].level : "ok"), name,
-        "v" + window.escapeHtml(window.MIP_MOCK.device.firmware), s);
+        "v" + window.escapeHtml(window.MIP_MOCK.device.firmware),
+        cfg.output.tstype === "spts" ? "SPTS" : "MPTS", window.escapeHtml(MipConfig.serial(h) || "—"));
     });
     $("overview-device-tbody").innerHTML = rows.join("");
     $("overview-issues").innerHTML = issues.map((i) =>

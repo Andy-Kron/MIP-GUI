@@ -27,9 +27,9 @@ window.MIP_MOCK = (function () {
     { ip: "192.168.0.30", device: "MK 16-06I", inputs: 16 },
     { ip: "192.168.0.34", device: "MIE 16-00", inputs: 16 },
     { ip: "192.168.0.35", device: "MIE 3-02N", inputs: 3 },
-    { ip: "192.168.0.41", device: "MIP 8-00", inputs: 8 },
-    { ip: "192.168.0.42", device: "MIP 16-06", inputs: 16 },
-    { ip: "192.168.0.43", device: "MIP 16-06", inputs: 16 },
+    { ip: "192.168.0.41", device: "MIP 8-00", inputs: 8, serial: "8691204" },
+    { ip: "192.168.0.42", device: "MIP 16-06", inputs: 16, serial: "8689517" },
+    { ip: "192.168.0.43", device: "MIP 16-06", inputs: 16, serial: "8689602" },
   ];
 
   /* CI hardware of the host (seeded once by MipConfig); further headends get empty slots. */

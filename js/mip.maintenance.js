@@ -38,7 +38,7 @@
   function deviceInfo() {
     const d = window.MIP_MOCK.device;
     return {
-      hardwareName: d.hardwareName, hardwareVersion: d.hardwareVersion, serial: d.serial,
+      hardwareName: d.hardwareName, hardwareVersion: d.hardwareVersion, serial: MipConfig.serial(HID) || "—",
       firmware: d.firmware, firmwareLong: d.firmware + " (" + d.hardwareName + ")",
       buildDate: d.buildDate, buildDay: d.buildDate.slice(0, 10), uptime: d.uptime,
       cpuTemp: d.cpuTemp + " °C", boardTemp: d.boardTemp + " °C",
