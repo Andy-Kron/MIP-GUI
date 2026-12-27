@@ -193,14 +193,12 @@
       }
       if (next.length < 8) {
         if (window.showToast) window.showToast(t("Password too short"), { variant: "error" });
-        const el = $("pw-new");
-        if (el) el.classList.add("input-error");
+        markPwError("pw-new", true);
         return;
       }
       if (next !== confirm) {
         if (window.showToast) window.showToast(t("Passwords do not match"), { variant: "error" });
-        const el = $("pw-confirm");
-        if (el) el.classList.add("input-error");
+        markPwError("pw-confirm", true);
         return;
       }
 
@@ -213,9 +211,9 @@
       if (window.addLog)    window.addLog("info", "Admin password changed");
     }
 
-    function clearPwError(id) {
-      const el = $(id);
-      if (el) el.classList.remove("input-error");
+    // The border belongs to the wrapping label.input, not to the bare <input> inside it.
+    function markPwError(id, on) {
+      $(id)?.closest(".input").classList.toggle("input-error", on);
     }
 
     // Placeholder for the firmware and license upload: the device handles both.
@@ -279,7 +277,7 @@
       if (pwForm) pwForm.addEventListener("submit", onPwSubmit);
       ["pw-new", "pw-confirm"].forEach((id) => {
         const el = $(id);
-        if (el) el.addEventListener("input", () => clearPwError(id));
+        if (el) el.addEventListener("input", () => markPwError(id, false));
       });
 
       window.bindFilePicker("fw-file", "btn-fw-upload");

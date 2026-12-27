@@ -1,4 +1,4 @@
-/* AXING UI-Kit 3.3.1 — pinned copy of the kit's src/input.css. Do not edit; update by copying a newer kit version. */
+/* AXING UI-Kit 3.3.2 — pinned copy of the kit's src/input.css. Do not edit; update by copying a newer kit version. */
 @import "tailwindcss";
 /* Vendor script, not a source of class names */
 @source not "../js/cally.js";
@@ -110,11 +110,13 @@
   /* As text on the dark base surface.
      Primary: lightened brand teal #22b5ae (the surface color #009993 stays the brand value).
      Neutral: nearly black, so light gray (also used for the outline border).
-     Status: the fill color itself (Tailwind stops reach APCA Lc > 45 on the dark surface). */
+     Status: info and success one Tailwind stop lighter than the fill (sky-400, green-500; APCA Lc 54 to 57
+     on base-100 and the soft fill); warning and error are the fill color itself (error Lc 42 to 44, slightly
+     below the threshold of 45: red-300 reads as pink). */
   --color-primary-text: #22b5ae;
   --color-neutral-text: var(--color-neutral-content);
-  --color-info-text: var(--color-info);
-  --color-success-text: var(--color-success);
+  --color-info-text: oklch(74.6% 0.16 232.661);
+  --color-success-text: oklch(72.3% 0.219 149.579);
   --color-warning-text: var(--color-warning);
   --color-error-text: var(--color-error);
   /* Line colour: lighter than every dark surface, so borders never read as dark grooves */
