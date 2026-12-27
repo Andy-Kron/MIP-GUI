@@ -33,7 +33,7 @@ Historie: siehe [CHANGELOG.md](CHANGELOG.md) und `git log`.
 |---|---|
 | Utility-CSS | Tailwind 4 (CSS-first via `@theme`) |
 | Component-Library | DaisyUI 5 |
-| Theme + Komponenten-Regeln | **AXING UI-Kit 3.3.2** — festgehaltene Kopie `css/axing-ui-kit.css` (= Kit-`src/input.css`, hier nie editieren), dazu Kit-`axing-icons.css`, `theme-init.js`, `theme-switcher.js`, Fonts, Logos |
+| Theme + Komponenten-Regeln | **AXING UI-Kit 4.0.0** — festgehaltene Kopien `css/axing-ui-kit.css` (Kern, = Kit-`src/input.css`) und `css/axing-ui-kit-device.css` (Geräteschicht, = Kit-`src/device.css`), hier nie editieren, dazu Kit-`axing-icons.css`, `theme-init.js`, `theme-switcher.js`, Fonts, Logos |
 | Icons | `css/axing-icons.css` (Kit-Kopie) — Tabler-Style-SVGs als `mask-image` |
 | Fonts | IBM Plex Sans + Mono als Variable-woff2, `@font-face` aus dem Kit-Build |
 | Helpers | `js/axing.js` (Sidebar, Toast, Confirm, Countdown …) + MIP-Erweiterungen |
@@ -55,7 +55,7 @@ MIP_v5/
 ├── maintenance.html      Maintenance mit bis zu 10 Areas (flache Liste, Areas + Artikel)
 ├── help.html / help-de.html   Standalone-Hilfe (eigenes Inline-CSS, kein Shell-Skeleton)
 │
-├── css/  input.css (Source-of-Truth) · axing-ui-kit.css (Kit-Kopie) · axing.min.css (Build-Output, gitignored)
+├── css/  input.css (Source-of-Truth) · axing-ui-kit.css + axing-ui-kit-device.css (Kit-Kopien) · axing.min.css (Build-Output, gitignored)
 │         axing-icons.css (Kit-Kopie)
 ├── js/   mip.init · theme-init + theme-switcher (Kit) · axing · mip.shell · mip.config
 │         mip.version (Version, §2) · mip.mock (Testdaten bis Phase 6: Geräteinfo, Nachbarn, CAM, Logs, PIDs, Signal-Simulation)
@@ -106,11 +106,11 @@ wenn eine Seite/JS/CSS/Manifest eine nicht gelistete Datei lädt, eine gelistete
 Neue Laufzeit-Datei (Skript, Bild, Font) ⇒ ins Manifest eintragen. Upload macht der Nutzer.
 
 **`css/input.css`** ist Source-of-Truth, Reihenfolge nicht ändern:
-`@import "./axing-ui-kit.css"` (Tailwind, daisyUI, Themes, Fonts, Kit-Regeln) → `@source`-Pfade →
+`@import "./axing-ui-kit.css"` (Tailwind, daisyUI, Themes, Fonts, Kit-Regeln) → `@import "./axing-ui-kit-device.css"` (Dichte für Geräte) → `@source`-Pfade →
 `@source inline(...)`-Safelist für string-konstruierte Klassen → MIP-Tokens (`@theme`, `svc`-Farben je Theme,
-`--fs-*`) → Überschriften-Skala → MIP-Custom-Block.
+`--fs-*`) → MIP-Custom-Block.
 
-**Kit-Update:** Kit-`src/input.css` als `css/axing-ui-kit.css` (Kopfkommentar mit Version), dazu `axing-icons.css`,
+**Kit-Update:** Kit-`src/input.css` als `css/axing-ui-kit.css` und Kit-`src/device.css` als `css/axing-ui-kit-device.css` (je Kopfkommentar mit Version), dazu `axing-icons.css`,
 `theme-init.js`, `theme-switcher.js`, Fonts/Logos kopieren und die Kit-Versionen von `daisyui`/`tailwindcss` in
 `package.json` übernehmen; Kit-`CHANGELOG.md` ab der alten Version lesen. Die Kit-Kopie hier nie editieren.
 
@@ -171,7 +171,7 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   Re-Open desselben Items zum Toggle. Breite 19 rem, MPTS-Drawer (`data-context="mpts"`) 15 rem.
 - **Footer** — `h-16`, `base-300` mit Linie oben (`border-divider`); Gerätekennung links,
   „© AXING AG“ rechts. Bewusst ohne Kit-Rechtslinks und App-Titel (Geräte-LAN, oft offline).
-- **Breakpoints** — Tailwind-Standard (Kit-Regel), aber **ab 1000 px 8 px (0,5 rem) tiefer** (maximierter Edge zieht 8 px Fensterrahmen ab, Root-CLAUDE.md „Breakpoints“): `@theme` in `input.css` setzt `lg` = 63,5 rem, `xl` = 79,5 rem, `2xl` = 95,5 rem, die Klassen `lg:`/`xl:` bleiben unverändert; `@media`-Regeln und `matchMedia` im JS nutzen 63,5 rem statt 64 rem, die Push-Sidebar 109,5 rem statt 110 rem (bewusst kein Tailwind-Breakpoint); der Processing-Content nutzt `sm`/`xl`
+- **Breakpoints** — Tailwind-Standard (Kit-Regel), aber **ab 1000 px 8 px (0,5 rem) tiefer** (maximierter Edge zieht 8 px Fensterrahmen ab, Root-CLAUDE.md „Breakpoints“): `@theme` im Kit setzt `lg` = 63,5 rem, `xl` = 79,5 rem, `2xl` = 95,5 rem, die Klassen `lg:`/`xl:` bleiben unverändert; `@media`-Regeln und `matchMedia` im JS nutzen 63,5 rem statt 64 rem, die Push-Sidebar 109,5 rem statt 110 rem (bewusst kein Tailwind-Breakpoint); der Processing-Content nutzt `sm`/`xl`
   (640 / 1272 px; Typ-/Encrypt-Spalten ab `xl`) und teilt sich `lg` (1024 px, ab dort steht das Modulator-Panel rechts) mit der App-Shell. Die Config-Phasen stapeln sich bei schmalem Container (Kit „Steps / Phases“).
   App-Content-Cap `max-w-screen-xl` (80 rem);
   Abstand zwischen den Karten der Overview und der Maintenance-Areas `gap-8` (bewusste Abweichung vom Kit, das `gap-6` für Blöcke vorsieht);
@@ -192,8 +192,8 @@ auf valides JSON, `npm run build` clean, neue Custom-Klassen im Minify-Output vo
   (Theme-Gruppe im Settings-Popover, `aria-pressed` + Häkchen).
 - `js/mip.init.js` (setzt `<html lang>`) und
   Kit-`js/theme-init.js` laufen **synchron vor allen CSS-Links** im `<head>`; die Hilfe-Seiten laden nur `theme-init.js`.
-- MIP-eigene Farben: `--color-svc-radio`/`--color-svc-data` (je Theme) und ein Light-Override des Kits für
-  `base-200`/`base-300` (stärkere Abstufung, „slate-75“/„slate-150“) in `input.css`. Dark: Textfelder (`input`, `textarea`)
+- MIP-eigene Farben: `--color-svc-radio`/`--color-svc-data` (je Theme) in `input.css`. Aus der Geräteschicht des Kits: Light
+  `base-200`/`base-300` stärker abgestuft („slate-75“/„slate-150“). Aus dem Kern: Im Dark sind Textfelder (`input`, `textarea`)
   aktiv `base-200`, `select` und `file-input` wie daisyUI `base-100`; gesperrt alle leicht heller als die Karte und ohne Rand.
 
 ---
@@ -283,12 +283,11 @@ Discard/Reset niemals per `location.reload()` — sonst geht der `?sec=`-Tab ver
 
 ## 7. Custom-CSS-Klassen
 
-Alles in `css/input.css`. **Nur diese Klassen sind Projekt-Erfindung — alles andere ist
+Alles in `css/input.css`, soweit nicht im Kit. **Nur diese Klassen sind Projekt-Erfindung — alles andere ist
 DaisyUI 5 und wird hier nicht dokumentiert.**
 
 | Klasse / Token | Zweck |
 |---|---|
-| `.modal-box` | höchstens 95 dvh hoch (Override), der Inhalt scrollt — Hintergrund bleibt sichtbar |
 | `.table-tight` | Tabelle mit 0.5 rem Cell-Padding bei Normalgröße und voller Font-Size (Gegenstück zu `.table-sm`); zwei Klassen, damit es `.table-flat` übersticht |
 | `.table-narrow` | trimmt **horizontales** Cell-Padding auf 0.25 rem |
 | `.table-flat` | trimmt **vertikales** Cell-Padding auf 0.25 rem (kombinierbar mit `.table-narrow`) |
@@ -391,8 +390,8 @@ Identität.
    Sublayer-Kaskade ist unintuitiv (S19/S32) — Utility-Improvisation bricht Zustandsregeln.
 4. **DaisyUI-5-Konventionen** — `.input`, `.select`, kein `*-bordered`.
 5. **Tokens vor Hardcodes** — `bg-base-100`, `text-primary`, `border-divider`.
-6. **Keine eigenen `font-size`-Regeln** — Utilities oder `--fs-*`-Tokens. Schriftstufen (`input.css`): Seitentitel 28 px,
-   Karten-/Dialogtitel 18 px, Zwischentitel `h4` 16 px, alle 600. Bewusste Abweichung vom Kit (14 px / 600):
+6. **Keine eigenen `font-size`-Regeln** — Utilities oder `--fs-*`-Tokens. Schriftstufen (Geräteschicht des Kits): Seitentitel 28 px,
+   Karten-/Dialogtitel 18 px, Zwischentitel `h4` 16 px, alle 600. Ebenfalls Geräteschicht (Kern: 14 px / 600):
    Label über dem Feld 14 px / 500, Label bei Checkbox/Radio/Toggle 16 px / 400 (bei `-sm` 14 px).
 7. **Mono für technische Werte** — IP, Frequenz, Bitrate, PID, BER. Ausnahme: die Output-Seite (SPTS und MPTS) läuft komplett in Sans.
 8. **Spacing strikt auf der Tailwind-Skala** (0.25-rem-Vielfache, plus die

@@ -1,7 +1,7 @@
 # Deploy allowlist — exactly what the browser needs, nothing else (read by tools/make-deploy.mjs).
 #
 # One path per line, or a single-level glob "dir/*.ext". Everything not listed here (.git, node_modules,
-# docs, tools, *.md, package*.json, css/input.css, css/axing-ui-kit.css, skills-lock.json, .claude) stays
+# docs, tools, *.md, package*.json, css/input.css, css/axing-ui-kit*.css, skills-lock.json, .claude) stays
 # off the web root. Only git-tracked files can be picked — except css/axing.min.css, the gitignored build
 # output that `npm run deploy:pack` builds first.
 #

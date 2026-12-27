@@ -1,4 +1,4 @@
-/* AXING UI-Kit 3.3.2 — pinned copy of the kit's src/input.css. Do not edit; update by copying a newer kit version. */
+/* AXING UI-Kit 4.0.0 — pinned copy of the kit's src/input.css. Do not edit; update by copying a newer kit version. */
 @import "tailwindcss";
 /* Vendor script, not a source of class names */
 @source not "../js/cally.js";
@@ -48,6 +48,10 @@
   --color-divider: oklch(92.9% 0.013 255.508);
   /* Pressed button in a join: daisyUI default (resets the dark value in nested themes) */
   --btn-pressed-bg: initial;
+  /* Text fields and disabled fields: daisyUI default (resets the dark values in nested themes) */
+  --field-bg: initial;
+  --field-disabled-bg: initial;
+  --field-disabled-border: initial;
   /* Dark surface in both themes (e.g. code panel): slate-950 with slate-50 text */
   --color-surface-dark: oklch(12.9% 0.042 264.695);
   --color-surface-dark-content: oklch(98.4% 0.003 247.858);
@@ -123,6 +127,10 @@
   --color-divider: oklch(37.2% 0.044 257.287);
   /* Pressed button in a join: lighter than the button, daisyUI's slightly darker fill vanishes on dark */
   --btn-pressed-bg: var(--color-divider);
+  /* Fields you type in are recessed; disabled fields lie flat: slightly lighter than the card, no border */
+  --field-bg: var(--color-base-200);
+  --field-disabled-bg: color-mix(in oklab, var(--color-base-content) 6%, var(--color-base-100));
+  --field-disabled-border: transparent;
   /* Dark surface in both themes (e.g. code panel): slate-950 with slate-50 text */
   --color-surface-dark: oklch(12.9% 0.042 264.695);
   --color-surface-dark-content: oklch(98.4% 0.003 247.858);
@@ -177,6 +185,11 @@
 }
 
 @theme {
+  /* Breakpoints from 1000px up sit 8px (0.5rem) lower: a maximised Edge on Windows loses 8px to the window
+     border (1280 screen -> 1272 viewport). Use the same values in @media rules and matchMedia. */
+  --breakpoint-lg: 63.5rem;
+  --breakpoint-xl: 79.5rem;
+  --breakpoint-2xl: 95.5rem;
   /* Line colour as utilities (border-divider, bg-divider); the themes set its value */
   --color-divider: oklch(92.9% 0.013 255.508);
   /* Dark surface as utilities (bg-surface-dark, text-surface-dark-content); same value in both themes */
@@ -296,6 +309,32 @@ input[type="search"]::-webkit-search-cancel-button {
     border: var(--modal-border-width, 0px) solid var(--color-divider);
   }
 
+  /* Dialogs never fill the whole height: some backdrop stays visible, the box scrolls. Side panels
+     (modal-start, modal-end) keep the full height. */
+  :where(.modal-box:not(:is(.modal-start, .modal-end) *)) {
+    max-height: 95dvh;
+  }
+
+  /* Fields you type in and disabled fields: own surface per theme (dark), else daisyUI's.
+     Select and file input keep base-100: nothing is typed, and the file button's own base-200 would vanish. */
+  :where(.input:not(.input-ghost), .textarea:not(.textarea-ghost)) {
+    background-color: var(--field-bg, var(--color-base-100));
+  }
+  :where(.input, .select, .textarea, .file-input):where(:disabled, [disabled], fieldset:disabled *, :has(> :is(input, select, textarea):disabled)) {
+    background-color: var(--field-disabled-bg, var(--color-base-200));
+    border-color: var(--field-disabled-border, var(--color-base-200));
+  }
+
+  /* Number fields without the browser's spin buttons; arrow keys and min/max still work */
+  :where(input[type="number"]) {
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
   /* Size sm: file input and dropdown menu items 0.875rem */
   :where(.file-input-sm),
   :where(.file-input-sm)::file-selector-button,
@@ -337,6 +376,11 @@ input[type="search"]::-webkit-search-cancel-button {
   ) {
     font-size: 0.875rem;
     font-weight: 600;
+  }
+
+  /* Label above a field: closer to its field than daisyUI's 0.5rem */
+  :where(.fieldset-legend) {
+    padding-block: 0.375rem;
   }
 
   /* Numbers: tabular figures where columns of digits line up */

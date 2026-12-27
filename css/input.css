@@ -2,10 +2,12 @@
  * MIP 16-06 Web UI — Tailwind source (npm run build → css/axing.min.css).
  *
  * The AXING UI-Kit brings Tailwind, daisyUI, the themes axing-light / axing-dark, the fonts and
- * all component rules (css/axing-ui-kit.css, a pinned copy of the kit's src/input.css — never edit
- * it here). This file only adds the MIP sources, a few project tokens and the MIP-unique classes.
+ * all component rules (css/axing-ui-kit.css and the device layer css/axing-ui-kit-device.css, pinned
+ * copies of the kit's src/input.css and src/device.css — never edit them here). This file only adds
+ * the MIP sources, a few project tokens and the MIP-unique classes.
  */
 @import "./axing-ui-kit.css";
+@import "./axing-ui-kit-device.css";
 
 /* Tailwind 4: explicit content sources */
 @source "../*.html";
@@ -19,39 +21,11 @@
 
 /* Project tokens (not in the kit) */
 @theme {
-  /* Breakpoints from 1000px up sit 8px (0.5rem) lower: a maximised Edge on Windows loses 8px to the window border
-     (1280 screen -> 1272 viewport). Keep the JS matchMedia thresholds and @media rules in step. */
-  --breakpoint-lg: 63.5rem;
-  --breakpoint-xl: 79.5rem;
-  --breakpoint-2xl: 95.5rem;
   /* Symmetric primary-tinted halo, stronger sibling of the kit's shadow-around-sm:
    * floating elements (LCN drag clone). */
   --shadow-around:
     0 0 28px -4px color-mix(in oklab, var(--color-primary) 20%, transparent),
     0 0 10px -3px color-mix(in oklab, var(--color-primary) 15%, transparent);
-}
-
-/* Light only: stronger surface steps than the kit (midpoints "slate-75" / "slate-150") */
-[data-theme="axing-light"] {
-  --color-base-200: oklch(97.6% 0.005 247.877);
-  --color-base-300: oklch(94.85% 0.01 251.702);
-}
-
-/* Flat controls in both themes: daisyUI's native depth effect (shadow/highlight on btn, checkbox, …) off */
-[data-theme="axing-light"],
-[data-theme="axing-dark"] {
-  --depth: 0;
-}
-
-/* Dark only: enabled text fields are slightly recessed (base-200). Selects and file inputs keep daisyUI's
- * base-100: they are not typed into, and the file button's own base-200 fill would vanish. Disabled ones
- * (all four) sit flat, slightly lighter than the card, without a border, so they don't look like they take input. */
-[data-theme="axing-dark"] :is(.input, .textarea) {
-  background-color: var(--color-base-200);
-}
-[data-theme="axing-dark"] :is(.input, .select, .textarea, .file-input):is(:disabled, [disabled], fieldset:disabled *, :has(> :is(input, select):disabled)) {
-  background-color: color-mix(in oklab, var(--color-base-content) 6%, var(--color-base-100));
-  border-color: transparent;
 }
 
 /* Service-type accents for the Processing sub-line (radio = steel blue, data = purple), per theme */
@@ -69,26 +43,6 @@
 :root {
   --fs-sm: 0.875rem;
   --fs-base: 1rem;
-}
-
-/* Heading scale — Tailwind's preflight resets h1–h6 to inherit; many MIP headings are bare tags.
- * Three steps: page title (h1), card and dialog title (h2/h3, same as card-title), title inside a card (h4).
- * Semibold like every emphasis in the kit; margins come from the layout (gap), not the heading. */
-@layer base {
-  h1 { font-size: 1.75rem;  font-weight: 600; line-height: 1.25; }
-  h2 { font-size: 1.125rem; font-weight: 600; line-height: 1.4;  }
-  h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.4;  }
-  h4 { font-size: 1rem;     font-weight: 600; line-height: 1.4;  }
-  h5 { font-size: 0.875rem; font-weight: 600; line-height: 1.5;  }
-  h6 { font-size: 0.875rem; font-weight: 600; line-height: 1.5;  }
-}
-
-/* Cards carry a divider border everywhere (the kit spells it card-border; MIP builds many cards in JS).
- * Zero specificity inside the utilities layer, so border-* utilities (e.g. border-error/40) still win. */
-@layer utilities {
-  :where(.card) {
-    border: var(--border) solid var(--color-divider);
-  }
 }
 
 /* Table: .table-tight tightens cell padding to 0.5rem while keeping md row sizing
@@ -144,23 +98,6 @@
   .table-kv > tbody > tr:not(:last-child) > td:first-child {
     border-bottom-width: var(--border);
   }
-}
-
-/*
- * Hide native spin buttons on input[type="number"]. Matches modern frameworks
- * (shadcn, Tailwind Forms, Material UI default) — the default OS triangles
- * look dated and inconsistent across browsers. HTML5 min/max validation and
- * arrow-key/wheel stepping still work.
- */
-input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  appearance: none;
-  margin: 0;
 }
 
 /* Tables in an overflow-x-auto wrapper need natural content width to scroll —
@@ -653,8 +590,6 @@ body {
   [data-page="input"] .rail-detail-body { overflow-y: auto; padding-inline: 1rem; }
 }
 .tuner-filterbar { padding-inline: 1rem; }   /* same inset as the list's head and body */
-/* Dialogs never fill the whole height: some backdrop stays visible above and below; the box scrolls. */
-.modal-box { max-height: 95dvh; }
 /* Output rail: same behaviour as the tuner rail, but the Device column (with
    more than one headend) shows at every width. Below 40rem the side padding
    shrinks, so the full "IP:port" line fits down to 360px. */
@@ -1289,28 +1224,6 @@ header .join .btn:active {
     margin: -0.5rem;
   }
 }
-
-/* Fieldset-legend override: DaisyUI's default is .75rem / 600 weight (designed
- * as a compact section-heading). We bump the size to .875rem for readability
- * (matches our previous label-above-input convention) and tighten padding to
- * .375rem (default .5rem visually decoupled label from input too much in dense
- * forms). Color stays at DaisyUI's default (var(--color-base-content), full
- * opacity). Weight 500 instead of the kit's 600 (deliberate deviation): the many
- * field labels looked heavy; 600 stays with titles and buttons.
- * Unlayered so it beats DaisyUI's nested @layer daisyui.l1.l2.l3 sublayer. */
-.fieldset-legend {
-  font-size: 0.875rem;
-  font-weight: 500;
-  padding-block: 0.375rem;
-}
-
-/* Label of a checkbox, radio or toggle: body text (kit: 0.875rem / 600, deliberate deviation),
- * 0.875rem next to a -sm control. */
-label:has(> :is(.checkbox, .radio, .toggle)) {
-  font-size: 1rem;
-  font-weight: 400;
-}
-label:has(> :is(.checkbox-sm, .radio-sm, .toggle-sm)) { font-size: 0.875rem; }
 
 /* === Processing program table (#tsp-mgrid-wrap, flat, both output types) ====== */
 /* Programs, LCN and Output (SPTS) tables use plain .table-flat; only the fixed

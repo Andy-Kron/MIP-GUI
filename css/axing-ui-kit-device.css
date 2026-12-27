@@ -1,0 +1,51 @@
+/* AXING UI-Kit 4.0.0 — pinned copy of the kit's src/device.css. Do not edit; update by copying a newer kit version. */
+/* AXING UI-Kit: optional layer for dense device interfaces (headends and other AXING devices).
+   Import it after the kit's input.css, or link it after css/axing-min.css. Plain CSS, no build step needed.
+   Public pages (e.g. LumiNET Planner) do not use it. Belongs to it in the markup: controls in size -sm
+   (32px), md and lg only for navigation and the main actions. */
+
+/* Light: stronger surface steps than the core (midpoints "slate-75" / "slate-150"), so dense areas
+   separate without extra lines */
+[data-theme="axing-light"] {
+  --color-base-200: oklch(97.6% 0.005 247.877);
+  --color-base-300: oklch(94.85% 0.01 251.702);
+}
+
+/* Flat controls: daisyUI's depth effect (shadow and highlight on btn, checkbox, ...) off */
+[data-theme="axing-light"],
+[data-theme="axing-dark"] {
+  --depth: 0;
+}
+
+/* Heading scale for bare h1 to h6: page title, card and dialog title (h2/h3, like card-title), title
+   inside a card (h4). Margins come from the layout (gap), not from the heading. */
+@layer base {
+  h1 { font-size: 1.75rem;  font-weight: 600; line-height: 1.25; }
+  h2 { font-size: 1.125rem; font-weight: 600; line-height: 1.4;  }
+  h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.4;  }
+  h4 { font-size: 1rem;     font-weight: 600; line-height: 1.4;  }
+  h5 { font-size: 0.875rem; font-weight: 600; line-height: 1.5;  }
+  h6 { font-size: 0.875rem; font-weight: 600; line-height: 1.5;  }
+}
+
+/* Above daisyUI and the core, but with zero specificity so utilities still win */
+@layer utilities {
+  /* Every card has the line-colour border, card-border is not needed */
+  :where(.card) {
+    border: var(--border) solid var(--color-divider);
+  }
+
+  /* Field labels 500 instead of 600: with many fields, 600 looks heavy; it stays with titles and buttons */
+  :where(.fieldset-legend) {
+    font-weight: 500;
+  }
+
+  /* Label of a checkbox, radio or toggle: body text, 0.875rem next to a -sm control */
+  :where(label:has(> :is(.checkbox, .radio, .toggle):not(.theme-controller))) {
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  :where(label:has(> :is(.checkbox-sm, .radio-sm, .toggle-sm):not(.theme-controller))) {
+    font-size: 0.875rem;
+  }
+}
