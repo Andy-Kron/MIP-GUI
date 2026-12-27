@@ -460,19 +460,31 @@
         applyFilters();
       });
     }
-    $("f-open").addEventListener("click", () => {
-      $("tuner-filter-modal").showModal();
-      document.activeElement?.blur();   // no button preselected
-    });
-    const reset = () => {
-      colFilter = { ...NO_FILTERS };
-      applyFilters();
-    };
-    $("f-reset").addEventListener("click", reset);
-    $("f-modal-reset").addEventListener("click", reset);
+    $("f-open").addEventListener("click", () => { filtersOpen = !filtersOpen; paintFilters(); });
+    $("f-reset").addEventListener("click", () => tunerFilters.reset());
   }
 
-  // Mirrors the filter state into the controls and the "x of y" line.
+  let filtersOpen = false;
+  // Chips of the active column filters (the device filter has its own tabs).
+  const chipOf = (kind, label) => ({
+    kind,
+    chip: () => colFilter[kind] !== "" && label(colFilter[kind]),
+    clear: () => { colFilter[kind] = ""; },
+  });
+  const tunerFilters = window.filterSet({
+    ids: { row: "tuner-chiprow", list: "tuner-chiplist", count: "tuner-filter-count" },
+    clearFn: "inClearFilter",
+    after: () => applyFilters(),
+    filters: [
+      chipOf("tuner", (v) => t("Tuner") + " " + v),
+      chipOf("freq", (v) => v + " MHz"),
+      chipOf("pol", (v) => "Pol. " + v),
+      chipOf("status", (v) => t(["Not locked", "Locked", "Off"][v])),
+      chipOf("dup", () => t("Same transponder")),
+    ],
+  });
+
+  // Mirrors the filter state into the button, the controls and the chip row.
   function paintFilters() {
     const mark = (el, on, cls) => el.classList.toggle(cls, on);
     $("f-freq").value = colFilter.freq;
@@ -484,11 +496,9 @@
         mark(btn, on, "btn-info");
       });
     }
-    mark($("f-open"), filtersOn(), "btn-info");
-    mark($("f-open").querySelector(".ico"), filtersOn(), "ico-filter-solid");
-    mark($("f-open").querySelector(".ico"), !filtersOn(), "ico-filter");
-    $("tuner-filters").hidden = !filtersOn();
-    $("tuner-filter-count").textContent = allIds().filter(matchesFilters).length + " " + t("of") + " " + allIds().length + " " + t("tuners");
+    window.filterPanel.paintButton($("f-open"), $("tuner-filterpanel"), filtersOn(), filtersOpen);
+    tunerFilters.renderChips();
+    tunerFilters.counts(allIds().filter(matchesFilters).length, allIds().length);
   }
 
   function applyFilters() {

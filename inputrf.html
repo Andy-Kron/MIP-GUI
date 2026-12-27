@@ -6,16 +6,16 @@
   <title>AXING MIP 16-06</title>
 
   <!-- Before any CSS link, sync: language, then the kit theme (no FOUC) -->
-  <script src="./js/mip.init.js?v=5.03.66"></script>
-  <script src="./js/theme-init.js?v=5.03.66"></script>
+  <script src="./js/mip.init.js?v=5.03.67"></script>
+  <script src="./js/theme-init.js?v=5.03.67"></script>
 
   <meta name="theme-color" content="#009993">
   <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.66">
-  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.66">
+  <link rel="stylesheet" href="./css/axing.min.css?v=5.03.67">
+  <link rel="stylesheet" href="./css/axing-icons.css?v=5.03.67">
 </head>
 <body class="min-h-screen flex flex-col bg-base-200">
 
@@ -52,15 +52,42 @@
       <aside class="rail-detail-rail overflow-clip rounded-box border border-divider bg-base-100" data-i18n-aria-label="Tuner selector" aria-label="Tuner selector">
         <div class="rail-detail-head flex items-center justify-between gap-2">
           <h3 data-i18n="Tuner inputs">Tuner inputs</h3>
-          <button type="button" id="f-open" class="btn btn-sm" aria-haspopup="dialog">
-            <span class="ico ico-filter ico-16" aria-hidden="true"></span>
+          <button type="button" id="f-open" class="btn btn-sm" aria-expanded="false" aria-controls="tuner-filterpanel">
+            <span data-funnel class="ico ico-filter ico-16" aria-hidden="true"></span>
             <span data-i18n="Filter">Filter</span>
+            <span data-chevron class="ico ico-chevron-down ico-16" aria-hidden="true"></span>
           </button>
         </div>
-        <!-- Only while a filter is on. -->
-        <div id="tuner-filters" class="tuner-filterbar flex items-center justify-between gap-2 py-1 border-y border-divider bg-info/10 text-sm" hidden>
-          <span id="tuner-filter-count" class="badge badge-soft badge-info tabular-nums empty:hidden" role="status"></span>
-          <button type="button" id="f-reset" class="btn btn-sm btn-ghost" data-i18n="Reset">Reset</button>
+        <!-- Active filters as chips, only while a filter is on. (S21: no display utility on #tuner-chiprow.) -->
+        <div id="tuner-chiprow" class="tuner-filterbar py-2" hidden>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="tuner-chiplist" class="flex flex-wrap items-center gap-2"></span>
+            <button type="button" id="f-reset" class="btn btn-sm btn-ghost" data-i18n="Reset all">Reset all</button>
+            <span id="tuner-filter-count" class="ms-auto badge badge-soft badge-info tabular-nums empty:hidden" role="status"></span>
+          </div>
+        </div>
+        <!-- All filters, opened by the Filter button (rarely used). -->
+        <div id="tuner-filterpanel" class="tuner-filterbar hidden grid grid-cols-1 sm:grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-y-3 py-3 border-y border-divider">
+          <span class="text-sm text-base-content/70 sm:pt-1.5" aria-hidden="true">Tuner</span>
+          <!-- Rows of 8 toggle buttons, filled by mip.input.js. -->
+          <div id="f-tuner" class="flex flex-col gap-1" role="group" aria-label="Tuner"></div>
+          <label class="text-sm text-base-content/70 sm:pt-1.5 max-sm:mt-2" for="f-freq" data-i18n="Frequency">Frequency</label>
+          <input id="f-freq" type="text" inputmode="decimal" maxlength="8" autocomplete="off" class="input input-sm w-full max-w-64" placeholder="MHz">
+          <span class="text-sm text-base-content/70 sm:pt-1.5 max-sm:mt-2" aria-hidden="true" data-i18n="Polarization">Polarization</span>
+          <div id="f-pol" class="join" role="group" aria-label="Polarization" data-i18n-aria-label="Polarization">
+            <button type="button" class="btn btn-sm join-item" data-pol="H" aria-pressed="false">H</button>
+            <button type="button" class="btn btn-sm join-item" data-pol="V" aria-pressed="false">V</button>
+          </div>
+          <span class="text-sm text-base-content/70 sm:pt-1.5 max-sm:mt-2" aria-hidden="true" data-i18n="Status">Status</span>
+          <div id="f-status" class="join" role="group" aria-label="Status">
+            <button type="button" class="btn btn-sm join-item" data-status="1" aria-pressed="false" data-i18n="Locked">Locked</button>
+            <button type="button" class="btn btn-sm join-item" data-status="0" aria-pressed="false" data-i18n="Not locked">Not locked</button>
+            <button type="button" class="btn btn-sm join-item" data-status="2" aria-pressed="false" data-i18n="Off">Off</button>
+          </div>
+          <span class="text-sm text-base-content/70 sm:pt-1.5 max-sm:mt-2" aria-hidden="true" data-i18n="Duplicates">Duplicates</span>
+          <div id="f-dup" class="join" role="group" aria-label="Duplicates" data-i18n-aria-label="Duplicates">
+            <button type="button" class="btn btn-sm join-item" data-dup="1" aria-pressed="false" data-i18n="Same transponder">Same transponder</button>
+          </div>
         </div>
         <div class="rail-detail-body">
           <table class="table w-full" id="tuner-table">
@@ -286,53 +313,6 @@
       </div>
     </template>
 
-    <!-- Tuner list filters (rarely used, so only behind the Filter button). -->
-    <dialog id="tuner-filter-modal" class="modal" aria-labelledby="tuner-filter-title">
-      <div class="modal-box max-w-md">
-        <h3 id="tuner-filter-title" class="card-title mb-4" data-i18n="Filter">Filter</h3>
-        <div id="f-modal-body">
-          <div id="tuner-filterset" class="tuner-filterset flex flex-col gap-4">
-            <div>
-              <div class="fieldset-legend mb-1" aria-hidden="true" data-i18n="Tuner">Tuner</div>
-              <!-- Rows of 8 toggle buttons, filled by mip.input.js. -->
-              <div id="f-tuner" class="flex flex-col gap-1" role="group" aria-label="Tuner"></div>
-            </div>
-            <div class="grid grid-cols-2 gap-4">
-              <div>
-                <label class="fieldset-legend mb-1" for="f-freq" data-i18n="Frequency">Frequency</label>
-                <input id="f-freq" type="text" inputmode="decimal" maxlength="8" autocomplete="off" class="input input-sm w-full" placeholder="MHz">
-              </div>
-              <div>
-                <div class="fieldset-legend mb-1" aria-hidden="true" data-i18n="Polarization">Polarization</div>
-                <div id="f-pol" class="join w-full" role="group" aria-label="Polarization" data-i18n-aria-label="Polarization">
-                  <button type="button" class="btn btn-sm join-item flex-1" data-pol="H" aria-pressed="false">H</button>
-                  <button type="button" class="btn btn-sm join-item flex-1" data-pol="V" aria-pressed="false">V</button>
-                </div>
-              </div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" aria-hidden="true" data-i18n="Status">Status</div>
-              <div id="f-status" class="join w-full" role="group" aria-label="Status">
-                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap" data-status="1" aria-pressed="false" data-i18n="Locked">Locked</button>
-                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap" data-status="0" aria-pressed="false" data-i18n="Not locked">Not locked</button>
-                <button type="button" class="btn btn-sm join-item flex-auto px-1 whitespace-nowrap" data-status="2" aria-pressed="false" data-i18n="Off">Off</button>
-              </div>
-            </div>
-            <div>
-              <div class="fieldset-legend mb-1" aria-hidden="true" data-i18n="Duplicates">Duplicates</div>
-              <div id="f-dup" class="join w-full" role="group" aria-label="Duplicates" data-i18n-aria-label="Duplicates">
-                <button type="button" class="btn btn-sm join-item flex-1" data-dup="1" aria-pressed="false" data-i18n="Same transponder">Same transponder</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="modal-action">
-          <button type="button" id="f-modal-reset" class="btn btn-sm btn-ghost" data-i18n="Reset">Reset</button>
-          <form method="dialog"><button class="btn btn-sm" data-i18n="Close">Close</button></form>
-        </div>
-      </div>
-      <form method="dialog" class="modal-backdrop"><button aria-label="Close">close</button></form>
-    </dialog>
   </main>
   </div>
 
@@ -341,12 +321,12 @@
     <span data-i18n="MIP 16-06">MIP 16-06</span>
   </footer>
 
-  <script src="./js/mip.version.js?v=5.03.66" defer></script>
-  <script src="./js/mip.mock.js?v=5.03.66" defer></script>
-  <script src="./js/mip.config.js?v=5.03.66" defer></script>
-  <script src="./js/mip.shell.js?v=5.03.66" defer></script>
-  <script src="./js/theme-switcher.js?v=5.03.66" defer></script>
-  <script src="./js/axing.js?v=5.03.66" defer></script>
-  <script src="./js/mip.input.js?v=5.03.66" defer></script>
+  <script src="./js/mip.version.js?v=5.03.67" defer></script>
+  <script src="./js/mip.mock.js?v=5.03.67" defer></script>
+  <script src="./js/mip.config.js?v=5.03.67" defer></script>
+  <script src="./js/mip.shell.js?v=5.03.67" defer></script>
+  <script src="./js/theme-switcher.js?v=5.03.67" defer></script>
+  <script src="./js/axing.js?v=5.03.67" defer></script>
+  <script src="./js/mip.input.js?v=5.03.67" defer></script>
 </body>
 </html>
