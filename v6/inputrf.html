@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AXING MIP 16-06</title>
+  <script src="./js/mip.init.js?v=6.00.01"></script>
+  <meta name="theme-color" content="#009993">
+  <link rel="icon" href="./logos/axing-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./logos/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/tabler.min.css?v=6.00.01">
+  <link rel="stylesheet" href="./css/axing-tabler.css?v=6.00.01">
+</head>
+<body>
+<!-- Sync, first in <body>: sets light / dark before the first paint -->
+<script src="./js/tabler-theme.min.js?v=6.00.01"></script>
+
+<div class="page">
+  <header class="navbar navbar-expand-lg d-print-none"></header>
+
+  <div class="page-wrapper">
+    <main data-page="input">
+      <div class="page-header">
+        <div class="container-xl">
+          <h1 class="page-title" data-i18n="Input">Input</h1>
+          <div class="text-secondary mt-1" data-i18n="Select a tuner to configure its settings and scan its programs.">Select a tuner to configure its settings and scan its programs.</div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="container-xl">
+          <div id="steps" class="mb-4"></div>
+          <!-- Device tabs, filled only with more than one device -->
+          <div id="he-filter-host" class="mb-3 overflow-auto"></div>
+
+          <div class="row row-cards align-items-start">
+            <!-- Tuner list -->
+            <div class="col-lg-5">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title" data-i18n="Tuner inputs">Tuner inputs</h2>
+                  <div class="card-actions">
+                    <button type="button" id="f-open" class="btn btn-sm" data-bs-toggle="collapse" data-bs-target="#tuner-filterpanel" aria-expanded="false" aria-controls="tuner-filterpanel">
+                      <svg class="icon" aria-hidden="true"><use href="./img/icons.svg#filter"/></svg>
+                      <span data-i18n="Filter">Filter</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="tuner-filterpanel" class="collapse">
+                  <div class="card-body border-bottom">
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <div class="form-label">Tuner</div>
+                        <!-- Rows of 8 buttons, filled by mip.input.js -->
+                        <div id="f-tuner" class="d-grid gap-1" role="group" aria-label="Tuner"></div>
+                      </div>
+                      <div class="col-7">
+                        <label class="form-label" for="f-freq" data-i18n="Frequency">Frequency</label>
+                        <input id="f-freq" type="text" inputmode="decimal" maxlength="8" autocomplete="off" class="form-control form-control-sm" placeholder="MHz">
+                      </div>
+                      <div class="col-5">
+                        <div class="form-label" data-i18n="Polarization">Polarization</div>
+                        <div id="f-pol" class="btn-group w-100" role="group" aria-label="Polarization" data-i18n-aria-label="Polarization">
+                          <button type="button" class="btn btn-sm" data-pol="H" aria-pressed="false">H</button>
+                          <button type="button" class="btn btn-sm" data-pol="V" aria-pressed="false">V</button>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <div class="form-label" data-i18n="Status">Status</div>
+                        <div id="f-status" class="btn-group w-100" role="group" aria-label="Status">
+                          <button type="button" class="btn btn-sm" data-status="1" aria-pressed="false" data-i18n="Locked">Locked</button>
+                          <button type="button" class="btn btn-sm" data-status="0" aria-pressed="false" data-i18n="Not locked">Not locked</button>
+                          <button type="button" class="btn btn-sm" data-status="2" aria-pressed="false" data-i18n="Off">Off</button>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <div class="form-label" data-i18n="Duplicates">Duplicates</div>
+                        <div id="f-dup">
+                          <button type="button" class="btn btn-sm" data-dup="1" aria-pressed="false" data-i18n="Same transponder">Same transponder</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Active filters, only while a filter is on -->
+                <div id="tuner-chiprow" class="card-body border-bottom py-2" hidden>
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span id="tuner-chiplist" class="tag-list"></span>
+                    <button type="button" id="f-reset" class="btn btn-sm btn-ghost-secondary" data-i18n="Reset all">Reset all</button>
+                    <span id="tuner-filter-count" class="ms-auto text-secondary" role="status"></span>
+                  </div>
+                </div>
+
+                <table class="table table-vcenter table-hover card-table" id="tuner-table">
+                  <thead>
+                    <tr>
+                      <th data-device class="d-none d-sm-table-cell d-lg-none d-xxl-table-cell"><button type="button" class="table-sort" data-sort="device" data-i18n="Device">Device</button></th>
+                      <th class="px-1 ps-2 px-sm-2 ps-sm-3"><button type="button" class="table-sort" data-sort="tuner" data-i18n="Tuner">Tuner</button></th>
+                      <th class="px-1 px-sm-2"><button type="button" class="table-sort" data-sort="freq">MHz</button></th>
+                      <th class="px-2 d-none d-sm-table-cell d-lg-none d-xl-table-cell"><button type="button" class="table-sort" data-sort="pol">Pol.</button></th>
+                      <th class="px-1 px-sm-2"><button type="button" class="table-sort" data-sort="status" data-i18n="Status">Status</button></th>
+                      <th class="w-1"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tuner-list"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Detail beside the list from lg; below lg it opens as a row under the tuner -->
+            <div class="col-lg-7 d-none d-lg-block" id="detail-host">
+              <div class="card" id="detail-empty">
+                <div class="empty">
+                  <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="./img/icons.svg#antenna"/></svg></div>
+                  <p class="empty-subtitle text-secondary" data-i18n="Select a tuner from the list to edit it.">Select a tuner from the list to edit it.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="footer footer-transparent d-print-none"></footer>
+  </div>
+</div>
+
+<!-- One clone per selection -->
+<template id="tuner-detail-template">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title" id="detail-name">Tuner 1</h2>
+      <div class="card-actions">
+        <button id="detail-close" type="button" class="btn-close" aria-label="Close" data-i18n-aria-label="Close"></button>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-sm-6 col-xl-4">
+          <div class="form-label" data-i18n="Tuner">Tuner</div>
+          <div id="tuner-on" class="nav nav-segmented w-100" role="radiogroup" aria-label="Tuner" data-i18n-aria-label="Tuner">
+            <input type="radio" class="nav-link-input" name="tuner-on" id="tuner-on-0" value="0" autocomplete="off">
+            <label class="nav-link" for="tuner-on-0" data-i18n="Off">Off</label>
+            <input type="radio" class="nav-link-input" name="tuner-on" id="tuner-on-1" value="1" autocomplete="off">
+            <label class="nav-link" for="tuner-on-1" data-i18n="On">On</label>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+          <label class="form-label" for="input-signal" data-i18n="DVB standard">DVB standard</label>
+          <select id="input-signal" class="form-select">
+            <option value="DVB-S/S2/S2X">DVB-S/S2/S2X</option>
+            <option value="DVB-T/T2">DVB-T/T2</option>
+            <option value="DVB-C">DVB-C</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <h3 class="card-title" data-i18n="Tuner settings">Tuner settings</h3>
+      <p id="tp-hint" class="text-secondary" hidden data-i18n="The remaining parameters are detected automatically during the scan.">The remaining parameters are detected automatically during the scan.</p>
+      <label id="manual-field" class="form-check form-switch mb-3">
+        <input id="manual-tp" type="checkbox" class="form-check-input">
+        <span class="form-check-label" data-i18n="Enter frequency and polarization manually">Enter frequency and polarization manually</span>
+      </label>
+
+      <!-- Each field is a fieldset, so hidden / disabled apply to everything in it -->
+      <div id="tuner-config" class="row g-3">
+        <!-- Instead of Frequency and Polarization while the switch above is off -->
+        <fieldset id="satdb-lookup" class="col-12">
+          <label class="form-label" for="satdb-input" id="satdb-lookup-label" data-i18n="SAT-DB lookup">SAT-DB lookup</label>
+          <div class="position-relative">
+            <div class="input-group">
+              <select id="satdb-mode" class="form-select flex-grow-0 w-auto" aria-label="SAT-DB search field" data-i18n-aria-label="SAT-DB search field">
+                <option value="program" data-i18n="Program">Program</option>
+                <option value="transponder" data-i18n="Transponder">Transponder</option>
+              </select>
+              <input id="satdb-input" type="search" class="form-control" placeholder="Search…" data-i18n-placeholder="Search…" autocomplete="off">
+            </div>
+            <div id="satdb-menu" class="dropdown-menu dropdown-menu-scrollable w-100"></div>
+          </div>
+        </fieldset>
+
+        <fieldset id="tp-freq-field" class="col-sm-6 col-xl-4">
+          <label class="form-label" for="tp-freq" data-i18n="Frequency (MHz)">Frequency (MHz)</label>
+          <input id="tp-freq" type="number" step="0.01" class="form-control font-monospace">
+        </fieldset>
+        <fieldset id="tp-pol-field" class="col-sm-6 col-xl-4">
+          <div class="form-label" data-i18n="Polarization">Polarization</div>
+          <div class="nav nav-segmented w-100" role="radiogroup" aria-label="Polarization" data-i18n-aria-label="Polarization">
+            <input type="radio" class="nav-link-input" name="tp-pol" id="tp-pol-h" value="H" autocomplete="off">
+            <label class="nav-link" for="tp-pol-h" data-i18n="Horizontal">Horizontal</label>
+            <input type="radio" class="nav-link-input" name="tp-pol" id="tp-pol-v" value="V" autocomplete="off">
+            <label class="nav-link" for="tp-pol-v" data-i18n="Vertical">Vertical</label>
+          </div>
+        </fieldset>
+        <fieldset id="lnb-voltage-field" class="col-sm-6 col-xl-4">
+          <div class="form-label" data-i18n="LNB voltage">LNB voltage</div>
+          <div class="nav nav-segmented w-100" role="radiogroup" aria-label="LNB voltage" data-i18n-aria-label="LNB voltage">
+            <input type="radio" class="nav-link-input" name="lnb-voltage" id="lnb-voltage-off" value="Off" autocomplete="off">
+            <label class="nav-link" for="lnb-voltage-off" data-i18n="Off">Off</label>
+            <input type="radio" class="nav-link-input" name="lnb-voltage" id="lnb-voltage-on" value="On" autocomplete="off">
+            <label class="nav-link" for="lnb-voltage-on" data-i18n="On">On</label>
+          </div>
+        </fieldset>
+        <fieldset id="lof-field" class="col-sm-6 col-xl-4">
+          <label class="form-label" for="lof-low" data-i18n="LOF Low/High (MHz)">LOF Low/High (MHz)</label>
+          <div class="input-group">
+            <input id="lof-low" type="number" class="form-control" min="5000" max="18000" aria-label="LOF Low (MHz)" data-i18n-aria-label="LOF Low (MHz)">
+            <input id="lof-high" type="number" class="form-control" min="5000" max="18000" aria-label="LOF High (MHz)" data-i18n-aria-label="LOF High (MHz)">
+          </div>
+        </fieldset>
+        <fieldset id="lnb-mode-field" class="col-sm-6 col-xl-4">
+          <label class="form-label" for="lnb-mode" data-i18n="Switch type">Switch type</label>
+          <select id="lnb-mode" class="form-select">
+            <option value="legacy" data-i18n="Legacy (LNB)">Legacy (LNB)</option>
+            <option value="diseqc" data-i18n="DiSEqC">DiSEqC</option>
+            <option value="en50494-axing" data-i18n="Unicable 1 (AXING)">Unicable 1 (AXING)</option>
+            <option value="en50607-axing" data-i18n="Unicable 2 (AXING)">Unicable 2 (AXING)</option>
+            <option value="en50607-sky" data-i18n="Unicable 2 (Sky IT)">Unicable 2 (Sky IT)</option>
+            <option value="unicable-custom" data-i18n="Unicable (custom)">Unicable (custom)</option>
+          </select>
+        </fieldset>
+        <fieldset id="diseqc-sat-field" class="col-sm-6 col-xl-4">
+          <label class="form-label" for="diseqc-sat" data-i18n="SAT system">SAT system</label>
+          <select id="diseqc-sat" class="form-select"></select>
+        </fieldset>
+        <fieldset id="jess-field" class="col-sm-6 col-xl-4">
+          <label class="form-label" for="jess-ub" data-i18n="UB / frequency (MHz)">UB / frequency (MHz)</label>
+          <div class="input-group">
+            <select id="jess-ub" class="form-select" aria-label="User band (UB)" data-i18n-aria-label="User band (UB)"></select>
+            <input id="jess-freq" type="number" class="form-control" min="950" max="2150" aria-label="UB frequency (MHz)" data-i18n-aria-label="UB frequency (MHz)">
+          </div>
+        </fieldset>
+        <fieldset id="isi-field" class="col-sm-6 col-xl-4">
+          <label class="form-label" for="tp-isi" data-i18n="ISI (Stream ID)">ISI (Stream ID)</label>
+          <input id="tp-isi" type="number" class="form-control font-monospace" min="0" max="255">
+        </fieldset>
+        <fieldset id="pls-field" class="col-sm-6 col-xl-4">
+          <label class="form-label" for="pls-mode" data-i18n="PLS mode / code">PLS mode / code</label>
+          <div class="input-group">
+            <select id="pls-mode" class="form-select" aria-label="PLS mode" data-i18n-aria-label="PLS mode">
+              <option value="None" data-i18n="None">None</option>
+              <option value="Root" data-i18n="Root">Root</option>
+              <option value="Gold" data-i18n="Gold">Gold</option>
+            </select>
+            <input id="pls-code" type="number" class="form-control font-monospace" min="0" max="262143" aria-label="PLS code" data-i18n-aria-label="PLS code">
+          </div>
+        </fieldset>
+        <fieldset id="plp-field" class="col-sm-6 col-xl-4">
+          <label class="form-label" for="tp-plp" data-i18n="PLP ID">PLP ID</label>
+          <input id="tp-plp" type="number" class="form-control font-monospace" min="0" max="255">
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <h3 class="card-title" data-i18n="Signal parameters">Signal parameters</h3>
+      <div id="signal-panel"></div>
+    </div>
+
+    <div class="card-body">
+      <h3 class="card-title"><span data-i18n="Programs">Programs</span> <span class="badge ms-1" id="programs-count">0</span></h3>
+      <div id="programs-panel"></div>
+    </div>
+
+    <!-- Stays at the bottom of the window while the card is longer -->
+    <div class="card-footer bg-surface sticky-bottom">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span id="detail-dirty" class="status status-warning" hidden data-i18n="Unsaved changes">Unsaved changes</span>
+        <span id="scan-progress" class="text-secondary" role="status" hidden></span>
+        <div class="btn-list ms-auto">
+          <button id="detail-discard" type="button" class="btn" data-i18n="Discard">Discard</button>
+          <button id="detail-apply" type="button" class="btn btn-primary">
+            <span id="apply-spinner" class="spinner-border spinner-border-sm me-2" aria-hidden="true" hidden></span>
+            <span id="apply-label" data-i18n="Apply and scan">Apply and scan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script src="./js/tabler.min.js?v=6.00.01" defer></script>
+<script src="./js/mip.version.js?v=6.00.01" defer></script>
+<script src="./js/mip.mock.js?v=6.00.01" defer></script>
+<script src="./js/mip.config.js?v=6.00.01" defer></script>
+<script src="./js/mip.core.js?v=6.00.01" defer></script>
+<script src="./js/mip.shell.js?v=6.00.01" defer></script>
+<script src="./js/mip.input.js?v=6.00.01" defer></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- AXING "a" glyph on a white rounded square, for the browser tab and installed web apps.
+       The glyph keeps its proportions and fills the width with 64px side margins; it is
+       wider than tall, so it is centered vertically (about 138px above and below). -->
+  <rect width="512" height="512" rx="96" fill="#fff"/>
+  <path fill="#009993" fill-rule="evenodd" transform="matrix(6.428306 0 0 6.428306 -435.7635 -500.1295)"
+    d="M95.6,109.81l30.52-0.04v26.18h11.36v-22.58L123.81,99.3H92.67c-20.28,0-19.43,36.65-0.27,36.65h17.57l12.16-10.47H95.64C87.7,125.47,87.65,109.86,95.6,109.81L95.6,109.81z"/>
+</svg>

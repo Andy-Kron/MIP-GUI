@@ -1,0 +1,91 @@
+/* AXING theme for Tabler (@tabler/core 1.8.6).
+   Load after tabler.min.css. Sets only primary, secondary, three backgrounds, the font and the logos.
+   Everything else stays Tabler's own. Values: AXING-UI-Kit 3.3.1 (design/DESIGN.md).
+   light-dark() follows data-bs-theme, because Tabler sets color-scheme with it. */
+
+/* ---------- Fonts (self-hosted, variable) ---------- */
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../fonts/IBMPlexSans-Variable.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/IBMPlexMono-Variable.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Tabler repeats its surface variables on nested color modes, so the same selectors are needed here */
+:root,
+:host,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+  --tblr-font-sans-serif: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --tblr-font-monospace: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Primary: Tabler derives label, text, link and hover colors from it */
+  --tblr-primary: #009993;
+
+  /* Secondary: slate-500 / slate-400. Lighter in dark mode, because Tabler also uses it for small text */
+  --tblr-secondary: light-dark(oklch(55.4% 0.046 257.417), oklch(70.4% 0.04 256.788));
+  /* Tabler hard-codes these three for its own gray. Same formulas, based on the color above */
+  --tblr-secondary-fg: oklch(from var(--tblr-secondary) clamp(0.2046, (0.669 - l) * 1000, 0.9851) 0 0);
+  --tblr-secondary-text: light-dark(oklch(from var(--tblr-secondary) min(l, 0.47) calc(c * 0.84) h), oklch(from var(--tblr-secondary) max(l, 0.7) calc(c * 0.84) h));
+  --tblr-secondary-darken: oklch(from var(--tblr-secondary) calc(l - 0.06) c h);
+
+  /* Backgrounds: base-100, base-200 and base-300 of the AXING UI-Kit */
+  --tblr-bg-surface: light-dark(#ffffff, oklch(27.9% 0.041 260.031)); /* white / slate-800: cards, header, menus */
+  --tblr-bg-surface-secondary: light-dark(oklch(98.4% 0.003 247.858), oklch(20.8% 0.042 265.755)); /* slate-50 / slate-900: page */
+  --tblr-bg-surface-tertiary: light-dark(oklch(96.8% 0.007 247.896), oklch(12.9% 0.042 264.695)); /* slate-100 / slate-950 */
+  /* Page and form fields use the same backgrounds as in Tabler, which takes them from its own gray in dark mode */
+  --tblr-body-bg: var(--tblr-bg-surface-secondary);
+  --tblr-bg-forms: light-dark(var(--tblr-bg-surface), var(--tblr-bg-surface-secondary));
+}
+
+/* zero = slashed zero, ss01 = single-story a, ss02 = single-story g. Form controls do not inherit it */
+body,
+button,
+input,
+select,
+textarea {
+  font-feature-settings: "zero", "ss01", "ss02";
+}
+
+/* ---------- Logo size: 32px wordmark, 48px with claim (smaller makes the claim unreadable) ---------- */
+.axing-logo {
+  width: auto;
+  max-width: 100%;
+  height: 2rem;
+}
+
+.axing-logo-claim {
+  height: 3rem;
+}
+
+/* ---------- Logo pair: place both files, the color mode shows the matching one ---------- */
+.axing-logo-on-dark {
+  display: none;
+}
+
+[data-bs-theme="dark"] .axing-logo-on-light,
+html[data-bs-navbar-theme="dark"] .page > .navbar .axing-logo-on-light {
+  display: none;
+}
+
+[data-bs-theme="dark"] .axing-logo-on-dark,
+html[data-bs-navbar-theme="dark"] .page > .navbar .axing-logo-on-dark {
+  display: inline-block;
+}
+
+[data-bs-theme="dark"] [data-bs-theme="light"] .axing-logo-on-light {
+  display: inline-block;
+}
+
+[data-bs-theme="dark"] [data-bs-theme="light"] .axing-logo-on-dark {
+  display: none;
+}
