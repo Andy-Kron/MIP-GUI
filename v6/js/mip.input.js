@@ -434,10 +434,10 @@
       $("f-" + key).querySelectorAll("button").forEach((btn) => {
         const on = colFilter[key] === btn.dataset[key];
         btn.setAttribute("aria-pressed", String(on));
-        btn.classList.toggle("btn-primary", on);
+        btn.classList.toggle("btn-secondary", on);
       });
     }
-    $("f-open").classList.toggle("btn-primary", filtersOn());
+    $("f-open").classList.toggle("btn-secondary", filtersOn());
     $("tuner-chiprow").hidden = !filtersOn();
     $("tuner-chiplist").innerHTML = Object.keys(colFilter).filter((k) => colFilter[k] !== "").map((k) =>
       `<span class="tag">${esc(FILTER_LABEL[k](colFilter[k]))}<button type="button" class="btn-close" data-clear="${k}" aria-label="${t("Clear")}"></button></span>`).join("");
