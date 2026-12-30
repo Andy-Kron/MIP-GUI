@@ -95,7 +95,8 @@ Hinweis im Fuß statt gelber Linie.
 
 ## 6. Verhältnis zu v5 und GitHub
 
-- v5 liegt laut ihrer `CLAUDE.md` in `C:\Users\AK\OneDrive\Coding\MIP_v5`. Sie ist nur Vorlage und wird bei der v6-Arbeit nicht geändert. Ihre `CLAUDE.md` beschreibt in §6 das Datenmodell und in §8 jede Seite; ihre CSS-Regeln gelten hier nicht.
+- v5 liegt in `C:\Users\AK\OneDrive\Coding\MIP_v5`. Sie ist nur Vorlage und wird bei der v6-Arbeit nicht geändert. Ihre `CLAUDE.md` beschreibt in §6 das Datenmodell und in §8 jede Seite; ihre CSS-Regeln gelten hier nicht.
+- Daneben liegt ein Ordner `Coding\Tabler`. Sein Inhalt wurde beim Bau von v6 nicht angesehen.
 - GitHub: `andy-kron/mip-gui` (privat), Branch `claude/project-thread-ah29dq`, Unterordner `v6/`. Nicht nach `main` übernommen, kein Pull Request.
 - Dieser Ordner wurde als Kopie befüllt, nicht geklont. Lokale Änderungen kommen **nicht** von selbst nach GitHub. Maßgeblich ist ab jetzt dieser Ordner; wie v6 versioniert wird, ist mit AK noch zu klären. Bis dahin nicht pushen.
 
